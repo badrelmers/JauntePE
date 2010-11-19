@@ -1,0 +1,1786 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: JPEBuilder - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEBuilder - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEBuilder - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEBuilder - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPA2E9.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPEDesktop\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"ReleaseA/" /Fd"ReleaseA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEDesktop\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPA2E9.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEDesktop.exe" /libpath:"..\_lib"  .\ReleaseA\main.obj .\ReleaseA\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPA6B1.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPEDesktop\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"DebugA/" /Fd"DebugA/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEDesktop\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPA6B1.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEDesktop.exe" /libpath:"..\_lib"  .\DebugA\main.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPAA5A.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPEDesktop\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEDesktop\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPAA5A.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEDesktop.exe" /libpath:"..\_lib"  .\ReleaseU\main.obj .\ReleaseU\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPAE22.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPEDesktop\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEDesktop\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPAE22.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEDesktop.exe" /libpath:"..\_lib"  .\DebugU\main.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPB1CB.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPEDrive\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"ReleaseA/" /Fd"ReleaseA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\mainDlg.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPB1CB.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPB1CC.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEDrive.exe" /libpath:"..\_lib" 
+.\ReleaseA\contentDlg.obj
+.\ReleaseA\crypt.obj
+.\ReleaseA\dialog.obj
+.\ReleaseA\driveDlg.obj
+.\ReleaseA\fakeDir.obj
+.\ReleaseA\help.obj
+.\ReleaseA\helpDlg.obj
+.\ReleaseA\main.obj
+.\ReleaseA\mainDlg.obj
+.\ReleaseA\md5.obj
+.\ReleaseA\path.obj
+.\ReleaseA\rijndael.obj
+.\ReleaseA\rsa_rc4.obj
+.\ReleaseA\string.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPB1CC.tmp"
+<h3>Output Window</h3>
+Compiling...
+contentDlg.cpp
+dialog.cpp
+driveDlg.cpp
+help.cpp
+helpDlg.cpp
+main.cpp
+mainDlg.cpp
+Generating Code...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC5AB.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPEDrive\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"DebugA/" /Fd"DebugA/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\mainDlg.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPC5AB.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC5AC.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEDrive.exe" /libpath:"..\_lib" 
+.\DebugA\contentDlg.obj
+.\DebugA\crypt.obj
+.\DebugA\dialog.obj
+.\DebugA\driveDlg.obj
+.\DebugA\fakeDir.obj
+.\DebugA\help.obj
+.\DebugA\helpDlg.obj
+.\DebugA\main.obj
+.\DebugA\mainDlg.obj
+.\DebugA\md5.obj
+.\DebugA\path.obj
+.\DebugA\rijndael.obj
+.\DebugA\rsa_rc4.obj
+.\DebugA\string.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC5AC.tmp"
+<h3>Output Window</h3>
+Compiling...
+contentDlg.cpp
+dialog.cpp
+driveDlg.cpp
+help.cpp
+helpDlg.cpp
+main.cpp
+mainDlg.cpp
+Generating Code...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD6EC.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPEDrive\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\mainDlg.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPD6EC.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD6ED.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEDrive.exe" /libpath:"..\_lib" 
+.\ReleaseU\contentDlg.obj
+.\ReleaseU\crypt.obj
+.\ReleaseU\dialog.obj
+.\ReleaseU\driveDlg.obj
+.\ReleaseU\fakeDir.obj
+.\ReleaseU\help.obj
+.\ReleaseU\helpDlg.obj
+.\ReleaseU\main.obj
+.\ReleaseU\main.res
+.\ReleaseU\mainDlg.obj
+.\ReleaseU\md5.obj
+.\ReleaseU\path.obj
+.\ReleaseU\rijndael.obj
+.\ReleaseU\rsa_rc4.obj
+.\ReleaseU\string.obj
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPD6ED.tmp"
+<h3>Output Window</h3>
+Compiling...
+contentDlg.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(80) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(89) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(90) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(267) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT)' : template parameter '_CharT' is ambiguous
+        could be 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+        or       'unsigned short'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT *)' : could not deduce template argument for 'const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(_CharT,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : template parameter '_CharT' is ambiguous
+        could be 'char'
+        or       'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const _CharT *,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for 'const  *' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : template parameter '_CharT' is ambiguous
+        could be 'char'
+        or       'unsigned short'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2676: binary '+' : 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >' does not define this operator or a conversion to a type acceptable to the predefined operator
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(364) : error C2665: 'split' : none of the 4 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(365) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'unsigned short *'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(404) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(405) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(463) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(464) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+dialog.cpp
+driveDlg.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(320) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(321) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(325) : error C2664: 'GetPassword' : cannot convert parameter 1 from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> > *' to 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> > *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(378) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(393) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'unsigned short [2]'
+fakeDir.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(266) : error C2664: 'Create' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1017) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1027) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1383) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1393) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+help.cpp
+helpDlg.cpp
+main.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(506) : error C2665: 'Exists' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(529) : error C2665: 'Exists' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(544) : error C2665: 'Exists' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(899) : error C2065: 'WCharToChar' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(899) : error C2440: 'initializing' : cannot convert from 'int' to 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(958) : error C2065: 'CharToWChar' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1135) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1155) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1170) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'char *' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1190) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'char *' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1191) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'char *' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1453) : error C2664: 'DialogBoxParamA' : cannot convert parameter 2 from 'unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+mainDlg.cpp
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 44 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPE7FE.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPEDrive\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEDrive\mainDlg.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPE7FE.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPE7FF.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEDrive.exe" /libpath:"..\_lib" 
+.\DebugU\contentDlg.obj
+.\DebugU\crypt.obj
+.\DebugU\dialog.obj
+.\DebugU\driveDlg.obj
+.\DebugU\fakeDir.obj
+.\DebugU\help.obj
+.\DebugU\helpDlg.obj
+.\DebugU\main.obj
+.\DebugU\main.res
+.\DebugU\mainDlg.obj
+.\DebugU\md5.obj
+.\DebugU\path.obj
+.\DebugU\rijndael.obj
+.\DebugU\rsa_rc4.obj
+.\DebugU\string.obj
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPE7FF.tmp"
+<h3>Output Window</h3>
+Compiling...
+contentDlg.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(80) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(89) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(90) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(267) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT)' : template parameter '_CharT' is ambiguous
+        could be 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+        or       'unsigned short'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT *)' : could not deduce template argument for 'const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(_CharT,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : template parameter '_CharT' is ambiguous
+        could be 'char'
+        or       'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const _CharT *,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for 'const  *' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : template parameter '_CharT' is ambiguous
+        could be 'char'
+        or       'unsigned short'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(269) : error C2676: binary '+' : 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >' does not define this operator or a conversion to a type acceptable to the predefined operator
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(364) : error C2665: 'split' : none of the 4 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(365) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'unsigned short *'
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(404) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(405) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(463) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\contentDlg.cpp(464) : error C2440: 'initializing' : cannot convert from 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+dialog.cpp
+driveDlg.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(320) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(321) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(325) : error C2664: 'GetPassword' : cannot convert parameter 1 from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> > *' to 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> > *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(378) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEDrive\driveDlg.cpp(393) : error C2665: 'CharToWChar' : none of the 2 overloads can convert parameter 1 from type 'unsigned short [2]'
+fakeDir.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(266) : error C2664: 'Create' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1017) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1027) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1383) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\fakeDir.cpp(1393) : error C2664: 'GetFileAttributesW' : cannot convert parameter 1 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+help.cpp
+helpDlg.cpp
+main.cpp
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(506) : error C2665: 'Exists' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(529) : error C2665: 'Exists' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(544) : error C2665: 'Exists' : none of the 2 overloads can convert parameter 1 from type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(899) : error C2065: 'WCharToChar' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(899) : error C2440: 'initializing' : cannot convert from 'int' to 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(958) : error C2065: 'CharToWChar' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1135) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1155) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1170) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'char *' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1190) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'char *' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1191) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'char *' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPEDrive\main.cpp(1453) : error C2664: 'DialogBoxParamA' : cannot convert parameter 2 from 'unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+mainDlg.cpp
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 44 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPF9BC.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPELogger\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"ReleaseA/" /Fd"ReleaseA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPELogger\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPF9BC.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPELogger.exe" /libpath:"..\_lib"  .\ReleaseA\main.obj .\ReleaseA\JPELogger.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPFDB3.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPELogger\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"DebugA/" /Fd"DebugA/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPELogger\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPFDB3.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPELogger.exe" /libpath:"..\_lib"  .\DebugA\main.obj .\DebugA\JPELogger.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP16B.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPELogger\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPELogger\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP16B.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPELogger.exe" /libpath:"..\_lib"  .\ReleaseU\JPELogger.res .\ReleaseU\main.obj "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP562.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPELogger\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPELogger\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP562.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPELogger.exe" /libpath:"..\_lib"  .\DebugU\JPELogger.res .\DebugU\main.obj "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP8EC.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPEMenu\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEMenu\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP8EC.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEMenu.exe" /libpath:"..\_lib"  .\ReleaseU\main.obj .\ReleaseU\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(36) : error C2065: 'wWinMain' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(56) : error C2373: 'wWinMain' : redefinition; different type modifiers
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(354) : error C2440: 'initializing' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(357) : error C2664: 'lstrcpyW' : cannot convert parameter 2 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 4 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPB1F.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPEMenu\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEMenu\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPB1F.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEMenu.exe" /libpath:"..\_lib"  .\DebugU\main.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(36) : error C2065: 'wWinMain' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(56) : error C2373: 'wWinMain' : redefinition; different type modifiers
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(354) : error C2440: 'initializing' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEMenu\main.cpp(357) : error C2664: 'lstrcpyW' : cannot convert parameter 2 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 4 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD70.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPEQuickie\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"ReleaseA/" /Fd"ReleaseA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEQuickie\cfgsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\copyDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\discDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\instDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\mainDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\msgDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\optsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\packDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\qwksDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\shell.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPD70.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD71.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEQuickie.exe" /libpath:"..\_lib" 
+.\ReleaseA\cfgsDlg.obj
+.\ReleaseA\copyDlg.obj
+.\ReleaseA\dialog.obj
+.\ReleaseA\discDlg.obj
+.\ReleaseA\eresource.obj
+.\ReleaseA\help.obj
+.\ReleaseA\helpDlg.obj
+.\ReleaseA\instDlg.obj
+.\ReleaseA\main.obj
+.\ReleaseA\mainDlg.obj
+.\ReleaseA\md5.obj
+.\ReleaseA\msgDlg.obj
+.\ReleaseA\optsDlg.obj
+.\ReleaseA\packDlg.obj
+.\ReleaseA\path.obj
+.\ReleaseA\portDlg.obj
+.\ReleaseA\profile.obj
+.\ReleaseA\qwksDlg.obj
+.\ReleaseA\shell.obj
+.\ReleaseA\string.obj
+.\ReleaseA\toolhelp.obj
+.\ReleaseA\version.obj
+.\ReleaseA\zip.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPD71.tmp"
+<h3>Output Window</h3>
+Compiling...
+cfgsDlg.cpp
+copyDlg.cpp
+dialog.cpp
+discDlg.cpp
+help.cpp
+helpDlg.cpp
+instDlg.cpp
+main.cpp
+mainDlg.cpp
+msgDlg.cpp
+optsDlg.cpp
+packDlg.cpp
+portDlg.cpp
+qwksDlg.cpp
+shell.cpp
+Generating Code...
+Linking...
+LINK : warning LNK4199: /DELAYLOAD:version.dll ignored; no imports found from version.dll
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP3AE8.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPEQuickie\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"DebugA/" /Fd"DebugA/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEQuickie\cfgsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\copyDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\discDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\instDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\mainDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\msgDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\optsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\packDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\qwksDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\shell.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP3AE8.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP3AE9.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEQuickie.exe" /libpath:"..\_lib" 
+.\DebugA\cfgsDlg.obj
+.\DebugA\copyDlg.obj
+.\DebugA\dialog.obj
+.\DebugA\discDlg.obj
+.\DebugA\eresource.obj
+.\DebugA\help.obj
+.\DebugA\helpDlg.obj
+.\DebugA\instDlg.obj
+.\DebugA\main.obj
+.\DebugA\mainDlg.obj
+.\DebugA\md5.obj
+.\DebugA\msgDlg.obj
+.\DebugA\optsDlg.obj
+.\DebugA\packDlg.obj
+.\DebugA\path.obj
+.\DebugA\portDlg.obj
+.\DebugA\profile.obj
+.\DebugA\qwksDlg.obj
+.\DebugA\shell.obj
+.\DebugA\string.obj
+.\DebugA\toolhelp.obj
+.\DebugA\version.obj
+.\DebugA\zip.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP3AE9.tmp"
+<h3>Output Window</h3>
+Compiling...
+cfgsDlg.cpp
+copyDlg.cpp
+dialog.cpp
+discDlg.cpp
+help.cpp
+helpDlg.cpp
+instDlg.cpp
+main.cpp
+mainDlg.cpp
+msgDlg.cpp
+optsDlg.cpp
+packDlg.cpp
+portDlg.cpp
+qwksDlg.cpp
+shell.cpp
+Generating Code...
+Linking...
+LINK : warning LNK4199: /DELAYLOAD:version.dll ignored; no imports found from version.dll
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP617D.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPEQuickie\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEQuickie\cfgsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\copyDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\discDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\eresource.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\instDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\mainDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\msgDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\optsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\packDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\profile.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\qwksDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\shell.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP617D.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP617E.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEQuickie.exe" /libpath:"..\_lib" 
+.\ReleaseU\cfgsDlg.obj
+.\ReleaseU\copyDlg.obj
+.\ReleaseU\dialog.obj
+.\ReleaseU\discDlg.obj
+.\ReleaseU\eresource.obj
+.\ReleaseU\help.obj
+.\ReleaseU\helpDlg.obj
+.\ReleaseU\instDlg.obj
+.\ReleaseU\main.obj
+.\ReleaseU\main.res
+.\ReleaseU\mainDlg.obj
+.\ReleaseU\md5.obj
+.\ReleaseU\msgDlg.obj
+.\ReleaseU\optsDlg.obj
+.\ReleaseU\packDlg.obj
+.\ReleaseU\path.obj
+.\ReleaseU\portDlg.obj
+.\ReleaseU\profile.obj
+.\ReleaseU\qwksDlg.obj
+.\ReleaseU\shell.obj
+.\ReleaseU\string.obj
+.\ReleaseU\toolhelp.obj
+.\ReleaseU\version.obj
+.\ReleaseU\zip.obj
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP617E.tmp"
+<h3>Output Window</h3>
+Compiling...
+cfgsDlg.cpp
+copyDlg.cpp
+dialog.cpp
+discDlg.cpp
+eresource.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\eresource.cpp(224) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'unsigned short *' (or there is no acceptable conversion)
+help.cpp
+helpDlg.cpp
+instDlg.cpp
+main.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp(799) : error C2065: 'CharToWChar' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp(966) : error C2664: 'strrchr' : cannot convert parameter 1 from 'unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp(1754) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'const char *' (or there is no acceptable conversion)
+mainDlg.cpp
+msgDlg.cpp
+optsDlg.cpp
+packDlg.cpp
+portDlg.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(503) : error C2664: 'strnicmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(694) : error C2664: 'strnicmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2213) : error C2664: 'itoa' : cannot convert parameter 2 from 'unsigned short [16]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT)' : template parameter '_CharT' is ambiguous
+        could be 'char'
+        or       'unsigned short'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT *)' : could not deduce template argument for 'const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(_CharT,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const _CharT *,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for 'const  *' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for 'const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2676: binary '+' : 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >' does not define this operator or a conversion to a type acceptable to the predefined operator
+profile.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\profile.cpp(204) : error C2664: 'stricmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+qwksDlg.cpp
+shell.cpp
+zip.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp(25) : error C2664: 'Wiz_Validate' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 17 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP8D40.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPEQuickie\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEQuickie\cfgsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\copyDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\dialog.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\discDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\eresource.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\help.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\helpDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\instDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\mainDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\msgDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\optsDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\packDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\profile.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\qwksDlg.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\shell.cpp"
+"C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP8D40.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP8D41.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEQuickie.exe" /libpath:"..\_lib" 
+.\DebugU\cfgsDlg.obj
+.\DebugU\copyDlg.obj
+.\DebugU\dialog.obj
+.\DebugU\discDlg.obj
+.\DebugU\eresource.obj
+.\DebugU\help.obj
+.\DebugU\helpDlg.obj
+.\DebugU\instDlg.obj
+.\DebugU\main.obj
+.\DebugU\main.res
+.\DebugU\mainDlg.obj
+.\DebugU\md5.obj
+.\DebugU\msgDlg.obj
+.\DebugU\optsDlg.obj
+.\DebugU\packDlg.obj
+.\DebugU\path.obj
+.\DebugU\portDlg.obj
+.\DebugU\profile.obj
+.\DebugU\qwksDlg.obj
+.\DebugU\shell.obj
+.\DebugU\string.obj
+.\DebugU\toolhelp.obj
+.\DebugU\version.obj
+.\DebugU\zip.obj
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP8D41.tmp"
+<h3>Output Window</h3>
+Compiling...
+cfgsDlg.cpp
+copyDlg.cpp
+dialog.cpp
+discDlg.cpp
+eresource.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\eresource.cpp(224) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'unsigned short *' (or there is no acceptable conversion)
+help.cpp
+helpDlg.cpp
+instDlg.cpp
+main.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp(799) : error C2065: 'CharToWChar' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp(966) : error C2664: 'strrchr' : cannot convert parameter 1 from 'unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\main.cpp(1754) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'const char *' (or there is no acceptable conversion)
+mainDlg.cpp
+msgDlg.cpp
+optsDlg.cpp
+packDlg.cpp
+portDlg.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(503) : error C2664: 'strnicmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(694) : error C2664: 'strnicmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2213) : error C2664: 'itoa' : cannot convert parameter 2 from 'unsigned short [16]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> __cdecl stlp_std::priv::operator +(int,const struct stlp_std::priv::_Bit_iter<_Ref,_Ptr> &)' : could not deduce template argument for 'overloaded function type' from 'overloaded function type'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2782: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT)' : template parameter '_CharT' is ambiguous
+        could be 'char'
+        or       'unsigned short'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const _CharT *)' : could not deduce template argument for 'const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(_CharT,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const _CharT *,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for 'const  *' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::basic_string<_CharT,_Traits,_Alloc> __cdecl stlp_std::operator +(const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &,const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &)' : could not deduce template argument for 'const class stlp_std::basic_string<_CharT,_Traits,_Alloc> &' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2784: 'class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> __cdecl stlp_std::operator +(_Distance,const class stlp_std::_r__It<_RandomAccessIterator,_Tp,_Reference,_Pointer,_Distance> &)' : could not deduce template argument for '' from 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+C:\myProjects\JauntePE\Source\JPEQuickie\portDlg.cpp(2355) : error C2676: binary '+' : 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >' does not define this operator or a conversion to a type acceptable to the predefined operator
+profile.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\profile.cpp(204) : error C2664: 'stricmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+qwksDlg.cpp
+shell.cpp
+zip.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp(25) : error C2664: 'Wiz_Validate' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 17 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPB645.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPERegger\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"ReleaseA/" /Fd"ReleaseA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPERegger\JPERegger.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\TxtFile.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPB645.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPB646.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPERegger.exe" /libpath:"..\_lib" 
+.\ReleaseA\JPERegger.obj
+.\ReleaseA\RegFile.obj
+.\ReleaseA\System.obj
+.\ReleaseA\TxtFile.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPB646.tmp"
+<h3>Output Window</h3>
+Compiling...
+JPERegger.cpp
+RegFile.cpp
+TxtFile.cpp
+Generating Code...
+Linking...
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPBDF4.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPERegger\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"DebugA/" /Fd"DebugA/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPERegger\JPERegger.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\TxtFile.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPBDF4.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPERegger.exe" /libpath:"..\_lib"  .\DebugA\JPERegger.obj .\DebugA\RegFile.obj .\DebugA\System.obj .\DebugA\TxtFile.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Compiling...
+JPERegger.cpp
+RegFile.cpp
+TxtFile.cpp
+Generating Code...
+Linking...
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC48A.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPERegger\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPERegger\JPERegger.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\TxtFile.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPC48A.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC48B.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPERegger.exe" /libpath:"..\_lib" 
+.\ReleaseU\JPERegger.obj
+.\ReleaseU\main.res
+.\ReleaseU\RegFile.obj
+.\ReleaseU\System.obj
+.\ReleaseU\TxtFile.obj
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC48B.tmp"
+<h3>Output Window</h3>
+Compiling...
+JPERegger.cpp
+C:\myProjects\JauntePE\Source\JPERegger\JPERegger.cpp(594) : error C2440: 'initializing' : cannot convert from 'char *' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+RegFile.cpp
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(233) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [3]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(234) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(263) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [3]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(264) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(285) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [3]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(286) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [4]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(295) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [4]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(296) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(367) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(368) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [11]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+TxtFile.cpp
+C:\myProjects\JauntePE\Source\JPERegger\TxtFile.cpp(117) : error C2653: 'string' : is not a class or namespace name
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 12 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPCA37.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPERegger\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPERegger\JPERegger.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp"
+"C:\myProjects\JauntePE\Source\JPERegger\TxtFile.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPCA37.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPERegger.exe" /libpath:"..\_lib"  .\DebugU\JPERegger.obj .\DebugU\main.res .\DebugU\RegFile.obj .\DebugU\System.obj .\DebugU\TxtFile.obj "
+<h3>Output Window</h3>
+Compiling...
+JPERegger.cpp
+C:\myProjects\JauntePE\Source\JPERegger\JPERegger.cpp(594) : error C2440: 'initializing' : cannot convert from 'char *' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+RegFile.cpp
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(233) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [3]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(234) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(263) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [3]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(264) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(285) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [3]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(286) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [4]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(295) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [4]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(296) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(367) : error C2664: 'swscanf' : cannot convert parameter 2 from 'char [6]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPERegger\RegFile.cpp(368) : error C2664: 'swprintf' : cannot convert parameter 2 from 'char [11]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+TxtFile.cpp
+C:\myProjects\JauntePE\Source\JPERegger\TxtFile.cpp(117) : error C2653: 'string' : is not a class or namespace name
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 12 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD060.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPESnapShot\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp"
+"C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp"
+"C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPD060.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD061.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPESnapShot.exe" /libpath:"..\_lib" 
+.\ReleaseU\main.obj
+.\ReleaseU\main.res
+.\ReleaseU\RegFile.obj
+.\ReleaseU\RegSnap.obj
+.\ReleaseU\System.obj
+.\ReleaseU\TxtFile.obj
+.\ReleaseU\WFSSnap.obj
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPD061.tmp"
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(50) : error C2664: 'LoadLibraryW' : cannot convert parameter 1 from 'char [13]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(131) : error C2664: 'CreateWindowExW' : cannot convert parameter 3 from 'char [1]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(445) : error C2664: 'SetWindowTextW' : cannot convert parameter 2 from 'char [1]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(452) : error C2664: 'SetWindowTextW' : cannot convert parameter 2 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(633) : error C2440: 'initializing' : cannot convert from 'char *' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+RegFile.cpp
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(188) : error C2664: 'strcmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(233) : error C2664: 'sscanf' : cannot convert parameter 1 from 'unsigned short [9]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(234) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [9]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(263) : error C2664: 'sscanf' : cannot convert parameter 1 from 'unsigned short [9]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(264) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [9]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(285) : error C2664: 'sscanf' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(286) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [16]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(295) : error C2664: 'sscanf' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(296) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [16]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(308) : error C2664: 'strcmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(318) : error C2664: 'strcmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(367) : error C2664: 'sscanf' : cannot convert parameter 1 from 'unsigned short [17]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(368) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [17]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+TxtFile.cpp
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(117) : error C2653: 'System' : is not a class or namespace name
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2065: 'string' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2146: syntax error : missing ';' before identifier 'sline'
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2065: 'sline' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2653: 'System' : is not a class or namespace name
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(166) : error C2228: left of '.c_str' must have class/struct/union type
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 25 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD62C.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPESnapShot\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp"
+"C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp"
+"C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPD62C.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPD62D.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPESnapShot.exe" /libpath:"..\_lib" 
+.\DebugU\main.obj
+.\DebugU\main.res
+.\DebugU\RegFile.obj
+.\DebugU\RegSnap.obj
+.\DebugU\System.obj
+.\DebugU\TxtFile.obj
+.\DebugU\WFSSnap.obj
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPD62D.tmp"
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(50) : error C2664: 'LoadLibraryW' : cannot convert parameter 1 from 'char [13]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(131) : error C2664: 'CreateWindowExW' : cannot convert parameter 3 from 'char [1]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(445) : error C2664: 'SetWindowTextW' : cannot convert parameter 2 from 'char [1]' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(452) : error C2664: 'SetWindowTextW' : cannot convert parameter 2 from 'const char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\main.cpp(633) : error C2440: 'initializing' : cannot convert from 'char *' to 'class stlp_std::basic_string<unsigned short,class stlp_std::char_traits<unsigned short>,class stlp_std::allocator<unsigned short> >'
+        No constructor could take the source type, or constructor overload resolution was ambiguous
+RegFile.cpp
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(188) : error C2664: 'strcmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(233) : error C2664: 'sscanf' : cannot convert parameter 1 from 'unsigned short [9]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(234) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [9]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(263) : error C2664: 'sscanf' : cannot convert parameter 1 from 'unsigned short [9]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(264) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [9]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(285) : error C2664: 'sscanf' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(286) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [16]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(295) : error C2664: 'sscanf' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(296) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [16]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(308) : error C2664: 'strcmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(318) : error C2664: 'strcmp' : cannot convert parameter 1 from 'const unsigned short *' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(367) : error C2664: 'sscanf' : cannot convert parameter 1 from 'unsigned short [17]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPESnapShot\RegFile.cpp(368) : error C2664: 'sprintf' : cannot convert parameter 1 from 'unsigned short [17]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+TxtFile.cpp
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(117) : error C2653: 'System' : is not a class or namespace name
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2065: 'string' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2146: syntax error : missing ';' before identifier 'sline'
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2065: 'sline' : undeclared identifier
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2653: 'System' : is not a class or namespace name
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(165) : error C2679: binary '=' : no operator defined which takes a right-hand operand of type 'class stlp_std::basic_string<char,class stlp_std::char_traits<char>,class stlp_std::allocator<char> >' (or there is no acceptable conversion)
+C:\myProjects\JauntePE\Source\JPESnapShot\TxtFile.cpp(166) : error C2228: left of '.c_str' must have class/struct/union type
+Generating Code...
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 25 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPDB6B.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPETokenizer\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPDB6B.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPETokenizer.exe" /libpath:"..\_lib"  .\ReleaseU\main.obj .\ReleaseU\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(103) : error C2440: 'initializing' : cannot convert from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(113) : error C2440: '=' : cannot convert from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(117) : error C2440: '=' : cannot convert from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(123) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(131) : error C2664: 'IsTokenizable' : cannot convert parameter 2 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(133) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(134) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(234) : error C2664: 'stricmp' : cannot convert parameter 1 from 'unsigned short [260]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(317) : error C2664: 'HexToChar' : cannot convert parameter 2 from 'unsigned short [260]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(318) : error C2664: 'wcscpy' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(336) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(343) : error C2446: '==' : no conversion from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(343) : error C2230: '==' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(344) : error C2664: 'swprintf' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(347) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(348) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(348) : error C2664: 'swprintf' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(350) : error C2664: 'CharToHex' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(360) : error C2664: 'swprintf' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(361) : error C2664: 'CharToHex' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(376) : error C2664: 'wcscpy' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(384) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(390) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(395) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(556) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(559) : error C2664: 'GetPrivateProfileSectionW' : cannot convert parameter 2 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(561) : error C2664: 'GetPrivateProfileSectionNamesW' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(585) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(588) : error C2665: 'GetPrivateProfileSectionW' : none of the 2 overloads can convert parameter 2 from type 'char *'
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(590) : error C2665: 'GetPrivateProfileSectionNamesW' : none of the 2 overloads can convert parameter 1 from type 'char *'
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 30 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPDE2A.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JPETokenizer\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"DebugU/" /Fd"DebugU/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPDE2A.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPETokenizer.exe" /libpath:"..\_lib"  .\DebugU\main.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(103) : error C2440: 'initializing' : cannot convert from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(113) : error C2440: '=' : cannot convert from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(117) : error C2440: '=' : cannot convert from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(123) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(131) : error C2664: 'IsTokenizable' : cannot convert parameter 2 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(133) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(134) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(234) : error C2664: 'stricmp' : cannot convert parameter 1 from 'unsigned short [260]' to 'const char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(317) : error C2664: 'HexToChar' : cannot convert parameter 2 from 'unsigned short [260]' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(318) : error C2664: 'wcscpy' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(336) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(343) : error C2446: '==' : no conversion from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(343) : error C2230: '==' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(344) : error C2664: 'swprintf' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(347) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(348) : error C2230: '-' : indirection to different types
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(348) : error C2664: 'swprintf' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(350) : error C2664: 'CharToHex' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(360) : error C2664: 'swprintf' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(361) : error C2664: 'CharToHex' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(376) : error C2664: 'wcscpy' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(384) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(390) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(395) : error C2664: 'wcslen' : cannot convert parameter 1 from 'char *' to 'const unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(556) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(559) : error C2664: 'GetPrivateProfileSectionW' : cannot convert parameter 2 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(561) : error C2664: 'GetPrivateProfileSectionNamesW' : cannot convert parameter 1 from 'char *' to 'unsigned short *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(585) : error C2440: '=' : cannot convert from 'unsigned short *' to 'char *'
+        Types pointed to are unrelated; conversion requires reinterpret_cast, C-style cast or function-style cast
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(588) : error C2665: 'GetPrivateProfileSectionW' : none of the 2 overloads can convert parameter 2 from type 'char *'
+C:\myProjects\JauntePE\Source\JPETokenizer\main.cpp(590) : error C2665: 'GetPrivateProfileSectionNamesW' : none of the 2 overloads can convert parameter 1 from type 'char *'
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 30 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseDef--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseLog--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseLrg--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseMin--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseReg--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseWFS--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseShl--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseDrv--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseNTO--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+</pre>
+</body>
+</html>

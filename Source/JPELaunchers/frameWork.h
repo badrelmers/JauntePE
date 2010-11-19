@@ -1,0 +1,144 @@
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free
+// Software Foundation, either version 3 of the License, or (at your option)
+// any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT
+// ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+// more details.
+//
+// You should have received a copy of the GNU General Public License along with
+// this program. If not, see <http://www.gnu.org/licenses/>
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+
+// Code for ?
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#ifndef _frameWork_h_
+#define _frameWork_h_
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define _WIN95
+#define _WIN98
+#define _WIN2K
+#define _WINXP
+
+// for a Windows 95 build
+#ifdef  _WIN95
+#undef   WINVER
+#undef  _WIN32_WINNT
+#undef  _WIN32_WINDOWS
+#undef  _WINNT
+#define  WINVER        0x0400
+#define _WIN32_WINNT   0x0400
+#define _WIN32_WINDOWS 0x0400
+#endif
+
+// for a Windows 98 build
+#ifdef  _WIN98
+#undef   WINVER
+#undef  _WIN32_WINNT
+#undef  _WIN32_WINDOWS
+#undef  _WINNT
+#define  WINVER        0x0410
+#define _WIN32_WINNT   0x0400
+#define _WIN32_WINDOWS 0x0410
+#endif
+
+// for a Windows 2000 build
+#ifdef  _WIN2K
+#undef   WINVER
+#undef  _WIN32_WINNT
+#undef  _WIN32_WINDOWS
+#undef  _WINNT
+#define  WINVER        0x0500
+#define _WIN32_WINNT   0x0500
+#define _WIN32_WINDOWS 0x0500
+#define _WINNT
+#endif
+
+// for a Windows XP build
+#ifdef  _WINXP
+#undef   WINVER
+#undef  _WIN32_WINNT
+#undef  _WIN32_WINDOWS
+#undef  _WINNT
+#define  WINVER        0x0501
+#define _WIN32_WINNT   0x0501
+#define _WIN32_WINDOWS 0x0501
+#define _WINNT
+#endif
+
+#define _WIN32_IE      0x0600
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#pragma  warning(disable:4251)
+#pragma  warning(disable:4530)
+#pragma  warning(disable:4786)
+
+#define _CRT_SECURE_NO_WARNINGS       //
+#define _CRT_NON_CONFORMING_SWPRINTFS //
+
+#include <windows.h>
+#include <tchar.h>
+
+// workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
+
+#if _MSC_VER == 1200
+#define for if(0);else for
+#endif
+
+// ----------------------------------------------------------------------------
+#include <algorithm>
+#include <string>
+#include <vector>
+#include <list>
+
+#define  array                      std::vector
+#define  stdlist                    std::list
+#define  citerator                 const_iterator
+
+typedef  std::string                astring;
+typedef  std::wstring               wstring;
+
+#ifdef  _UNICODE
+typedef  wstring                    tstring;
+#else
+typedef  astring                    tstring;
+#endif
+
+#define  castring             const astring
+#define  cwstring             const wstring
+#define  ctstring             const tstring
+
+typedef  array<tstring>             tstrings;
+typedef  array<tstring>::iterator   tstringIt;
+typedef  array<tstring>::citerator ctstringIt;
+
+#define  ctstrings            const tstrings
+
+// ----------------------------------------------------------------------------
+#ifdef  _UNICODE
+#define  GPASUFFIX  "W"
+#else
+#define  GPASUFFIX  "A"
+#endif
+
+#define  SIZEOF(a)  (sizeof(a)/sizeof(a[0]))
+
+#ifndef  max
+#define  max(a, b)  (((a) > (b)) ? (a) : (b))
+#endif
+
+#ifndef  min
+#define  min(a, b)  (((a) < (b)) ? (a) : (b))
+#endif
+
+#endif

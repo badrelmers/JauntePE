@@ -1,0 +1,501 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_MAIN DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " v Alpha 0.3.0"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "?",IDC_CHILD,9,21,250,200,NOT WS_VISIBLE | WS_DISABLED
+    CONTROL         "Tab1",IDC_TAB,"SysTabControl32",WS_GROUP | WS_TABSTOP,3,
+                    3,262,224
+END
+
+IDD_BUILD DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,45,250,
+                    1
+    LTEXT           "To modify an existing JauntePE portable launcher, drag and drop it onto this window or browse to and select it using Select Launcher.",
+                    IDC_STATIC,0,50,249,16,NOT WS_GROUP
+    PUSHBUTTON      "Select &Launcher...",IDC_SELJPL,0,72,100,14
+    PUSHBUTTON      "Launcher &Info...",IDC_INFO,149,72,100,14,NOT 
+                    WS_VISIBLE | WS_DISABLED
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,93,250,
+                    1
+    LTEXT           "        OR        ",IDC_STATIC,103,90,44,8
+    LTEXT           "To create a new JauntePE portable launcher for an application, drag and drop the main executable onto this window or browse to and select it using Select Application.",
+                    IDC_STATIC,0,98,249,24,NOT WS_GROUP
+    LTEXT           "Then drag and drop the location where you want the launcher built or browse to and select it using Select Launcher Folder.",
+                    IDC_STATIC,0,126,249,16,NOT WS_GROUP
+    PUSHBUTTON      "Select &Application...",IDC_SELAPP,0,148,100,14
+    PUSHBUTTON      "Select Launcher &Folder...",IDC_SELDIR,149,148,100,14,
+                    WS_DISABLED
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,168,
+                    250,1
+    LTEXT           "Modify the Launcher Properties as necessary then Build Portable.",
+                    IDC_STATIC,0,173,249,8,NOT WS_GROUP
+    DEFPUSHBUTTON   "&Build Portable",IDC_BUILD,0,186,100,14,WS_DISABLED
+    LTEXT           "Location of the JauntePE portable launcher to be built or rebuilt:",
+                    IDC_STATIC,0,0,250,8
+    EDITTEXT        IDC_JPLPATH,12,9,237,12,ES_AUTOHSCROLL | WS_DISABLED
+    LTEXT           "Location of the application executable to be launched:",
+                    IDC_STATIC,0,24,250,8,NOT WS_GROUP
+    LTEXT           "?",IDC_APPPATH,12,33,238,10,NOT WS_GROUP
+END
+
+IDD_ABOUT DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CTEXT           "JPE Builder v Beta 0.6.0 (build 20101111-001)",
+                    IDC_STATIC,0,0,250,8
+    CTEXT           "Copyright Redllar's Software © 2006 - 2010",IDC_STATIC,
+                    0,9,250,8
+    CTEXT           "A portable launcher builder for use with the JauntePE 0.6.0 runtime.",
+                    IDC_STATIC,0,27,250,16
+    CTEXT           "This utility gives you an easy way to create a new JauntePE portable launcher for an instance of application use.",
+                    IDC_STATIC,0,43,250,24
+    CTEXT           "You can use it to modify an existing JauntePE portable launcher, such as upgrading it to use the current runtime version, or changing a generic launcher's icon to that of the launched application.",
+                    IDC_STATIC,0,67,250,32
+    CTEXT           "You can also use it to create ""read only"" launchers that have their JauntePE configuration and portable registry stored within the launcher, so that the associated files do not need to be distributed.",
+                    IDC_STATIC,0,99,250,32
+    CTEXT           "Main icon provided by and copyright © 2007 Lance Lueloff (aka Kundalini)",
+                    IDC_STATIC,0,131,250,16
+    CTEXT           "Additional icons provided by and copyright © 2005  Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
+                    IDC_STATIC,0,147,250,24
+    ICON            IDI_MAIN,IDC_STATIC,0,0,20,20
+END
+
+IDD_BPROPS DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "&Warn me if I try to create a non-portable launcher configuration",
+                    IDC_WARNNOREL,"Button",BS_AUTOCHECKBOX | WS_GROUP | 
+                    WS_TABSTOP,0,0,249,10
+    CONTROL         "&Backup any existing launchers that would otherwise be overwritten",
+                    IDC_MAKEBACKUP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,
+                    12,249,10
+    CONTROL         "&Pack launcher with UPX (if located below and it exists)",
+                    IDC_PACKEXE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,24,
+                    249,10
+    CONTROL         "&Rename application executables with .jpe file extension",
+                    IDC_RENAMEEXE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,36,
+                    249,10
+    CONTROL         "&Name the launcher the same as the application if possible",
+                    IDC_CHECK1,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,48,
+                    249,10
+    CONTROL         "",IDC_JPESPLIT,"Static",SS_ETCHEDHORZ | WS_GROUP,0,62,
+                    249,1
+    LTEXT           "&Storage locations:",IDC_STATIC,0,67,249,8
+    COMBOBOX        IDC_STORE,55,79,140,50,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "Full path:",IDC_STATIC,12,95,237,8
+    LTEXT           "<none given>",IDC_ABSPATH,24,105,225,8
+    LTEXT           "JPE Builder relative path:",IDC_STATIC,12,115,237,8
+    LTEXT           "<none given>",IDC_RELPATH,24,125,225,8
+    PUSHBUTTON      "Browse to &Change...",IDC_BROWSE,74,138,100,14,WS_GROUP
+    CTEXT           "(or drag and drop onto this window)",IDC_STATIC,0,156,
+                    249,8
+    CONTROL         "",IDC_JPESPLIT2,"Static",SS_ETCHEDHORZ | WS_GROUP,0,171,
+                    249,1
+    LTEXT           "&Display mode:",IDC_STATIC,0,176,249,8
+    COMBOBOX        IDC_MODES,0,187,124,50,CBS_DROPDOWNLIST | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+END
+
+IDD_HELP DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_HELPTEXT,0,0,250,180,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | WS_VSCROLL | NOT WS_TABSTOP
+    PUSHBUTTON      "Show as Popup",IDC_SHOWPOPUP,0,186,101,14,WS_GROUP
+    PUSHBUTTON      "Full Docs",IDC_HELPDOCS,150,186,100,14,WS_GROUP
+END
+
+IDD_CFGINFO DIALOG DISCARDABLE  0, 0, 262, 225
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Configuration Information"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    PUSHBUTTON      "OK",IDOK,180,204,75,14
+    LTEXT           "Name:",IDC_STATIC,7,7,124,8
+    LTEXT           "?",IDC_NAME,7,16,124,8
+    LTEXT           "Applications:",IDC_STATIC,131,7,124,8
+    LTEXT           "?",IDC_APPS,131,16,124,8
+    LTEXT           "Description:",IDC_STATIC,7,31,248,8
+    LTEXT           "?",IDC_DESC,7,40,248,8
+    LTEXT           "Usage Specifics:",IDC_STATIC,7,55,248,8
+    EDITTEXT        IDC_USAGE,7,64,248,132,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | ES_WANTRETURN | WS_VSCROLL | NOT 
+                    WS_TABSTOP
+END
+
+IDD_SHOHLP DIALOG DISCARDABLE  0, 0, 262, 225
+STYLE WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP | WS_CAPTION | WS_SYSMENU | 
+    WS_THICKFRAME
+CAPTION " Help"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    EDITTEXT        IDC_HELPTEXT,0,0,262,225,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | ES_WANTRETURN | WS_VSCROLL | NOT 
+                    WS_TABSTOP
+END
+
+IDD_LPROPS DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    RTEXT           "&Category:",IDC_STATIC,0,1,50,8
+    COMBOBOX        IDC_CATEGORY,54,0,140,50,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "?",IDC_CHILD,1,17,248,182,NOT WS_VISIBLE | WS_DISABLED
+END
+
+IDD_LPROPS1 DIALOGEX 0, 0, 248, 182
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "Use the application &icon as the launcher icon",
+                    IDC_USEAPPICO,"Button",BS_AUTOCHECKBOX | WS_GROUP | 
+                    WS_TABSTOP,0,4,247,10
+    CONTROL         "Store &executable in launcher for extraction and running at launch time",
+                    IDC_STOREEXE,"Button",BS_AUTO3STATE | WS_TABSTOP,0,16,
+                    247,10
+    CONTROL         "Store portable &configuration in launcher for read-only in-memory use",
+                    IDC_STOREINI,"Button",BS_AUTO3STATE | WS_TABSTOP,0,28,
+                    247,10
+    CONTROL         "Store portable &registry in launcher for read-only in-memory use",
+                    IDC_STOREREG,"Button",BS_AUTO3STATE | WS_TABSTOP,0,40,
+                    247,10
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,58,247,
+                    1
+    LTEXT           "JauntePE runtime DLL runtime location:",IDC_STATIC,0,64,
+                    247,8
+    LTEXT           "JPE Launcher relative path:",IDC_STATIC,12,77,235,8
+    EDITTEXT        IDC_JPERELPATH,24,87,223,12,ES_AUTOHSCROLL
+    LTEXT           "Full path:",IDC_STATIC,12,101,235,8
+    LTEXT           "<none selected>",IDC_JPEABSPATH,24,111,223,8
+    PUSHBUTTON      "Browse to &Change...",IDC_SELDIR,73,126,100,14,
+                    WS_DISABLED | WS_GROUP
+    CTEXT           "(or drag and drop onto this window)",IDC_STATIC,0,144,
+                    247,8
+END
+
+IDD_LPROPS2 DIALOGEX 0, 0, 248, 182
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Full path:",IDC_STATIC,0,4,247,8
+    LTEXT           "<none given>",IDC_JPEABSPATH,11,14,236,8
+    LTEXT           "JPE Launcher relative path:",IDC_STATIC,0,24,247,8
+    LTEXT           "<none given>",IDC_JPERELPATH,11,34,236,8
+    PUSHBUTTON      "Browse to &Change...",IDC_SELDIR,73,46,100,14,WS_GROUP
+    CTEXT           "(or drag and drop onto this window)",IDC_STATIC,0,64,
+                    247,8
+END
+
+IDD_LPROPS3 DIALOGEX 0, 0, 248, 182
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Available configurations - Select one for additional &information:",
+                    IDC_STATIC,0,4,247,8
+    CONTROL         "List1",IDC_CONFIGS,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    LVS_SHAREIMAGELISTS | WS_BORDER | WS_TABSTOP,0,16,247,
+                    166
+END
+
+IDD_LPROPS4 DIALOGEX 0, 0, 248, 182
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "&Select a plugin type to get its list of settings:",
+                    IDC_STATIC,0,0,247,8
+    CONTROL         "Cats",IDC_CATEGORY,"SysListView32",LVS_SINGLESEL | 
+                    LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,0,10,248,40
+    CONTROL         "Props",IDC_PROPS,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
+                    WS_BORDER | WS_TABSTOP,0,52,248,130
+END
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_MAIN                ICON    DISCARDABLE     "main.ico"
+IDI_FAKEDRIVES          ICON    DISCARDABLE     "fakedrives.ico"
+IDI_IDENTIFIER          ICON    DISCARDABLE     "identifier.ico"
+IDI_LAUNCHER            ICON    DISCARDABLE     "launcher.ico"
+IDI_NOANNOYERS          ICON    DISCARDABLE     "noannoyers.ico"
+IDI_PORTABLIZER         ICON    DISCARDABLE     "portablizer.ico"
+IDI_RUNTIME             ICON    DISCARDABLE     "runtime.ico"
+IDI_SHELLUSAGE          ICON    DISCARDABLE     "shellusage.ico"
+IDI_APP                 ICON    DISCARDABLE     "app.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// 24
+//
+
+1                       24      DISCARDABLE     "manifest.bin"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_MAIN, DIALOG
+    BEGIN
+        RIGHTMARGIN, 264
+        BOTTOMMARGIN, 190
+    END
+
+    IDD_ABOUT, DIALOG
+    BEGIN
+        BOTTOMMARGIN, 160
+    END
+
+    IDD_CFGINFO, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 255
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 218
+    END
+
+    IDD_LPROPS1, DIALOG
+    BEGIN
+        TOPMARGIN, 4
+    END
+
+    IDD_LPROPS2, DIALOG
+    BEGIN
+        TOPMARGIN, 4
+    END
+
+    IDD_LPROPS3, DIALOG
+    BEGIN
+        TOPMARGIN, 4
+    END
+
+    IDD_LPROPS4, DIALOG
+    BEGIN
+        TOPMARGIN, 4
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A JauntePE portable launcher builder\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "JauntePE portable launcher builder\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "JauntePE Builder\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "JPEBuilder.exe\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JPE Builder\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_TABBUILD            "Build"
+    IDS_TABLPROPS           "Launcher Properties"
+    IDS_TABHELP             "Help"
+    IDS_TABABOUT            "About"
+    IDS_NO9X                "Only Windows NT or Windows 2000 or newer are supported."
+    IDS_ERROR1              "Received the following system error"
+    IDS_SELECTJPL           "Browse to and select the JauntePE portable launcher:"
+    IDS_ERRTTL              " - Error"
+    IDS_ERROR2              " while processing """
+    IDS_ERRJPE              "Not a JauntePE portable launcher."
+    IDS_ERRVER              "Unknown JauntePE portable launcher version.\n\nIf the file has been packed, you must first unpack it before it can be rebuilt."
+    IDS_ERRNONE             "The new JauntePE portable launcher has been successfully built."
+    IDS_ERRPTH              "File not found."
+    IDS_ERRICON             "Failed to update the portable launcher's icon."
+    IDS_ERRPDPIPE           "Failed to update the portable launcher's packed pipe data."
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_ERRPDEXE            "Failed to update the portable launcher's packed executable."
+    IDS_ERRPDINI            "Failed to update the portable launcher's packed config data."
+    IDS_ERRPDREG            "Failed to update the portable launcher's packed portable registry."
+    IDS_ERRBIN              "The file is not an application executable.\n\nIf it is associated with an existing application, or you know which application you wish to use it with,\na launcher can still be built to launch that application with the selected file as its parameter.\n\nWould you like to continue?"
+    IDS_ERRBIN32            "The file is not a 32-bit application executable."
+    IDS_ERRNOSEL            "<none selected>"
+    IDS_SELECTAPP           "Browse to and select the application main executable:"
+    IDS_SELECTDIR1          "Browse to and select the JauntePE portable launcher folder:"
+    IDS_SELECTDIR2          "Browse to and select the JauntePE runtime dll storage folder:"
+    IDS_NONEGIVEN           "<none given>"
+    IDS_SELECTUPX           "Browse to and select the UPX 2.90 or newer executable:"
+    IDS_HELPTEXT1           "One-time Setup Instructions:\r\n\r\nUse the Builder Settings tab to specify the build and display settings you want, the required storage location of the JauntePE runtime dll(s), the storage location of the optional UPX executable, and the storage location of the optional HTML Viewer executable."
+    IDS_TABBPROPS           "Builder Settings"
+    IDS_HELPTEXT2           "Launcher Building Instructions:\r\n\r\n1a. If you have an existing JauntePE portable launcher that you wish to modify, drag and drop it onto the Build tab's window or browse to and select it using Select Launcher,\r\n\r\n- OR -\r\n\r\n1b. If you have an application that you'd like to create a new JauntePE portable launcher for, drag and drop the application's main executable onto the Build tab's window or browse to and select it using Select Application, then drag and drop the folder where you want the launcher built or browse to and select it using Select Launcher Folder,\r\n\r\n2. Review and modify the launcher settings as necessary using the Launcher Properties tab,\r\n\r\n3. Use Build Portable to create a new JauntePE portable launcher with the chosen settings in the chosen folder and using the chosen JPE runtime."
+    IDS_CFGNAME             "Name"
+    IDS_CFGAPP              "Applications"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_CFGDESC             "Description"
+    IDS_CFGANYAPP           "<any>"
+    IDS_SELECTHTML          "Browse to and select your preferred HTML viewer executable:"
+    IDS_SELECTDIR3          "Browse to and select the JauntePE runtime dll runtime folder:"
+    IDS_TABREBUILD          "Rebuild"
+    IDS_CATGENRAL           "General"
+    IDS_CATJPEDLL           "JauntePE runtime dll runtime location"
+    IDS_CATCONFIG           "Configuration templates"
+    IDS_CATLAUNCH           "JauntePE launcher & runtime settings"
+    IDS_ERRNOIMPL           "This feature has not been implemented yet."
+    IDS_PTHJPEDLL           "JauntePE runtime dll folder (required)"
+    IDS_PTHUPXEXE           "UPX application executable (optional)"
+    IDS_PTHHTMEXE           "HTML viewer executable (optional)"
+    IDS_COLITEM             "Item"
+    IDS_COLVALUE            "Value"
+    IDS_RUNTIME             "Runtime"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_LAUNCHER            "Launcher"
+    IDS_IDENTIFIER          "Identifier"
+    IDS_PORTABLIZER         "Portablizer"
+    IDS_FAKEDRIVES          "Fake Drives"
+    IDS_SHELLUSAGE          "Shell Usage"
+    IDS_NOANNOYERS          "No Annoyers"
+    IDS_HELPTEXT3           "See the JPE Builder help documentation for additional and more specific information and instructions on the usage of this application."
+    IDS_APP                 "Application"
+    IDS_ERRAPP              "Unable to locate the launcher's to-be-launched application executable.\nThe path to it is either invalid or inaccessible at this time.\n\nPlease find the application executable to continue with modifications to the launcher."
+    IDS_PLUGIN              "Plugin Name"
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

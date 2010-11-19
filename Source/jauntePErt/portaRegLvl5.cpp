@@ -1,0 +1,1446 @@
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free
+// Software Foundation, either version 3 of the License, or (at your option)
+// any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT
+// ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+// more details.
+//
+// You should have received a copy of the GNU General Public License along with
+// this program. If not, see <http://www.gnu.org/licenses/>
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+
+// Code for the system registry portablization functionality of the dll
+
+// 5th-level support functions (in-memory functions)
+
+#ifdef INMEMREG
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+class memRegID
+{
+public:
+	bool operator==(const memRegID& p) const
+	{
+/*#ifdef _LOGBUILD
+		astring amsg;
+		wstring wmsg;
+		CHAR    nbr1[16], nbr2[16];
+		amsg =  astring("MemRegID::operator==: hash=") + _ultoa(hash, nbr1, 10) + ", p.hash=" + _ultoa(p.hash, nbr2, 10);
+		LOGREG (amsg.c_str(), NULL, (LPCSTR) NULL, true);
+		amsg =  "  aname=" + aname +  ", p.aname=" + p.aname;
+		LOGREG (amsg.c_str(), NULL, (LPCSTR) NULL, true);
+		wmsg = L"  wname=" + wname + L", p.wname=" + p.wname;
+		LOGREG (wmsg.c_str(), NULL, (LPCWSTR)NULL, true);
+#endif*/
+		if( hash != p.hash ) return false;
+		if( aname.size() && p.aname.size() )
+		{
+			if( aname.size() != p.aname.size() ) return false;
+			return _stricmp(aname.c_str(), p.aname.c_str()) == 0;
+		}
+		if( wname.size() != p.wname.size() ) return false;
+		return _wcsicmp(wname.c_str(), p.wname.c_str()) == 0;
+	}
+
+	bool operator< (const memRegID& p) const
+	{
+/*#ifdef _LOGBUILD
+		astring amsg;
+		wstring wmsg;
+		CHAR    nbr1[16], nbr2[16];
+		amsg =  astring("MemRegID::operator< : hash=") + _ultoa(hash, nbr1, 10) + ", p.hash=" + _ultoa(p.hash, nbr2, 10);
+		LOGREG (amsg.c_str(), NULL, (LPCSTR) NULL, true);
+		amsg =  "  aname=" + aname +  ", p.aname=" + p.aname;
+		LOGREG (amsg.c_str(), NULL, (LPCSTR) NULL, true);
+		wmsg = L"  wname=" + wname + L", p.wname=" + p.wname;
+		LOGREG (wmsg.c_str(), NULL, (LPCWSTR)NULL, true);
+#endif*/
+		if( hash != p.hash ) return hash < p.hash;
+		if( aname.size() && p.aname.size() ) return _stricmp(aname.c_str(), p.aname.c_str()) <  0;
+		return _wcsicmp(wname.c_str(), p.wname.c_str()) <  0;
+	}
+
+	DWORD   hash; // hashed key
+	astring aname;
+	wstring wname;
+};
+
+typedef const memRegID cmemRegID;
+
+class memRegVal
+{
+public:
+	 memRegVal() { type = REG_NONE; clear(); }
+	~memRegVal() { clear(); }
+
+	size_t size () const { return val.size(); }
+	void   clear()       { val.clear(); }
+
+	void set(const BYTE* data, size_t size)
+	{
+		clear();
+
+		if( data && size )
+		{
+			val.resize(size);
+
+			for( size_t c = 0; c < size; c++ )
+				val[c] = data[c];
+		}
+	}
+
+	void str(const char* astr, size_t size)
+	{
+		clear();
+
+		if( astr && size )
+		{
+			val.resize(size*2);
+
+			const BYTE* data = (const BYTE*)astr;
+
+			for( size_t c = 0, v = 0; c < size; c++ )
+			{
+				val[v++] = data[c];
+				val[v++] = 0;
+			}
+		}
+	}
+
+	void get(BYTE* data, size_t size, int mult) const
+	{
+		for( size_t c = 0; c < size; c++ )
+			data[c] = val[c*mult];
+	}
+
+	const std::vector<BYTE>& get() const { return val; }
+
+	bool dif(const BYTE* data, size_t size, int mult) const
+	{
+		bool   dif  = false;
+		size_t v    = 0;
+
+		while( size > 0 )
+		{
+			if( data[v] != val[v*mult] )
+			{
+				dif = true;
+				break;
+			}
+
+			size--;
+			v++;
+		}
+
+		return dif;
+	}
+
+	BYTE type;
+
+private:
+	std::vector<BYTE> val;
+};
+
+typedef const memRegVal                               cmemRegVal;
+typedef std::map<memRegID, memRegVal>                  memRegVals;
+typedef std::map<memRegID, memRegVal>::iterator        memRegValIt;
+typedef std::map<memRegID, memRegVal>::const_iterator cmemRegValIt;
+typedef std::map<memRegID, memRegVal>::value_type      memRegValVT;
+
+class memRegKey
+{
+public:
+	 memRegKey() { temp = chgd = false; }
+
+	bool       temp;
+	bool       chgd;
+	memRegVals vals;
+};
+
+typedef const memRegKey                               cmemRegKey;
+typedef std::map<memRegID, memRegKey>                  memRegKeys;
+typedef std::map<memRegID, memRegKey>::iterator        memRegKeyIt;
+typedef std::map<memRegID, memRegKey>::const_iterator cmemRegKeyIt;
+typedef std::map<memRegID, memRegKey>::value_type      memRegKeyVT;
+
+class memRegistry : public memRegKeys
+{
+public:
+#ifdef USELOCK
+	inline void Lock  () { lock.Lock();   }
+	inline void Unlock() { lock.Unlock(); }
+
+	void Reserve(size_t n)
+	{
+		memRegID  id;
+		memRegKey mk;
+		iterator  itb, ite, it;
+
+		for( size_t i = 0; i < n; i++ )
+		{
+			it = insert(memRegKeyVT(id, mk)).first;
+
+			if( i == 0 )   itb = it;
+			if( i == n-1 ) ite = it;
+		}
+
+		erase(itb, ite);
+	}
+
+private:
+	CritSect lock;
+#else
+	inline void Lock  () {}
+	inline void Unlock() {}
+#endif
+};
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+memRegistry gMemKeys;
+bool        gMemKeysMapd = false;
+bool        gMemKeysChgd = false;
+bool        gMemKeysSave = false;
+
+inline void LockMemReg  () { gMemKeys.Lock();   }
+inline void UnlockMemReg() { gMemKeys.Unlock(); }
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+memRegKeyIt MemRegGetKeyIt(castring& key)
+{
+	memRegID   id;
+	id.hash  = str::tcshash(key.c_str());
+	id.aname = key;
+#ifdef _LOGBUILD
+	CHAR    nbr[16];
+	astring msg = astring("MemRegGetKeyIt: hash=") + _ultoa(id.hash, nbr, 10) + " ";
+	LOGREG (msg.c_str(), NULL, key.c_str(), true);
+#endif
+	return     gMemKeys.find(id);
+}
+
+// ----------------------------------------------------------------------------
+memRegKeyIt MemRegGetKeyIt(cwstring& key)
+{
+	memRegID   id;
+	id.hash  = str::tcshash(key.c_str());
+	id.wname = key;
+#ifdef _LOGBUILD
+	WCHAR   nbr[16];
+	wstring msg = wstring(L"MemRegGetKeyIt: hash=") + _ultow(id.hash, nbr, 10) + L" ";
+	LOGREG (msg.c_str(), NULL, key.c_str(), true);
+#endif
+	return     gMemKeys.find(id);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+memRegValIt MemRegGetValIt(memRegKeyIt& sit, castring& key)
+{
+	memRegID   id;
+	id.hash  = str::tcshash(key.c_str());
+	id.aname = key;
+	return     sit->second.vals.find(id);
+}
+
+// ----------------------------------------------------------------------------
+memRegValIt MemRegGetValIt(memRegKeyIt& sit, cwstring& key)
+{
+	memRegID   id;
+	id.hash  = str::tcshash(key.c_str());
+	id.wname = key;
+	return     sit->second.vals.find(id);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+inline bool MemRegHasKey(castring& key)
+{
+	bool    ret = MemRegGetKeyIt(key) != gMemKeys.end();
+#ifdef _LOGBUILD
+	CHAR    nbr[16];
+	astring msg = astring("MemRegHasKey: hash=") + _ultoa(str::tcshash(key.c_str()), nbr, 10) + (ret ? ", found" : ", not found");
+	LOGREG (msg.c_str(), NULL, key.c_str(), true);
+#endif
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+inline bool MemRegHasKey(cwstring& key)
+{
+	bool    ret = MemRegGetKeyIt(key) != gMemKeys.end();
+#ifdef _LOGBUILD
+	WCHAR   nbr[16];
+	wstring msg = wstring(L"MemRegHasKey: hash=") + _ultow(str::tcshash(key.c_str()), nbr, 10) + (ret ? L", found" : L", not found");
+	LOGREG (msg.c_str(), NULL, key.c_str(), true);
+#endif
+	return  ret;
+}
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegHasVal(castring& key, castring& val)
+{
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+	bool        ret = sit != gMemKeys.end();
+
+	if( ret )
+	{
+		cmemRegValIt vit = MemRegGetValIt(sit, val);
+		ret              = vit != sit->second.vals.end();
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegHasVal(cwstring& key, cwstring& val)
+{
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+	bool        ret = sit != gMemKeys.end();
+
+	if( ret )
+	{
+		cmemRegValIt vit = MemRegGetValIt(sit, val);
+		ret              = vit != sit->second.vals.end();
+	}
+
+	return ret;
+}*/
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegHasKeyVals(castring& key)
+{
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+	bool        ret = sit != gMemKeys.end() && sit->second.vals.size() > 0;
+	return      ret;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegHasKeyVals(cwstring& key)
+{
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+	bool        ret = sit != gMemKeys.end() && sit->second.vals.size() > 0;
+	return      ret;
+}*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+memRegKeyIt MemRegAddKey(castring& key, bool temp, bool chgd)
+{
+	memRegID  id;
+	memRegKey mk;
+
+	id.hash  = str::tcshash(key.c_str());
+	id.aname = key;
+	id.wname = CharToWChar(key);
+//	id.wname = CharToWChar(key, id.wname);
+	mk.temp  = temp;
+	mk.chgd  = chgd && !mk.temp;
+	mk.vals.clear();
+
+	gMemKeysChgd |= mk.chgd;
+
+#ifdef _LOGBUILD
+	CHAR    nbr[16];
+	astring msg = astring("MemRegAddKey: hash=") + _ultoa(id.hash, nbr, 10) + " ";
+	LOGREG (msg.c_str(), NULL, key.c_str(), true);
+#endif
+
+	return gMemKeys.insert(memRegKeyVT(id, mk)).first;
+}
+
+// ----------------------------------------------------------------------------
+memRegKeyIt MemRegAddKey(cwstring& key, bool temp, bool chgd)
+{
+	memRegID  id;
+	memRegKey mk;
+
+	id.hash  = str::tcshash(key.c_str());
+	id.aname = WCharToChar(key);
+//	id.aname = WCharToChar(key, id.aname);
+	id.wname = key;
+	mk.temp  = temp;
+	mk.chgd  = chgd && !mk.temp;
+	mk.vals.clear();
+
+	gMemKeysChgd |= mk.chgd;
+
+#ifdef _LOGBUILD
+	WCHAR   nbr[16];
+	wstring msg = wstring(L"MemRegAddKey: hash=") + _ultow(id.hash, nbr, 10) + L" ";
+	LOGREG (msg.c_str(), NULL, key.c_str(), true);
+#endif
+
+	return gMemKeys.insert(memRegKeyVT(id, mk)).first;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+memRegValIt MemRegAddVal(memRegKeyIt& sit, castring& name, BYTE type, BYTE* val, int size)
+{
+	memRegID  id;
+	memRegVal mv;
+
+//	id.hash  =  str::tcshash(name.c_str());
+	id.aname =  name;
+	id.wname =  CharToWChar(name);
+//	id.wname =  CharToWChar(name, id.wname);
+	id.hash  =  str::tcshash(id.wname.c_str());
+	mv.type  =  type;
+	mv.set(val, size);
+
+	sit->second.chgd |= !sit->second.temp;
+	gMemKeysChgd     |=  sit->second.chgd;
+
+	return sit->second.vals.insert(memRegValVT(id, mv)).first;
+}
+
+// ----------------------------------------------------------------------------
+memRegValIt MemRegAddVal(memRegKeyIt& sit, cwstring& name, BYTE type, BYTE* val, int size)
+{
+	memRegID  id;
+	memRegVal mv;
+
+	id.hash  =  str::tcshash(name.c_str());
+	id.aname =  WCharToChar(name);
+//	id.aname =  WCharToChar(name, id.aname);
+	id.wname =  name;
+	mv.type  =  type;
+	mv.set(val, size);
+
+	sit->second.chgd |= !sit->second.temp;
+	gMemKeysChgd     |=  sit->second.chgd;
+
+	return sit->second.vals.insert(memRegValVT(id, mv)).first;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegDelKey(castring& key)
+{
+	bool        upd = false;
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+
+	if( sit != gMemKeys.end() )
+	{
+		upd               = !sit->second.temp;
+		sit->second.chgd |=  upd;
+		gMemKeysChgd     |=  sit->second.chgd;
+		gMemKeys.erase(sit);
+	}
+
+	return upd;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegDelKey(cwstring& key)
+{
+	bool        upd = false;
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+
+	if( sit != gMemKeys.end() )
+	{
+		upd               = !sit->second.temp;
+		sit->second.chgd |=  upd;
+		gMemKeysChgd     |=  sit->second.chgd;
+		gMemKeys.erase(sit);
+	}
+
+	return upd;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegDelVal(castring& key, castring& val)
+{
+	bool        upd = false;
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+
+	if( sit != gMemKeys.end() )
+	{
+		memRegValIt vit = MemRegGetValIt(sit, val);
+
+		if( vit != sit->second.vals.end() )
+		{
+			upd               = !sit->second.temp;
+			sit->second.chgd |=  upd;
+			gMemKeysChgd     |=  sit->second.chgd;
+			sit->second.vals.erase(vit);
+		}
+	}
+
+	return upd;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegDelVal(cwstring& key, cwstring& val)
+{
+	bool        upd = false;
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+
+	if( sit != gMemKeys.end() )
+	{
+		memRegValIt vit = MemRegGetValIt(sit, val);
+
+		if( vit != sit->second.vals.end() )
+		{
+			upd               = !sit->second.temp;
+			sit->second.chgd |=  upd;
+			gMemKeysChgd     |=  sit->second.chgd;
+			sit->second.vals.erase(vit);
+		}
+	}
+
+	return upd;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+//wstrings MemRegGetKeys()
+//bool MemRegGetKeys(wstringsS& ret)
+bool MemRegGetKeys(wstringsA& ret)
+{
+//	wstrings    ret;
+	ret.clear();
+	ret.resize(gMemKeys.size());
+	memRegKeyIt beg = gMemKeys.begin();
+	memRegKeyIt end = gMemKeys.end();
+
+	for( memRegKeyIt sit = beg; sit != end; ++sit )
+	{
+		ret.push_back(sit->first.wname);
+//		ret.insert(sit->first.wname);
+	}
+
+//	return ret;
+	return ret.size() > 0;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+//wstrings MemRegGetKeyVals(cwstring& key, cwstring& def)
+//bool MemRegGetKeyVals(cwstring& key, cwstring& def, wstringsS& ret)
+bool MemRegGetKeyVals(cwstring& key, wstringsA& ret)
+{
+//	wstrings ret;
+	ret.clear();
+
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+
+	if( sit != gMemKeys.end() )
+	{
+		memRegValIt beg = sit->second.vals.begin();
+		memRegValIt end = sit->second.vals.end();
+
+//		ret.resize(sit->second.vals.size());
+		ret.reserve(sit->second.vals.size());
+
+		for( memRegValIt vit = beg; vit != end; ++vit )
+		{
+//			if( vit->first.name == L"@" )
+//			{
+//				bool str =  vit->second.type   == REG_SZ || vit->second.type == REG_EXPAND_SZ || vit->second.type == MULTI_SZ;
+//				if(  str && vit->second.size() <  3 ) continue;
+//				if( !str && vit->second.size() == 0 ) continue;
+//			}
+
+			if( vit->first.wname != REG_CLASSNMSZW )
+			{
+				LOGREG("MemRegGetKeyVals: adding to return array", NULL, vit->first.wname.c_str(), true);
+				ret.push_back(vit->first.wname);
+			}
+
+//			ret.insert(vit->first.wname);
+		}
+	}
+
+/*	if( !ret.size() )
+	{
+		ret.push_back(def);
+//		ret.insert(def);
+	}*/
+
+	return ret.size() > 0;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegGetVal(castring& key, castring& val, BYTE* data, DWORD* size, DWORD* type, LONG& ret)
+{
+	memRegKeyIt  sit = MemRegGetKeyIt(key);
+	if( sit == gMemKeys.end() )         return false;
+
+	cmemRegValIt vit = MemRegGetValIt(sit, val);
+	if( vit == sit->second.vals.end() ) return false;
+
+	ret = ERROR_SUCCESS;
+
+	if(   type )
+		 *type = vit->second.type;
+
+	DWORD vsiz = vit->second.size();
+	bool  strt = vit->second.type == REG_SZ       || vit->second.type == REG_EXPAND_SZ;
+	bool  str  = vit->second.type == REG_MULTI_SZ || strt;
+	DWORD mult = str  ?  2 : 1;
+	if(   str )  vsiz /= 2;
+
+#ifdef WFSPLUGIN
+	bool    tokn = strt && gRegTokens == 2 && gPipeData.redirWFS && TokensRegKey(key, val);
+	BYTE*   ipth = NULL;
+	astring opth;
+
+	if( tokn && size )
+	{
+		ipth = new BYTE[vsiz+MAXPATH];
+		vit->second.get(ipth, vsiz, mult);
+		opth = DeTokenizeRegVal(key, val, (LPSTR)ipth, *size, vsiz+MAXPATH, vsiz);
+	}
+#endif
+
+	if( size )
+	{
+		if( data )
+		{
+			if( *size )
+			{
+				DWORD loop = min(*size, vsiz);
+#ifdef WFSPLUGIN
+//				if( tokn )
+				if( tokn && opth.size() )
+					memcpy(data, opth.c_str(), loop);
+				else
+#endif
+				vit->second.get(data, loop, mult);
+			}
+
+			if( *size < vsiz )
+				ret   = ERROR_MORE_DATA;
+		}
+
+		*size = vsiz;
+	}
+
+#ifdef WFSPLUGIN
+	if( ipth ) delete [] ipth;
+#endif
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegGetVal(cwstring& key, cwstring& val, BYTE* data, DWORD* size, DWORD* type, LONG& ret)
+{
+	memRegKeyIt  sit = MemRegGetKeyIt(key);
+	if( sit == gMemKeys.end() )         return false;
+
+	cmemRegValIt vit = MemRegGetValIt(sit, val);
+	if( vit == sit->second.vals.end() ) return false;
+
+	ret = ERROR_SUCCESS;
+
+	if(   type )
+		 *type = vit->second.type;
+
+	DWORD vsiz = vit->second.size();
+	bool  strt = vit->second.type == REG_SZ || vit->second.type == REG_EXPAND_SZ;
+
+#ifdef WFSPLUGIN
+	bool    tokn = strt && gRegTokens == 2 && gPipeData.redirWFS && TokensRegKey(key, val);
+	BYTE*   ipth = NULL;
+	wstring opth;
+
+	if( tokn && size )
+	{
+		ipth = new BYTE[vsiz+MAXPATH*2];
+		vit->second.get(ipth, vsiz, 1);
+		opth = DeTokenizeRegVal(key, val, (LPWSTR)ipth, *size, vsiz+MAXPATH*2, vsiz);
+	}
+#endif
+
+	if( size )
+	{
+		if( data )
+		{
+			if( *size )
+			{
+				DWORD loop = min(*size, vsiz);
+#ifdef WFSPLUGIN
+//				if( tokn )
+				if( tokn && opth.size() )
+					memcpy(data, opth.c_str(), loop);
+				else
+#endif
+					vit->second.get(data, loop, 1);
+			}
+
+			if( *size < vsiz )
+				ret   = ERROR_MORE_DATA;
+		}
+
+		*size = vsiz;
+	}
+
+#ifdef WFSPLUGIN
+	if( ipth ) delete [] ipth;
+#endif
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegSetVal(castring& key, castring& val, const BYTE* data, DWORD size, DWORD type)
+{
+	bool        upd = true;
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+
+	if( sit != gMemKeys.end() )
+	{
+		memRegKey&  sdat = sit->second;
+		memRegValIt vit  = MemRegGetValIt(sit, val);
+
+		if( vit == sdat.vals.end() )
+			vit  = MemRegAddVal(sit, val, REG_NONE, NULL, 0);
+
+		if( vit != sdat.vals.end() )
+		{
+			memRegVal& vdat  = vit->second;
+			DWORD      vsiz  = vdat.size();
+			bool       str   = vdat.type == REG_SZ || vdat.type == REG_EXPAND_SZ || vdat.type == REG_MULTI_SZ;
+			if( str )  vsiz /= 2;
+
+			if( (type == vdat.type) && (size == vsiz) )
+			{
+				upd = vdat.dif(data, size, str ? 2 : 1);
+			}
+
+			if( upd )
+			{
+				str       = type == REG_SZ || type == REG_EXPAND_SZ || type == REG_MULTI_SZ;
+				vdat.type = (BYTE)type;
+
+				if( str ) vdat.str((LPCSTR)data, size);
+				else      vdat.set(data, size);
+			}
+		}
+
+		upd           = upd && !sdat.temp;
+		sdat.chgd    |= upd;
+		gMemKeysChgd |= sdat.chgd;
+	}
+
+	return upd;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegSetVal(cwstring& key, cwstring& val, const BYTE* data, DWORD size, DWORD type)
+{
+	bool        upd = true;
+	memRegKeyIt sit = MemRegGetKeyIt(key);
+
+	if( sit != gMemKeys.end() )
+	{
+		memRegKey&  sdat = sit->second;
+		memRegValIt vit  = MemRegGetValIt(sit, val);
+
+		if( vit == sdat.vals.end() )
+			vit  = MemRegAddVal(sit, val, REG_NONE, NULL, 0);
+
+		if( vit != sdat.vals.end() )
+		{
+			memRegVal& vdat = vit->second;
+
+			if( (type == vdat.type) && (size == vdat.size()) )
+			{
+				upd = vdat.dif(data, size, 1);
+			}
+
+			if( upd )
+			{
+				vdat.type = (BYTE)type;
+				vdat.set(data, size);
+			}
+		}
+
+		upd           = upd && !sdat.temp;
+		sdat.chgd    |= upd;
+		gMemKeysChgd |= sdat.chgd;
+	}
+
+	return upd;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#ifdef WFSPLUGIN
+wstring MemRegGetStr(cmemRegKeyIt& sit, cmemRegValIt& vit, bool name, bool token)
+#else
+wstring MemRegGetStr(cmemRegKeyIt& sit, cmemRegValIt& vit, bool name)
+#endif
+{
+	WCHAR   typ[] = L"hex(0):";
+	WCHAR   hex[] = L"00";
+	wstring ret;
+
+	if( name )
+		ret = vit->first.wname + L"=";
+
+	swprintf(typ, L"hex(%1.1x):", (int)vit->second.type);
+	ret +=   typ;
+
+	BYTE*  tokd = NULL;
+	size_t s    = vit->second.size();
+
+#ifdef WFSPLUGIN
+	if( token )
+	{
+		DWORD size = s;
+		BYTE* data = new BYTE[s];
+		vit->second.get(data, s, 1);
+		tokd       = TokenizeRegVal(sit->first.wname, vit->first.wname, data, size);
+		s          = size;
+		delete []  data;
+	}
+
+	if( tokd )
+	{
+		for( size_t c = 0; c < s; c++ )
+		{
+			if( c )
+			ret += L",";
+			ret += BtoHW(tokd[c], hex);
+		}
+
+		delete [] tokd;
+	}
+	else
+#endif
+	{
+		const std::vector<BYTE>& bytes = vit->second.get();
+
+		for( size_t c = 0; c < s; c++ )
+		{
+			if( c )
+			ret += L",";
+			ret += BtoHW(bytes.at(c), hex);
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bfile* MemRegOpen(LPCSTR mapname, bool regmap)
+{
+	bfile* prf = NULL;
+
+	if( regmap )
+	{
+		prf = (bfile*)new mfile;
+
+		if( !prf->open(mapname) )
+		{
+			LOGTOINI("MemRegLoad: ***** FAILED TO OPEN .REG MEMORY FILE *****", true);
+			LOGTOINI(mapname, true);
+			LOGTOINI("MemRegLoad: *******************************************", true);
+			delete prf;
+			prf = NULL;
+		}
+	}
+	else
+	{
+		prf = (bfile*)new ffile;
+
+		if( !prf->open(GetPrfA()) )
+		{
+			LOGTOINI("MemRegLoad: ***** FAILED TO OPEN .REG DRIVE FILE *****", true);
+			LOGTOINI(GetPrfA(), true);
+			LOGTOINI("MemRegLoad: ******************************************", true);
+			delete prf;
+			prf = NULL;
+		}
+	}
+
+	return prf;
+}
+
+// ----------------------------------------------------------------------------
+void MemRegLoadKeys(const astringsA& lines);
+void MemRegLoadTokens(memRegKeyIt& mkIt, memRegID& id, memRegVal& mv, size_t len);
+
+// ----------------------------------------------------------------------------
+bool MemRegLoadText(LPCSTR mapname, bool regmap)
+{
+	bfile* prf = MemRegOpen(mapname, regmap);
+	if(   !prf ) return false;
+
+	const int max = 65535;
+	BYTE*     buf = new BYTE[max];
+	CHAR*     d   = (CHAR*)buf;
+	const int l   = max/sizeof(CHAR);
+	int       bn;
+	astringsA lines;
+
+	while( prf->gets(d, l) )
+	{
+		bn = strlen(d);
+
+		while( bn )
+		{
+			if( d[bn-1] > ' ' ) break;
+			bn--;
+		}
+
+		d[bn] = '\0';
+
+		lines.push_back(d);
+	}
+
+	delete [] buf;
+	prf->close();
+	delete prf;
+
+	MemRegLoadKeys(lines);
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
+{
+	bfile* prf = MemRegOpen(mapname, regmap);
+	if(   !prf ) return false;
+
+	const int   max    = 65535;
+	BYTE        sechdr = 0xFF;
+	BYTE*       buf    = new BYTE[max];
+	int         len;
+	bool        temp;
+	BYTE        filhdr[4];
+	BYTE        md5sum[16];
+	BYTE        type;
+	memRegKeyIt mkIt;
+	memRegVal   mv;
+	memRegID    id;
+	astring     s;
+
+	LockMemReg();
+	gMemKeys.clear();
+	gMemKeys.Reserve(32);
+
+	prf->read(filhdr, sizeof(filhdr));
+	prf->read(md5sum, sizeof(md5sum));
+
+	while( prf->read(&type, 1) )
+	{
+		prf->read(&len, 4);   // length of name
+		prf->read(buf,  len); // name
+
+		buf[len] = 0;
+		s        = (LPCSTR)buf;
+
+		if( type == sechdr )
+		{
+			s    =  s.substr(1, s.size()-2);
+			temp =  TmpDotRegKey(s);
+			mkIt =  MemRegAddKey(s, temp, false);
+		}
+		else
+		{
+			prf->read(&len, 4);   // length of data
+			prf->read(buf,  len); // data
+
+			id.aname = s;
+			id.wname = CharToWChar(id.aname);
+//			id.wname = CharToWChar(id.aname, id.wname);
+			id.hash  = str::tcshash(id.aname.c_str());
+			mv.type  = type;
+
+			mv.set(buf, len);
+			MemRegLoadTokens(mkIt, id, mv, len);
+			mkIt->second.vals.insert(memRegValVT(id, mv));
+		}
+	}
+
+	UnlockMemReg();
+
+	delete [] buf;
+	prf->close();
+	delete prf;
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+void MemRegLoadKeys(const astringsA& lines)
+{
+	LPCSTR      c;
+	memRegID    id;
+	memRegVal   mv;
+	memRegKeyIt mkIt;
+	astring     sect = "";
+	BYTE*       data = (BYTE*)malloc(1);
+	size_t      size,  eqsn, n, dtsz = 1;
+	bool        temp;
+
+	LockMemReg();
+	gMemKeys.clear();
+	gMemKeys.Reserve(32);
+
+	castringAIt begl = lines.begin();
+	castringAIt endl = lines.end();
+
+	for( castringAIt it = begl; it != endl; ++it )
+	{
+		size = it->size();
+
+		if( size )
+		{
+			if( size > 2 && it->at(0) == '[' && it->at(size-1) == ']' )
+			{
+				sect = it->substr(1, size-2);
+				temp = TmpDotRegKey(sect);
+				mkIt = MemRegAddKey(sect, temp, false);
+			}
+			else
+			{
+				eqsn = it->rfind("=");
+
+				if( eqsn > 0 && eqsn != astring::npos )
+				{
+					id.aname = it->substr(0, eqsn);
+					id.wname = CharToWChar(id.aname);
+//					id.wname = CharToWChar(id.aname, id.wname);
+					id.hash  = str::tcshash(id.aname.c_str());
+					mv.type  = HtoNA(it->c_str() + eqsn + 5);
+					c        =       it->c_str() + eqsn + 8;
+					n        =       it->size()  - eqsn - 8;
+					n        = (n+1)/3;
+
+					if( n > 0 )
+					{
+						if( n > dtsz )
+						{
+							data = (BYTE*)realloc(data, n);
+							dtsz =  n;
+						}
+
+						HtoBA (c, data, n);
+						mv.set(data, n);
+					}
+
+					MemRegLoadTokens(mkIt, id, mv, n);
+					mkIt->second.vals.insert(memRegValVT(id, mv));
+				}
+			}
+		}
+	}
+
+	UnlockMemReg();
+	free(data);
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegLoadMap(LPCSTR name, bool& binary)
+{
+	LOGTOINI("MemRegLoadMap: ***** LOOKING FOR MEMORY-MAPPED .REG FILE *****", true);
+	LOGTOINI(name, true);
+	LOGTOINI("MemRegLoadMap: ***********************************************", true);
+
+	binary         = false;
+	bool   ret     = false;
+	HANDLE hRegMap = OpenFileMappingA(FILE_MAP_READ, FALSE, name);
+
+	if( hRegMap )
+	{
+		LOGTOINI("MemRegLoadMap: ***** OPENED MAPPING OF MEMORY-MAPPED .REG FILE *****", true);
+
+		LPCSTR pData = (LPCSTR)ext::MapViewOfFile(hRegMap, FILE_MAP_READ, 0, 0, 0);
+
+		if( pData )
+		{
+			LOGTOINI("MemRegLoadMap: ***** MAPPED VIEW OF MEMORY-MAPPED .REG FILE *****", true);
+
+			gMemKeysMapd = true;
+
+			if( *(pData+4) == 'J' && *(pData+5) == 'P' && *(pData+6) == 'E' && *(pData+7) == '\0' )
+			{
+				LOGTOINI("MemRegLoadMap: ***** BINARY MEMORY-MAPPED .REG FILE *****", true);
+				binary = true;
+				ret    = true;
+			}
+
+			LPCSTR hdr = "Windows Registry Editor Version 5.00\x0d\x0a\x0d\x0a";
+
+			if( _strnicmp(pData+4, hdr, SIZEOF(hdr)) == 0 )
+			{
+				LOGTOINI("MemRegLoadMap: ***** TEXT MEMORY-MAPPED .REG FILE *****", true);
+				binary = false;
+				ret    = true;
+			}
+
+			#ifdef _MSC_VER
+			ext::UnmapViewOfFile(pData);
+			#else
+			ext::UnmapViewOfFile((LPVOID)pData);
+			#endif
+		}
+		#ifdef _LOGBUILD
+		else
+		{
+			LOGTOINI("MemRegLoadMap: ***** FAILED TO MAP VIEW OF MEMORY-MAPPED .REG FILE *****", true);
+		}
+		#endif
+
+		ext::CloseHandle(hRegMap);
+	}
+	#ifdef _LOGBUILD
+	else
+	{
+		LOGTOINI("MemRegLoadMap: ***** FAILED TO OPEN MAPPING OF MEMORY-MAPPED .REG FILE *****", true);
+	}
+	#endif
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+void MemRegLoadTokens(memRegKeyIt& mkIt, memRegID& id, memRegVal& mv, size_t len)
+{
+#ifdef WFSPLUGIN
+	bool strt = mv.type == REG_SZ || mv.type == REG_EXPAND_SZ;
+	bool tokn = strt && gRegTokens == 1 && gPipeData.redirWFS && TokensRegKey(mkIt->first.aname, id.aname);
+
+	if( tokn )
+	{
+		len           /= 2;
+		DWORD     size = len;
+		BYTE*     ipth = new BYTE[len+MAXPATH];
+		mv.get   (ipth,  len, 2);
+		astring   opth = DeTokenizeRegVal(mkIt->first.aname, id.aname, (LPSTR)ipth, len*2, len+MAXPATH, size);
+//		mv.str   (opth.c_str(), size);
+		if( opth.size() )
+		mv.str   (opth.c_str(), size);
+		delete [] ipth;
+	}
+#endif
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegUnloadBinary(FILE* file, const wstrings& lines);
+void MemRegUnloadBinaryWrite(FILE* file, BYTE& type, const wstring& wname, const wstring& whexval);
+
+// ----------------------------------------------------------------------------
+bool MemRegUnload()
+{
+	if( !gMemKeysChgd && !gMemKeysSave ) return true;
+
+	FILE* file = NULL;
+
+	if( (file = fopen(GetPrfA(), "wb")) == NULL )
+	{
+		LOGTOINI("MemRegUnload: ***** FAILED TO OPEN .REG FILE *****", true);
+		LOGTOINI(GetPrfA(), true);
+		LOGTOINI("MemRegUnload: ************************************", true);
+		return false;
+	}
+
+	wstring  line;
+	wstrings lines;
+
+	lines.push_back(L"Windows Registry Editor Version 5.00");
+	lines.push_back(L"");
+
+	LockMemReg();
+
+	cmemRegKeyIt begs = gMemKeys.begin();
+	cmemRegKeyIt ends = gMemKeys.end();
+#ifdef WFSPLUGIN
+	bool         toks = gRegTokens == 1 && gPipeData.redirWFS, tokn;
+#endif
+
+	for( cmemRegKeyIt sit = begs; sit != ends; ++sit )
+	{
+		if( sit->first.wname.empty() ) continue; // temp fix for [] output - will mask bug
+
+		line = L"[" + sit->first.wname + L"]";
+		lines.push_back(line);
+
+		cmemRegValIt begv = sit->second.vals.begin();
+		cmemRegValIt endv = sit->second.vals.end();
+
+		for( cmemRegValIt vit = begv; vit != endv; ++vit )
+		{
+#ifdef WFSPLUGIN
+			tokn = toks && (vit->second.type == REG_SZ || vit->second.type == REG_EXPAND_SZ) && TokensRegKey(sit->first.aname, vit->first.aname);
+			line = MemRegGetStr(sit, vit, true, tokn);
+#else
+			line = MemRegGetStr(sit, vit, true);
+#endif
+			lines.push_back(line);
+		}
+	}
+
+	UnlockMemReg();
+
+	if( gPipeData.memReg == 3 || gPipeData.memReg == 5 )
+		MemRegUnloadBinary(file, lines);
+	else
+	{
+		cwstringIt begl = lines.begin();
+		cwstringIt endl = lines.end();
+
+		for( cwstringIt lit = begl; lit != endl; ++lit )
+		{
+			astring line = WCharToChar(*lit);
+//			astring line = WCharToChar(*lit, line);
+			fwrite (line.c_str(), line.size(), 1, file);
+			fwrite ("\x0d\x0a", 2, 1, file);
+		}
+	}
+
+	fclose(file);
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+bool MemRegUnloadBinary(FILE* file, const wstrings& lines)
+{
+	BYTE    md5sum[16];
+	LPCSTR  filhdr = "JPE";
+	BYTE    sechdr = 0xFF;
+	BYTE    keyhdr = REG_NONE;
+	wstring nul    = L"";
+
+	ZeroMemory(md5sum, sizeof(md5sum));
+
+	fwrite(filhdr, strlen(filhdr)+1, 1, file);
+	fwrite(md5sum, sizeof(md5sum),   1, file);
+
+	cwstringIt begl = lines.begin();
+	cwstringIt endl = lines.end();
+
+	for( cwstringIt it = begl; it != endl; ++it )
+	{
+		int size = it->size();
+		int eqsn = it->rfind(L"=");
+
+		if( size )
+		{
+			if( size > 2 && it->at(0) == L'[' && it->at(size-1) == L']' )
+			{
+				MemRegUnloadBinaryWrite(file, sechdr, *it, nul);
+			}
+			else if( eqsn > 0 && eqsn != astring::npos )
+			{
+				wstring key = it->substr(0, eqsn);
+				wstring typ = it->substr(eqsn+5, 1);
+				wstring val = it->substr(eqsn+8);
+
+				if( key.size() && typ.size() && val.size() )
+				{
+					keyhdr = _wtoi(typ.c_str());
+					MemRegUnloadBinaryWrite(file, keyhdr, key, val);
+				}
+			}
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+void MemRegUnloadBinaryWrite(FILE* file, BYTE& type, const wstring& wname, const wstring& whexval)
+{
+	astring aname   = WCharToChar(wname);
+//	astring aname   = WCharToChar(wname, aname);
+	LPCSTR  namep   = aname.c_str();
+	int     namelen = aname.size();
+
+	if( namelen )
+	{
+		fwrite(&type,    1,       1, file);
+		fwrite(&namelen, 4,       1, file);
+		fwrite(namep,    namelen, 1, file);
+	}
+
+	astring ahexval   = WCharToChar(whexval);
+//	astring ahexval   = WCharToChar(whexval, ahexval);
+	LPCSTR  hexvalp   = ahexval.c_str();
+	int     hexvallen = ahexval.size();
+
+	if( hexvallen )
+	{
+		BYTE* val = new BYTE[hexvallen/3+1];
+		int   num = 0;
+		int   hex = 0;
+
+		while( hex < hexvallen )
+		{
+			val[num] = HtoBA(hexvalp+hex);
+			hex += 3;
+			num++;
+		}
+
+		fwrite(&num, 4,   1, file);
+		fwrite(val,  num, 1, file);
+
+		delete [] val;
+	}
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void MemRegDump()
+{
+#ifdef _LOGBUILD
+	LockMemReg();
+
+	LOGTOINI("***** BEGIN In memory profile contents BEGIN *****", true);
+	LOGTOINI("      BEGIN ***** gMemKeys *********** BEGIN", true);
+
+	wstring msg;
+	WCHAR   nbr[16];
+	WCHAR   typ[] = L"0";
+
+	cmemRegKeyIt begs = gMemKeys.begin();
+	cmemRegKeyIt ends = gMemKeys.end();
+
+	for( cmemRegKeyIt sit = begs; sit != ends; ++sit )
+	{
+		cmemRegKey& dat = sit->second;
+
+		msg = L"[" + sit->first.wname + L"](" + _itow(sit->first.hash, nbr, 10) + L")";
+
+		if( dat.temp ) msg += L" <filled in temp>";
+		LOGTOINI(msg.c_str(), true);
+
+		cmemRegValIt begv = dat.vals.begin();
+		cmemRegValIt endv = dat.vals.end();
+
+		for( cmemRegValIt vit = begv; vit != endv; ++vit )
+		{
+			cmemRegVal& vat = vit->second;
+			swprintf(typ, L"%1.1x", (int)vat.type);
+			msg  = vit->first.wname + L"(" + typ;
+			msg += wstring(L",")    + _itow(vat.size(), nbr, 10);
+			msg += wstring(L",")    + _itow(vit->first.hash, nbr, 10) + L")";
+			LOGTOINI(msg.c_str(), true);
+		}
+	}
+
+	LOGTOINI("      ENDIN ***** gMemKeys *********** ENDIN", true);
+	LOGTOINI("***** ENDIN In memory profile contents ENDIN *****", true);
+
+	UnlockMemReg();
+#endif
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+static HKEY hbase[] =
+{
+	HKEY_CLASSES_ROOT,
+	HKEY_CURRENT_CONFIG,
+	HKEY_CURRENT_USER,
+	HKEY_CURRENT_USER_LOCAL_SETTINGS,
+	HKEY_LOCAL_MACHINE,
+	HKEY_USERS,
+	HKEY_PERFORMANCE_DATA,
+	HKEY_DYN_DATA,
+};
+
+// ----------------------------------------------------------------------------
+void MemRegFillInParents()
+{
+	LOGTOINI("***** FillInParents: entry", true);
+
+	LockMemReg();
+
+	for( int k = 0; k < SIZEOF(hbase); k++ )
+	{
+		LPCWSTR s = GetKeyBaseW(hbase[k]);
+
+		if( MemRegHasKey(s) == false )
+		{
+			MemRegAddKey(s, true, false);
+
+			regKey   newkey;
+			SethKey (NULL, L"", hbase[k], s, L"", newkey, false);
+//			gRegKeys.Lock();
+//			gRegKeys.push_front(newkey);
+//			if( gMaxOpenKeys < gRegKeys.size() )
+//				gMaxOpenKeys = gRegKeys.size();
+//			gRegKeys.Unlock();
+			gRegKeys.Open(newkey, 0);
+		}
+	}
+
+	cmemRegKeyIt begs = gMemKeys.begin();
+	cmemRegKeyIt ends = gMemKeys.end();
+
+	for( cmemRegKeyIt it = begs; it != ends; ++it )
+	{
+		wstring    s;
+		int        b    = 0, e;
+		cmemRegID& keys = it->first;
+
+		while( (e = keys.wname.find('\\', b)) != wstring::npos )
+		{
+			s = keys.wname.substr(0, e);
+
+			if( MemRegHasKey(s.c_str()) == false )
+				MemRegAddKey(s.c_str(), true, false);
+
+			b = e + 1;
+		}
+	}
+
+	UnlockMemReg();
+
+	LOGTOINI("***** FillInParents: exit", true);
+}
+
+// ----------------------------------------------------------------------------
+void MemRegClearOutTemps()
+{
+	LOGTOINI("***** ClearOutTemps: entry", true);
+
+	LockMemReg();
+
+	std::vector<memRegKeyIt> its;
+
+	memRegKeyIt begs = gMemKeys.begin();
+	memRegKeyIt ends = gMemKeys.end();
+
+	for( memRegKeyIt it = begs; it != ends; ++it )
+	{
+		if( it->second.temp )
+			its.push_back(it);
+	}
+
+	size_t ks = its.size();
+
+	for( size_t k = 0; k < ks; k++ )
+	{
+		MemRegDelKey(its[k]->first.wname);
+	}
+
+	UnlockMemReg();
+
+	LOGTOINI("***** ClearOutTemps: exit", true);
+}
+
+#endif // INMEMREG

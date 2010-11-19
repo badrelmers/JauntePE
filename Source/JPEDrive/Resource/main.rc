@@ -1,0 +1,472 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "JauntePE tool for maintaining fake drives\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "JauntePE Drive\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "JPEDrive\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "JPEDrive.exe\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JPE Drive\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// 24
+//
+
+1                       24      DISCARDABLE     "manifest.bin"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_MAIN                ICON    DISCARDABLE     "main.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_MAIN DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+MENU IDR_MAIN
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "?",IDC_CHILD,9,21,250,200,NOT WS_VISIBLE | WS_DISABLED
+    CONTROL         "Tab1",IDC_TAB,"SysTabControl32",WS_GROUP | WS_TABSTOP,3,
+                    3,262,224
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,0,268,
+                    1
+END
+
+IDD_SHOHLP DIALOG DISCARDABLE  0, 0, 262, 225
+STYLE WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP | WS_CAPTION | WS_SYSMENU | 
+    WS_THICKFRAME
+CAPTION " - Help"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    EDITTEXT        IDC_HELPTEXT,0,0,262,225,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | ES_WANTRETURN | WS_VSCROLL | NOT 
+                    WS_TABSTOP
+END
+
+IDD_HELP DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_HELPTEXT,0,0,250,180,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | WS_VSCROLL | NOT WS_TABSTOP
+    PUSHBUTTON      "&Show as Popup",IDC_SHOWPOPUP,0,186,100,14,WS_GROUP
+    PUSHBUTTON      "&Full Docs",IDC_HELPDOCS,150,186,100,14,WS_GROUP
+END
+
+IDD_ABOUT DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CTEXT           "JPE Drive v Beta 0.6.0 (build 20101111-001)",IDC_STATIC,
+                    0,0,250,8
+    CTEXT           "Copyright Redllar's Software © 2006 - 2010",IDC_STATIC,
+                    0,9,250,8
+    CTEXT           "A tool for specifying the fake drive-specific JauntePE runtime settings.",
+                    IDC_STATIC,0,27,250,16
+    CTEXT           "?",IDC_STATIC,0,43,250,32
+    CTEXT           "?",IDC_STATIC,0,75,250,32
+    CTEXT           "?",IDC_STATIC,0,107,250,24
+    CTEXT           "Main icon provided by and copyright © 2007 Lance Lueloff (aka Kundalini)",
+                    IDC_STATIC,0,131,250,16
+    CTEXT           "Additional icons provided by and copyright © 2005  Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
+                    IDC_STATIC,0,147,250,24
+    ICON            IDI_MAIN,IDC_STATIC,0,0,20,20
+END
+
+IDD_DRIVE DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "Select &Launcher...",ID_FILE_OPEN,0,0,100,14,WS_GROUP
+    LTEXT           "(-or- drag and drop a JauntePE launcher, launcher configuration file, or runtime configuration file)",
+                    IDC_STATIC,109,0,140,24
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,28,249,1
+    LTEXT           "&Base path:",IDC_STATIC,0,34,202,8
+    PUSHBUTTON      "...",IDC_SELBASE,210,36,40,14,WS_GROUP
+    LTEXT           "<none selected>",IDC_BASE,12,44,190,8
+    CONTROL         "Idle &all",IDC_IDLEALL,"Button",BS_AUTOCHECKBOX | 
+                    WS_GROUP | WS_TABSTOP,210,54,40,12
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,68,249,1
+    LTEXT           "&Drive letter:",IDC_STATIC,0,76,60,8
+    COMBOBOX        IDC_DRIVE,60,74,60,88,CBS_DROPDOWN | CBS_SORT | 
+                    WS_VSCROLL | WS_GROUP | WS_TABSTOP
+    CONTROL         "&Idle",IDC_SUSPEND,"Button",BS_AUTOCHECKBOX | WS_GROUP | 
+                    WS_TABSTOP,126,74,60,12
+    LTEXT           "&Type:",IDC_STATIC,0,94,60,8
+    COMBOBOX        IDC_TYPE,60,92,60,88,CBS_DROPDOWNLIST | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Volume &name:",IDC_STATIC,0,112,60,8
+    EDITTEXT        IDC_VOLUME,60,110,60,12,ES_AUTOHSCROLL | WS_GROUP
+    RTEXT           "&Serial number:",IDC_STATIC,126,112,60,8
+    EDITTEXT        IDC_SERIALNO,190,110,60,12,ES_AUTOHSCROLL | ES_NUMBER | 
+                    WS_GROUP
+    LTEXT           "En&cryption:",IDC_STATIC,0,128,60,8
+    COMBOBOX        IDC_CRYPT,60,126,60,50,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_GROUP | WS_TABSTOP
+    RTEXT           "Pass&word:",IDC_STATIC,126,128,60,8
+    EDITTEXT        IDC_PASSWORD,190,126,60,12,ES_PASSWORD | ES_AUTOHSCROLL | 
+                    WS_GROUP
+    LTEXT           "Base sub-directory &path:",IDC_STATIC,0,144,202,8
+    PUSHBUTTON      "...",IDC_SELPATH,210,146,40,14,WS_GROUP
+    LTEXT           "<none selected>",IDC_PATH,12,154,190,8
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,32,170,217,1
+    CONTROL         "&Virtual",IDC_VIRTUAL,"Button",BS_AUTOCHECKBOX | 
+                    WS_GROUP | WS_TABSTOP,0,176,60,10
+    CONTROL         "Read-&only",IDC_VIRTRO,"Button",BS_AUTOCHECKBOX | 
+                    WS_GROUP | WS_TABSTOP,0,188,50,10
+    RTEXT           "Na&me:",IDC_STATIC,54,189,37,8
+    EDITTEXT        IDC_VIRTNAME,95,187,60,12,ES_AUTOHSCROLL | WS_GROUP
+    RTEXT           "Si&ze (mb):",IDC_STATIC,159,189,50,8
+    EDITTEXT        IDC_VIRTSIZE,213,187,36,12,ES_AUTOHSCROLL | WS_GROUP
+    CONTROL         "Spin1",IDC_VSSPIN,"msctls_updown32",UDS_SETBUDDYINT | 
+                    UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | 
+                    UDS_NOTHOUSANDS,240,173,10,14
+    PUSHBUTTON      "&Update",IDC_UPDATE,190,74,60,14,WS_GROUP
+END
+
+IDD_CONTENTS DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Fake Drive Contents"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_EDITLABELS | WS_BORDER | WS_TABSTOP,
+                    7,43,254,180
+    LTEXT           "Total number of entries:",IDC_STATIC,7,7,110,8
+    LTEXT           "?",IDC_TTLCOUNT,19,17,98,8
+    LTEXT           "Total size of all entries:",IDC_STATIC,151,7,110,8
+    LTEXT           "?",IDC_TTLSIZE,163,17,98,8
+END
+
+IDD_PASSWORD DIALOG DISCARDABLE  0, 0, 265, 74
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
+    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "JPE Drive - Password"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "Please enter the encryption &pass phrase for drive %s (%s):",
+                    IDC_LABEL,7,7,251,8
+    EDITTEXT        IDC_PASSWORD,7,21,251,12,ES_PASSWORD | ES_AUTOHSCROLL
+    CONTROL         "&Hide pass phrase from view",IDC_HIDE,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,7,38,251,10
+    DEFPUSHBUTTON   "OK",IDOK,153,53,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,208,53,50,14
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_MAIN, DIALOG
+    BEGIN
+        BOTTOMMARGIN, 190
+    END
+
+    IDD_ABOUT, DIALOG
+    BEGIN
+        BOTTOMMARGIN, 160
+    END
+
+    IDD_CONTENTS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MAIN MENU DISCARDABLE 
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&Open...\tCtrl+O",            ID_FILE_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit",                       ID_APP_EXIT
+    END
+    POPUP "&Edit"
+    BEGIN
+        MENUITEM "Re&build...\tCtrl+B",         ID_EDIT_NEW
+        MENUITEM SEPARATOR
+        MENUITEM "&Contents\tCtrl+C",           ID_EDIT_CONTENTS
+        MENUITEM "De&fragment\tCtrl+D",         ID_EDIT_COMPRESS
+        MENUITEM "&Test/Validate\tCtrl+T",      ID_EDIT_TEST
+        MENUITEM "&Undelete...\tCtrl+Z",        ID_EDIT_UNDO
+        MENUITEM SEPARATOR
+        MENUITEM "&Remove\tCtrl+R",             ID_EDIT_REMOVE
+        MENUITEM SEPARATOR
+        MENUITEM "&Delete\tDel",                ID_EDIT_CUT
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Overview",                   ID_HELP_USING
+        MENUITEM SEPARATOR
+        MENUITEM "&About JPE Drive",            ID_APP_ABOUT
+    END
+    MENUITEM "?",                           ID_HELP, GRAYED, HELP
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Accelerator
+//
+
+IDR_MAIN ACCELERATORS DISCARDABLE 
+BEGIN
+    "B",            ID_EDIT_NEW,            VIRTKEY, CONTROL, NOINVERT
+    "C",            ID_EDIT_CONTENTS,       VIRTKEY, CONTROL, NOINVERT
+    "D",            ID_EDIT_COMPRESS,       VIRTKEY, CONTROL, NOINVERT
+    "O",            ID_FILE_OPEN,           VIRTKEY, CONTROL, NOINVERT
+    "R",            ID_EDIT_REMOVE,         VIRTKEY, CONTROL, NOINVERT
+    "T",            ID_EDIT_TEST,           VIRTKEY, CONTROL, NOINVERT
+    VK_DELETE,      ID_EDIT_CUT,            VIRTKEY, NOINVERT
+    "Z",            ID_EDIT_UNDO,           VIRTKEY, CONTROL, NOINVERT
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_TABDRIVE            "Fake Drives"
+    IDS_TABPERSONL          "Personal Preferences"
+    IDS_TABHELP             "Help"
+    IDS_TABABOUT            "About"
+    IDS_NO9X                "Only Windows NT or Windows 2000 or newer are supported."
+    IDS_ERROR1              "Received the following system error"
+    IDS_SELECTJPL           "Browse to and select the JauntePE portable launcher:"
+    IDS_ERRTTL              " - Error"
+    IDS_ERROR2              " while attempting to """
+    IDS_ERRJPE              "create the quickie portable application launcher"
+    IDS_ERRVER              "Unknown JauntePE portable launcher version.\n\nIf the file has been packed, you must first unpack it before it can be rebuilt."
+    IDS_ERRNONE             "The portably launched application has been successfully run."
+    IDS_ERRPTH              "File not found."
+    IDS_ERRICON             "Failed to update the portable launcher's icon."
+    IDS_ERRPDPIPE           "Failed to update the portable launcher's packed pipe data."
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_ERRPDEXE            "Failed to update the portable launcher's packed executable."
+    IDS_ERRPDINI            "Failed to update the portable launcher's packed config data."
+    IDS_ERRPDREG            "Failed to update the portable launcher's packed portable registry."
+    IDS_ERRBIN              "The file is not an application executable.\n\nIf it is associated with an existing application, or you know which application you wish to use it with,\na launcher can still be built to launch that application with the selected file as its parameter.\n\nWould you like to continue?"
+    IDS_ERRBIN32            "The file is not a 32-bit application executable, is not a valid archive,\nor does not contain a 32-bit application executable."
+    IDS_ERRNOSEL            "<none selected>"
+    IDS_SELECTAPP           "Browse to and select the application main executable:"
+    IDS_SELECTDIR1          "Browse to and select the JauntePE portable launcher folder:"
+    IDS_SELECTDIR2          "Browse to and select the JauntePE runtime dll storage folder:"
+    IDS_NONEGIVEN           "<none given>"
+    IDS_SELECTUPX           "Browse to and select the UPX 2.90 or newer executable:"
+    IDS_HELPTEXT1           "Use the General tab to specify the settings you want applied to all of the JauntePE tools.\r\n\r\nYou can change how, and how much, text is displayed in each tool, what application to use when bringing up the help docs, what version of the jauntePE runtime to use as a default, and where the upx executable packing application is located."
+    IDS_TABBPROPS           "Builder Settings"
+    IDS_HELPTEXT2           "Use the Personal Preferences tab to specify the settings you want used by the JPE Builder and JPE Quickie tools when creating or modifying JauntePE runtime configurations for launched apps.\r\n\r\nYou can change a number of settings that impact the top-level windows displayed by the launched apps, such as how a JauntePEized app is ""tagged"" for identification and whether and how to let you know that a JauntePEized app is still running that was launched from a just-removed portable device."
+    IDS_CFGNAME             "Name"
+    IDS_CFGAPP              "Applications"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_CFGDESC             "Description"
+    IDS_CFGANYAPP           "<any>"
+    IDS_SELECTHTML          "Browse to and select your preferred HTML viewer executable:"
+    IDS_SELECTDIR3          "Browse to and select the JauntePE runtime dll runtime folder:"
+    IDS_TABREBUILD          "Rebuild"
+    IDS_CATGENRAL           "General"
+    IDS_CATJPEDLL           "JauntePE runtime dll runtime location"
+    IDS_CATCONFIG           "Configuration templates"
+    IDS_CATLAUNCH           "JauntePE launcher & runtime settings"
+    IDS_ERRNOIMPL           "This feature has not been implemented yet.\n\nHopefully coming soon though..."
+    IDS_PTHJPEDLL           "JauntePE runtime dll folder (required)"
+    IDS_PTHUPXEXE           "UPX application executable (optional)"
+    IDS_PTHHTMEXE           "HTML viewer executable (optional)"
+    IDS_COLITEM             "Item"
+    IDS_COLVALUE            "Value"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_HELPTEXT3           "See the JPE Configure help documentation for additional and more specific information and instructions on the usage of this application."
+    IDS_APP                 "Application"
+    IDS_ERRAPP              "Unable to locate the launcher's to-be-launched application executable.\nThe path to it is either invalid or inaccessible at this time.\n\nPlease find the application executable to continue with modifications to the launcher."
+    IDS_ERRSCRUB            "scrub clean the quickie portable contents directory"
+    IDS_READYRUN1           "Everything looks okay. Your selected default configuration will be used.\n\nNOTE: Things will run slower than usual with discovery mode on.\n\nAre you ready to run the application portably?"
+    IDS_LAUNCHOK            "The portably launched application was successfully started and just finished.\n\nDid everything appear to work okay for you?"
+    IDS_LAUNCHERR           "The application was not portably launched due to an unknown error."
+    IDS_ERRWISE             "The application appears to be a Wise installer.\n\nIf it is and it uses the MS Installer service, JauntePE will not portablize it correctly since JauntePE is not yet able to monitor services in a general sense and attempts at monitoring the MS Installer specifically have proved beyond JauntePE's current capabilities due to the large number of processes MS Installer uses to perform such a simple task.\n\nSo, to help prevent a non-portable install, JauntePE may interrupt the install and then force the install to fail."
+    IDS_NOPORTAPPS          "No portably installed executable files were found."
+    IDS_READYPKG            "Okay, you're ready for the next step.\n\nSelect No to continue on with running your next application, if needed.\n\nOtherwise, would you like to build a portable package now?"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_BROWSEPKG           "Browse to and select or create the folder where you'd like the new portable package created:"
+    IDS_MOVEPKGOK           "The portable package was successfully created in the requested directory\nin a sub-directory with the requested name and with the requested package type.\n\nThe portable launcher(s) are in that directory. All other files are in a JPE sub-directory."
+    IDS_MOVEPKGBAD          "The portable package was not created properly due to an unknown error."
+    IDS_TYPE                "Type"
+    IDS_ACTION              "Action"
+    IDS_PATH                "Path"
+    IDS_MODULE              "Module"
+    IDS_APIFUNC             "API Function"
+    IDS_ERRFREESPACE        "There is not enough free space available in the destination directory to create the portable package."
+    IDS_LAUNCHCRASH         "The portably launched application was successfully started but did not finish properly."
+    IDS_READYRUN2           "Everything looks okay. An application specific configuration will be used.\n\nNOTE: Things will run slower than usual with discovery mode on.\n\nAre you ready to run the application portably?"
+    IDS_READYAPP            "Okay, you're ready for the next step.\n\nSelect No to continue on with running your next application, if needed.\n\nOtherwise, would you like to begin populating the Quickie directory\nwith the application's used directories and files now?"
+    IDS_ERRDISCV            "There is no usage discovery data from which to build an optimized package.\n\nA normal package was built instead."
+    IDS_GENERAL1            "Text mode"
+    IDS_GENERAL2            "HTML viewer"
+    IDS_GENERAL3            "Default jauntePE runtime"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_GENERAL4            "UPX executable"
+    IDS_TOOL                "Tool"
+    IDS_ENTRY               "Control"
+    IDS_VALUE               "Text"
+    IDS_HTMTYPS             "Applications (*.exe)"
+    IDS_HTMEXTS             "*.exe"
+    IDS_HTMTTL              "Select the HTML Viewer Application"
+    IDS_JPETYPS             "jauntePE Runtimes (jauntePE.dll)"
+    IDS_JPEEXTS             "jauntePE.dll"
+    IDS_JPETTL              "Select the Default jauntePE Runtime"
+    IDS_UPXTYPS             "UPX Applications (upx.exe)"
+    IDS_UPXEXTS             "upx.exe"
+    IDS_UPXTTL              "Select the UPX Application"
+    IDS_NOENTRIES           "<no control text given>"
+    IDS_PERSONL1            "Window identification"
+    IDS_PERSONL2            "Registry use portablization"
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

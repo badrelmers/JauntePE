@@ -1,0 +1,1900 @@
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free
+// Software Foundation, either version 3 of the License, or (at your option)
+// any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT
+// ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+// more details.
+//
+// You should have received a copy of the GNU General Public License along with
+// this program. If not, see <http://www.gnu.org/licenses/>
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+
+// Code for the dll-injection and api-hooking library interface of the dll
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#include <windows.h>
+
+typedef BOOL (__stdcall *CPROCA)(LPCSTR  appName, LPSTR  cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR  currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi);
+typedef BOOL (__stdcall *CPROCW)(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi);
+
+typedef BOOL (__stdcall *CPROCAUA)(HANDLE hUser, LPCSTR  appName, LPSTR  cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR  currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi);
+typedef BOOL (__stdcall *CPROCAUW)(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi);
+
+// Mutually exclusive api hooking methods (only USEMADCHOOK and USENTHOOKENGINE are up-to-date)
+
+//#define _USEDETOURS
+//#define _USEJPEMCH
+//#define _USEMADCHOOK
+//#define _USEMCHDLL
+//#define _USEMCHPTRS // use the MadCodeHook function pointers set via LoadLibrary
+#define _USENTHOOKENGINE
+
+struct HookToDo
+{
+	wstring    module;
+	astring    func;
+	astring    name;
+	ULONG_PTR  hook;
+	ULONG_PTR* next;
+	BYTE       hooked;
+};
+
+typedef   std::vector<HookToDo> HookToDos;
+
+int       gHookWant = 0;
+int       gHookOkay = 0;
+astringsA gHookFailList;
+HookToDos gHookToDoList;
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// http://forum.madshi.net/viewtopic.php?t=4671&start=0&postdays=0&postorder=asc&highlight=getthreadcontext&sid=f1c9daacb22d7cad775191af2d1804d2
+// subject: [Source]Vista DLL Injection
+// author:  aiwnjoo
+
+// ----------------------------------------------------------------------------
+static DWORD gasmStart = 0;
+static DWORD gasmEnd   = 0;
+
+// ----------------------------------------------------------------------------
+static void asmLoadLibrary_start()
+{
+   __asm
+   {
+	   jmp asmLoadLibrary_start2;
+asmLoadLibrary_start1:
+      push      0xDEADBEEF;
+
+      pushfd;
+      pushad;
+
+      push      0xDEADBEEF;
+      mov  eax, 0xDEADBEEF;
+
+      call eax;
+
+      popad;
+      popfd;
+
+      ret;
+asmLoadLibrary_start2:
+	  push eax;
+	  lea  eax,       asmLoadLibrary_start1;
+	  mov  gasmStart, eax;
+	  lea  eax,       asmLoadLibrary_start2;
+	  mov  gasmEnd,   eax;
+	  pop  eax;
+   }
+}
+
+// ----------------------------------------------------------------------------
+static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPath)
+{
+	asmLoadLibrary_start();
+
+	bool    okay = true;
+//	LPCTSTR fps  = NULL;
+//	int     fpt  = 0;
+
+	CONTEXT context;
+	DWORD   codeLength     = gasmEnd - gasmStart;
+	DWORD   loadLibraryA   = 0;
+	PVOID   pLibraryString = NULL;
+	PVOID   pCodeCave      = NULL;
+	DWORD   currentEIP     = 0;
+	DWORD   oldProtect     = 0;
+
+//	fpt++; fps = "invalid injection code address and/or length";
+	if( codeLength > 100 ) okay = false;
+
+	if( okay )
+	{
+//		fpt++; fps = "invalid GetProcAddress(LoadLibraryA) call";
+		if( !(loadLibraryA = (DWORD)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryA")) ) okay = false;
+	}
+
+	if( okay )
+	{
+//		fpt++; fps = "invalid VirtualAllocEx call";
+		if( !(pLibraryString = VirtualAllocEx(hProcess, NULL, (size_t)(strlen(dllPath) + 1), MEM_COMMIT, PAGE_READWRITE)) ) okay = false;
+	}
+
+	if( okay )
+	{
+//		fpt++; fps = "invalid VirtualAllocEx call";
+		if( !(pCodeCave = VirtualAllocEx(hProcess, NULL, (size_t)codeLength, MEM_COMMIT, PAGE_EXECUTE_READWRITE)) ) okay = false;
+	}
+
+	if( okay )
+	{
+		context.ContextFlags = CONTEXT_CONTROL;
+
+//		fpt++; fps = "invalid GetThreadContext call";
+		if( !GetThreadContext(hThread, &context) ) okay = false;
+
+		if( okay )
+		{
+			currentEIP = context.Eip;
+			oldProtect = 0;
+		}
+	}
+
+	if( okay )
+	{
+//		fpt++; fps = "invalid VirtualProtect call";
+		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
+	}
+
+	if( okay )
+	{
+		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
+		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
+		memcpy((void*)(gasmStart + 13), &loadLibraryA,   4);
+	}
+
+	if( okay )
+	{
+//		fpt++; fps = "invalid VirtualProtect call";
+		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
+	}
+
+	if( okay )
+	{
+//		fpt++; fps = "invalid WriteProcessMemory call";
+		if( !WriteProcessMemory(hProcess, pLibraryString, (LPCVOID)dllPath, strlen(dllPath), NULL) ) okay = false;
+	}
+
+	if( okay )
+	{
+//		fpt++; fps = "invalid WriteProcessMemory call";
+		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
+	}
+
+	if( okay )
+	{
+		context.ContextFlags = CONTEXT_CONTROL;
+		context.Eip          = (DWORD)pCodeCave;
+
+//		fpt++; fps = "invalid SetThreadContext call";
+		if( !SetThreadContext(hThread, &context) ) okay = false;
+	}
+
+//	app::errAddl = "";
+
+//	if( !okay )
+//	{
+//		TCHAR     msg[1024];
+//		DWORD     err = GetLastError();
+//		LPVOID    ers;
+//		FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+//					  NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&ers, 0, NULL);
+//		_stprintf(msg, _T("<InjectDLLIntoProcess2::Failure point #%d - %s>\nLast error(%d): %s"),
+//				  fpt, fps, (int)err, (LPCSTR)ers);
+//		app::errAddl = msg;
+//		LocalFree(ers);
+//	}
+
+	return okay;
+}
+
+#ifdef _USENTHOOKENGINE
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define  _HOOKRELJMP
+
+#ifdef   _LOGHOOKS
+#define   GIVE_DECODE_STRS
+#define   SUPPORT_64BIT_OFFSET
+#pragma   comment(lib, "diStormFull") // includes 64bit instrs and disassem text
+#else
+#define   SUPPORT_64BIT_OFFSET
+#pragma   comment(lib, "diStorm")     // includes 64bit instrs but not disassem text
+#endif
+
+#include "distorm.h"
+
+// FUNCTIONALITY STILL REQUIRED
+//
+// s thread-safe hooking, i.e., ensure previously hooked func isn't called while finalizing a new hook on its chain
+//   (is this just a flag to check in bridge code, or a lock or ...?)
+//   (does the final "JumpWrite" need to occur locked somehow?)
+// s ability to re-assemble instructions using relative addressing (or segment-based?, or ...?)
+// s ability to defer application of hooks for funcs in unloaded modules
+// s hooking of LoadLibrary... funcs to apply deferred hooks
+// o ability to identify the module calling into the hooked func
+// s ability to keep a chain of per-func hooks (right now it just writes over the previous)
+// o enable unhooking (with prevention of use while the unhooking is taking place)
+// o thread-safe calls into the "engine" functions (for bridge buffer mem assignment, etc.)?
+// o hooking before statically linked libs are loaded (this is an injector issue)?
+// o hooking via EAT (this is an injector issue)?
+// o ?
+
+namespace NtHookEngine
+{
+
+// This code, in its original form, was taken from the download link given at
+// http://www.codeproject.com/KB/system/mini_hook_engine.aspx. The copyright
+// license for that code may be found in this project's CPOL.html file or at
+// http://www.codeproject.com/info/cpol10.aspx.
+//
+// The given code below is a complete rework of the original to embed the "mini
+// hook engine" functionality directly into the jauntePE runtime. As such, it
+// makes direct use of the disassembling library functionality built from the
+// download link given at http://sourceforge.net/projects/distorm/. The copy-
+// right license for that library may be found in this project's distorm\
+// COPYING file.
+
+// bridge size for the worst case scenario where an absolute jmp is required
+
+#ifdef      _M_IX86
+#define      JUMP_WORST      10           //
+#else ifdef _M_AMD64
+#define      JUMP_WORST      14           //
+#endif
+
+#define MAX_HOOKS            512          // should be enough when all "plugins" are used
+#define MAX_HOOK_BRIDGE_SIZE JUMP_WORST*2 // allow for 1 function jmp + 1 bridge jmp max
+
+typedef struct _HOOK_INFO
+{
+	ULONG_PTR  Function; // Address of the original function
+	ULONG_PTR  Bridge;   // Address of the instruction bridge necessary because of the hook
+						 // jmp, which overwrites some of the original function's instructions
+	ULONG_PTR* Next;     // Address of where the bridge (or next hook) location is stored
+
+}
+	HOOK_INFO, *PHOOK_INFO;
+
+// ----------------------------------------------------------------------------
+HOOK_INFO gHookInfo[MAX_HOOKS];   //
+UINT      gHooksCount     = 0;    //
+BYTE*     gpBridgeBuffer  = NULL; // bridge storage
+UINT      gBridgeBuffSize = 0;    //
+CritSect  gHookLock;
+
+// ----------------------------------------------------------------------------
+inline bool Init()
+{
+	return (gpBridgeBuffer = (BYTE*)VirtualAlloc(NULL, MAX_HOOKS*MAX_HOOK_BRIDGE_SIZE,
+												 MEM_COMMIT, PAGE_EXECUTE_READWRITE)) != NULL;
+}
+
+// ----------------------------------------------------------------------------
+PHOOK_INFO GetHookInfo(ULONG_PTR Function)
+{
+	PHOOK_INFO pInfo = NULL;
+
+	for( UINT h = 0; h < gHooksCount; h++ )
+	{
+		if( gHookInfo[h].Function == Function )
+		{
+			pInfo = &gHookInfo[h];
+			break;
+		}
+	}
+
+	return pInfo;
+}
+
+// ----------------------------------------------------------------------------
+PHOOK_INFO GetHookInfo(ULONG_PTR* Next)
+{
+	PHOOK_INFO pInfo = NULL;
+
+	for( UINT h = 0; h < gHooksCount; h++ )
+	{
+		if( gHookInfo[h].Next == Next )
+		{
+			pInfo = &gHookInfo[h];
+			break;
+		}
+	}
+
+	return pInfo;
+}
+
+// ----------------------------------------------------------------------------
+// Retrieve the necessary size for the jump
+//
+inline UINT GetJumpSize(ULONG_PTR PosA, ULONG_PTR PosB)
+{
+#ifdef _HOOKRELJMP
+
+	// if you want to handle relative jumps
+
+	ULONG_PTR res = max(PosA, PosB) - min(PosA, PosB);
+
+	if( res <= (ULONG_PTR)0x7FFF0000 )
+	{
+		return 5; // jmp rel
+	}
+//	else
+//	{
+//		// jmp [xxx] + addr
+//
+//#ifdef _M_IX86
+//		return 10;
+//#else ifdef _M_AMD64
+//		return 14;
+//#endif
+//		return JUMP_WORST;
+//	}
+#endif
+
+//	return 0; // error
+	return JUMP_WORST; // jmp [xxx] + addr
+}
+
+// ----------------------------------------------------------------------------
+// Write unconditional jumps both for x86 and x64
+//
+bool WriteJump(ULONG_PTR pAddress, ULONG_PTR JumpTo)
+{
+	DWORD oldProtect = 0;
+	bool  okay       = VirtualProtect((PVOID)pAddress, JUMP_WORST, PAGE_EXECUTE_READWRITE, &oldProtect) == TRUE;
+
+	if( okay )
+	{
+		BYTE* pCur = (BYTE*)pAddress;
+
+#ifdef _HOOKRELJMP
+
+		// if you want to handle relative jumps
+
+//		if( JumpTo - pAddress <= (ULONG_PTR)0x7FFF0000 )
+		if( GetJumpSize(pAddress, JumpTo) < JUMP_WORST )
+		{
+			*pCur = 0xE9; // jmp rel
+
+//			DWORD RelAddr = (DWORD)(JumpTo - pAddress) - 5;
+			LONG_PTR RelAddr = (LONG_PTR)((BYTE*)JumpTo - (pCur+5));
+
+			memcpy(++pCur, &RelAddr, sizeof(DWORD));
+		}
+		else
+#endif
+		{
+#ifdef _M_IX86
+			*pCur               =  0xff; // jmp [addr]
+			*(++pCur)           =  0x25;
+			pCur++;
+			*((DWORD*)pCur)     = (DWORD)(((ULONG_PTR)pCur) + sizeof(DWORD));
+			pCur               +=  sizeof(DWORD);
+			*((ULONG_PTR*)pCur) =  JumpTo;
+#else ifdef _M_AMD64
+			*pCur               =  0xff; // jmp [rip+addr]
+			*(++pCur)           =  0x25;
+			*((DWORD*)++pCur)   =  0;    // addr = 0
+			pCur               +=  sizeof(DWORD);
+			*((ULONG_PTR*)pCur) =  JumpTo;
+#endif
+		}
+
+		if( oldProtect )
+		{
+			DWORD  buf = 0; // necessary otherwise the function fails
+			okay = VirtualProtect((PVOID)pAddress, JUMP_WORST, oldProtect, &buf) == TRUE;
+		}
+	}
+
+	return okay;
+}
+
+// ----------------------------------------------------------------------------
+void encodeAddr(BYTE* addr, const LONG_PTR& ptr, BYTE size)
+{
+	BYTE*  src = (BYTE*)&ptr + 4 - size;
+	memcpy(addr,  src,   size);
+}
+
+// ----------------------------------------------------------------------------
+LONG_PTR decodeAddr(const BYTE* addr, BYTE size)
+{
+	LONG_PTR ptr =  0;
+	BYTE*    dst = (BYTE*)&ptr + 4 - size;
+	memcpy  (dst,   addr,  size);
+	return   ptr;
+}
+
+// ----------------------------------------------------------------------------
+// Create a bridge of the original function
+//
+ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
+{
+	if( !gpBridgeBuffer || !Function || !JumpSize ) return NULL;
+
+	_DecodeResult res;
+	_DecodedInst  daInsts[50];
+	unsigned int  daInstsCount = 0;
+
+#ifdef _M_IX86
+	_DecodeType   dt           = Decode32Bits;
+#else ifdef _M_AMD64
+	_DecodeType   dt           = Decode64Bits;
+#endif
+
+	res = distorm_decode(
+			0,                     // offset for buffer
+			(const BYTE*)Function, // buffer to disassemble
+			50,                    // function size (# of bytes to disassemble)
+			dt,                    // x86 or x64 flag
+			daInsts,               // decoded instructions array
+			SIZEOF(daInsts),       // decoded instructions array size
+			&daInstsCount);        // # of instructions disassembled
+
+	if( res == DECRES_INPUTERR ) return NULL;
+
+	BYTE  instrSize;
+	BYTE* pBridgeCur;                                     // current bridge instr addr
+	DWORD CodeSize   =  0;                                // # of decoded code bytes
+	UINT  BridgeSize =  0;                                // current bridge code size
+	BYTE* pBridge    =  gpBridgeBuffer + gBridgeBuffSize; // current bridge start addr
+	BYTE* pCurInstr  = (BYTE*)Function;                   // current decode instr
+	UINT  di         =  0;
+
+#if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
+	char    msg[1024], hex[128];
+	sprintf(msg, "***** original asm to be overlayed with a %d byte jump", JumpSize);
+	LOGANY (msg,  true);
+#endif
+
+	for( di = 0; di  <   daInstsCount; di++ )
+	{
+		pBridgeCur    =  gpBridgeBuffer + gBridgeBuffSize;
+
+		if( CodeSize >=  JumpSize ) break;
+
+		pCurInstr     = (BYTE*)Function + CodeSize;
+		instrSize     =  daInsts[di].size;
+
+#if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
+		sprintf(msg, "    %08.8X    %s    %s    ; hex=(%s)",
+				pCurInstr, daInsts[di].mnemonic.p, daInsts[di].operands.p,
+				str::toHex(hex, pCurInstr, instrSize));
+		LOGANY (msg, true);
+#endif
+
+/*		// This is an sample attempt of handling a jump.
+		// It works, but it converts the jz to jmp since no code was written
+		// for writing conditional jumps.
+
+		if( *pCurInstr == 0x74 ) // jz near
+		{
+			ULONG_PTR Dest = (CodeSize + Function) + (char)pCurInstr[1];
+
+//			WriteJump(&gpBridgeBuffer[gBridgeBuffSize], Dest);
+			WriteJump(pBridgeCur, Dest);
+
+			gBridgeBuffSize += JumpSize;
+		}
+		else*/
+		if( *pCurInstr == 0xE8 ) // call near (relative address - 2 or 4 byte targets)
+		{
+			LOGANY("***** Fixup required for the relative addressed CALL *****", true);
+
+			 LONG_PTR rTargAddr      =  decodeAddr(pCurInstr +  1, instrSize-1);
+			ULONG_PTR pNxtInstr      = (ULONG_PTR)(pCurInstr +  instrSize);
+			ULONG_PTR pCallTarg      = (ULONG_PTR)(pNxtInstr +  rTargAddr);
+			ULONG_PTR pCurInstrNew   = (ULONG_PTR) pBridgeCur;
+			ULONG_PTR pNxtInstrNew   =  pCurInstrNew         +  instrSize;
+			 LONG_PTR rTargAddrNew   = ( LONG_PTR) pCallTarg - (LONG_PTR)pNxtInstrNew;
+
+#if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
+			sprintf(msg, "rTargAddr:    %08.8X", rTargAddr);    LOGANY(msg, true);
+			sprintf(msg, "pNxtInstr:    %08.8X", pNxtInstr);    LOGANY(msg, true);
+			sprintf(msg, "pCallTarg:    %08.8X", pCallTarg);    LOGANY(msg, true);
+			sprintf(msg, "pCurInstrNew: %08.8X", pCurInstrNew); LOGANY(msg, true);
+			sprintf(msg, "pNxtInstrNew: %08.8X", pNxtInstrNew); LOGANY(msg, true);
+			sprintf(msg, "rTargAddrNew: %08.8X", rTargAddrNew); LOGANY(msg, true);
+#endif
+			*pBridgeCur      = *pCurInstr;                       // opcode
+
+			encodeAddr(pBridgeCur+1, rTargAddrNew, instrSize-1); // bridge instr EIP relative addr
+
+			gBridgeBuffSize +=  instrSize;
+			BridgeSize      +=  instrSize;
+		}
+		else
+		{
+			memcpy(pBridgeCur,  pCurInstr, instrSize);
+			gBridgeBuffSize +=  instrSize;
+			BridgeSize      +=  instrSize;
+		}
+
+		CodeSize += instrSize; // # of decoded code bytes
+	}
+
+#if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
+	LOGANY ("*****", true);
+#endif
+
+	if( CodeSize < JumpSize )
+	{
+		pBridge  = NULL;
+	}
+	else
+	if( pBridge )
+	{
+		if( WriteJump((ULONG_PTR)pBridgeCur, Function+CodeSize) )
+		{
+			UINT JumpSize    = GetJumpSize((ULONG_PTR)pBridgeCur, Function+CodeSize);
+			gBridgeBuffSize += JumpSize;
+			BridgeSize      += JumpSize;
+
+#if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
+			res = distorm_decode(0, pBridge, BridgeSize, dt, daInsts, SIZEOF(daInsts), &daInstsCount);
+
+			if( res != DECRES_INPUTERR )
+			{
+				sprintf(msg, "***** bridge asm of %d instructions (%d bytes)", daInstsCount, BridgeSize);
+				LOGANY (msg,  true);
+
+				CodeSize = 0;
+
+				for( di  = 0; di < daInstsCount; di++ )
+				{
+					pCurInstr = pBridge + CodeSize;
+					instrSize = daInsts[di].size;
+
+					sprintf(msg, "    %08.8X    %s    %s    ; hex=(%s)",
+							pCurInstr, daInsts[di].mnemonic.p, daInsts[di].operands.p,
+							str::toHex(hex, pCurInstr, instrSize));
+					LOGANY (msg, true);
+
+					CodeSize += instrSize;
+				}
+
+				LOGANY ("*****", true);
+			}
+#endif
+		}
+		else
+		{
+			pBridge = NULL;
+		}
+	}
+
+	return (ULONG_PTR)pBridge;
+}
+
+// ----------------------------------------------------------------------------
+// Hook a function address
+//
+bool __cdecl HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
+{
+	if( !Function || !Hook || !pNext ) return false;
+
+	// Check if the original function has already been hooked by the given hook function.
+	// If so, no disassembling is necessary since the previous bridge still applies.
+
+	HOOK_INFO* pInfo = GetHookInfo(Function);
+
+	if( pInfo )
+	{
+		*pInfo->Next = Hook;          // have the previous hook call this new one
+		*pNext       = pInfo->Bridge; // have this hook call the bridge
+		return true;
+	}
+
+	if( gHooksCount   >= MAX_HOOKS )  return false;
+
+	ULONG_PTR pBridge  = CreateBridge(Function, GetJumpSize(Function, Hook));
+	if(       pBridge == NULL )       return false;
+
+	gHookInfo[gHooksCount].Function = Function;
+	gHookInfo[gHooksCount].Bridge   = pBridge;
+	gHookInfo[gHooksCount].Next     = pNext;
+
+	*pNext = pBridge;
+
+	gHooksCount++;
+
+	return WriteJump(Function, Hook);
+}
+
+// ----------------------------------------------------------------------------
+// Unhook a function address
+//
+void __cdecl UnhookFunction(ULONG_PTR* Next)
+{
+	// Only previously hooked functions can be unhooked.
+
+	HOOK_INFO* pInfo = GetHookInfo(Next);
+
+	if( pInfo )
+	{
+		// Replaces the hook jump with a jump to the bridge. This doesn't
+		// completely unhook things since the original bytes aren't restored.
+
+		WriteJump(pInfo->Function, pInfo->Bridge);
+	}
+}
+
+} // NtHookEngine namespace
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool HookLibAPI(LPCSTR module, LPCSTR func, ULONG_PTR pCallback, ULONG_PTR* pNextHook)
+{
+	gHookWant++;
+
+	HMODULE   hLib  =  GetModuleHandleA(module);
+	ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hLib, func+3);
+	bool      ret   =  NtHookEngine::HookFunction(pAPIF, pCallback, pNextHook);
+
+	if( ret )
+	{
+		gHookOkay++;
+	}
+	else
+	{
+		if(  pNextHook )
+			*pNextHook = pAPIF; // direct call to api function if hooking failed
+
+		CHAR   modn[1024], mode[1024], name[1024];
+		_splitpath(module, NULL, NULL, modn, mode);
+		strcpy(name, modn);
+		strcat(name, "::");
+		strcat(name, func+3);
+		strcat(modn, mode);
+
+		if( pAPIF )
+			gHookFailList.push_back(name);
+		else
+		{
+			HookToDo   htd;
+			htd.module = CharToWChar(modn);
+			htd.func   = func;
+			htd.name   = name;
+			htd.hook   = pCallback;
+			htd.next   = pNextHook;
+			htd.hooked = 0;
+
+			gHookToDoList.push_back(htd);
+		}
+	}
+
+#ifdef _LOGBUILD
+	CHAR    msg[1024];
+	sprintf(msg, "** %s hook set=%s", func, ret ? "yes" : "no");
+	LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+#endif
+
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+inline void UnhookAPI(ULONG_PTR* pNextHook)
+{
+//	NtHookEngine::UnhookFunction(pNextHook);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define HOOKFNC(func)(__stdcall *apif##func)
+#define HOOKAPI(hapi, rapi, prfx) hapi = NULL; LPCSTR sz##rapi = prfx#rapi
+#define APIHOOK(hapi, rapi)       hapi = NULL
+
+#define HOOKCDE(fn) FALSE
+#define UNHKCDE(fn) FALSE
+
+#define HOOKADV(fn, tfn)    HookLibAPI("advapi32.dll", tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKCTL(fn, tfn)    HookLibAPI("comctl32.dll", tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKDX9(fn, tfn)    HookLibAPI("d3d9.dll",     tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKDLG(fn, tfn)    HookLibAPI("comdlg32.dll", tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKGDI(fn, tfn)    HookLibAPI("gdi32.dll",    tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKKER(fn, tfn)    HookLibAPI("kernel32.dll", tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKLZW(fn, tfn)    HookLibAPI("lz32.dll",     tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKMSI(fn, tfn)    HookLibAPI("msi.dll",      tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKNTD(fn, tfn)    HookLibAPI("ntdll.dll",    tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKOLA(fn, tfn)    HookLibAPI("oleaut32.dll", tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKOLE(fn, tfn)    HookLibAPI("ole32.dll",    tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKSHL(fn, tfn)    HookLibAPI("shell32.dll",  tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKSLW(fn, tfn)    HookLibAPI("shlwapi.dll",  tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKUSR(fn, tfn)    HookLibAPI("user32.dll",   tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKVER(fn, tfn)    HookLibAPI("version.dll",  tfn, (ULONG_PTR)hook##fn, (ULONG_PTR*)&apif##fn)
+#define HOOKEND(fn)         UnhookAPI((ULONG_PTR*)&apif##fn)
+
+#define ADVHOOK(fn)         if( MakeHook(sz##fn) ) HOOKADV(fn, sz##fn)
+#define DLGHOOK(fn)         if( MakeHook(sz##fn) ) HOOKDLG(fn, sz##fn)
+#define GDIHOOK(fn)         if( MakeHook(sz##fn) ) HOOKGDI(fn, sz##fn)
+#define KERHOOK(fn)         if( MakeHook(sz##fn) ) HOOKKER(fn, sz##fn)
+#define LZWHOOK(fn)         if( MakeHook(sz##fn) ) HOOKLZW(fn, sz##fn)
+#define MSIHOOK(fn)         if( MakeHook(sz##fn) ) HOOKMSI(fn, sz##fn)
+#define NTDHOOK(fn)         if( MakeHook(sz##fn) ) HOOKNTD(fn, sz##fn)
+#define OLAHOOK(fn)         if( MakeHook(sz##fn) ) HOOKOLA(fn, sz##fn)
+#define OLEHOOK(fn)         if( MakeHook(sz##fn) ) HOOKOLE(fn, sz##fn)
+#define SHLHOOK(fn)         if( MakeHook(sz##fn) ) HOOKSHL(fn, sz##fn)
+#define USRHOOK(fn)         if( MakeHook(sz##fn) ) HOOKUSR(fn, sz##fn)
+#define VERHOOK(fn)         if( MakeHook(sz##fn) ) HOOKVER(fn, sz##fn)
+#define ENDHOOK(fn)         if( MakeHook(sz##fn) ) HOOKEND(fn)
+
+#define ADVHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKADV(fn, sz##fn)
+#define DLGHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKDLG(fn, sz##fn)
+#define GDIHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKGDI(fn, sz##fn)
+#define KERHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKKER(fn, sz##fn)
+#define LZWHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKLZW(fn, sz##fn)
+#define MSIHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKMSI(fn, sz##fn)
+#define NTDHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKNTD(fn, sz##fn)
+#define SHLHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKSHL(fn, sz##fn)
+#define USRHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKUSR(fn, sz##fn)
+#define VERHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKVER(fn, sz##fn)
+#define ENDHKMD(fn, mod)             if( MakeHook(sz##fn, mod) ) HOOKEND(fn)
+
+namespace NtHookEngine
+{
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+HOOKAPI(HINS HOOKFNC(LoadLibraryExW)(LPCWSTR fileName, HANDLE hFile, DWORD flags), LoadLibraryExW, "lib");
+
+HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD flags)
+{
+	HINSTANCE ret = apifLoadLibraryExW(fileName, hFile, flags);
+
+	if( ret && flags != DONT_RESOLVE_DLL_REFERENCES && flags != LOAD_LIBRARY_AS_DATAFILE )
+	{
+//		WCHAR modn[1024], mode[1024];
+//		_wsplitpath(fileName, NULL, NULL, modn, mode);
+//		 wcscat(modn, mode);
+
+		gHookLock.Lock();
+
+		if( gHookToDoList.size() )
+		{
+			for( size_t f = 0; f < gHookToDoList.size(); f++ )
+			{
+				if( !gHookToDoList[f].hooked )
+				{
+					HMODULE hModule = GetModuleHandleW(gHookToDoList[f].module.c_str());
+
+//					if( _wcsicmp(gHookToDoList[f].module.c_str(), modn) == 0 )
+					if( hModule )
+					{
+//						ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(ret, gHookToDoList[f].func.c_str()+3);
+						ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hModule, gHookToDoList[f].func.c_str()+3);
+						bool      okay  =  NtHookEngine::HookFunction(pAPIF, gHookToDoList[f].hook, gHookToDoList[f].next);
+
+						gHookToDoList[f].hooked = okay ? 1 : 2;
+
+						if( okay )
+							gHookOkay++;
+					}
+				}
+			}
+		}
+
+		gHookLock.Unlock();
+	}
+
+	return ret;
+}
+
+}; // NtHookEngine namespace
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void HookLibInit(HMODULE hDLL, bool& exitProcess)
+{
+	if( NtHookEngine::Init() )
+	{
+		HMODULE   hLib  =  GetModuleHandleA("kernel32.dll");
+		ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hLib, "LoadLibraryExW");
+		bool      ret   =  NtHookEngine::HookFunction(pAPIF,
+								(ULONG_PTR)  NtHookEngine::hookLoadLibraryExW,
+								(ULONG_PTR*)&NtHookEngine::apifLoadLibraryExW);
+//		if( ret ) gHookOkay++;
+//		gHookWant++;
+	}
+}
+
+// ----------------------------------------------------------------------------
+inline void HookLibExit()
+{
+}
+
+// ----------------------------------------------------------------------------
+void HookLibHookBeg(bool reduceMCH)
+{
+	NtHookEngine::gHookLock.Lock();
+}
+
+// ----------------------------------------------------------------------------
+void HookLibHookEnd(bool reduceMCH)
+{
+	NtHookEngine::gHookLock.Unlock();
+}
+
+// ----------------------------------------------------------------------------
+void HookLibUnHook()
+{
+}
+
+// ----------------------------------------------------------------------------
+fnline HMODULE HookLibGetCaller()
+{
+	return NULL;
+}
+
+// ----------------------------------------------------------------------------
+void UnInjectDLLs(HANDLE hProcess)
+{
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+int InjectDLLsA(LPCSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=true)
+{
+	int  ret   = 0;
+	BOOL okayD = InjectDLLIntoProcess2(hProcess, hThread, dllPath);
+
+	if( !check || (check && okayD) )
+	{
+//		if( (flags & CREATE_SUSPENDED) != CREATE_SUSPENDED )
+//		if( hThread )
+//			ResumeThread(hThread);
+
+		LOGMIS("successfully injected librarys", dllPath, true);
+	}
+	else
+		ret = 3; // can't inject library into process
+
+	if( ret )
+	{
+		LOGMIS("failed to inject librarys", dllPath, true);
+		TerminateProcess(hProcess, 0);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+int InjectDLLsW(LPCWSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=true)
+{
+	int     ret      = 0;
+	astring dllPathA = WCharToChar(dllPath, 0);
+	BOOL    okayD    = InjectDLLIntoProcess2(hProcess, hThread, dllPathA.c_str());
+
+	if( !check || (check && okayD) )
+	{
+//		if( (flags & CREATE_SUSPENDED) != CREATE_SUSPENDED )
+//		if( hThread )
+//			ResumeThread(hThread);
+
+		LOGMIS("successfully injected librarys", dllPath, true);
+	}
+	else
+		ret = 3; // can't inject library into process
+
+	if( ret )
+	{
+		LOGMIS("failed to inject librarys", dllPath, true);
+		TerminateProcess(hProcess, 0);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCA RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeA(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCW RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeW(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLA(HANDLE hUser, LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCAUA RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeA(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCAUW RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeW(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
+{
+	bool   ok = InjectDLLIntoProcess2(hProcess, hThread, gadllPath);
+	if(    ok ) return 0;
+
+	TerminateProcess(hProcess, 0);
+	return 3;
+}
+
+// ----------------------------------------------------------------------------
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEUnject(HANDLE hProcess)
+{
+	return 0;
+}
+
+#endif // _USENTHOOKENGINE
+
+#ifdef _USEDETOURS
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#pragma warning(disable:4100) // trampolines don't use formal parameters
+
+#include <detours.h>
+#pragma comment(lib,    "delayimp")
+#pragma comment(lib,    "comdlg32")
+#pragma comment(lib,    "gdi32")
+#pragma comment(lib,    "lz32")
+#pragma comment(lib,    "msi")
+#pragma comment(lib,    "shell32")
+#pragma comment(lib,    "version")
+#pragma comment(linker, "/delayload:comdlg32.dll")
+#pragma comment(linker, "/delayload:gdi32.dll")
+#pragma comment(linker, "/delayload:lz32.dll")
+#pragma comment(linker, "/delayload:msi.dll")
+#pragma comment(linker, "/delayload:shell32.dll")
+#pragma comment(linker, "/delayload:version.dll")
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define HOOKFNC(fn)         __stdcall apif##fn
+#define HOOKAPI(hapi, rapi, prfx) LPCSTR sz##rapi = ##prfx#rapi; DETOUR_TRAMPOLINE(hapi, rapi)
+
+#define HOOKCDE(fn)         DetourFunctionWithTrampoline((PBYTE)code##fn, (PBYTE)hook##fn)
+#define UNHKCDE(fn)         DetourRemove((PBYTE)code##fn, (PBYTE)hook##fn)
+
+#define HOOKADV(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKCTL(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKDLG(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKGDI(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKKER(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKLZW(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKMSI(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKNTD(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKOLA(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKOLE(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKSHL(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKSLW(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKUSR(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKVER(fn, tfn)    DetourFunctionWithTrampoline((PBYTE)apif##fn, (PBYTE)hook##fn)
+#define HOOKEND(fn)         DetourRemove((PBYTE)apif##fn, (PBYTE)hook##fn)
+
+#define ADVHOOK(fn)         if( MakeHook(sz##fn) ) HOOKADV(fn, sz##fn)
+#define DLGHOOK(fn)         if( MakeHook(sz##fn) ) HOOKDLG(fn, sz##fn)
+#define GDIHOOK(fn)         if( MakeHook(sz##fn) ) HOOKGDI(fn, sz##fn)
+#define KERHOOK(fn)         if( MakeHook(sz##fn) ) HOOKKER(fn, sz##fn)
+#define LZWHOOK(fn)         if( MakeHook(sz##fn) ) HOOKLZW(fn, sz##fn)
+#define MSIHOOK(fn)         if( MakeHook(sz##fn) ) HOOKMSI(fn, sz##fn)
+#define NTDHOOK(fn)         if( MakeHook(sz##fn) ) HOOKNTD(fn, sz##fn)
+#define OLAHOOK(fn)         if( MakeHook(sz##fn) ) HOOKOLA(fn, sz##fn)
+#define OLEHOOK(fn)         if( MakeHook(sz##fn) ) HOOKOLE(fn, sz##fn)
+#define SHLHOOK(fn)         if( MakeHook(sz##fn) ) HOOKSHL(fn, sz##fn)
+#define USRHOOK(fn)         if( MakeHook(sz##fn) ) HOOKUSR(fn, sz##fn)
+#define VERHOOK(fn)         if( MakeHook(sz##fn) ) HOOKVER(fn, sz##fn)
+#define ENDHOOK(fn)         if( MakeHook(sz##fn) ) HOOKEND(fn)
+
+#define ADVHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKADV(fn, sz##fn)
+#define DLGHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKDLG(fn, sz##fn)
+#define GDIHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKGDI(fn, sz##fn)
+#define KERHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKKER(fn, sz##fn)
+#define LZWHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKLZW(fn, sz##fn)
+#define MSIHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKMSI(fn, sz##fn)
+#define NTDHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKNTD(fn, sz##fn)
+#define SHLHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKSHL(fn, sz##fn)
+#define USRHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKUSR(fn, sz##fn)
+#define VERHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKVER(fn, sz##fn)
+#define ENDHKMD(fn, mod)             if( MakeHook(sz##fn, mod) ) HOOKEND(fn)
+
+inline   void    HookLibInit(HMODULE hDLL, bool& exitProcess) {}
+inline   void    HookLibExit()                                {}
+
+inline   void    HookLibHookBeg  (bool reduceMCH) {}
+inline   void    HookLibHookEnd  (bool reduceMCH) {}
+inline   void    HookLibUnHook   ()               {}
+fnline   HMODULE HookLibGetCaller()               { return NULL; }
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCA RealCreateProcess, bool inject)
+{
+	return DetourCreateProcessWithDllA(
+		appName, cmdLine, proc_sa, thrd_sa, useHandles, flags, env, currDir, si, pi,
+		dllPath, RealCreateProcess) == TRUE;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCW RealCreateProcess, bool inject)
+{
+	return DetourCreateProcessWithDllW(
+		appName, cmdLine, proc_sa, thrd_sa, useHandles, flags, env, currDir, si, pi,
+		dllPath, RealCreateProcess) == TRUE;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLA(HANDLE hUser, LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCAUA RealCreateProcess, bool inject)
+{
+	return CreateProcessWithDLLA(appName, cmdLine, proc_sa, thrd_sa, useHandles, flags, env, currDir, si, pi, dllPath, NULL, inject);
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCAUW RealCreateProcess, bool inject)
+{
+	return CreateProcessWithDLLW(appName, cmdLine, proc_sa, thrd_sa, useHandles, flags, env, currDir, si, pi, dllPath, NULL, inject);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEInject(HANDLE hProcess)
+{
+	TerminateProcess(hProcess, 0);
+	return 3;
+}
+
+// ----------------------------------------------------------------------------
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEUnject(HANDLE hProcess)
+{
+	return 0;
+}
+
+// ----------------------------------------------------------------------------
+VOID NullExport()
+{
+}
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#endif // _USEDETOURS
+
+#ifdef _USEJPEMCH
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#include <jpeMCH.h>
+#pragma  comment(lib, "jpeMCH")
+#define  MCHFILEA     "jpemch.dll" // must be in lowercase
+
+#define  REDUCEMCH // an attempt to reduce some unnecessary MCH resource overhead
+
+#define  HOOKFNC(fn)         (__stdcall *apif##fn)
+#define  HOOKAPI(hapi, rapi, prfx) hapi = NULL
+
+inline   void    HookLibInit(HMODULE hDLL, bool& exitProcess) {}
+inline   void    HookLibExit()                                {}
+
+inline   void    HookLibHookBeg  (bool reduceMCH) { JPEHookBeg(reduceMCH); }
+inline   void    HookLibHookEnd  (bool reduceMCH) { JPEHookEnd(reduceMCH); }
+inline   void    HookLibUnHook   ()               { /*JPEUnHook ();*/ }
+fnline   HMODULE HookLibGetCaller()               { return JPEHookGetCaller(); }
+
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCA RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeA(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? JPEInjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCW RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeW(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? JPEInjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLA(HANDLE hUser, LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCAUA RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeA(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? JPEInjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCAUW RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeW(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? JPEInjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#endif // _USEJPEMCH
+
+#ifdef _USEMADCHOOK
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#ifdef _USEMCHDLL
+#include <madCHookDLL.h>
+#pragma  comment(lib, "madCHookDLL")
+#define  MCHNAMEA     "madCHook.dll"
+#define  MCHNAMEW    L"madCHook.dll"
+#define  MCHFILEA     "madchook.dll" // must be in lowercase
+#else
+#include <madCHook.h>
+#pragma  comment(lib, "madCHook")
+#pragma  comment(lib, "oleaut32")    // only needed for static library
+
+#endif
+
+#ifdef _USEMCHPTRS
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+typedef VOID (__stdcall *pAutoUnhook)      (HINSTANCE hInstDLL);
+typedef VOID (__stdcall *pCollectHooks)    ();
+typedef VOID (__stdcall *pFlushHooks)      ();
+typedef HMOD (__stdcall *pGetCallingModule)();
+typedef BOOL (__stdcall *pHookAPI)         (LPCSTR    module,   LPCSTR  funcName,    PVOID pCallbackFunc, PVOID* pNextHook, DWORD flags);
+typedef BOOL (__stdcall *pInjectLibraryA)  (HANDLE    hProcess, LPCSTR  libFileName, DWORD timeOut);
+typedef BOOL (__stdcall *pInjectLibraryW)  (HANDLE    hProcess, LPCWSTR libFileName, DWORD timeOut);
+typedef BOOL (__stdcall *pUnhookAPI)       (PVOID*    pNextHook);
+typedef BOOL (__stdcall *pUninjectLibraryA)(HANDLE    hProcess, LPCSTR  libFileName, DWORD timeOut);
+typedef BOOL (__stdcall *pUninjectLibraryW)(HANDLE    hProcess, LPCWSTR libFileName, DWORD timeOut);
+
+HMODULE           ghMCHDLL           = NULL;
+pAutoUnhook       gpAutoUnhook       = NULL;
+pCollectHooks     gpCollectHooks     = NULL;
+pFlushHooks       gpFlushHooks       = NULL;
+pGetCallingModule gpGetCallingModule = NULL;
+pHookAPI          gpHookAPI          = NULL;
+pInjectLibraryA   gpInjectLibraryA   = NULL;
+pInjectLibraryW   gpInjectLibraryW   = NULL;
+pUnhookAPI        gpUnhookAPI        = NULL;
+pUninjectLibraryA gpUninjectLibraryA = NULL;
+pUninjectLibraryW gpUninjectLibraryW = NULL;
+#endif
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool HookLibAPI(LPCSTR module, LPCSTR func, PVOID pCallback, PVOID* pNextHook, DWORD flags)
+{
+	gHookWant++;
+
+	bool ret = HookAPI(module, func+3, pCallback, pNextHook, flags) != FALSE;
+	if(  ret ) gHookOkay++;
+	else
+	{
+		astring hf =  astring(module) + "::" + func;
+		gHookFailList.push_back(hf);
+	}
+
+#ifdef _LOGBUILD
+	CHAR    msg[1024];
+	sprintf(msg, "** %s hook set=%s", func, ret ? "yes" : "no");
+	LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+#endif
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+#define HOOKFNC(func)(__stdcall *apif##func)
+#define HOOKAPI(hapi, rapi, prfx) hapi = NULL; LPCSTR sz##rapi = prfx#rapi
+#define APIHOOK(hapi, rapi)       hapi = NULL
+
+#ifdef _USEMCHPTRS
+#define MCHKAPI           gpHookAPI
+#define MCUHAPI           gpUnhookAPI
+#define MCHKCDE           gpHookCode
+#define MCUHCDE           gpUnhookCode
+#else
+#define MCHKAPI             HookLibAPI
+#define MCUHAPI             UnhookAPI
+#define MCHKCDE             HookCode
+#define MCUHCDE             UnhookCode
+#endif
+
+#define MCHFLAGS            0
+//#define MCHFLAGS            NO_SAFE_UNHOOKING | NO_IMPROVED_SAFE_UNHOOKING
+
+#define HOOKCDE(fn)         MCHKCDE(##fn, hook##fn, (PVOID*)&code##fn, NO_SAFE_UNHOOKING | NO_IMPROVED_SAFE_UNHOOKING)
+#define UNHKCDE(fn)         MCUHCDE((PVOID*)&code##fn)
+
+#define HOOKADV(fn, tfn)    MCHKAPI("advapi32.dll", tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKCTL(fn, tfn)    MCHKAPI("comctl32.dll", tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKDX9(fn, tfn)    MCHKAPI("d3d9.dll",     tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKDLG(fn, tfn)    MCHKAPI("comdlg32.dll", tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKGDI(fn, tfn)    MCHKAPI("gdi32.dll",    tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKKER(fn, tfn)    MCHKAPI("kernel32.dll", tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKLZW(fn, tfn)    MCHKAPI("lz32.dll",     tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKMSI(fn, tfn)    MCHKAPI("msi.dll",      tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKNTD(fn, tfn)    MCHKAPI("ntdll.dll",    tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKOLA(fn, tfn)    MCHKAPI("oleaut32.dll", tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKOLE(fn, tfn)    MCHKAPI("ole32.dll",    tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKSHL(fn, tfn)    MCHKAPI("shell32.dll",  tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKSLW(fn, tfn)    MCHKAPI("shlwapi.dll",  tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKUSR(fn, tfn)    MCHKAPI("user32.dll",   tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKVER(fn, tfn)    MCHKAPI("version.dll",  tfn, (PVOID)hook##fn, (PVOID*)&apif##fn, MCHFLAGS)
+#define HOOKEND(fn)         MCUHAPI((PVOID*)&apif##fn)
+
+#define ADVHOOK(fn)         if( MakeHook(sz##fn) ) HOOKADV(fn, sz##fn)
+#define DLGHOOK(fn)         if( MakeHook(sz##fn) ) HOOKDLG(fn, sz##fn)
+#define GDIHOOK(fn)         if( MakeHook(sz##fn) ) HOOKGDI(fn, sz##fn)
+#define KERHOOK(fn)         if( MakeHook(sz##fn) ) HOOKKER(fn, sz##fn)
+#define LZWHOOK(fn)         if( MakeHook(sz##fn) ) HOOKLZW(fn, sz##fn)
+#define MSIHOOK(fn)         if( MakeHook(sz##fn) ) HOOKMSI(fn, sz##fn)
+#define NTDHOOK(fn)         if( MakeHook(sz##fn) ) HOOKNTD(fn, sz##fn)
+#define OLAHOOK(fn)         if( MakeHook(sz##fn) ) HOOKOLA(fn, sz##fn)
+#define OLEHOOK(fn)         if( MakeHook(sz##fn) ) HOOKOLE(fn, sz##fn)
+#define SHLHOOK(fn)         if( MakeHook(sz##fn) ) HOOKSHL(fn, sz##fn)
+#define USRHOOK(fn)         if( MakeHook(sz##fn) ) HOOKUSR(fn, sz##fn)
+#define VERHOOK(fn)         if( MakeHook(sz##fn) ) HOOKVER(fn, sz##fn)
+#define ENDHOOK(fn)         if( MakeHook(sz##fn) ) HOOKEND(fn)
+
+#define ADVHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKADV(fn, sz##fn)
+#define DLGHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKDLG(fn, sz##fn)
+#define GDIHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKGDI(fn, sz##fn)
+#define KERHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKKER(fn, sz##fn)
+#define LZWHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKLZW(fn, sz##fn)
+#define MSIHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKMSI(fn, sz##fn)
+#define NTDHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKNTD(fn, sz##fn)
+#define SHLHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKSHL(fn, sz##fn)
+#define USRHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKUSR(fn, sz##fn)
+#define VERHKMD(fn, mod, ansi, init) if( MakeHook(sz##fn, mod, ansi, init) ) HOOKVER(fn, sz##fn)
+#define ENDHKMD(fn, mod)             if( MakeHook(sz##fn, mod) ) HOOKEND(fn)
+
+#define REDUCEMCH // an attempt to reduce some unnecessary MCH resource overhead
+
+#ifdef  REDUCEMCH
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+namespace apiHooksMCH
+{
+
+HOOKAPI(HANDLE HOOKFNC(CreateFileMappingA)(HANDLE hFile, LPSECURITY_ATTRIBUTES pSA, DWORD protect, DWORD maxSizeHigh, DWORD maxSizeLow, LPCSTR  name), CreateFileMappingA, "mch");
+HOOKAPI(HANDLE HOOKFNC(CreateFileMappingW)(HANDLE hFile, LPSECURITY_ATTRIBUTES pSA, DWORD protect, DWORD maxSizeHigh, DWORD maxSizeLow, LPCWSTR name), CreateFileMappingW, "mch");
+
+#define MCHHOOKMP1A  "NamedBuffer, mAH, Process"
+#define MCHHOOKMP1W L"NamedBuffer, mAH, Process"
+#define MCHHOOKMP2A  "NamedBuffer, mix, Process"
+#define MCHHOOKMP2W L"NamedBuffer, mix, Process"
+
+std::vector<HANDLE>   gmchFileMaps;
+bool                  gmchFileMapsIniting = true;
+
+// ----------------------------------------------------------------------------
+HANDLE __stdcall hookCreateFileMappingA(HANDLE hFile, LPSECURITY_ATTRIBUTES pSA, DWORD protect, DWORD maxSizeHigh, DWORD maxSizeLow, LPCSTR name)
+{
+	HANDLE ret = apifCreateFileMappingA(hFile, pSA, protect, maxSizeHigh, maxSizeLow, name);
+
+	if( gmchFileMapsIniting && name && ret &&
+		(strstr(name, MCHHOOKMP1A) != NULL || strstr(name, MCHHOOKMP2A) != NULL) )
+	{
+		gmchFileMaps.push_back(ret);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+HANDLE __stdcall hookCreateFileMappingW(HANDLE hFile, LPSECURITY_ATTRIBUTES pSA, DWORD protect, DWORD maxSizeHigh, DWORD maxSizeLow, LPCWSTR name)
+{
+	HANDLE ret = apifCreateFileMappingW(hFile, pSA, protect, maxSizeHigh, maxSizeLow, name);
+
+	if( gmchFileMapsIniting && name && ret &&
+		(wcsstr(name, MCHHOOKMP1W) != NULL || wcsstr(name, MCHHOOKMP2W) != NULL) )
+	{
+		gmchFileMaps.push_back(ret);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+void ReduceMCHBeg()
+{
+	gmchFileMapsIniting = true;
+	HOOKKER(CreateFileMappingA, szCreateFileMappingA);
+	HOOKKER(CreateFileMappingW, szCreateFileMappingW);
+}
+
+// ----------------------------------------------------------------------------
+void ReduceMCHEnd()
+{
+	gmchFileMapsIniting = false;
+	HOOKEND(CreateFileMappingA);
+	HOOKEND(CreateFileMappingW);
+
+	for( size_t i = 0; i < gmchFileMaps.size(); i++ )
+		ext::CloseHandle(gmchFileMaps[i]);
+
+	gmchFileMaps.clear();
+}
+
+} // apiHooksMCH namespace
+
+#else  // !REDUCEMCH
+
+#define ReduceMCHBeg()
+#define ReduceMCHEnd()
+
+#endif // REDUCEMCH
+
+
+#ifdef _USEMCHPTRS
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void HookLibInit(HMODULE hDLL, bool& exitProcess)
+{
+	HMODULE hJPELdr = GetModuleHandleA(DLLNAMEA);
+
+	if( hJPELdr == hDLL ) // this is a normally-loaded module, i.e., via LoadLibrary
+	{
+//		MessageBoxA(NULL,
+//					"Normally loaded JauntePE DLL.",
+//					DLLNAMEA " Runtime Message",
+//					MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
+
+		ghMCHDLL = GetModuleHandleA(MCHNAMEA);
+
+		if( ghMCHDLL == NULL )
+		{
+			char drv[_MAX_DRIVE], dir[_MAX_DIR], dll[MAX_PATH];
+			_splitpath(gadllPath, drv, dir, NULL, NULL);
+			sprintf(dll, "%s%s" MCHNAMEA, drv, dir);
+			ghMCHDLL =  LoadLibrary(dll);
+		}
+
+		if( ghMCHDLL )
+		{
+			gpAutoUnhook       = (pAutoUnhook)      GetProcAddress(ghMCHDLL, "AutoUnhook");
+			gpCollectHooks     = (pCollectHooks)    GetProcAddress(ghMCHDLL, "CollectHooks");
+			gpFlushHooks       = (pFlushHooks)      GetProcAddress(ghMCHDLL, "FlushHooks");
+			gpGetCallingModule = (pGetCallingModule)GetProcAddress(ghMCHDLL, "GetCallingModule");
+			gpHookAPI          = (pHookAPI)         GetProcAddress(ghMCHDLL, "HookAPI");
+			gpInjectLibraryA   = (pInjectLibraryA)  GetProcAddress(ghMCHDLL, "InjectLibraryA");
+			gpInjectLibraryW   = (pInjectLibraryW)  GetProcAddress(ghMCHDLL, "InjectLibraryW");
+			gpUnhookAPI        = (pUnhookAPI)       GetProcAddress(ghMCHDLL, "UnhookAPI");
+			gpUninjectLibraryA = (pUninjectLibraryA)GetProcAddress(ghMCHDLL, "UninjectLibraryA");
+			gpUninjectLibraryW = (pUninjectLibraryW)GetProcAddress(ghMCHDLL, "UninjectLibraryW");
+		}
+		else
+			MessageBoxA(NULL,
+						"Failed to get the MadCHook DLL handle.",
+						DLLNAMEA " Runtime Error",
+						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+	}
+	else // this is an in-memory-loaded module, i.e., via LoadMemoryLibrary
+	{
+		MessageBoxA(NULL,
+					"In-memory loaded JauntePE DLL.",
+					DLLNAMEA " Runtime Message",
+					MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
+
+		typedef FARPROC (__stdcall *pGetResProcAddrA)(LPCSTR moduleName, LPCSTR name);
+		pGetResProcAddrA gpGetResProcAddr = (pGetResProcAddrA)GetProcAddress(hJPELdr, "GetResProcAddrA");
+
+		if( gpGetResProcAddr )
+		{
+			LPCSTR strModule   = "madCHook";
+			gpAutoUnhook       = (pAutoUnhook)      gpGetResProcAddr(strModule, "AutoUnhook");
+			gpCollectHooks     = (pCollectHooks)    gpGetResProcAddr(strModule, "CollectHooks");
+			gpFlushHooks       = (pFlushHooks)      gpGetResProcAddr(strModule, "FlushHooks");
+			gpGetCallingModule = (pGetCallingModule)gpGetResProcAddr(strModule, "GetCallingModule");
+			gpHookAPI          = (pHookAPI)         gpGetResProcAddr(strModule, "HookAPI");
+			gpInjectLibraryA   = (pInjectLibraryA)  gpGetResProcAddr(strModule, "InjectLibraryA");
+			gpInjectLibraryW   = (pInjectLibraryW)  gpGetResProcAddr(strModule, "InjectLibraryW");
+			gpUnhookAPI        = (pUnhookAPI)       gpGetResProcAddr(strModule, "UnhookAPI");
+			gpUninjectLibraryA = (pUninjectLibraryA)gpGetResProcAddr(strModule, "UninjectLibraryA");
+			gpUninjectLibraryW = (pUninjectLibraryW)gpGetResProcAddr(strModule, "UninjectLibraryW");
+		}
+		else
+			MessageBoxA(NULL,
+						"Failed to get the GetResProcAddrA function address.",
+						DLLNAMEA " Runtime Error",
+						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+	}
+
+	if( !gpAutoUnhook     || !gpCollectHooks   || !gpFlushHooks || !gpGetCallingModule || !gpHookAPI          ||
+		!gpInjectLibraryA || !gpInjectLibraryW || !gpUnhookAPI  || !gpUninjectLibraryA || !gpUninjectLibraryW )
+	{
+		if( exitProcess == false )
+		{
+			MessageBoxA(NULL,
+						"Unable to get the address of all the required MadCHook functions.\n\n"
+						"This application will now be terminated.",
+						DLLNAMEA " Runtime Error",
+						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+			exitProcess =  true;
+		}
+	}
+}
+
+// ----------------------------------------------------------------------------
+void HookLibExit()
+{
+	if( ghMCHDLL )
+	{
+		FreeLibrary(ghMCHDLL);
+	}
+}
+
+// ----------------------------------------------------------------------------
+void HookLibHookBeg(bool reduceMCH)
+{
+	InitializeMadCHook();
+	gpCollectHooks();
+
+//	if( reduceMCH )
+//		ReduceMCHBeg();
+}
+
+// ----------------------------------------------------------------------------
+void HookLibHookEnd(bool reduceMCH)
+{
+	gpFlushHooks();
+
+//	if( reduceMCH )
+//		ReduceMCHEnd();
+}
+
+// ----------------------------------------------------------------------------
+void HookLibUnHook()
+{
+	gpAutoUnhook((HINSTANCE)-1);
+}
+
+// ----------------------------------------------------------------------------
+fnline HMODULE HookLibGetCaller()
+{
+	return gpGetCallingModule();
+}
+
+// ----------------------------------------------------------------------------
+void UnInjectDLLs(HANDLE hProcess)
+{
+	gpUninjectLibraryA(hProcess, gadllPath, 0);
+/*
+#ifdef _USEMCHDLL
+	ByPassWFSBeg();
+	CHAR mchPath[MAXPATH];
+	GetModuleFileNameA(GetModuleHandleA(MCHNAMEA), mchPath, MAXPATH);
+	ByPassWFSEnd();
+
+	gpUninjectLibraryA(hProcess, mchPath, 0);
+#endif*/
+}
+
+#else // !_USEMCHPTRS
+
+// ----------------------------------------------------------------------------
+inline void HookLibInit(HMODULE hDLL, bool& exitProcess)
+{
+}
+
+// ----------------------------------------------------------------------------
+inline void HookLibExit()
+{
+}
+
+// ----------------------------------------------------------------------------
+void HookLibHookBeg(bool reduceMCH)
+{
+	InitializeMadCHook();
+	CollectHooks();
+
+#ifdef _USEMCHDLL
+#else
+	if( reduceMCH )
+		apiHooksMCH::ReduceMCHBeg();
+#endif
+}
+
+// ----------------------------------------------------------------------------
+void HookLibHookEnd(bool reduceMCH)
+{
+	FlushHooks();
+
+#ifdef _USEMCHDLL
+#else
+	if( reduceMCH )
+		apiHooksMCH::ReduceMCHEnd();
+#endif
+}
+
+// ----------------------------------------------------------------------------
+void HookLibUnHook()
+{
+	FinalizeMadCHook();
+}
+
+// ----------------------------------------------------------------------------
+fnline HMODULE HookLibGetCaller()
+{
+	return GetCallingModule();
+}
+
+// ----------------------------------------------------------------------------
+void UnInjectDLLs(HANDLE hProcess)
+{
+	UninjectLibraryA(hProcess, gadllPath, 0);
+
+#ifdef _USEMCHDLL
+	ByPassWFSBeg();
+	CHAR mchPath[MAXPATH];
+	GetModuleFileNameA(GetModuleHandleA(MCHNAMEA), mchPath, MAXPATH);
+	ByPassWFSEnd();
+
+	UninjectLibraryA(hProcess, mchPath, 0);
+#endif
+}
+
+#endif // !_USEMCHPTRS
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+int InjectDLLsA(LPCSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=true)
+{
+	int  ret = 0;
+
+	#ifdef _USEMCHPTRS
+	#else
+	#ifdef _USEMCHDLL
+	CHAR mchPath[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	_splitpath(dllPath, drv, dir, fnm, ext);
+
+	strcpy(mchPath, drv);
+	strcat(mchPath, dir);
+	strcat(mchPath, MCHNAMEA);
+	#endif
+	#endif
+
+	#ifdef _USEMCHPTRS
+//	#ifdef _USEMCHDLL
+//	BOOL okayM = gpInjectLibraryA(hProcess, mchPath, 0);
+//	#endif
+	BOOL okayD = gpInjectLibraryA(hProcess, dllPath, 0);
+	#else
+	#ifdef _USEMCHDLL
+	BOOL okayM =   InjectLibraryA(hProcess, mchPath, 0);
+	#endif
+	BOOL okayD =   InjectLibraryA(hProcess, dllPath, 0);
+	#endif
+
+	#ifdef _USEMCHPTRS
+	if( !check || (check && okayD) )
+	#else
+	#ifdef _USEMCHDLL
+	if( !check || (check && okayM && okayD) )
+	#else
+	if( !check || (check && okayD) )
+	#endif
+	#endif
+	{
+//		if( (flags & CREATE_SUSPENDED) != CREATE_SUSPENDED )
+//		if( hThread )
+//			ResumeThread(hThread);
+
+		LOGMIS("successfully injected librarys", dllPath, true);
+		#ifdef _USEMCHPTRS
+		#else
+		#ifdef _USEMCHDLL
+		LOGMIS("                              ", mchPath, true);
+		#endif
+		#endif
+	}
+	else
+		ret = 3; // can't inject library into process
+
+	if( ret )
+	{
+		LOGMIS("failed to inject librarys", dllPath, true);
+		#ifdef _USEMCHPTRS
+		#else
+		#ifdef _USEMCHDLL
+		LOGMIS("                         ", mchPath, true);
+		#endif
+		#endif
+
+		TerminateProcess(hProcess, 0);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+int InjectDLLsW(LPCWSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=true)
+{
+	int   ret = 0;
+
+	#ifdef _USEMCHPTRS
+	#else
+	#ifdef _USEMCHDLL
+	WCHAR mchPath[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	_wsplitpath(dllPath, drv, dir, fnm, ext);
+
+	wcscpy(mchPath, drv);
+	wcscat(mchPath, dir);
+	wcscat(mchPath, MCHNAMEW);
+	#endif
+	#endif
+
+	#ifdef _USEMCHPTRS
+//	#ifdef _USEMCHDLL
+//	BOOL okayM = gpInjectLibraryW(hProcess, mchPath, 0);
+//	#endif
+	BOOL okayD = gpInjectLibraryW(hProcess, dllPath, 0);
+	#else
+	#ifdef _USEMCHDLL
+	BOOL okayM =   InjectLibraryW(hProcess, mchPath, 0);
+	#endif
+	BOOL okayD =   InjectLibraryW(hProcess, dllPath, 0);
+	#endif
+
+	#ifdef _USEMCHPTRS
+	if( !check || (check && okayD) )
+	#else
+	#ifdef _USEMCHDLL
+	if( !check || (check && okayM && okayD) )
+	#else
+	if( !check || (check && okayD) )
+	#endif
+	#endif
+	{
+//		if( (flags & CREATE_SUSPENDED) != CREATE_SUSPENDED )
+//		if( hThread )
+//			ResumeThread(hThread);
+
+		LOGMIS("successfully injected librarys", dllPath, true);
+		#ifdef _USEMCHPTRS
+		#else
+		#ifdef _USEMCHDLL
+		LOGMIS("                              ", mchPath, true);
+		#endif
+		#endif
+	}
+	else
+		ret = 3; // can't inject library into process
+
+	if( ret )
+	{
+		LOGMIS("failed to inject librarys", dllPath, true);
+		#ifdef _USEMCHPTRS
+		#else
+		#ifdef _USEMCHDLL
+		LOGMIS("                         ", mchPath, true);
+		#endif
+		#endif
+
+		TerminateProcess(hProcess, 0);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCA RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeA(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessWithDLLW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCW RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeW(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLA(HANDLE hUser, LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi, LPCSTR dllPath, CPROCAUA RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeA(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi, LPCWSTR dllPath, CPROCAUW RealCreateProcess, bool inject)
+{
+	ByPassWFSBeg();
+	gByPassPrc   = TRUE;
+//	DWORD mflags = flags | CREATE_SUSPENDED;
+//	DWORD btype  = 0;
+//	bool  exe    = ntGetBinaryTypeW(appName, &btype) == TRUE;
+//	bool  wow16  = exe && btype == SCS_WOW_BINARY;
+//	DWORD mflags = flags | CREATE_SUSPENDED | (wow16 ? CREATE_SEPARATE_WOW_VDM : 0);
+	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
+	mflags      &= ~(CREATE_SHARED_WOW_VDM);
+	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
+	int   ret    = okay ? (inject ? InjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	gByPassPrc   = FALSE;
+	ByPassWFSEnd();
+
+	return ret == 0;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEInject(HANDLE hProcess)
+{
+	return InjectDLLsA(gadllPath, hProcess, NULL, false);
+}
+
+// ----------------------------------------------------------------------------
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEUnject(HANDLE hProcess)
+{
+	UnInjectDLLs(hProcess);
+	return 0;
+}
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#endif // _USEMADCHOOK

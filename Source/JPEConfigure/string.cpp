@@ -1,0 +1,124 @@
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free
+// Software Foundation, either version 3 of the License, or (at your option)
+// any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT
+// ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+// more details.
+//
+// You should have received a copy of the GNU General Public License along with
+// this program. If not, see <http://www.gnu.org/licenses/>
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+
+// Code for ?
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#include "string.h"
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+namespace string
+{
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+astring astrlwr(castring& str)
+{
+	LPSTR   tmp = strdup(str.c_str());
+	strlwr (tmp);
+	astring ret = tmp;
+	free   (tmp);
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+wstring wstrlwr(cwstring& str)
+{
+	LPWSTR  tmp = wcsdup(str.c_str());
+	wcslwr (tmp);
+	wstring ret = tmp;
+	free   (tmp);
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring split(ctstring& path, bool bdrv, bool bdir, bool bfnm, bool bext)
+{
+	return split(path.c_str(), bdrv, bdir, bfnm, bext);
+}
+
+// ----------------------------------------------------------------------------
+tstring split(LPCTSTR path, bool bdrv, bool bdir, bool bfnm, bool bext)
+{
+	tstring ret;
+	tchar   drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
+
+	_tsplitpath(path, drv, dir, fnm, ext);
+
+	if( bdrv ) ret += drv;
+	if( bdir ) ret += dir;
+	if( bfnm ) ret += fnm;
+	if( bext ) ret += ext;
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void split(ctstring& path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
+{
+	split(path.c_str(), drv, dir, fnm, ext);
+}
+
+// ----------------------------------------------------------------------------
+void split(LPCTSTR path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
+{
+	_tsplitpath(path, drv, dir, fnm, ext);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+wstring CharToWChar(castring& astr)
+{
+	return CharToWChar(astr.c_str());
+}
+
+// ----------------------------------------------------------------------------
+wstring CharToWChar(LPCSTR astr)
+{
+	int     len  = strlen(astr);
+	wchar*  wstr = new wchar[len+2];
+	for( int c   = 0; c <   len+1; c++ )
+		wstr[c]  = (wchar)astr[c];
+	wstring ret  = wstr;
+	delete  []     wstr;
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+astring WCharToChar(cwstring& wstr)
+{
+	return WCharToChar(wstr.c_str());
+}
+
+// ----------------------------------------------------------------------------
+astring WCharToChar(LPCWSTR wstr)
+{
+	int     len  = wcslen(wstr);
+	char*   astr = new char[len+2];
+	for( int c   = 0; c <   len+1; c++ )
+		astr[c]  = (char)wstr[c];
+	astring ret  = astr;
+	delete  []     astr;
+	return  ret;
+}
+
+}; // string namespace

@@ -1,0 +1,1628 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: JPEBuilder - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPEBuilder\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEBuilder\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP9863.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEBuilder.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\eresource.obj
+.\ReleaseA\main.obj
+.\ReleaseA\md5.obj
+.\ReleaseA\version.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP9863.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEBuilder - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPEBuilder\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEBuilder\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEBuilder.exe" /libpath:"..\_lib"  .\DebugA\eresource.obj .\DebugA\main.obj .\DebugA\md5.obj .\DebugA\version.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEBuilder - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPEBuilder\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEBuilder\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP9B9F.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEBuilder.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\eresource.obj
+.\ReleaseU\main.obj
+.\ReleaseU\md5.obj
+.\ReleaseU\version.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP9B9F.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEBuilder - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPEBuilder\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEBuilder\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEBuilder.exe" /libpath:"..\_lib"  .\DebugU\eresource.obj .\DebugU\main.obj .\DebugU\md5.obj .\DebugU\version.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "NDEBUG" /d "CMDLINE" /d "CMDL_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPA179.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPECmdline.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\apiHooks.obj
+.\ReleaseA\app.obj
+.\ReleaseA\eresource.obj
+.\ReleaseA\launchPad.obj
+.\ReleaseA\main.obj
+.\ReleaseA\profile.obj
+.\ReleaseA\settings.obj
+.\ReleaseA\sstring.obj
+.\ReleaseA\system.obj
+.\ReleaseA\version.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPA179.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4089: all references to "comdlg32.dll" discarded by /OPT:REF
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "_DEBUG" /d "CMDLINE" /d "CMDL_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPA33F.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPECmdline.exe" /libpath:"..\_lib" 
+.\DebugA\apiHooks.obj
+.\DebugA\app.obj
+.\DebugA\eresource.obj
+.\DebugA\launchPad.obj
+.\DebugA\main.obj
+.\DebugA\profile.obj
+.\DebugA\settings.obj
+.\DebugA\sstring.obj
+.\DebugA\system.obj
+.\DebugA\version.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPA33F.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "NDEBUG" /d "CMDLINE" /d "CMDL_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPA62D.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPECmdline.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\apiHooks.obj
+.\ReleaseU\app.obj
+.\ReleaseU\eresource.obj
+.\ReleaseU\launchPad.obj
+.\ReleaseU\main.obj
+.\ReleaseU\profile.obj
+.\ReleaseU\settings.obj
+.\ReleaseU\sstring.obj
+.\ReleaseU\system.obj
+.\ReleaseU\version.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPA62D.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4089: all references to "comdlg32.dll" discarded by /OPT:REF
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "_DEBUG" /d "CMDLINE" /d "CMDL_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPA7F2.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPECmdline.exe" /libpath:"..\_lib" 
+.\DebugU\apiHooks.obj
+.\DebugU\app.obj
+.\DebugU\eresource.obj
+.\DebugU\launchPad.obj
+.\DebugU\main.obj
+.\DebugU\profile.obj
+.\DebugU\settings.obj
+.\DebugU\sstring.obj
+.\DebugU\system.obj
+.\DebugU\version.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPA7F2.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPEConfigure\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEConfigure\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPAAA1.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEConfigure.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\dialog.obj
+.\ReleaseA\genlDlg.obj
+.\ReleaseA\help.obj
+.\ReleaseA\helpDlg.obj
+.\ReleaseA\main.obj
+.\ReleaseA\mainDlg.obj
+.\ReleaseA\path.obj
+.\ReleaseA\persDlg.obj
+.\ReleaseA\string.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPAAA1.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPEConfigure\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEConfigure\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPAD8F.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEConfigure.exe" /libpath:"..\_lib" 
+.\DebugA\dialog.obj
+.\DebugA\genlDlg.obj
+.\DebugA\help.obj
+.\DebugA\helpDlg.obj
+.\DebugA\main.obj
+.\DebugA\mainDlg.obj
+.\DebugA\path.obj
+.\DebugA\persDlg.obj
+.\DebugA\string.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPAD8F.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPEConfigure\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEConfigure\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPB05E.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEConfigure.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\dialog.obj
+.\ReleaseU\genlDlg.obj
+.\ReleaseU\help.obj
+.\ReleaseU\helpDlg.obj
+.\ReleaseU\main.obj
+.\ReleaseU\mainDlg.obj
+.\ReleaseU\path.obj
+.\ReleaseU\persDlg.obj
+.\ReleaseU\string.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPB05E.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPEConfigure\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEConfigure\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPB2BF.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEConfigure.exe" /libpath:"..\_lib" 
+.\DebugU\dialog.obj
+.\DebugU\genlDlg.obj
+.\DebugU\help.obj
+.\DebugU\helpDlg.obj
+.\DebugU\main.obj
+.\DebugU\mainDlg.obj
+.\DebugU\path.obj
+.\DebugU\persDlg.obj
+.\DebugU\string.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPB2BF.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPEDesktop\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEDesktop\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEDesktop.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseA\main.obj .\ReleaseA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPEDesktop\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEDesktop\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEDesktop.exe" /libpath:"..\_lib"  .\DebugA\main.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPEDesktop\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEDesktop\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEDesktop.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseU\main.obj .\ReleaseU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPEDesktop\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEDesktop\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEDesktop.exe" /libpath:"..\_lib"  .\DebugU\main.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPEDrive\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEDrive\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPBB58.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEDrive.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\contentDlg.obj
+.\ReleaseA\crypt.obj
+.\ReleaseA\dialog.obj
+.\ReleaseA\driveDlg.obj
+.\ReleaseA\fakeDir.obj
+.\ReleaseA\help.obj
+.\ReleaseA\helpDlg.obj
+.\ReleaseA\main.obj
+.\ReleaseA\mainDlg.obj
+.\ReleaseA\md5.obj
+.\ReleaseA\path.obj
+.\ReleaseA\rijndael.obj
+.\ReleaseA\rsa_rc4.obj
+.\ReleaseA\string.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPBB58.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPEDrive\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEDrive\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPBE46.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEDrive.exe" /libpath:"..\_lib" 
+.\DebugA\contentDlg.obj
+.\DebugA\crypt.obj
+.\DebugA\dialog.obj
+.\DebugA\driveDlg.obj
+.\DebugA\fakeDir.obj
+.\DebugA\help.obj
+.\DebugA\helpDlg.obj
+.\DebugA\main.obj
+.\DebugA\mainDlg.obj
+.\DebugA\md5.obj
+.\DebugA\path.obj
+.\DebugA\rijndael.obj
+.\DebugA\rsa_rc4.obj
+.\DebugA\string.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPBE46.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPEDrive\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEDrive\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC143.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEDrive.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\contentDlg.obj
+.\ReleaseU\crypt.obj
+.\ReleaseU\dialog.obj
+.\ReleaseU\driveDlg.obj
+.\ReleaseU\fakeDir.obj
+.\ReleaseU\help.obj
+.\ReleaseU\helpDlg.obj
+.\ReleaseU\main.obj
+.\ReleaseU\mainDlg.obj
+.\ReleaseU\md5.obj
+.\ReleaseU\path.obj
+.\ReleaseU\rijndael.obj
+.\ReleaseU\rsa_rc4.obj
+.\ReleaseU\string.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC143.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPEDrive\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEDrive\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC2BA.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEDrive.exe" /libpath:"..\_lib" 
+.\DebugU\contentDlg.obj
+.\DebugU\crypt.obj
+.\DebugU\dialog.obj
+.\DebugU\driveDlg.obj
+.\DebugU\fakeDir.obj
+.\DebugU\help.obj
+.\DebugU\helpDlg.obj
+.\DebugU\main.obj
+.\DebugU\mainDlg.obj
+.\DebugU\md5.obj
+.\DebugU\path.obj
+.\DebugU\rijndael.obj
+.\DebugU\rsa_rc4.obj
+.\DebugU\string.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC2BA.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "NDEBUG" /d "LAUNCHPAD" /d "LPAD_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC5B8.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPELauncher.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\apiHooks.obj
+.\ReleaseA\app.obj
+.\ReleaseA\appList.obj
+.\ReleaseA\buildWiz.obj
+.\ReleaseA\dialog.obj
+.\ReleaseA\discoverWiz.obj
+.\ReleaseA\eresource.obj
+.\ReleaseA\imageList.obj
+.\ReleaseA\launchPad.obj
+.\ReleaseA\launchView.obj
+.\ReleaseA\listView.obj
+.\ReleaseA\main.obj
+.\ReleaseA\profile.obj
+.\ReleaseA\propsDlg.obj
+.\ReleaseA\settings.obj
+.\ReleaseA\shell.obj
+.\ReleaseA\sstring.obj
+.\ReleaseA\system.obj
+.\ReleaseA\toolBar.obj
+.\ReleaseA\tray.obj
+.\ReleaseA\version.obj
+.\ReleaseA\winstream.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC5B8.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "_DEBUG" /d "LAUNCHPAD" /d "LPAD_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC8C5.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPELauncher.exe" /libpath:"..\_lib" 
+.\DebugA\apiHooks.obj
+.\DebugA\app.obj
+.\DebugA\appList.obj
+.\DebugA\buildWiz.obj
+.\DebugA\dialog.obj
+.\DebugA\discoverWiz.obj
+.\DebugA\eresource.obj
+.\DebugA\imageList.obj
+.\DebugA\launchPad.obj
+.\DebugA\launchView.obj
+.\DebugA\listView.obj
+.\DebugA\main.obj
+.\DebugA\profile.obj
+.\DebugA\propsDlg.obj
+.\DebugA\settings.obj
+.\DebugA\shell.obj
+.\DebugA\sstring.obj
+.\DebugA\system.obj
+.\DebugA\toolBar.obj
+.\DebugA\tray.obj
+.\DebugA\version.obj
+.\DebugA\winstream.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC8C5.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+MSVCRTD.lib(cinitexe.obj) : warning LNK4098: defaultlib "msvcrt.lib" conflicts with use of other libs; use /NODEFAULTLIB:library
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "NDEBUG" /d "LAUNCHPAD" /d "LPAD_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPCAC9.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPELauncher.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\apiHooks.obj
+.\ReleaseU\app.obj
+.\ReleaseU\appList.obj
+.\ReleaseU\buildWiz.obj
+.\ReleaseU\dialog.obj
+.\ReleaseU\discoverWiz.obj
+.\ReleaseU\eresource.obj
+.\ReleaseU\imageList.obj
+.\ReleaseU\launchPad.obj
+.\ReleaseU\launchView.obj
+.\ReleaseU\listView.obj
+.\ReleaseU\main.obj
+.\ReleaseU\profile.obj
+.\ReleaseU\propsDlg.obj
+.\ReleaseU\settings.obj
+.\ReleaseU\shell.obj
+.\ReleaseU\sstring.obj
+.\ReleaseU\system.obj
+.\ReleaseU\toolBar.obj
+.\ReleaseU\tray.obj
+.\ReleaseU\version.obj
+.\ReleaseU\winstream.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPCAC9.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "_DEBUG" /d "LAUNCHPAD" /d "LPAD_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPCDC6.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPELauncher.exe" /libpath:"..\_lib" 
+.\DebugU\apiHooks.obj
+.\DebugU\app.obj
+.\DebugU\appList.obj
+.\DebugU\buildWiz.obj
+.\DebugU\dialog.obj
+.\DebugU\discoverWiz.obj
+.\DebugU\eresource.obj
+.\DebugU\imageList.obj
+.\DebugU\launchPad.obj
+.\DebugU\launchView.obj
+.\DebugU\listView.obj
+.\DebugU\main.obj
+.\DebugU\profile.obj
+.\DebugU\propsDlg.obj
+.\DebugU\settings.obj
+.\DebugU\shell.obj
+.\DebugU\sstring.obj
+.\DebugU\system.obj
+.\DebugU\toolBar.obj
+.\DebugU\tray.obj
+.\DebugU\version.obj
+.\DebugU\winstream.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPCDC6.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+MSVCRTD.lib(cinitexe.obj) : warning LNK4098: defaultlib "msvcrt.lib" conflicts with use of other libs; use /NODEFAULTLIB:library
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/JPELogger.res" /i "\myProjects\JauntePE\Source\JPELogger\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPELogger\Resource\JPELogger.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPELogger.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseA\main.obj .\ReleaseA\JPELogger.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/JPELogger.res" /i "\myProjects\JauntePE\Source\JPELogger\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPELogger\Resource\JPELogger.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPELogger.exe" /libpath:"..\_lib"  .\DebugA\main.obj .\DebugA\JPELogger.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/JPELogger.res" /i "\myProjects\JauntePE\Source\JPELogger\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPELogger\Resource\JPELogger.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPELogger.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseU\main.obj .\ReleaseU\JPELogger.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/JPELogger.res" /i "\myProjects\JauntePE\Source\JPELogger\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPELogger\Resource\JPELogger.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPELogger.exe" /libpath:"..\_lib"  .\DebugU\main.obj .\DebugU\JPELogger.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPEMenu\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEMenu\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEMenu.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseA\main.obj .\ReleaseA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPEMenu\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEMenu\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEMenu.exe" /libpath:"..\_lib"  .\DebugA\main.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPEMenu\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEMenu\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEMenu.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseU\main.obj .\ReleaseU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPEMenu\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEMenu\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEMenu.exe" /libpath:"..\_lib"  .\DebugU\main.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "NDEBUG" /d "MINBUILD" /d "MINB_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPE1B4.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEPortable.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\apiHooks.obj
+.\ReleaseA\app.obj
+.\ReleaseA\eresource.obj
+.\ReleaseA\main.obj
+.\ReleaseA\profile.obj
+.\ReleaseA\settings.obj
+.\ReleaseA\shell.obj
+.\ReleaseA\sstring.obj
+.\ReleaseA\standAlone.obj
+.\ReleaseA\system.obj
+.\ReleaseA\tray.obj
+.\ReleaseA\version.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPE1B4.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4089: all references to "SHELL32.dll" discarded by /OPT:REF
+LINK : warning LNK4089: all references to "SHLWAPI.dll" discarded by /OPT:REF
+LINK : warning LNK4089: all references to "VERSION.dll" discarded by /OPT:REF
+LINK : warning LNK4089: all references to "comdlg32.dll" discarded by /OPT:REF
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 4 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "_DEBUG" /d "MINBUILD" /d "MINB_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPE37A.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEPortable.exe" /libpath:"..\_lib" 
+.\DebugA\apiHooks.obj
+.\DebugA\app.obj
+.\DebugA\eresource.obj
+.\DebugA\main.obj
+.\DebugA\profile.obj
+.\DebugA\settings.obj
+.\DebugA\shell.obj
+.\DebugA\sstring.obj
+.\DebugA\standAlone.obj
+.\DebugA\system.obj
+.\DebugA\tray.obj
+.\DebugA\version.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPE37A.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "NDEBUG" /d "MINBUILD" /d "MINB_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPE667.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEPortable.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\apiHooks.obj
+.\ReleaseU\app.obj
+.\ReleaseU\eresource.obj
+.\ReleaseU\main.obj
+.\ReleaseU\profile.obj
+.\ReleaseU\settings.obj
+.\ReleaseU\shell.obj
+.\ReleaseU\sstring.obj
+.\ReleaseU\standAlone.obj
+.\ReleaseU\system.obj
+.\ReleaseU\tray.obj
+.\ReleaseU\version.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPE667.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4089: all references to "SHELL32.dll" discarded by /OPT:REF
+LINK : warning LNK4089: all references to "SHLWAPI.dll" discarded by /OPT:REF
+LINK : warning LNK4089: all references to "VERSION.dll" discarded by /OPT:REF
+LINK : warning LNK4089: all references to "comdlg32.dll" discarded by /OPT:REF
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 4 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPELaunchers\Resource" /d "_DEBUG" /d "MINBUILD" /d "MINB_MBCS" "C:\myProjects\JauntePE\Source\JPELaunchers\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPE81D.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEPortable.exe" /libpath:"..\_lib" 
+.\DebugU\apiHooks.obj
+.\DebugU\app.obj
+.\DebugU\eresource.obj
+.\DebugU\main.obj
+.\DebugU\profile.obj
+.\DebugU\settings.obj
+.\DebugU\shell.obj
+.\DebugU\sstring.obj
+.\DebugU\standAlone.obj
+.\DebugU\system.obj
+.\DebugU\tray.obj
+.\DebugU\version.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPE81D.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPEQuickie\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEQuickie\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPEAEC.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEQuickie.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\cfgsDlg.obj
+.\ReleaseA\copyDlg.obj
+.\ReleaseA\dialog.obj
+.\ReleaseA\discDlg.obj
+.\ReleaseA\eresource.obj
+.\ReleaseA\help.obj
+.\ReleaseA\helpDlg.obj
+.\ReleaseA\instDlg.obj
+.\ReleaseA\main.obj
+.\ReleaseA\mainDlg.obj
+.\ReleaseA\md5.obj
+.\ReleaseA\msgDlg.obj
+.\ReleaseA\optsDlg.obj
+.\ReleaseA\packDlg.obj
+.\ReleaseA\path.obj
+.\ReleaseA\portDlg.obj
+.\ReleaseA\profile.obj
+.\ReleaseA\qwksDlg.obj
+.\ReleaseA\shell.obj
+.\ReleaseA\string.obj
+.\ReleaseA\toolhelp.obj
+.\ReleaseA\version.obj
+.\ReleaseA\zip.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPEAEC.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4199: /DELAYLOAD:version.dll ignored; no imports found from version.dll
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPEQuickie\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEQuickie\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPEEB4.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEQuickie.exe" /libpath:"..\_lib" 
+.\DebugA\cfgsDlg.obj
+.\DebugA\copyDlg.obj
+.\DebugA\dialog.obj
+.\DebugA\discDlg.obj
+.\DebugA\eresource.obj
+.\DebugA\help.obj
+.\DebugA\helpDlg.obj
+.\DebugA\instDlg.obj
+.\DebugA\main.obj
+.\DebugA\mainDlg.obj
+.\DebugA\md5.obj
+.\DebugA\msgDlg.obj
+.\DebugA\optsDlg.obj
+.\DebugA\packDlg.obj
+.\DebugA\path.obj
+.\DebugA\portDlg.obj
+.\DebugA\profile.obj
+.\DebugA\qwksDlg.obj
+.\DebugA\shell.obj
+.\DebugA\string.obj
+.\DebugA\toolhelp.obj
+.\DebugA\version.obj
+.\DebugA\zip.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPEEB4.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4199: /DELAYLOAD:version.dll ignored; no imports found from version.dll
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPEQuickie\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPEQuickie\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPF337.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPEQuickie.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\cfgsDlg.obj
+.\ReleaseU\copyDlg.obj
+.\ReleaseU\dialog.obj
+.\ReleaseU\discDlg.obj
+.\ReleaseU\eresource.obj
+.\ReleaseU\help.obj
+.\ReleaseU\helpDlg.obj
+.\ReleaseU\instDlg.obj
+.\ReleaseU\main.obj
+.\ReleaseU\mainDlg.obj
+.\ReleaseU\md5.obj
+.\ReleaseU\msgDlg.obj
+.\ReleaseU\optsDlg.obj
+.\ReleaseU\packDlg.obj
+.\ReleaseU\path.obj
+.\ReleaseU\portDlg.obj
+.\ReleaseU\profile.obj
+.\ReleaseU\qwksDlg.obj
+.\ReleaseU\shell.obj
+.\ReleaseU\string.obj
+.\ReleaseU\toolhelp.obj
+.\ReleaseU\version.obj
+.\ReleaseU\zip.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPF337.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4199: /DELAYLOAD:version.dll ignored; no imports found from version.dll
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPEQuickie\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPEQuickie\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPF635.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPEQuickie.exe" /libpath:"..\_lib" 
+.\DebugU\cfgsDlg.obj
+.\DebugU\copyDlg.obj
+.\DebugU\dialog.obj
+.\DebugU\discDlg.obj
+.\DebugU\eresource.obj
+.\DebugU\help.obj
+.\DebugU\helpDlg.obj
+.\DebugU\instDlg.obj
+.\DebugU\main.obj
+.\DebugU\mainDlg.obj
+.\DebugU\md5.obj
+.\DebugU\msgDlg.obj
+.\DebugU\optsDlg.obj
+.\DebugU\packDlg.obj
+.\DebugU\path.obj
+.\DebugU\portDlg.obj
+.\DebugU\profile.obj
+.\DebugU\qwksDlg.obj
+.\DebugU\shell.obj
+.\DebugU\string.obj
+.\DebugU\toolhelp.obj
+.\DebugU\version.obj
+.\DebugU\zip.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPF635.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+LINK : warning LNK4199: /DELAYLOAD:version.dll ignored; no imports found from version.dll
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 0 error(s), 1 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPERegger\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPERegger\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPFA2C.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPERegger.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\JPERegger.obj
+.\ReleaseA\RegFile.obj
+.\ReleaseA\System.obj
+.\ReleaseA\TxtFile.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPFA2C.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPERegger\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPERegger\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPERegger.exe" /libpath:"..\_lib"  .\DebugA\JPERegger.obj .\DebugA\RegFile.obj .\DebugA\System.obj .\DebugA\TxtFile.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPERegger\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPERegger\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPFE23.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPERegger.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\JPERegger.obj
+.\ReleaseU\RegFile.obj
+.\ReleaseU\System.obj
+.\ReleaseU\TxtFile.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPFE23.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPERegger\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPERegger\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPERegger.exe" /libpath:"..\_lib"  .\DebugU\JPERegger.obj .\DebugU\RegFile.obj .\DebugU\System.obj .\DebugU\TxtFile.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPESnapShot\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPESnapShot\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP229.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPESnapShot.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\main.obj
+.\ReleaseA\RegFile.obj
+.\ReleaseA\RegSnap.obj
+.\ReleaseA\System.obj
+.\ReleaseA\TxtFile.obj
+.\ReleaseA\WFSSnap.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP229.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPESnapShot\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPESnapShot\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP517.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPESnapShot.exe" /libpath:"..\_lib" 
+.\DebugA\main.obj
+.\DebugA\RegFile.obj
+.\DebugA\RegSnap.obj
+.\DebugA\System.obj
+.\DebugA\TxtFile.obj
+.\DebugA\WFSSnap.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP517.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPESnapShot\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPESnapShot\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP73A.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPESnapShot.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\main.obj
+.\ReleaseU\RegFile.obj
+.\ReleaseU\RegSnap.obj
+.\ReleaseU\System.obj
+.\ReleaseU\TxtFile.obj
+.\ReleaseU\WFSSnap.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP73A.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPESnapShot\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPESnapShot\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPAB5.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPESnapShot.exe" /libpath:"..\_lib" 
+.\DebugU\main.obj
+.\DebugU\RegFile.obj
+.\DebugU\RegSnap.obj
+.\DebugU\System.obj
+.\DebugU\TxtFile.obj
+.\DebugU\WFSSnap.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPAB5.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETester.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JPETokenizer\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPETokenizer\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPETokenizer.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseA\main.obj .\ReleaseA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JPETokenizer\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPETokenizer\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPETokenizer.exe" /libpath:"..\_lib"  .\DebugA\main.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JPETokenizer\Resource" /d "NDEBUG" "C:\myProjects\JauntePE\Source\JPETokenizer\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPETokenizer.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseU\main.obj .\ReleaseU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JPETokenizer\Resource" /d "_DEBUG" "C:\myProjects\JauntePE\Source\JPETokenizer\Resource\main.rc"" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JPETokenizer.exe" /libpath:"..\_lib"  .\DebugU\main.obj .\DebugU\main.res "
+<h3>Output Window</h3>
+Compiling resources...
+Linking...
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugA/main.res" /i "\myProjects\JauntePE\Source\JauntePE\Resource" /d "_DEBUG" /d "VER030" /d "VER060" "C:\myProjects\JauntePE\Source\JauntePE\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP15DC.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JauntePE\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /D "VER030" /D "VER060" /Fo"DebugA/" /Fd"DebugA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JauntePE\discovery.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\help.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\main.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\path.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\pkgsList.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\shell.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\string.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP15DC.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP15DD.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JauntePE.exe" /libpath:"..\_lib" 
+.\DebugA\discovery.obj
+.\DebugA\help.obj
+.\DebugA\main.obj
+.\DebugA\path.obj
+.\DebugA\pkgsList.obj
+.\DebugA\shell.obj
+.\DebugA\string.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP15DD.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+discovery.cpp
+help.cpp
+main.cpp
+path.cpp
+pkgsList.cpp
+shell.cpp
+string.cpp
+Generating Code...
+Linking...
+CVTRES : fatal error CVT1100: duplicate resource -- type:DIALOG, name:105, language:0x0409
+.\DebugA\main.res : fatal error LNK1123: failure during conversion to COFF: file invalid or corrupt
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 2 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"DebugU/main.res" /i "\myProjects\JauntePE\Source\JauntePE\Resource" /d "_DEBUG" /d "VER030" /d "VER060" "C:\myProjects\JauntePE\Source\JauntePE\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP28F1.tmp" with contents
+[
+/nologo /G6 /MD /W3 /Zi /Od /Gf /Gy /I "..\_lib" /I "..\..\..\Source\JauntePE\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /D "VER030" /D "VER060" /Fo"DebugU/" /Fd"DebugU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JauntePE\discovery.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\help.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\main.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\path.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\pkgsList.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\shell.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\string.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP28F1.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP28F2.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugU/JauntePE.exe" /libpath:"..\_lib" 
+.\DebugU\discovery.obj
+.\DebugU\help.obj
+.\DebugU\main.obj
+.\DebugU\path.obj
+.\DebugU\pkgsList.obj
+.\DebugU\shell.obj
+.\DebugU\string.obj
+.\DebugU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP28F2.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+discovery.cpp
+help.cpp
+main.cpp
+path.cpp
+pkgsList.cpp
+shell.cpp
+string.cpp
+Generating Code...
+Linking...
+CVTRES : fatal error CVT1100: duplicate resource -- type:DIALOG, name:105, language:0x0409
+.\DebugU\main.res : fatal error LNK1123: failure during conversion to COFF: file invalid or corrupt
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 2 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseA/main.res" /i "\myProjects\JauntePE\Source\JauntePE\Resource" /d "_DEBUG" /d "VER030" /d "VER060" "C:\myProjects\JauntePE\Source\JauntePE\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP3B6A.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JauntePE\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /D "VER030" /D "VER060" /Fo"ReleaseA/" /Fd"ReleaseA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JauntePE\discovery.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\help.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\main.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\path.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\pkgsList.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\shell.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\string.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP3B6A.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP3B6B.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JauntePE.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseA\discovery.obj
+.\ReleaseA\help.obj
+.\ReleaseA\main.obj
+.\ReleaseA\path.obj
+.\ReleaseA\pkgsList.obj
+.\ReleaseA\shell.obj
+.\ReleaseA\string.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP3B6B.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+discovery.cpp
+help.cpp
+main.cpp
+path.cpp
+pkgsList.cpp
+shell.cpp
+string.cpp
+Generating Code...
+Linking...
+CVTRES : fatal error CVT1100: duplicate resource -- type:DIALOG, name:105, language:0x0409
+.\ReleaseA\main.res : fatal error LNK1123: failure during conversion to COFF: file invalid or corrupt
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 2 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "rc.exe /l 0x409 /fo"ReleaseU/main.res" /i "\myProjects\JauntePE\Source\JauntePE\Resource" /d "_DEBUG" /d "VER030" /d "VER060" "C:\myProjects\JauntePE\Source\JauntePE\Resource\main.rc"" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP4F98.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JauntePE\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /D "VER030" /D "VER060" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JauntePE\discovery.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\help.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\main.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\path.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\pkgsList.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\shell.cpp"
+"C:\myProjects\JauntePE\Source\JauntePE\string.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP4F98.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP4FA8.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JauntePE.exe" /libpath:"..\_lib" /opt:nowin98 
+.\ReleaseU\discovery.obj
+.\ReleaseU\help.obj
+.\ReleaseU\main.obj
+.\ReleaseU\path.obj
+.\ReleaseU\pkgsList.obj
+.\ReleaseU\shell.obj
+.\ReleaseU\string.obj
+.\ReleaseU\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSP4FA8.tmp"
+<h3>Output Window</h3>
+Compiling resources...
+Compiling...
+discovery.cpp
+help.cpp
+main.cpp
+path.cpp
+pkgsList.cpp
+shell.cpp
+string.cpp
+Generating Code...
+Linking...
+CVTRES : fatal error CVT1100: duplicate resource -- type:DIALOG, name:105, language:0x0409
+.\ReleaseU\main.res : fatal error LNK1123: failure during conversion to COFF: file invalid or corrupt
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 2 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseDef--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseLog--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseLrg--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseMin--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseReg--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseWFS--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseShl--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseDrv--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseNTO--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+</pre>
+</body>
+</html>

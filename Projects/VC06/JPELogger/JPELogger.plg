@@ -1,0 +1,671 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: JPEBuilder - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEBuilder - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEBuilder.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPECmdline - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPECmdline.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEConfigure - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEConfigure.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDesktop - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEDesktop.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEDrive - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEDrive.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELauncher - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPELauncher.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPELogger - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPBD3C.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\..\..\Source\JPELogger\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"DebugA/" /Fd"DebugA/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPELogger\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPBD3C.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPELogger.exe"  .\DebugA\main.obj .\DebugA\JPELogger.res "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+Linking...
+
+
+
+<h3>Results</h3>
+JPELogger.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEMenu - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEMenu.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEPortable - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPEPortable.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC114.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\..\..\Source\JPEQuickie\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"ReleaseA/" /Fd"ReleaseA/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPC114.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC115.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPEQuickie.exe" 
+.\ReleaseA\zip.obj
+.\ReleaseA\md5.obj
+.\ReleaseA\cfgsDlg.obj
+.\ReleaseA\copyDlg.obj
+.\ReleaseA\dialog.obj
+.\ReleaseA\discDlg.obj
+.\ReleaseA\eresource.obj
+.\ReleaseA\help.obj
+.\ReleaseA\helpDlg.obj
+.\ReleaseA\instDlg.obj
+.\ReleaseA\main.obj
+.\ReleaseA\mainDlg.obj
+.\ReleaseA\msgDlg.obj
+.\ReleaseA\optsDlg.obj
+.\ReleaseA\packDlg.obj
+.\ReleaseA\path.obj
+.\ReleaseA\portDlg.obj
+.\ReleaseA\profile.obj
+.\ReleaseA\qwksDlg.obj
+.\ReleaseA\shell.obj
+.\ReleaseA\string.obj
+.\ReleaseA\toolhelp.obj
+.\ReleaseA\version.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC115.tmp"
+<h3>Output Window</h3>
+Compiling...
+zip.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp(4) : fatal error C1083: Cannot open include file: 'unzip.h': No such file or directory
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 1 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPEQuickie - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC422.tmp" with contents
+[
+/nologo /G6 /MDd /W3 /Zi /Od /Gf /Gy /I "..\..\..\Source\JPEQuickie\Resource" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /Fo"DebugA/" /Fd"DebugA/" /FD /GZ /c 
+"C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSPC422.tmp" 
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC423.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPEQuickie.exe" 
+.\DebugA\zip.obj
+.\DebugA\md5.obj
+.\DebugA\cfgsDlg.obj
+.\DebugA\copyDlg.obj
+.\DebugA\dialog.obj
+.\DebugA\discDlg.obj
+.\DebugA\eresource.obj
+.\DebugA\help.obj
+.\DebugA\helpDlg.obj
+.\DebugA\instDlg.obj
+.\DebugA\main.obj
+.\DebugA\mainDlg.obj
+.\DebugA\msgDlg.obj
+.\DebugA\optsDlg.obj
+.\DebugA\packDlg.obj
+.\DebugA\path.obj
+.\DebugA\portDlg.obj
+.\DebugA\profile.obj
+.\DebugA\qwksDlg.obj
+.\DebugA\shell.obj
+.\DebugA\string.obj
+.\DebugA\toolhelp.obj
+.\DebugA\version.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC423.tmp"
+<h3>Output Window</h3>
+Compiling...
+zip.cpp
+C:\myProjects\JauntePE\Source\JPEQuickie\zip.cpp(4) : fatal error C1083: Cannot open include file: 'unzip.h': No such file or directory
+Error executing cl.exe.
+
+
+
+<h3>Results</h3>
+JPEQuickie.exe - 1 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPERegger.exe"  .\ReleaseA\TxtFile.obj .\ReleaseA\JPERegger.obj .\ReleaseA\RegFile.obj .\ReleaseA\System.obj .\ReleaseA\main.res "
+<h3>Output Window</h3>
+Linking...
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__InitCommonControls@0
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__FindTextA@4
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__ReplaceTextA@4
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__DragFinish@4
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__DragQueryFileA@16
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__DragAcceptFiles@8
+System.obj : error LNK2001: unresolved external symbol __imp__GetOpenFileNameA@4
+ReleaseA/JPERegger.exe : fatal error LNK1120: 7 unresolved externals
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 8 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPERegger - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPERegger.exe"  .\DebugA\TxtFile.obj .\DebugA\JPERegger.obj .\DebugA\RegFile.obj .\DebugA\System.obj .\DebugA\main.res "
+<h3>Output Window</h3>
+Linking...
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__InitCommonControls@0
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__ReplaceTextA@4
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__FindTextA@4
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__DragFinish@4
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__DragQueryFileA@16
+JPERegger.obj : error LNK2001: unresolved external symbol __imp__DragAcceptFiles@8
+System.obj : error LNK2001: unresolved external symbol __imp__GetOpenFileNameA@4
+DebugA/JPERegger.exe : fatal error LNK1120: 7 unresolved externals
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JPERegger.exe - 8 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC8B6.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPESnapShot.exe" 
+.\ReleaseA\WFSSnap.obj
+.\ReleaseA\main.obj
+.\ReleaseA\RegFile.obj
+.\ReleaseA\RegSnap.obj
+.\ReleaseA\System.obj
+.\ReleaseA\TxtFile.obj
+.\ReleaseA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC8B6.tmp"
+<h3>Output Window</h3>
+Linking...
+WFSSnap.obj : error LNK2001: unresolved external symbol __imp__SHGetSpecialFolderPathW@16
+main.obj : error LNK2001: unresolved external symbol __imp__InitCommonControls@0
+main.obj : error LNK2001: unresolved external symbol __imp__FindTextA@4
+main.obj : error LNK2001: unresolved external symbol __imp__ReplaceTextA@4
+main.obj : error LNK2001: unresolved external symbol __imp__DragFinish@4
+main.obj : error LNK2001: unresolved external symbol __imp__DragQueryFileA@16
+main.obj : error LNK2001: unresolved external symbol __imp__DragAcceptFiles@8
+System.obj : error LNK2001: unresolved external symbol __imp__GetOpenFileNameA@4
+ReleaseA/JPESnapShot.exe : fatal error LNK1120: 8 unresolved externals
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 9 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPESnapShot - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSPC943.tmp" with contents
+[
+kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPESnapShot.exe" 
+.\DebugA\WFSSnap.obj
+.\DebugA\main.obj
+.\DebugA\RegFile.obj
+.\DebugA\RegSnap.obj
+.\DebugA\System.obj
+.\DebugA\TxtFile.obj
+.\DebugA\main.res
+]
+Creating command line "link.exe @C:\Users\me\AppData\Local\Temp\RSPC943.tmp"
+<h3>Output Window</h3>
+Linking...
+WFSSnap.obj : error LNK2001: unresolved external symbol __imp__SHGetSpecialFolderPathW@16
+main.obj : error LNK2001: unresolved external symbol __imp__InitCommonControls@0
+main.obj : error LNK2001: unresolved external symbol __imp__ReplaceTextA@4
+main.obj : error LNK2001: unresolved external symbol __imp__FindTextA@4
+main.obj : error LNK2001: unresolved external symbol __imp__DragFinish@4
+main.obj : error LNK2001: unresolved external symbol __imp__DragQueryFileA@16
+main.obj : error LNK2001: unresolved external symbol __imp__DragAcceptFiles@8
+System.obj : error LNK2001: unresolved external symbol __imp__GetOpenFileNameA@4
+DebugA/JPESnapShot.exe : fatal error LNK1120: 8 unresolved externals
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JPESnapShot.exe - 9 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseA/JPETester.exe"  .\ReleaseA\main.obj "
+<h3>Output Window</h3>
+Linking...
+main.obj : error LNK2001: unresolved external symbol __imp__SetFileSecurityW@12
+main.obj : error LNK2001: unresolved external symbol __imp__GetFileSecurityW@20
+main.obj : error LNK2001: unresolved external symbol __imp__DecryptFileW@8
+main.obj : error LNK2001: unresolved external symbol __imp__EncryptFileW@4
+main.obj : error LNK2001: unresolved external symbol __imp__CreateProcessWithLogonW@44
+main.obj : error LNK2001: unresolved external symbol __imp__CreateProcessAsUserW@44
+main.obj : error LNK2001: unresolved external symbol __imp__SetFileSecurityA@12
+main.obj : error LNK2001: unresolved external symbol __imp__GetFileSecurityA@20
+main.obj : error LNK2001: unresolved external symbol __imp__DecryptFileA@8
+main.obj : error LNK2001: unresolved external symbol __imp__EncryptFileA@4
+main.obj : error LNK2001: unresolved external symbol __imp__CreateProcessAsUserA@44
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteKeyW@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteKeyA@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteValueW@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegSaveKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegRestoreKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegReplaceKeyW@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueExW@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueW@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryMultipleValuesW@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryInfoKeyW@48
+main.obj : error LNK2001: unresolved external symbol __imp__RegNotifyChangeKeyValue@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetKeySecurity@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegGetKeySecurity@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegFlushKey@4
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumValueW@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyExW@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyW@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueExW@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueW@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteValueA@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegSaveKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegRestoreKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegReplaceKeyA@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueExA@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueA@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryMultipleValuesA@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryInfoKeyA@48
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumValueA@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyExA@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyA@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueExA@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueA@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyExW@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyExA@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyExW@36
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyExA@36
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenUserClassesRoot@16
+main.obj : error LNK2001: unresolved external symbol __imp__OpenProcessToken@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenCurrentUser@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegUnLoadKeyW@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegLoadKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegConnectRegistryW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegCloseKey@4
+main.obj : error LNK2001: unresolved external symbol __imp__RegUnLoadKeyA@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegLoadKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegConnectRegistryA@12
+ReleaseA/JPETester.exe : fatal error LNK1120: 61 unresolved externals
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JPETester.exe - 62 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETester - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /debug /machine:I386 /out:"DebugA/JPETester.exe"  .\DebugA\main.obj "
+<h3>Output Window</h3>
+Linking...
+main.obj : error LNK2001: unresolved external symbol __imp__SetFileSecurityW@12
+main.obj : error LNK2001: unresolved external symbol __imp__GetFileSecurityW@20
+main.obj : error LNK2001: unresolved external symbol __imp__DecryptFileW@8
+main.obj : error LNK2001: unresolved external symbol __imp__EncryptFileW@4
+main.obj : error LNK2001: unresolved external symbol __imp__CreateProcessWithLogonW@44
+main.obj : error LNK2001: unresolved external symbol __imp__CreateProcessAsUserW@44
+main.obj : error LNK2001: unresolved external symbol __imp__SetFileSecurityA@12
+main.obj : error LNK2001: unresolved external symbol __imp__GetFileSecurityA@20
+main.obj : error LNK2001: unresolved external symbol __imp__DecryptFileA@8
+main.obj : error LNK2001: unresolved external symbol __imp__EncryptFileA@4
+main.obj : error LNK2001: unresolved external symbol __imp__CreateProcessAsUserA@44
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteKeyW@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteKeyA@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteValueW@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegSaveKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegRestoreKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegReplaceKeyW@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueExW@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueW@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryMultipleValuesW@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryInfoKeyW@48
+main.obj : error LNK2001: unresolved external symbol __imp__RegNotifyChangeKeyValue@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetKeySecurity@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegGetKeySecurity@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegFlushKey@4
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumValueW@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyExW@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyW@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueExW@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueW@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegDeleteValueA@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegSaveKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegRestoreKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegReplaceKeyA@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueExA@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryValueA@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryMultipleValuesA@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegQueryInfoKeyA@48
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumValueA@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyExA@32
+main.obj : error LNK2001: unresolved external symbol __imp__RegEnumKeyA@16
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueExA@24
+main.obj : error LNK2001: unresolved external symbol __imp__RegSetValueA@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyExW@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenKeyExA@20
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyExW@36
+main.obj : error LNK2001: unresolved external symbol __imp__RegCreateKeyExA@36
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenUserClassesRoot@16
+main.obj : error LNK2001: unresolved external symbol __imp__OpenProcessToken@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegOpenCurrentUser@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegUnLoadKeyW@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegLoadKeyW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegConnectRegistryW@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegCloseKey@4
+main.obj : error LNK2001: unresolved external symbol __imp__RegUnLoadKeyA@8
+main.obj : error LNK2001: unresolved external symbol __imp__RegLoadKeyA@12
+main.obj : error LNK2001: unresolved external symbol __imp__RegConnectRegistryA@12
+DebugA/JPETester.exe : fatal error LNK1120: 61 unresolved externals
+Error executing link.exe.
+
+
+
+<h3>Results</h3>
+JPETester.exe - 62 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JPETokenizer - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JPETokenizer.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 DebugA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 DebugU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 ReleaseA--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: JauntePE - Win32 ReleaseU--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+JauntePE.exe - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseDef--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseLog--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseLrg--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseMin--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseReg--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseWFS--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseShl--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseDrv--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: jauntePErt - Win32 ReleaseNTO--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+jauntePE.dll - 0 error(s), 0 warning(s)
+</pre>
+</body>
+</html>

@@ -1,0 +1,907 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_MAIN DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+MENU IDR_MAINMENU
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "?",IDC_CHILD,9,21,250,200,NOT WS_VISIBLE | WS_DISABLED
+    CONTROL         "Tab1",IDC_TAB,"SysTabControl32",WS_GROUP | WS_TABSTOP,3,
+                    3,262,224
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,0,268,
+                    1
+END
+
+IDD_QUICKIE DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Step 1. Drag and drop the main executable (or its installer or archive) here or browse to and select it using Select Application or Select Quickie App.",
+                    IDC_STATIC,0,0,249,24
+    PUSHBUTTON      "Select &Application...",IDC_SELAPP,0,24,100,14,WS_GROUP
+    PUSHBUTTON      "+",IDC_SELAPPDROP,100,24,14,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
+    PUSHBUTTON      "Select &Quickie App...",IDC_SELQUICKIE,149,24,100,14
+    LTEXT           "Location of the application executable to be launched portably:",
+                    IDC_STATIC,0,45,250,8
+    LTEXT           "?",IDC_APPPATH,12,54,238,8,NOT WS_GROUP
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,72,250,
+                    1
+    LTEXT           "Step 2. Answer the following questions to the best of your ability. If you don't understand them, use the context-sensitive help ? button above, take a look at the help tab, or just leave them as-is.",
+                    IDC_STATIC,0,78,249,32
+    CONTROL         "This is an &installer (or an installer archive)",
+                    IDC_INSTALLER,"Button",BS_AUTO3STATE | WS_GROUP | 
+                    WS_TABSTOP,0,110,249,10
+    CONTROL         "This is for an application already &normally installed or run",
+                    IDC_APPONSYS,"Button",BS_AUTO3STATE | WS_TABSTOP,0,122,
+                    249,10
+    CONTROL         "Leave intact any Quickie &portable data from previous runs",
+                    IDC_KEEPDATA,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,134,
+                    249,10
+    CONTROL         "Leave intact any Quickie &discovery data from previous runs",
+                    IDC_KEEPDISCV,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,
+                    146,249,10
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,164,
+                    250,1
+    LTEXT           "Step 3. Portably run the application and then optionally create a package.",
+                    IDC_STATIC,0,170,249,16
+    DEFPUSHBUTTON   "&Run Portably",IDC_BUILD,0,186,100,14,WS_GROUP
+    PUSHBUTTON      "Package &Up",IDC_PACKAGE,150,186,100,14
+    CONTROL         "List2",IDC_SELAPPLIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SORTASCENDING | LVS_NOCOLUMNHEADER | 
+                    NOT WS_VISIBLE | WS_DISABLED | WS_BORDER | WS_TABSTOP,0,
+                    38,125,70
+END
+
+IDD_ABOUT DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CTEXT           "JPE Quickie v Beta 0.6.0 (build 20101111-001)",
+                    IDC_STATIC,0,0,250,8
+    CTEXT           "Copyright Redllar's Software © 2006 - 2010",IDC_STATIC,
+                    0,9,250,8
+    CTEXT           "A portablizing launcher for use with the JauntePE 0.6.0 runtime.",
+                    IDC_STATIC,0,27,250,16
+    CTEXT           "This utility gives you an easy way to run a non-portable application in a portable manner by making use of the jauntePE runtime, a generic launcher, and a generic jauntePE launch and runtime settings configuration.",
+                    IDC_STATIC,0,43,250,32
+    CTEXT           "You also can use it to portablize an application's installer and have the portable file system automatically built for you. If a ""no annoyers"" configuration is available for the installer, the install can be completely automated.",
+                    IDC_STATIC,0,75,250,32
+    CTEXT           "And you can use it to build a finalized portable package of one or more applications, with the launchers and configuration files optimized as necessary.",
+                    IDC_STATIC,0,107,250,24
+    CTEXT           "Main icon provided by and copyright © 2007 Lance Lueloff (aka Kundalini)",
+                    IDC_STATIC,0,131,250,16
+    CTEXT           "Additional icons provided by and copyright © 2005  Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
+                    IDC_STATIC,0,147,250,24
+    ICON            IDI_MAIN,IDC_STATIC,0,0,20,20
+END
+
+IDD_HELP DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_HELPTEXT,0,0,250,180,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | WS_VSCROLL | NOT WS_TABSTOP
+    PUSHBUTTON      "&Show as Popup",IDC_SHOWPOPUP,0,186,100,14,WS_GROUP
+    PUSHBUTTON      "&Full Docs",IDC_HELPDOCS,150,186,100,14,WS_GROUP
+END
+
+IDD_SHOHLP DIALOG DISCARDABLE  0, 0, 268, 230
+STYLE WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP | WS_CAPTION | WS_SYSMENU | 
+    WS_THICKFRAME
+CAPTION " - Help"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    EDITTEXT        IDC_HELPTEXT,0,0,267,229,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | ES_WANTRETURN | WS_VSCROLL | NOT 
+                    WS_TABSTOP
+END
+
+IDD_INSTALLED DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Installed Apps"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "It looks like the installer ran okay.\n\nIf you think so too, and you'd now like to portably run one of the portably installed applications, here's a list of the ones found in the portable file system.",
+                    IDC_STATIC,7,7,254,40
+    LTEXT           "&Select one application from the list to be run next.",
+                    IDC_STATIC,7,47,254,16
+    CONTROL         "List2",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    WS_BORDER | WS_TABSTOP,7,63,254,139
+    DEFPUSHBUTTON   "OK",IDOK,56,209,100,14,WS_DISABLED
+    PUSHBUTTON      "Cancel",IDCANCEL,161,209,100,14
+END
+
+IDD_DISCOVER DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Discovered Issues"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "The following list of system registry keys and file system directories and files weren't redirected and may need to be in order to successfully run portably.",
+                    IDC_STATIC,7,7,254,24
+    LTEXT           "Leaving an entry as checked will cause it to be explicitly included for redirection. Unchecking an entry will cause it to be explicitly excluded from redirection.",
+                    IDC_STATIC,7,31,254,24
+    LTEXT           "&Select an entry to get additional information to help with deciding how to treat it.",
+                    IDC_STATIC,7,57,254,16
+    CONTROL         "List2",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    WS_BORDER | WS_TABSTOP,7,74,254,128
+    DEFPUSHBUTTON   "OK",IDOK,56,209,100,14,WS_DISABLED
+    PUSHBUTTON      "Cancel",IDCANCEL,161,209,100,14
+END
+
+IDD_SETTINGS DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "&Only prompt when necessary or when there's an error",
+                    IDC_NOPROMPTS,"Button",BS_AUTOCHECKBOX | WS_GROUP | 
+                    WS_TABSTOP,0,0,249,10
+    CONTROL         "&Remove installer-related run files after a successful portable install",
+                    IDC_DELINSTFILES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,
+                    12,249,10
+    CONTROL         "Exclude &TEMP directory usage from ""Discovered Issues""",
+                    IDC_EXCTEMP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,24,
+                    249,10
+    CONTROL         "Store and restore last selected &application",
+                    IDC_REUSEAPP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,36,
+                    249,10
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,54,250,
+                    1
+    LTEXT           "Default ""Run Portably"" configuration:",IDC_STATIC,0,
+                    59,249,8
+    LTEXT           "?",IDC_DEFCONFIG,11,68,238,8
+    PUSHBUTTON      "Select &Config...",IDC_BROWSE,0,82,100,14
+    CONTROL         "Auto-use the &default if no application specific configurations are found",
+                    IDC_USEDEFAULT,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | 
+                    WS_TABSTOP,107,82,142,16
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ | WS_GROUP,0,104,
+                    250,1
+    LTEXT           "&Installer identification category:",IDC_STATIC,0,111,
+                    249,8
+    COMBOBOX        IDC_INSTALL_CAT,0,121,125,70,CBS_DROPDOWNLIST | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Installer identification category &strings:",IDC_STATIC,
+                    0,138,249,8
+    CONTROL         "List1",IDC_INSTALL_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_GROUP | 
+                    WS_TABSTOP,0,149,249,50
+END
+
+IDD_PACKAGEUP DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Package Up"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Package &name:",IDC_STATIC,7,7,253,8
+    COMBOBOX        IDC_PKGNAME,7,17,253,70,CBS_DROPDOWN | CBS_SORT | 
+                    WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Package location:",IDC_STATIC,7,35,253,8
+    LTEXT           "<none selected>",IDC_PKGPATH,18,45,242,8
+    PUSHBUTTON      "Select &Location...",IDC_BROWSE,7,56,100,14,WS_GROUP
+    PUSHBUTTON      "+",IDC_BROWSEDROP,107,56,14,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
+    CONTROL         "Copy into &Quickies storage",IDC_QUICKIES,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,128,58,132,10
+    GROUPBOX        "Package type",IDC_STATIC,7,74,253,63,WS_GROUP
+    CONTROL         "Normal &final package",IDC_NORMAL,"Button",
+                    BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,18,85,232,10
+    CONTROL         "Fully &optimized final package",IDC_FULLOPT,"Button",
+                    BS_AUTORADIOBUTTON,18,97,232,10
+    CONTROL         "&Partially optimized final package",IDC_PARTOPT,"Button",
+                    BS_AUTORADIOBUTTON,18,109,232,10
+    CONTROL         "&Discovery package for use on other computers",
+                    IDC_DISCOVERY,"Button",BS_AUTORADIOBUTTON,18,121,232,10
+    GROUPBOX        "General",IDC_STATIC,8,140,252,64,WS_GROUP
+    CONTROL         "Optimize the application's &startup",IDC_INITOPT,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,18,151,232,10
+    CONTROL         "Choose ""&best fit"" JauntePE runtime",IDC_BESTFITRT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,18,163,232,10
+    CONTROL         "Store &configuration settings within launcher",
+                    IDC_INEXECFG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,18,
+                    175,232,10
+    CONTROL         "&UPX all executables (.exe and .dll)",IDC_UPXAPPS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,18,187,232,10
+    DEFPUSHBUTTON   "OK",IDOK,56,209,100,14,WS_DISABLED | WS_GROUP
+    PUSHBUTTON      "Cancel",IDCANCEL,161,209,100,14
+    CONTROL         "List2",IDC_SELAPPLIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SORTASCENDING | LVS_NOCOLUMNHEADER | 
+                    NOT WS_VISIBLE | WS_DISABLED | WS_BORDER | WS_TABSTOP,7,
+                    70,125,70
+END
+
+IDD_COPY DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Discovered File Usage"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "The following list of file system directories and files were used but weren't redirected and may need to be in order to successfully run portably.",
+                    IDC_STATIC,7,7,254,24
+    LTEXT           "Checking an entry will cause it to be copied to the Quickie directory when the OK button is selected.",
+                    IDC_STATIC,7,31,254,24
+    LTEXT           "&Select an entry to get additional information to help with deciding how to treat it.",
+                    IDC_STATIC,7,57,254,16
+    CONTROL         "List2",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    WS_BORDER | WS_TABSTOP,7,74,254,128
+    DEFPUSHBUTTON   "OK",IDOK,56,209,100,14,WS_DISABLED
+    PUSHBUTTON      "Cancel",IDCANCEL,161,209,100,14
+END
+
+IDD_COPYDETAIL DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Discovered File Usage Detail"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "API call path:",IDC_STATIC,7,7,254,8
+    LTEXT           "?",IDC_PATH,14,16,247,8,SS_NOPREFIX
+    LTEXT           "Full file system path:",IDC_STATIC,7,27,254,8
+    LTEXT           "?",IDC_FULLPATH,14,36,247,8,SS_NOPREFIX
+    LTEXT           "API function:",IDC_STATIC,7,47,254,8
+    LTEXT           "?",IDC_FUNC,14,56,247,8,SS_NOPREFIX
+    LTEXT           "Calling module:",IDC_STATIC,7,67,254,8
+    LTEXT           "?",IDC_CALL,14,76,247,8,SS_NOPREFIX
+    LTEXT           "Action type:",IDC_STATIC,7,87,254,8
+    LTEXT           "?",IDC_ACTION,14,96,247,8,SS_NOPREFIX
+    GROUPBOX        "File Information",IDC_STATIC,7,107,254,94
+    LTEXT           "Size:",IDC_STATIC,13,118,115,8
+    LTEXT           "n/a",IDC_FSIZE,20,127,108,8,SS_NOPREFIX
+    LTEXT           "Date created:",IDC_STATIC,13,138,115,8
+    LTEXT           "?",IDC_CREATED,20,147,108,8,SS_NOPREFIX
+    LTEXT           "Date modified:",IDC_STATIC,13,158,115,8
+    LTEXT           "?",IDC_MODIFIED,20,167,108,8,SS_NOPREFIX
+    LTEXT           "Date accessed:",IDC_STATIC,13,178,115,8
+    LTEXT           "?",IDC_ACCESSED,20,187,108,8,SS_NOPREFIX
+    LTEXT           "Company name:",IDC_STATIC,140,118,115,8
+    LTEXT           "n/a",IDC_COMPANY,147,127,108,8,SS_NOPREFIX
+    LTEXT           "Product name:",IDC_STATIC,140,138,115,8
+    LTEXT           "n/a",IDC_PRODUCT,147,147,108,8,SS_NOPREFIX
+    LTEXT           "Description/Comments:",IDC_STATIC,140,158,115,8
+    LTEXT           "n/a",IDC_DESCRIPTION,147,167,108,24,SS_NOPREFIX
+    PUSHBUTTON      "Always E&xclude from Copying",IDC_EXCLUDE,7,209,140,14
+    DEFPUSHBUTTON   "OK",IDOK,161,209,100,14
+END
+
+IDD_CONFIGS DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Configuration Selection"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "One or more JauntePE generic and/or application-specific configurations were found and are listed below, along with your default.",
+                    IDC_DESCRIPTION,7,7,254,24
+    LTEXT           "Highlight and click on one to get additional information about it.",
+                    IDC_STATIC,7,31,254,16
+    LTEXT           "&Select one configuration from the list to be used next.",
+                    IDC_STATIC,7,47,254,16
+    CONTROL         "List2",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | 
+                    WS_TABSTOP,7,63,254,124
+    CONTROL         "Auto-use the &default if no application specific configurations are found",
+                    IDC_USEDEFAULT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,
+                    193,254,10
+    PUSHBUTTON      "Wizard...",IDC_BUTTON1,7,209,38,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
+    DEFPUSHBUTTON   "OK",IDOK,56,209,100,14,WS_DISABLED
+    PUSHBUTTON      "Cancel",IDCANCEL,161,209,100,14
+END
+
+IDD_CFGINFO DIALOG DISCARDABLE  0, 0, 268, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION " - Configuration Information"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "Name:",IDC_STATIC,7,7,253,8
+    LTEXT           "<none given>",IDC_NAME,19,16,241,8
+    LTEXT           "Applications:",IDC_STATIC,7,26,253,8
+    LTEXT           "<any>",IDC_APPS,19,35,241,8
+    LTEXT           "Description:",IDC_STATIC,7,45,253,8
+    LTEXT           "<none given>",IDC_DESC,19,54,241,17
+    LTEXT           "Usage Specifics:",IDC_STATIC,7,77,253,8
+    EDITTEXT        IDC_USAGE,7,89,253,114,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | ES_WANTRETURN | WS_VSCROLL | NOT 
+                    WS_TABSTOP
+    PUSHBUTTON      "OK",IDOK,159,209,101,14
+END
+
+IDD_QUICKIES DIALOGEX 0, 0, 250, 200
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Below is a list of the current Quickies projects. Bring up additional info for an item by double clicking on it or highlighting it then clicking on it.",
+                    IDC_STATIC,0,0,249,24
+    LTEXT           "&Select one project from the list to be used next.",
+                    IDC_STATIC,0,26,254,16
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | 
+                    WS_TABSTOP,0,46,249,132
+    PUSHBUTTON      "Select as &Current",IDC_SELQUICKIE,0,186,100,14,
+                    WS_DISABLED
+    PUSHBUTTON      "&Remove Project App",IDC_DELETE,150,186,100,14,
+                    WS_DISABLED
+END
+
+IDD_WATCHER DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - App Watcher"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    DEFPUSHBUTTON   "Cancel",IDCANCEL,161,209,100,14
+    LTEXT           "Here's a list of the launched application's currently running processes. Select Cancel at any time to stop the monitoring and stop further Quickie processing.",
+                    IDC_STATIC,7,7,254,16
+    LTEXT           "Otherwise, allow all of the listed processes to finish and then select OK. If  the OK button appears but you notice application windows still open, don't select OK until you manually verify the application has really finished.",
+                    IDC_STATIC,7,27,254,24
+    LTEXT           "AppWatcherList",IDC_STATIC,7,55,52,8,NOT WS_VISIBLE | 
+                    WS_DISABLED
+    CONTROL         "List2",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | 
+                    WS_TABSTOP,7,63,254,139
+END
+
+IDD_REGISSUE DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Discovered Registry Issue"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "API call path (key name):",IDC_STATIC,7,7,254,8
+    EDITTEXT        IDC_PATH,14,16,247,10,ES_AUTOHSCROLL | ES_READONLY | NOT 
+                    WS_BORDER | WS_GROUP,WS_EX_STATICEDGE
+    LTEXT           "API function:",IDC_STATIC,7,30,115,8
+    LTEXT           "?",IDC_FUNC,14,39,108,8,SS_NOPREFIX
+    LTEXT           "Calling module:",IDC_STATIC,140,30,115,8
+    LTEXT           "?",IDC_CALL,147,39,108,8,SS_NOPREFIX
+    LTEXT           "Action type:",IDC_STATIC,7,49,115,8
+    LTEXT           "?",IDC_ACTION,14,58,108,8,SS_NOPREFIX
+    GROUPBOX        "Key value information (if applicable)",IDC_STATIC,7,68,
+                    254,133
+    LTEXT           "Type:",IDC_STATIC,13,80,115,8
+    LTEXT           "?",IDC_VALTYPE,20,89,108,8,SS_NOPREFIX
+    LTEXT           "Name:",IDC_STATIC,140,80,115,8
+    LTEXT           "?",IDC_VALNAME,147,89,108,8,SS_NOPREFIX
+    LTEXT           "&Previous value:",IDC_STATIC,13,100,237,8
+    EDITTEXT        IDC_VALBEF,15,110,237,34,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | NOT WS_BORDER | WS_VSCROLL,
+                    WS_EX_STATICEDGE
+    LTEXT           "&New value:",IDC_STATIC,13,149,237,8
+    EDITTEXT        IDC_VALAFT,15,159,237,34,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_READONLY | NOT WS_BORDER | WS_VSCROLL,
+                    WS_EX_STATICEDGE
+    PUSHBUTTON      "&Undo Change",IDC_UNDO,7,209,140,14,WS_GROUP
+    DEFPUSHBUTTON   "OK",IDOK,161,209,100,14
+END
+
+IDD_MSGBOX DIALOGEX 0, 0, 254, 110
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    ICON            IDI_MAIN,IDC_MSGICON,7,7,21,20,WS_GROUP
+    LTEXT           "?",IDC_MSGTXT,36,7,211,56
+    CONTROL         "&Don't show this message again",IDC_DONTSHOW,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,36,71,211,10
+    PUSHBUTTON      "",IDC_BUTTON1,36,89,50,14,NOT WS_VISIBLE | WS_DISABLED | 
+                    WS_GROUP
+    PUSHBUTTON      "",IDC_BUTTON2,90,89,50,14,NOT WS_VISIBLE | WS_DISABLED
+    PUSHBUTTON      "",IDC_BUTTON3,144,89,50,14,NOT WS_VISIBLE | WS_DISABLED
+    PUSHBUTTON      "",IDC_BUTTON4,198,89,50,14,NOT WS_VISIBLE | WS_DISABLED
+END
+
+IDD_WFSISSUE DIALOGEX 0, 0, 268, 230
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Discovered File System Issue"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "API call path:",IDC_STATIC,7,7,254,8
+    LTEXT           "?",IDC_PATH,14,16,247,8,SS_NOPREFIX
+    LTEXT           "Full file system path:",IDC_STATIC,7,27,254,8
+    LTEXT           "?",IDC_FULLPATH,14,36,247,8,SS_NOPREFIX
+    LTEXT           "API function:",IDC_STATIC,7,47,115,8
+    LTEXT           "?",IDC_FUNC,14,56,108,8,SS_NOPREFIX
+    LTEXT           "Calling module:",IDC_STATIC,140,47,115,8
+    LTEXT           "?",IDC_CALL,147,56,108,8,SS_NOPREFIX
+    LTEXT           "Action type:",IDC_STATIC,7,66,115,8
+    LTEXT           "?",IDC_ACTION,14,75,108,8,SS_NOPREFIX
+    GROUPBOX        "Directory/File Information",IDC_STATIC,7,92,254,109
+    LTEXT           "Size:",IDC_STATIC,13,104,115,8
+    LTEXT           "n/a",IDC_FSIZE,20,113,108,8,SS_NOPREFIX
+    LTEXT           "Date created:",IDC_STATIC,140,104,115,8
+    LTEXT           "?",IDC_CREATED,147,113,108,8,SS_NOPREFIX
+    LTEXT           "Date modified:",IDC_STATIC,13,123,115,8
+    LTEXT           "?",IDC_MODIFIED,20,132,108,8,SS_NOPREFIX
+    LTEXT           "Date accessed:",IDC_STATIC,140,123,115,8
+    LTEXT           "?",IDC_ACCESSED,147,132,108,8,SS_NOPREFIX
+    LTEXT           "Company name:",IDC_STATIC,13,142,115,8
+    LTEXT           "n/a",IDC_COMPANY,20,151,108,8,SS_NOPREFIX
+    LTEXT           "Product name:",IDC_STATIC,140,142,115,8
+    LTEXT           "n/a",IDC_PRODUCT,147,151,108,8,SS_NOPREFIX
+    LTEXT           "Description/Comments:",IDC_STATIC,13,161,115,8
+    LTEXT           "n/a",IDC_DESCRIPTION,20,171,234,24,SS_NOPREFIX
+    DEFPUSHBUTTON   "OK",IDOK,161,209,100,14
+END
+
+IDD_JOBDETAIL DIALOGEX 0, 0, 368, 231
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_VISIBLE | 
+    WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION " - Portable Runs Detail"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Project name:",IDC_STATIC,7,7,133,8
+    LTEXT           "?",IDC_PRJNAME,14,16,126,8,SS_NOPREFIX
+    LTEXT           "Application name:",IDC_STATIC,148,7,105,8
+    LTEXT           "?",IDC_APPNAME,155,16,98,8,SS_NOPREFIX
+    LTEXT           "Total # of app runs:",IDC_STATIC,7,27,133,8
+    LTEXT           "?",IDC_JOBRUNS,14,36,126,8,SS_NOPREFIX
+    LTEXT           "Total # of runs for all apps run:",IDC_STATIC,148,27,
+                    133,8
+    LTEXT           "?",IDC_APPRUNS,155,36,126,8,SS_NOPREFIX
+    LTEXT           "Discovered usages &detail:",IDC_STATIC,7,47,133,8
+    COMBOBOX        IDC_LIST,14,57,126,75,CBS_DROPDOWNLIST | CBS_SORT | 
+                    WS_VSCROLL | WS_GROUP | WS_TABSTOP
+    LTEXT           "Detail &filter:",IDC_STATIC,148,47,133,8
+    EDITTEXT        IDC_FILTER,155,57,126,12,ES_AUTOHSCROLL | WS_GROUP
+    CONTROL         "List1",IDC_DETAIL,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    WS_BORDER | WS_GROUP | WS_TABSTOP,7,75,354,130
+    DEFPUSHBUTTON   "OK",IDOK,261,210,100,14,WS_GROUP
+    PUSHBUTTON      "More info...",IDC_MORE,261,7,100,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
+END
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_MAIN                ICON    DISCARDABLE     "main.ico"
+IDI_BLANK               ICON    DISCARDABLE     "blank.ico"
+IDI_OPENED              ICON    DISCARDABLE     "opened.ico"
+IDI_CLOSED              ICON    DISCARDABLE     "closed.ico"
+IDI_OPENED1             ICON    DISCARDABLE     "opened1.ico"
+IDI_BLANK1              ICON    DISCARDABLE     "blank1.ico"
+IDI_OPENED2             ICON    DISCARDABLE     "opened2.ico"
+IDI_OPENED3             ICON    DISCARDABLE     "opened3.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// 24
+//
+
+1                       24      DISCARDABLE     "manifest.bin"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_MAIN, DIALOG
+    BEGIN
+        BOTTOMMARGIN, 190
+    END
+
+    IDD_ABOUT, DIALOG
+    BEGIN
+        BOTTOMMARGIN, 160
+    END
+
+    IDD_INSTALLED, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_DISCOVER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_PACKAGEUP, DIALOG
+    BEGIN
+        LEFTMARGIN, 8
+        RIGHTMARGIN, 260
+        TOPMARGIN, 8
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_COPY, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_COPYDETAIL, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_CONFIGS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_CFGINFO, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_WATCHER, DIALOG
+    BEGIN
+        LEFTMARGIN, 8
+        RIGHTMARGIN, 260
+        TOPMARGIN, 8
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_REGISSUE, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_MSGBOX, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 247
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 103
+    END
+
+    IDD_WFSISSUE, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_JOBDETAIL, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 361
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 224
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A JauntePE portablizing launcher\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "JauntePE portablizing launcher\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "JauntePE Quickie\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "JPEQuickie.exe\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JPE Quickie\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_POPUPS MENU DISCARDABLE 
+BEGIN
+    POPUP "Package &Up"
+    BEGIN
+        MENUITEM "As a &Normal Finalized Package", ID_PKG_NORMAL
+        MENUITEM "As an &Optimized Final Package", ID_PKG_OPTIMIZED
+        MENUITEM SEPARATOR
+        MENUITEM "For &Discovery Runs Elsewhere", ID_PKG_DIFFBOX
+    END
+    POPUP "&Run Portably"
+    BEGIN
+        MENUITEM "&Run normally",               ID_RUN_NORMALLY
+        MENUITEM "Run &optimized",              ID_RUN_OPTIMIZED
+        MENUITEM "Run &without usage discovery", ID_NO_DISCOVERY
+        MENUITEM SEPARATOR
+        MENUITEM "&Analyze usage discovery",    ID_NO_RUNNING
+    END
+END
+
+IDR_MAINMENU MENU DISCARDABLE 
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&Open...",                    ID_FILE_OPEN
+        MENUITEM "Open &Portable...",           ID_FILE_OPEN_PORTABLE
+        MENUITEM SEPARATOR
+        MENUITEM "&Import into Quickies...",    ID_FILE_IMPORT, GRAYED
+        MENUITEM "Load Usage &Discovery",       ID_NO_RUNNING
+        MENUITEM "Package &Up...",              IDC_PACKAGE
+        MENUITEM SEPARATOR
+        POPUP "&Run Portably"
+        BEGIN
+            MENUITEM "&Normally...",                ID_RUN_NORMALLY
+            MENUITEM "&Optimized...",               ID_RUN_OPTIMIZED
+            MENUITEM "&Without Discovery...",       ID_NO_DISCOVERY
+        END
+        POPUP "Run Portably with &Config"
+        BEGIN
+            MENUITEM "&Default",                    ID_FILE_RUN_DEFAULT
+            MENUITEM SEPARATOR
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit",                       ID_APP_EXIT
+    END
+    POPUP "&View", GRAYED
+    BEGIN
+        MENUITEM "Job &Details",                ID_VIEW_DETAILS
+    END
+    POPUP "&Tools"
+    BEGIN
+        MENUITEM "&Logger",                     ID_TOOLS_LOGGER
+        MENUITEM "&Regger",                     ID_TOOLS_REGGER
+        MENUITEM "&SnapShot",                   ID_TOOLS_SNAPSHOT
+        MENUITEM "&Tokenizer",                  ID_TOOLS_TOKENIZER
+        MENUITEM SEPARATOR
+        MENUITEM "&Configure...",               ID_TOOLS_CONFIGURE
+    END
+    POPUP "&Window"
+    BEGIN
+        MENUITEM "&Quickie",                    ID_TAB_QUICKIE
+        MENUITEM "Q&uickies",                   ID_TAB_QUICKIES
+        MENUITEM SEPARATOR
+        MENUITEM "&Settings",                   ID_TAB_SETTINGS
+        MENUITEM SEPARATOR
+        MENUITEM "&Help",                       ID_TAB_HELP
+        MENUITEM "&About",                      ID_TAB_ABOUT
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Qverview",                   ID_HELP_USING
+        MENUITEM SEPARATOR
+        MENUITEM "&Contents",                   ID_HELP_FINDER
+        MENUITEM "&Index",                      ID_HELP_INDEX, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "&About JPE Quickie",          ID_APP_ABOUT
+    END
+    MENUITEM "?",                           ID_HELP, GRAYED, HELP
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_TABQUICKIE          "Quickie"
+    IDS_TABSETTINGS         "Settings"
+    IDS_TABHELP             "Help"
+    IDS_TABABOUT            "About"
+    IDS_NO9X                "Only Windows NT or Windows 2000 or newer are supported."
+    IDS_ERROR1              "Received the following system error"
+    IDS_ERRTTL              " - Error"
+    IDS_ERROR2              " while attempting to """
+    IDS_ERRJPE              "create the quickie portable application launcher"
+    IDS_ERRNONE             "The portably launched application has been successfully run."
+    IDS_ERRPTH              "File not found."
+    IDS_ERRICON             "Failed to update the portable launcher's icon."
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_ERRPDINI            "Failed to update the portable launcher's packed config data."
+    IDS_ERRBIN              "The file is not an application executable.\n\nIf it is associated with an existing application, or you know which application you wish to use it with,\na launcher can still be built to launch that application with the selected file as its parameter.\n\nWould you like to continue?"
+    IDS_ERRBIN32            "The file is not a 32-bit application executable, is not a valid archive,\nor does not contain a 32-bit application executable."
+    IDS_ERRNOSEL            "<none selected>"
+    IDS_SELECTAPP           "Browse to and select the application main executable:"
+    IDS_NONEGIVEN           "<none given>"
+    IDS_HELPTEXT1           "One-time Setup Instructions:\r\n\r\nUse the Settings tab to specify the quickie settings you want."
+    IDS_TABQUICKIES         "Quickies"
+    IDS_HELPTEXT2           "Running Portably Instructions:\r\n\r\n1a. If you have an application installer (or its archive) for an application that you wish to run portably, drag and drop it onto the Quickie tab's window or browse to and select it using Select Application,\r\n\r\n- OR -\r\n\r\n1b. If you have an archived or unarchived application that doesn't require installing, that you wish to run portably, drag and drop it onto the Quickie tab's window or browse to and select it using Select Application,\r\n\r\n- OR -\r\n\r\n1c. If you have an already installed application that you wish to run portably, drag and drop it onto the Quickie tab's window or browse to and select it using Select Application,\r\n\r\n2. Review and modify the checkboxes as necessary.\r\n\r\n3. Use Run Portably to run the selected application,\r\n\r\n4. Use Package Up to create."
+    IDS_CFGNAME             "Name"
+    IDS_CFGAPP              "Applications"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_CFGDESC             "Description"
+    IDS_CFGANYAPP           "<any>"
+    IDS_ERRNOIMPL           "The selected feature has not been implemented yet.\n\nHopefully coming soon though..."
+    IDS_COLITEM             "Item"
+    IDS_COLVALUE            "Value"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_HELPTEXT3           "See the JPE Quickie help documentation for additional and more specific information and instructions on the usage of this application."
+    IDS_APP                 "Application"
+    IDS_ERRAPP              "Unable to locate the launcher's to-be-launched application executable.\nThe path to it is either invalid or inaccessible at this time.\n\nPlease find the application executable to continue with modifications to the launcher."
+    IDS_ERRSCRUB            "scrub clean the quickie portable contents directory"
+    IDS_READYRUN1           "Everything looks okay.\n\nThe ""%s"" generic configuration will be used.\n\nNOTE: Things will run slower than usual with discovery mode on.\n\nAre you ready to run the application portably?"
+    IDS_LAUNCHOK            "The portably launched application was successfully started and just finished.\n\nDid everything appear to work okay for you?"
+    IDS_LAUNCHERR           "The application was not portably launched due to an unknown error."
+    IDS_ERRWISE             "The application appears to be a Wise installer.\n\nIf it is and it uses the MS Installer service, JauntePE will not portablize it correctly since JauntePE is not yet able to monitor services in a general sense and attempts at monitoring the MS Installer specifically have proved beyond JauntePE's current capabilities due to the large number of processes MS Installer uses to perform such a simple task.\n\nSo, to help prevent a non-portable install, JauntePE may interrupt the install and then force the install to fail."
+    IDS_NOPORTAPPS          "No portably installed executable files were found."
+    IDS_READYPKG            "Okay, you're ready for the next step.\n\nSelect No to continue on with running your next application, if needed.\n\nOtherwise, would you like to build a portable package now?"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_BROWSEPKG           "Browse to and select or create the folder where you'd like the new portable package created:"
+    IDS_MOVEPKGOK           "The portable package was successfully created in the requested directory in a sub-directory with the requested name and with the requested package type.\n\nThe portable launcher(s) are in that directory. All other files are in a JPE sub-directory."
+    IDS_MOVEPKGBAD          "The portable package was not created properly due to an unknown error."
+    IDS_TYPE                "Type"
+    IDS_ACTION              "Action"
+    IDS_PATH                "Path"
+    IDS_MODULE              "Module"
+    IDS_APIFUNC             "API Function"
+    IDS_ERRFREESPACE        "There is not enough free space available in the destination directory to create the portable package."
+    IDS_LAUNCHCRASH         "The portably launched application was successfully started but did not finish properly."
+    IDS_READYRUN2           "Everything looks okay.\n\nThe ""%s"" application specific configuration will be used.\n\nNOTE: Things will run slower than usual with discovery mode on.\n\nAre you ready to run the application portably?"
+    IDS_READYAPP            "Okay, you're ready for the next step.\n\nSelect No to continue on with running your next application, if needed.\n\nOtherwise, would you like to begin populating the Quickie directory\nwith the application's used directories and files now?"
+    IDS_ERRDISCV1           "There is no usage discovery data from which to build an optimized configuration for the %s application.\n\nA normal configuration was built instead."
+    IDS_CREATE              "Create"
+    IDS_ACCESS              "Access"
+    IDS_MODIFY              "Modify"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_DELETE              "Delete"
+    IDS_UNKNOWN             "<unknown>"
+    IDS_CFGVERS             "Version"
+    IDS_ERRNOPKG            "There is nothing to Package Up yet.\n\nEither first select a valid application via Step 1 above and then Portably Run it,  or switch to a Quickies tab project application."
+    IDS_ERRNOPATH           "There is nothing to Portably Run yet.\n\nEither first select a valid application via Step 1 above, or switch to a Quickies tab project application."
+    IDS_ERRDISCV2           "There is no usage discovery data to be processed.\n\nYou need to first Portably Run the application."
+    IDS_NOPROMPTS           "&Only prompt when necessary or when there's an error"
+    IDS_NOJOBDATA           "There is no discovery job data for the selected application, either because it was never run or because it failed to run and finish properly."
+    IDS_ERRNOIMPL2          "The selected feature has not been implemented yet"
+    IDS_OPTWARNING          "WARNING: Optimized packages are configured to minimize JauntePE's redirection efforts. Any missed redirections will not be seen and any system changes will have to be manually recovered.\n\nOnly use optimized packages when an application runs much too slow to be tolerable or if you really know what you're doing.\n\nAre you sure you want to proceed?"
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

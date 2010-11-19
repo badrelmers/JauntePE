@@ -1,0 +1,604 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+#if defined(APSTUDIO_INVOKED) || defined(_DEFBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_DEFBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (def)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_LOGBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_LOGBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (log)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_LRGBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_LRGBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (lrg)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_MINBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_MINBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (min)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_REGBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_REGBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (reg)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_WFSBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_WFSBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (wfs)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_DRVBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_DRVBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (drv)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_SHLBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_SHLBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (shl)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_NTOBUILD)
+#if defined(APSTUDIO_INVOKED)
+VS_VERSION_INFO$(_NTOBUILD) VERSIONINFO
+#else
+VS_VERSION_INFO VERSIONINFO
+#endif
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x29L
+#else
+ FILEFLAGS 0x28L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "Comments", "A registry and file system portablizer utility\0"
+            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "FileDescription", "Registry and file system portablizer (nto)\0"
+            VALUE "FileVersion", "0.6.0\0"
+            VALUE "InternalName", "jauntePE\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "jauntePE.dll\0"
+            VALUE "PrivateBuild", "Beta\0"
+            VALUE "ProductName", "JauntePE\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20101111-001\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END
+#endif
+
+#endif    // !_MAC
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+#if defined(APSTUDIO_INVOKED) || defined(_FULBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDI_MAIN$(_FULBUILD)    ICON    DISCARDABLE     "main.ico"
+#else
+IDI_MAIN                ICON    DISCARDABLE     "main.ico"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(_FULBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDI_FILESYS$(_FULBUILD) ICON    DISCARDABLE     "filesys.ico"
+#else
+IDI_FILESYS             ICON    DISCARDABLE     "filesys.ico"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(_FULBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDI_REGISTRY$(_FULBUILD) ICON    DISCARDABLE     "registry.ico"
+#else
+IDI_REGISTRY            ICON    DISCARDABLE     "registry.ico"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(_FULBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDI_DISCON$(_FULBUILD)  ICON    DISCARDABLE     "discon.ico"
+#else
+IDI_DISCON              ICON    DISCARDABLE     "discon.ico"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(_FULBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDI_USB$(_FULBUILD)     ICON    DISCARDABLE     "usb.ico"
+#else
+IDI_USB                 ICON    DISCARDABLE     "usb.ico"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(_FULBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDI_FAKEHDD$(_FULBUILD) ICON    DISCARDABLE     "fakehdd.ico"
+#else
+IDI_FAKEHDD             ICON    DISCARDABLE     "fakehdd.ico"
+#endif
+#endif
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+#if defined(APSTUDIO_INVOKED) || defined(_PWDBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDD_PASSWORD$(_PWDBUILD) DIALOG DISCARDABLE  0, 0, 265, 74
+#else
+IDD_PASSWORD DIALOG DISCARDABLE  0, 0, 265, 74
+#endif
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
+    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "JauntePE - jpeCrypto"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "Please enter the encryption &pass phrase for drive %s (%s):",
+                    IDC_LABEL,7,7,251,8
+    EDITTEXT        IDC_PASSWORD,7,21,251,12,ES_PASSWORD | ES_AUTOHSCROLL
+    CONTROL         "&Hide pass phrase from view",IDC_HIDE,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,7,38,251,10
+    DEFPUSHBUTTON   "OK",IDOK,153,53,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,208,53,50,14
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(_ZZZBUILD)
+#if defined(APSTUDIO_INVOKED)
+IDD_EXCEPTION$(_ZZZBUILD) DIALOG DISCARDABLE  0, 0, 268, 207
+#else
+IDD_EXCEPTION DIALOG DISCARDABLE  0, 0, 268, 207
+#endif
+STYLE DS_SYSMODAL | DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | 
+    WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Unhandled Error"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "An unhandled error has occurred which may cause this application to exit.\nThe jauntePE runtime dll has trapped this error in case it was the cause.",
+                    IDC_STATIC,7,7,254,16
+    LTEXT           "The error's exception occurred from within the %s module.",
+                    IDC_ERRMODUL,7,27,254,8
+    LTEXT           "The last jauntePE hooked api function calling module was %s.",
+                    IDC_ERRCALLER,7,35,254,8
+    LTEXT           "The last jauntePE hooked api function was %s.",
+                    IDC_ERRHOOKER,7,43,254,8
+    LTEXT           "To help diagnose the cause of this error and improve JauntePE, please pass this information on to the JauntePE development team, along with a detailed description of what you were doing when the error occurred.",
+                    IDC_STATIC,7,55,254,24
+    LTEXT           "Any information you have concerning %s and the %s calling module would be helpful as well.",
+                    IDC_ERRMODNFO,7,83,254,16
+    LTEXT           "This message has been copied to the clipboard so that it can be easily pasted into an email or other post.",
+                    IDC_STATIC,7,103,254,16
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,125,254,1
+    LTEXT           "0x00000000 - error exception code",IDC_ERRCODE,7,132,
+                    254,8
+    LTEXT           "0x00000000 - error exception address",IDC_ERREADDR,7,
+                    140,254,8
+    LTEXT           "0x00000000 - error exception base address",IDC_ERRBADDR,
+                    7,148,254,8
+    LTEXT           "0x00000000 - error exception offset address",
+                    IDC_ERROADDR,7,156,254,8
+    LTEXT           "0x00000000 - last jauntePE hooked api function entry point",
+                    IDC_ERRHBADDR,7,164,254,8
+    LTEXT           "0x00000000 - jauntePE entry point",IDC_ERRJADDR,7,172,
+                    254,8
+    DEFPUSHBUTTON   "OK",IDOK,96,187,76,14
+END
+#endif
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    "IDD_EXCEPTION$(_ZZZBUILD)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 261
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 200
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// 24
+//
+
+1                       24      DISCARDABLE     "manifest.bin"
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+
