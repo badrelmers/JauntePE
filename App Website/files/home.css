@@ -1,0 +1,33 @@
+
+body {
+	background: #FFF;
+	color: #666;
+	font-family: arial, verdana, sans-serif;
+	font-size: small;
+	}
+
+* {
+	-moz-outline: none;
+	}
+
+img {
+	border: 0px;
+	}
+
+#content p {
+	position: absolute;
+	z-index: 1;
+	text-align: justify;
+	overflow: auto;
+	overflow-x: auto;
+	overflow-y: hidden;
+	}
+
+#content a:link, #content a:visited, #content a:active {
+	color: #888;
+	text-decoration: underline;
+	}
+
+#content a:hover, #content a:focus {
+	color: #000;
+	}

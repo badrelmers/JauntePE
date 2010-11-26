@@ -109,6 +109,7 @@ typedef  array<tstring>::citerator ctstringIt;
 // ----------------------------------------------------------------------------
 #include <winternl.h> // for Nt...Key use testing
 
+#ifndef KEY_INFORMATION_CLASS
 typedef enum _KEY_INFORMATION_CLASS
 {
 	KeyBasicInformation          = 0,
@@ -122,11 +123,35 @@ typedef enum _KEY_INFORMATION_CLASS
 	MaxKeyInfoClass              = 8 
 }
 	KEY_INFORMATION_CLASS, *PKEY_INFORMATION_CLASS;
+#endif
 
 HHOOK gHookFGI = 0;
 LRESULT CALLBACK ForegroundIdleProc(int code, WPARAM wParam, LPARAM lParam)
 {
 	return CallNextHookEx(gHookFGI, code, wParam, lParam);
+}
+
+int Return(int rc, LPCTSTR ttl)
+{
+	if( rc )
+	{
+		LPVOID        err;
+		TCHAR         msg[1024];
+		DWORD         gle = GetLastError();
+		FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, gle, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&err, 0, NULL);
+		_stprintf    (msg, _T("Return code: %d\nLast error code: 0x%8.8X\nLast error msg:  %s"), rc, gle, err);
+		MessageBox(0, msg, ttl, MB_OK);
+		LocalFree    (err);
+	}
+
+	return rc;
+}
+
+TCHAR* tgets(TCHAR* string, int n, FILE* stream)
+{
+	TCHAR* ret = _fgetts(string, n, stream);
+	if(    ret ) string[_tcslen(string)-1] = NULL;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -135,6 +160,523 @@ LRESULT CALLBACK ForegroundIdleProc(int code, WPARAM wParam, LPARAM lParam)
 // ----------------------------------------------------------------------------
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, int cmdShow)
 {
+	// ------------------------------------------------------------------------
+	if( !GetModuleHandle(_T("jauntePE.dll")) )
+	{
+		#define APPNAME   _T("JPETester")
+		#define APPTITLE  _T("JPE Tester")
+
+		if( MessageBox(0, _T("Are you ready to run the test?"), APPTITLE, MB_YESNO) != IDYES )
+			return Return(0, APPTITLE);
+
+		tstring endmsg = _T("The test is complete.\nThis information has been copied to your clipboard.\nPlease post it in the appropriate JPE SourceForge thread.\n\n");
+
+		for( int l = 0; l < 2; l++ )
+		{
+			LPCTSTR cmdPath = _T("RUNTEST.cmd");
+			LPCTSTR iniPath = _T("JauntePE_jauntePE.ini");
+			FILE*   fpc     = _tfopen(cmdPath, _T("w"));
+			if(    !fpc )      return Return(2, APPTITLE);
+
+			_fputts(_T("del *.reg\n"), fpc);
+			_fputts(_T("rd  JauntePE_Files /Q/S\n"), fpc);
+
+			if( l == 0 )
+			{
+				_fputts(_T("del   *.log\n"),  fpc);
+				_fputts(_T("ren   ") APPNAME _T("1.bin ") APPNAME _T("_portable.exe\n"), fpc);
+				_fputts(_T("ren   ") APPNAME _T("2.bin ")         _T("jauntePE.dll\n"),  fpc);
+				_fputts(_T("start ") APPNAME _T("_portable.exe\n"), fpc);
+			}
+			else
+			{
+				_fputts(_T("del   *.ini\n"),  fpc);
+				_fputts(_T("ren   ") APPNAME _T("_portable.exe ") APPNAME _T("1.bin\n"), fpc);
+				_fputts(_T("ren   ")         _T("jauntePE.dll  ") APPNAME _T("2.bin\n"), fpc);
+			}
+
+			fclose(fpc);
+
+			if( l == 0 )
+			{
+				FILE* fpi = _tfopen(iniPath, _T("w"));
+				if(  !fpi )  return Return(3, APPTITLE);
+
+				_fputts(_T("[Launch]\n"), fpi);
+				_fputts(_T("ExeDir=1\n"), fpi);
+				_fputts(_T("MemIni=1\n"), fpi);
+				_fputts(_T("RedirReg=1\n"), fpi);
+				_fputts(_T("RedirWFS=1\n"), fpi);
+				_fputts(_T("JPERuntimeWFS=JauntePE_Files\\\n"), fpi);
+				_fputts(_T("\n"), fpi);
+				_fputts(_T("[Redirection]\n"), fpi);
+				_fputts(_T("UseSEH=0\n"), fpi);
+				_fputts(_T("RedirMSI=0\n"), fpi);
+				_fputts(_T("RedirMisc=1\n"), fpi);
+				_fputts(_T("FillRegistry=1\n"), fpi);
+				_fputts(_T("MemRegistry=2\n"), fpi);
+				_fputts(_T("RegIgnDel=1\n"), fpi);
+				_fputts(_T("RegMerge=1\n"), fpi);
+				_fputts(_T("RegTokens=1\n"), fpi);
+				_fputts(_T("ExcludeAppDir=1\n"), fpi);
+				_fputts(_T("WFSMerge=1\n"), fpi);
+				_fputts(_T("IdentMode=3\n"), fpi);
+				_fputts(_T("Logging=1\n"), fpi);
+				_fputts(_T("LogFuncs=1\n"), fpi);
+				_fputts(_T("LogPath=%appname%%pid%.log\n"), fpi);
+				fclose (fpi);
+			}
+
+			STARTUPINFO         si = { sizeof(si), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+			PROCESS_INFORMATION pi = { 0, 0, 0, 0 };
+
+			si.dwFlags     = STARTF_USESHOWWINDOW;
+			si.wShowWindow = SW_HIDE;
+
+			bool okay = CreateProcess(cmdPath, 0, 0, 0, FALSE, 0, 0, 0, &si, &pi) == TRUE;
+			if( !okay ) return Return(4, APPTITLE);
+
+			WaitForSingleObject(pi.hProcess, 4000);
+			CloseHandle(pi.hProcess);
+			CloseHandle(pi.hThread);
+			DeleteFile(cmdPath);
+
+			if( l == 0 )
+			{
+				WIN32_FIND_DATA wfd;
+				HANDLE          hFind;
+				int             lmax = 8;
+				bool            okay = false;
+
+				while( --lmax )
+				{
+					Sleep(250);
+					FindClose(hFind = FindFirstFile(APPNAME _T("*.log"), &wfd));
+					if(  (okay = hFind != INVALID_HANDLE_VALUE) ) break;
+				}
+
+				if(   !okay )  return Return(5, APPTITLE);
+
+				DWORD   pid = _ttoi(wfd.cFileName+SIZEOF(APPNAME)-1);
+				if(   ! pid )  return Return(6, APPTITLE);
+
+				HANDLE hPID =  OpenProcess(SYNCHRONIZE, FALSE, pid);
+				if(   !hPID && GetLastError() != ERROR_INVALID_PARAMETER ) return Return(7, APPTITLE);
+
+				if( hPID )
+				{
+					WaitForSingleObject(hPID, 4000);
+					CloseHandle(hPID);
+				}
+
+//				MessageBox(0, _T("About to parse log file."), APPTITLE, MB_OK);
+
+				FILE* fp = _tfopen(wfd.cFileName, _T("r"));
+				if(  !fp )  return Return(8, APPTITLE);
+
+				TCHAR line[1024];
+				okay = true;
+
+				for( int l = 0; l < 8; l++ )
+				{
+					if( !(okay = tgets(line, SIZEOF(line), fp) != NULL) )
+						break;
+				}
+
+				if( okay )
+				{
+					if( (okay = tgets(line, SIZEOF(line), fp) != NULL) )
+					{
+						endmsg += tstring(line) + _T("\n\n");
+
+						while( okay = feof(fp) == 0 )
+						{
+							if( !(okay = tgets(line, SIZEOF(line), fp) != NULL) ) break;
+
+							if( _tcsstr(line, _T("requested api functions successfully hooked")) )
+							{
+								endmsg += tstring(line) + _T(".\n");
+								break;
+							}
+						}
+					}
+				}
+
+				if( okay )
+				{
+					if( !(okay = tgets(line, SIZEOF(line), fp) != NULL) )
+						break;
+
+					static LPCTSTR delays[] =
+					{
+						_T("           lz32::GetExpandedNameA (was eventually hooked)"),
+						_T("           lz32::GetExpandedNameW (was eventually hooked)"),
+						_T("           lz32::LZOpenFileA (was eventually hooked)"),
+						_T("           lz32::LZOpenFileW (was eventually hooked)"),
+						_T("           shell32::ShellExecuteA (was eventually hooked)"),
+						_T("           shell32::ShellExecuteExA (was eventually hooked)"),
+						_T("           shell32::ShellExecuteExW (was eventually hooked)"),
+						_T("           shell32::ShellExecuteW (was eventually hooked)"),
+						_T("           shell32::SHGetDataFromIDListA (was eventually hooked)"),
+						_T("           shell32::SHGetDataFromIDListW (was eventually hooked)"),
+						_T("           shell32::SHGetFileInfoA (was eventually hooked)"),
+						_T("           shell32::SHGetFileInfoW (was eventually hooked)"),
+						_T("           shell32::SHGetFolderLocation (was eventually hooked)"),
+						_T("           shell32::SHGetFolderPathA (was eventually hooked)"),
+						_T("           shell32::SHGetFolderPathAndSubDirA (was eventually hooked)"),
+						_T("           shell32::SHGetFolderPathAndSubDirW (was eventually hooked)"),
+						_T("           shell32::SHGetFolderPathW (was eventually hooked)"),
+						_T("           shell32::SHGetPathFromIDListA (was eventually hooked)"),
+						_T("           shell32::SHGetPathFromIDListW (was eventually hooked)"),
+						_T("           shell32::SHGetSpecialFolderLocation (was eventually hooked)"),
+						_T("           shell32::SHGetSpecialFolderPathA (was eventually hooked)"),
+						_T("           shell32::SHGetSpecialFolderPathW (was eventually hooked)"),
+						_T("           version::GetFileVersionInfoA (was eventually hooked)"),
+						_T("           version::GetFileVersionInfoW (was eventually hooked)"),
+					};
+
+					size_t   d;
+					tstrings delaysA;
+					
+					for( d = 0; d < SIZEOF(delays); d++ )
+						delaysA.push_back(delays[d]);
+
+//					for( d = 0; d < delaysA.size(); d++ )
+					d = 0;
+					while( okay && d < SIZEOF(delays) )
+					{
+						if( !(okay = tgets(line, SIZEOF(line), fp) != NULL) )
+							break;
+						if( !(okay = std::find(delaysA.begin(), delaysA.end(), line) != delaysA.end()) )
+						{
+							if( _tcslen(line) == 0 )
+								break;
+							okay = true;
+						}
+						else
+							d++;
+					}
+
+					if( okay && d == SIZEOF(delays) )
+					{
+						endmsg += _T("   All delay loaded module api functions were eventually hooked.\n\n");
+					}
+					else
+					{
+						TCHAR     msg[1024];
+						_stprintf(msg, _T("   At least %d delay loaded module api functions were eventually hooked.\n\n"), d);
+						endmsg += msg;
+//						okay    = false;
+						okay    = true;
+					}
+				}
+
+				if( okay )
+				{
+					static LPCTSTR funcs[] =
+					{
+						_T("prcCreateProcessA"),
+						_T("prcCreateProcessAsUserA"),
+						_T("prcCreateProcessAsUserW"),
+						_T("prcCreateProcessW"),
+						_T("prcCreateProcessWithLogonW"),
+						_T("prcLoadModule"),
+						_T("prcWinExec"),
+						_T("regDuplicateHandle"),
+						_T("regNtClose"),
+						_T("regNtCreateKey"),
+						_T("regNtEnumerateKey"),
+						_T("regNtNotifyChangeKey"),
+						_T("regNtOpenKey"),
+						_T("regNtQueryKey"),
+						_T("regRegCloseKey"),
+						_T("regRegConnectRegistryA"),
+						_T("regRegConnectRegistryW"),
+						_T("regRegCreateKeyA"),
+						_T("regRegCreateKeyExA"),
+						_T("regRegCreateKeyExW"),
+						_T("regRegCreateKeyW"),
+						_T("regRegDeleteKeyA"),
+						_T("regRegDeleteKeyW"),
+						_T("regRegDeleteValueA"),
+						_T("regRegDeleteValueW"),
+						_T("regRegEnumKeyA"),
+						_T("regRegEnumKeyExA"),
+						_T("regRegEnumKeyExW"),
+						_T("regRegEnumKeyW"),
+						_T("regRegEnumValueA"),
+						_T("regRegEnumValueW"),
+						_T("regRegFlushKey"),
+						_T("regRegGetKeySecurity"),
+						_T("regRegLoadKeyA"),
+						_T("regRegLoadKeyW"),
+						_T("regRegNotifyChangeKeyValue"),
+						_T("regRegOpenCurrentUser"),
+						_T("regRegOpenKeyA"),
+						_T("regRegOpenKeyExA"),
+						_T("regRegOpenKeyExW"),
+						_T("regRegOpenKeyW"),
+						_T("regRegOpenUserClassesRoot"),
+						_T("regRegQueryInfoKeyA"),
+						_T("regRegQueryInfoKeyW"),
+						_T("regRegQueryMultipleValuesA"),
+						_T("regRegQueryMultipleValuesW"),
+						_T("regRegQueryValueA"),
+						_T("regRegQueryValueExA"),
+						_T("regRegQueryValueExW"),
+						_T("regRegQueryValueW"),
+						_T("regRegReplaceKeyA"),
+						_T("regRegReplaceKeyW"),
+						_T("regRegRestoreKeyA"),
+						_T("regRegRestoreKeyW"),
+						_T("regRegSaveKeyA"),
+						_T("regRegSaveKeyW"),
+						_T("regRegSetKeySecurity"),
+						_T("regRegSetValueA"),
+						_T("regRegSetValueExA"),
+						_T("regRegSetValueExW"),
+						_T("regRegSetValueW"),
+						_T("regRegUnLoadKeyA"),
+						_T("regRegUnLoadKeyW"),
+						_T("wfs_lcreat"),
+						_T("wfs_lopen"),
+						_T("wfsAddFontResourceA"),
+						_T("wfsAddFontResourceW"),
+						_T("wfsCopyFileA"),
+						_T("wfsCopyFileExA"),
+						_T("wfsCopyFileExW"),
+						_T("wfsCopyFileW"),
+						_T("wfsCreateDirectoryA"),
+						_T("wfsCreateDirectoryExA"),
+						_T("wfsCreateDirectoryExW"),
+						_T("wfsCreateDirectoryW"),
+						_T("wfsCreateFileA"),
+						_T("wfsCreateFileW"),
+						_T("wfsDecryptFileA"),
+						_T("wfsDecryptFileW"),
+						_T("wfsDeleteFileA"),
+						_T("wfsDeleteFileW"),
+						_T("wfsEncryptFileA"),
+						_T("wfsEncryptFileW"),
+						_T("wfsFindClose"),
+						_T("wfsFindFirstChangeNotificationA"),
+						_T("wfsFindFirstChangeNotificationW"),
+						_T("wfsFindFirstFileA"),
+						_T("wfsFindFirstFileExA"),
+						_T("wfsFindFirstFileExW"),
+						_T("wfsFindFirstFileW"),
+						_T("wfsFindNextFileA"),
+						_T("wfsFindNextFileW"),
+						_T("wfsGetBinaryTypeA"),
+						_T("wfsGetBinaryTypeW"),
+						_T("wfsGetCompressedFileSizeA"),
+						_T("wfsGetCompressedFileSizeW"),
+						_T("wfsGetCurrentDirectoryA"),
+						_T("wfsGetCurrentDirectoryW"),
+						_T("wfsGetDiskFreeSpaceExA"),
+						_T("wfsGetDiskFreeSpaceExW"),
+						_T("wfsGetExpandedNameA"),
+						_T("wfsGetExpandedNameW"),
+						_T("wfsGetFileAttributesA"),
+						_T("wfsGetFileAttributesExA"),
+						_T("wfsGetFileAttributesExW"),
+						_T("wfsGetFileAttributesW"),
+						_T("wfsGetFileSecurityA"),
+						_T("wfsGetFileSecurityW"),
+						_T("wfsGetFileVersionInfoA"),
+						_T("wfsGetFileVersionInfoW"),
+						_T("wfsGetFullPathNameA"),
+						_T("wfsGetFullPathNameW"),
+						_T("wfsGetLongPathNameA"),
+						_T("wfsGetLongPathNameW"),
+						_T("wfsGetModuleFileNameA"),
+						_T("wfsGetModuleFileNameW"),
+						_T("wfsGetModuleHandleA"),
+						_T("wfsGetModuleHandleW"),
+						_T("wfsGetPrivateProfileIntA"),
+						_T("wfsGetPrivateProfileIntW"),
+						_T("wfsGetPrivateProfileSectionA"),
+						_T("wfsGetPrivateProfileSectionNamesA"),
+						_T("wfsGetPrivateProfileSectionNamesW"),
+						_T("wfsGetPrivateProfileSectionW"),
+						_T("wfsGetPrivateProfileStringA"),
+						_T("wfsGetPrivateProfileStringW"),
+						_T("wfsGetPrivateProfileStructA"),
+						_T("wfsGetPrivateProfileStructW"),
+						_T("wfsGetProfileIntA"),
+						_T("wfsGetProfileIntW"),
+						_T("wfsGetProfileSectionA"),
+						_T("wfsGetProfileSectionW"),
+						_T("wfsGetProfileStringA"),
+						_T("wfsGetProfileStringW"),
+						_T("wfsGetShortPathNameA"),
+						_T("wfsGetShortPathNameW"),
+						_T("wfsLoadLibraryA"),
+						_T("wfsLoadLibraryExA"),
+						_T("wfsLoadLibraryExW"),
+						_T("wfsLoadLibraryW"),
+						_T("wfsLZOpenFileA"),
+						_T("wfsLZOpenFileW"),
+						_T("wfsMoveFileA"),
+						_T("wfsMoveFileExA"),
+						_T("wfsMoveFileExW"),
+						_T("wfsMoveFileW"),
+						_T("wfsMoveFileWithProgressA"),
+						_T("wfsMoveFileWithProgressW"),
+						_T("wfsOpenFile"),
+						_T("wfsRemoveDirectoryA"),
+						_T("wfsRemoveDirectoryW"),
+						_T("wfsSearchPathA"),
+						_T("wfsSearchPathW"),
+						_T("wfsSetCurrentDirectoryA"),
+						_T("wfsSetCurrentDirectoryW"),
+						_T("wfsSetEnvironmentVariableA"),
+						_T("wfsSetEnvironmentVariableW"),
+						_T("wfsSetFileAttributesA"),
+						_T("wfsSetFileAttributesW"),
+						_T("wfsSetFileSecurityA"),
+						_T("wfsSetFileSecurityW"),
+						_T("wfsSetWindowsHookExA"),
+						_T("wfsSetWindowsHookExW"),
+						_T("wfsShellExecuteA"),
+						_T("wfsShellExecuteExA"),
+						_T("wfsShellExecuteExW"),
+						_T("wfsShellExecuteW"),
+						_T("wfsSHGetDataFromIDListA"),
+						_T("wfsSHGetDataFromIDListW"),
+						_T("wfsSHGetFileInfoA"),
+						_T("wfsSHGetFileInfoW"),
+						_T("wfsSHGetFolderLocation"),
+						_T("wfsSHGetFolderPathA"),
+						_T("wfsSHGetFolderPathAndSubDirA"),
+						_T("wfsSHGetFolderPathAndSubDirW"),
+						_T("wfsSHGetFolderPathW"),
+						_T("wfsSHGetPathFromIDListA"),
+						_T("wfsSHGetPathFromIDListW"),
+						_T("wfsSHGetSpecialFolderLocation"),
+						_T("wfsSHGetSpecialFolderPathA"),
+						_T("wfsSHGetSpecialFolderPathW"),
+						_T("wfsWritePrivateProfileSectionA"),
+						_T("wfsWritePrivateProfileSectionW"),
+						_T("wfsWritePrivateProfileStringA"),
+						_T("wfsWritePrivateProfileStringW"),
+						_T("wfsWritePrivateProfileStructA"),
+						_T("wfsWritePrivateProfileStructW"),
+						_T("wfsWriteProfileSectionA"),
+						_T("wfsWriteProfileSectionW"),
+						_T("wfsWriteProfileStringA"),
+						_T("wfsWriteProfileStringW"),
+					};
+
+					static LPCTSTR divider1 = _T("===============================================================================================");
+					static LPCTSTR divider2 = _T("-------------------------------------------");
+					bool   fndFuncs         =  false;
+
+					while( okay = feof(fp) == 0 )
+					{
+						if( !(okay = tgets(line, SIZEOF(line), fp) != NULL) ) break;
+
+						if( _tcscmp(line, divider1) == 0 )
+						{
+							fndFuncs = true;
+							break;
+						}
+					}
+
+					if( okay && fndFuncs )
+					{
+						size_t            f;
+						tstrings          funcsA;
+						std::vector<bool> callsA;
+
+						for( f = 0; f < SIZEOF(funcs); f++ )
+							funcsA.push_back(funcs[f]);
+
+						callsA.resize(funcsA.size());
+						std::fill(callsA.begin(), callsA.end(), false);
+
+						f = 0;
+						while( okay && f < SIZEOF(funcs) )
+						{
+							if( !(okay = tgets(line, SIZEOF(line), fp) != NULL) )
+								break;
+
+							if(  _tcschr(line, _T(' ')) )
+								*_tcschr(line, _T(' ')) = NULL;
+
+							if( !(okay = std::find(funcsA.begin(), funcsA.end(), line) != funcsA.end()) )
+							{
+								if( _tcscmp(line, divider2) != 0 )
+									break;
+								okay = true;
+							}
+							else
+							{
+								for( size_t c = 0; c < callsA.size(); c++ )
+								{
+									if( funcsA[c] == line )
+									{
+										callsA[c] = true;
+										break;
+									}
+								}
+
+								f++;
+							}
+						}
+
+						if( okay && f == SIZEOF(funcs) )
+						{
+							endmsg += _T("   All to-be-hooked api functions were eventually called.\n");
+						}
+						else
+						{
+							TCHAR     msg[1024];
+							_stprintf(msg, _T("   At least %d to-be-hooked api functions were eventually called.\n\n   The following to-be-hooked api functions were never called:\n"), f);
+							endmsg += msg;
+
+							for( size_t c = 0; c < callsA.size(); c++ )
+							{
+								if( !callsA[c] )
+									endmsg += _T("     ") + funcsA[c] + _T("\n");
+							}
+
+							okay = false;
+						}
+					}
+				}
+
+				fclose(fp);
+			}
+			else
+			{
+				if( OpenClipboard(0) )
+				{
+					EmptyClipboard();
+
+					HANDLE hMsg = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, endmsg.size()+8);
+					LPVOID pMsg = GlobalLock(hMsg);
+
+					if( pMsg )
+						memcpy(pMsg, endmsg.c_str(), (endmsg.size()+1)*sizeof(TCHAR));
+
+					GlobalUnlock(hMsg);
+#ifdef _UNICODE
+					SetClipboardData(CF_UNICODETEXT, hMsg);
+#else
+					SetClipboardData(CF_TEXT, hMsg);
+#endif
+					CloseClipboard();
+				}
+
+				MessageBox(0, endmsg.c_str(), APPTITLE, MB_OK);
+			}
+		}
+
+		return Return(0, APPTITLE);
+	}
+
+	// ------------------------------------------------------------------------
 	astring tpathA  =  "JauntePETest";
 	wstring tpathW  = L"JauntePETest";
 	LPCSTR  tpathAC =   tpathA.c_str();
@@ -148,13 +690,14 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	LPCSTR  rpathAC =   rpathA.c_str();
 	LPCWSTR rpathWC =   rpathW.c_str();
 
+	// ------------------------------------------------------------------------
 	#pragma comment(lib, "advapi32")
 
 /*	{
 		RegCreateKeyA(hKeyBG, rpathAC, &(hKey=0));
 		RegCloseKey(hKey);
 
-		for( size_t i = 0; i < 1; i++ )
+		for( size_t i = 0; i < 10000; i++ )
 		{
 			RegOpenKeyA(hKeyBG, rpathAC, &(hKey=0));
 //			RegSetValueA(hKey, 0, REG_SZ, "Default", 8);
@@ -286,6 +829,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	#pragma comment(lib,    "delayimp")
 	#pragma comment(lib,    "lz32")
 	#pragma comment(lib,    "shell32")
+	#pragma comment(lib,    "version")
 	#pragma comment(linker, "/delayload:lz32.dll")
 	#pragma comment(linker, "/delayload:shell32.dll")
 
@@ -344,7 +888,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	LPCWSTR keyW    = L"Key";
 
 	HMODULE hGDI = LoadLibraryA("gdi32.dll");
-	HMODULE hDLG = LoadLibraryW(L"comdlg32.dll");
+//	HMODULE hDLG = LoadLibraryW(L"comdlg32.dll");
 	HMODULE hVER = LoadLibraryExA("version.dll", 0, 0);
 
 	typedef int (__stdcall *tdAddFontResourceA)(LPCSTR  filename);
@@ -352,12 +896,16 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 
 	tdAddFontResourceA pAddFontResourceA = (tdAddFontResourceA)GetProcAddress(hGDI, "AddFontResourceA");
 	tdAddFontResourceW pAddFontResourceW = (tdAddFontResourceW)GetProcAddress(hGDI, "AddFontResourceW");
+//	tdAddFontResourceA pAddFontResourceA = (tdAddFontResourceA)NULL;
+//	tdAddFontResourceW pAddFontResourceW = (tdAddFontResourceW)NULL;
 
 	typedef BOOL (__stdcall *tdGetFileVersionInfoA)(LPSTR  fileName, DWORD handle, DWORD len, VOID* data);
 	typedef BOOL (__stdcall *tdGetFileVersionInfoW)(LPWSTR fileName, DWORD handle, DWORD len, VOID* data);
 
 	tdGetFileVersionInfoA pGetFileVersionInfoA = (tdGetFileVersionInfoA)GetProcAddress(hVER, "GetFileVersionInfoA");
 	tdGetFileVersionInfoW pGetFileVersionInfoW = (tdGetFileVersionInfoW)GetProcAddress(hVER, "GetFileVersionInfoW");
+//	tdGetFileVersionInfoA pGetFileVersionInfoA = (tdGetFileVersionInfoA)NULL;
+//	tdGetFileVersionInfoW pGetFileVersionInfoW = (tdGetFileVersionInfoW)NULL;
 
 //	typedef BOOL (__stdcall *tdGetOpenFileNameA)(LPOPENFILENAMEA pOFN);
 //	typedef BOOL (__stdcall *tdGetOpenFileNameW)(LPOPENFILENAMEW pOFN);
@@ -388,6 +936,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	_lclose(OpenFile(fpathAC, &ofs, OF_CREATE));
 	if( pAddFontResourceA )
 		pAddFontResourceA(fpathAC);
+//		 AddFontResourceA(fpathAC);
 	CopyFileA(fpathAC, tpathAC, FALSE);
 	CopyFileExA(fpathAC, tpathAC, 0, 0, &stop, 0);
 //	CreateHardLinkA(fpathAC, fpathAC, 0);
@@ -414,8 +963,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	GetFileSecurityA(fpathAC, OWNER_SECURITY_INFORMATION, 0, 0, &dword);
 	if( pGetFileVersionInfoA )
 		pGetFileVersionInfoA((LPSTR)fpathAC, 0, sizeof(buffW), buffW);
+//		 GetFileVersionInfoA((LPSTR)fpathAC, 0, sizeof(buffW), buffW);
 	GetFullPathNameA(fpathAC, SIZEOF(buffA), buffA, &fileA);
-	GetModuleFileNameA(hGDI, buffA, SIZEOF(buffA));
+	GetModuleFileNameA(NULL, buffA, SIZEOF(buffA));
 	GetPrivateProfileIntA(sectA, keyA, 0, fpathAC);
 	GetPrivateProfileSectionA(sectA, 0, 0, fpathAC);
 	GetPrivateProfileSectionNamesA(0, 0, fpathAC);
@@ -471,6 +1021,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	CloseHandle(CreateFileW(fpathWC, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0));
 	if( pAddFontResourceW )
 		pAddFontResourceW(fpathWC);
+//		 AddFontResourceW(fpathWC);
 	CopyFileW(fpathWC, tpathWC, FALSE);
 	CopyFileExW(fpathWC, tpathWC, 0, 0, &stop, 0);
 //	CreateHardLinkW(fpathWC, fpathWC, 0);
@@ -497,8 +1048,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	GetFileSecurityW(fpathWC, OWNER_SECURITY_INFORMATION, 0, 0, &dword);
 	if( pGetFileVersionInfoW )
 		pGetFileVersionInfoW((LPWSTR)fpathWC, 0, sizeof(buffW), buffW);
+//		 GetFileVersionInfoW((LPWSTR)fpathWC, 0, sizeof(buffW), buffW);
 	GetFullPathNameW(fpathWC, SIZEOF(buffW), buffW, &fileW);
-	GetModuleFileNameW(hGDI, buffW, SIZEOF(buffW));
+	GetModuleFileNameW(NULL, buffW, SIZEOF(buffW));
 	GetPrivateProfileIntW(sectW, keyW, 0, fpathWC);
 	GetPrivateProfileSectionW(sectW, 0, 0, fpathWC);
 	GetPrivateProfileSectionNamesW(0, 0, fpathWC);

@@ -110,15 +110,8 @@
 #define _LOGHOOKS
 #endif
 
-/*
-#define _LOGHOOKS  // all builds need this for now (only for embedded hook lib for now -
-                   // i.e., when _USENTHOOKENGINE is defined within apiHooks.cpp)
-*/
 #undef  _MODBUILD  // all builds need this for now (only for embedded hook lib for now -
                    // i.e., when _USENTHOOKENGINE is defined within apiHooks.cpp)
-//#undef   WIDPLUGIN // all builds need this for now (only for embedd hook lib for now -
-                   // i.e., when _USENTHOOKENGINE is defined within apiHooks.cpp)
-
 
 // Setups for each distribution build type
 

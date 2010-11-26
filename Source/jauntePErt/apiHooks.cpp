@@ -48,8 +48,9 @@ struct HookToDo
 
 typedef   std::vector<HookToDo> HookToDos;
 
-int       gHookWant = 0;
-int       gHookOkay = 0;
+bool      gHookWin7Plus = false;
+int       gHookWant     = 0;
+int       gHookOkay     = 0;
 astringsA gHookFailList;
 HookToDos gHookToDoList;
 
@@ -235,6 +236,48 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 // o hooking before statically linked libs are loaded (this is an injector issue)?
 // o hooking via EAT (this is an injector issue)?
 // o ?
+
+// FOLLOWING OPCODES NEED TO BE RE-ASSEMBLED
+//   0F po so
+// o    70   // JO             rel08
+// o    71   // JNO            rel08
+// o    72   // JB, JNAE, JC   rel08
+// o    73   // JNB, JAE, JNC  rel08
+// o    74   // JZ, JE         rel08
+// o    75   // JNZ, JNE       rel08
+// o    76   // JBE, JNA       rel08
+// o    77   // JNBE, JA       rel08
+// o    78   // JS             rel08
+// o    79   // JNS            rel08
+// o    7A   // JP, JPE        rel08
+// o    7B   // JNP, JPO       rel08
+// o    7C   // JL, JNGE       rel08
+// o    7D   // JNL, JGE       rel08
+// o    7E   // JLE, JNG       rel08
+// o    7F   // JNLE, JG       rel08
+// o    E0   // LOOPNZ, LOOPNE rel08
+// o    E1   // LOOPZ,  LOOPE  rel08
+// o    E2   // LOOP           rel08
+// o    E3   // JCXZ,   JECXZ  rel08
+// s    E8   // CALL           rel16/32 (currently only 32bit only handled)
+// s    E9   // JMP            rel16/32 (currently only 32bit only handled)
+// o    EB   // JMP            rel08
+// o 0F 80   // JO             rel16/32
+// o 0F 81   // JNO            rel16/32
+// o 0F 82   // JB, JNAE, JC   rel16/32
+// o 0F 83   // JNB, JAE, JNC  rel16/32
+// o 0F 84   // JZ, JE         rel16/32
+// o 0F 85   // JNZ, JNE       rel16/32
+// o 0F 86   // JBE, JNA       rel16/32
+// o 0F 87   // JNBE, JA       rel16/32
+// o 0F 88   // JS             rel16/32
+// o 0F 89   // JNS            rel16/32
+// o 0F 8A   // JP, JPE        rel16/32
+// o 0F 8B   // JNP, JPO       rel16/32
+// o 0F 8C   // JL, JNGE       rel16/32
+// o 0F 8D   // JNL, JGE       rel16/32
+// o 0F 8E   // JLE, JNG       rel16/32
+// o 0F 8F   // JNLE, JG       rel16/32
 
 namespace NtHookEngine
 {
@@ -495,37 +538,50 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 			gBridgeBuffSize += JumpSize;
 		}
 		else*/
-		if( *pCurInstr == 0xE8 ) // call near (relative address - 2 or 4 byte targets)
-		{
-			LOGANY("***** Fixup required for the relative addressed CALL *****", true);
+//		if( *pCurInstr == 0xE8 )  // call near (relative address - 2 or 4 byte target)
 
-			 LONG_PTR rTargAddr      =  decodeAddr(pCurInstr +  1, instrSize-1);
-			ULONG_PTR pNxtInstr      = (ULONG_PTR)(pCurInstr +  instrSize);
-			ULONG_PTR pCallTarg      = (ULONG_PTR)(pNxtInstr +  rTargAddr);
-			ULONG_PTR pCurInstrNew   = (ULONG_PTR) pBridgeCur;
-			ULONG_PTR pNxtInstrNew   =  pCurInstrNew         +  instrSize;
-			 LONG_PTR rTargAddrNew   = ( LONG_PTR) pCallTarg - (LONG_PTR)pNxtInstrNew;
+		// TODO: there are a lot more opcodes that use relative addressing that also
+		// need to be eventually addressed (mostly different conditional jumps but
+		// also some loop related as well)
+
+		// TODO: need to address possibility of not being able to do a simple replace
+		// of a 1 or 2 byte relative address, since the bridge will probably be out of
+		// reach relatively speaking
+
+		if( *pCurInstr == 0xE8 || *pCurInstr == 0xE9 ) // CALL or JMP with 2 or 4 byte relative target address
+		{
+			if( instrSize == 5 )
+			{
+				LOGANY("***** Fixup required for the relative addressed 5 byte CALL or JMP *****", true);
+
+				 LONG_PTR rTargAddr    =  decodeAddr(pCurInstr +  1, instrSize-1);
+				ULONG_PTR pNxtInstr    = (ULONG_PTR)(pCurInstr +  instrSize);
+				ULONG_PTR pCallTarg    = (ULONG_PTR)(pNxtInstr +  rTargAddr);
+				ULONG_PTR pCurInstrNew = (ULONG_PTR) pBridgeCur;
+				ULONG_PTR pNxtInstrNew =  pCurInstrNew         +  instrSize;
+				 LONG_PTR rTargAddrNew = ( LONG_PTR) pCallTarg - (LONG_PTR)pNxtInstrNew;
 
 #if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
-			sprintf(msg, "rTargAddr:    %08.8X", rTargAddr);    LOGANY(msg, true);
-			sprintf(msg, "pNxtInstr:    %08.8X", pNxtInstr);    LOGANY(msg, true);
-			sprintf(msg, "pCallTarg:    %08.8X", pCallTarg);    LOGANY(msg, true);
-			sprintf(msg, "pCurInstrNew: %08.8X", pCurInstrNew); LOGANY(msg, true);
-			sprintf(msg, "pNxtInstrNew: %08.8X", pNxtInstrNew); LOGANY(msg, true);
-			sprintf(msg, "rTargAddrNew: %08.8X", rTargAddrNew); LOGANY(msg, true);
+				sprintf(msg, "rTargAddr:    %08.8X", rTargAddr);    LOGANY(msg, true);
+				sprintf(msg, "pNxtInstr:    %08.8X", pNxtInstr);    LOGANY(msg, true);
+				sprintf(msg, "pCallTarg:    %08.8X", pCallTarg);    LOGANY(msg, true);
+				sprintf(msg, "pCurInstrNew: %08.8X", pCurInstrNew); LOGANY(msg, true);
+				sprintf(msg, "pNxtInstrNew: %08.8X", pNxtInstrNew); LOGANY(msg, true);
+				sprintf(msg, "rTargAddrNew: %08.8X", rTargAddrNew); LOGANY(msg, true);
 #endif
-			*pBridgeCur      = *pCurInstr;                       // opcode
+				*pBridgeCur = *pCurInstr;                            // opcode
 
-			encodeAddr(pBridgeCur+1, rTargAddrNew, instrSize-1); // bridge instr EIP relative addr
+				encodeAddr(pBridgeCur+1, rTargAddrNew, instrSize-1); // bridge instr EIP relative addr
 
-			gBridgeBuffSize +=  instrSize;
-			BridgeSize      +=  instrSize;
+				gBridgeBuffSize += instrSize;
+				BridgeSize      += instrSize;
+			}
 		}
 		else
 		{
-			memcpy(pBridgeCur,  pCurInstr, instrSize);
-			gBridgeBuffSize +=  instrSize;
-			BridgeSize      +=  instrSize;
+			memcpy(pBridgeCur, pCurInstr, instrSize);
+			gBridgeBuffSize += instrSize;
+			BridgeSize      += instrSize;
 		}
 
 		CodeSize += instrSize; // # of decoded code bytes
@@ -587,7 +643,7 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 // ----------------------------------------------------------------------------
 // Hook a function address
 //
-bool __cdecl HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
+bool HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 {
 	if( !Function || !Hook || !pNext ) return false;
 
@@ -616,13 +672,28 @@ bool __cdecl HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 
 	gHooksCount++;
 
-	return WriteJump(Function, Hook);
+	// don't really want to suspend other threads, so do this for now
+
+	// TODO: take care of situation where other thread(s) may be executing
+	// instruction(s) about to be overwritten - need to step those thread(s)
+	// through each instruction until they're past that point
+
+	HANDLE hThread  = GetCurrentThread();
+	int    priority = GetThreadPriority(hThread);
+
+	SetThreadPriority(hThread, THREAD_PRIORITY_TIME_CRITICAL);
+
+	bool   okay = WriteJump(Function, Hook);
+
+	SetThreadPriority(hThread, priority);
+
+	return okay;
 }
 
 // ----------------------------------------------------------------------------
 // Unhook a function address
 //
-void __cdecl UnhookFunction(ULONG_PTR* Next)
+void UnhookFunction(ULONG_PTR* Next)
 {
 	// Only previously hooked functions can be unhooked.
 
@@ -645,7 +716,7 @@ bool HookLibAPI(LPCSTR module, LPCSTR func, ULONG_PTR pCallback, ULONG_PTR* pNex
 {
 	gHookWant++;
 
-	HMODULE   hLib  =  GetModuleHandleA(module);
+	HMODULE   hLib  =  gHookWin7Plus ? LoadLibrary(module) : GetModuleHandleA(module);
 	ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hLib, func+3);
 	bool      ret   =  NtHookEngine::HookFunction(pAPIF, pCallback, pNextHook);
 
@@ -761,32 +832,45 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 
 	if( ret && flags != DONT_RESOLVE_DLL_REFERENCES && flags != LOAD_LIBRARY_AS_DATAFILE )
 	{
-//		WCHAR modn[1024], mode[1024];
-//		_wsplitpath(fileName, NULL, NULL, modn, mode);
-//		 wcscat(modn, mode);
-
 		gHookLock.Lock();
 
 		if( gHookToDoList.size() )
 		{
+			ULONG_PTR pAPIF;
+			bool      okay;
+
 			for( size_t f = 0; f < gHookToDoList.size(); f++ )
 			{
 				if( !gHookToDoList[f].hooked )
 				{
 					HMODULE hModule = GetModuleHandleW(gHookToDoList[f].module.c_str());
+#ifdef _LOGBUILD
+					{
+					CHAR    msg[1024];
+					sprintf(msg, "** %s delayed hook now=%s", gHookToDoList[f].func.c_str(), hModule != NULL ? "yes" : "no");
+					LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+					}
+#endif
+					pAPIF = 0;
+					okay  = false;
 
-//					if( _wcsicmp(gHookToDoList[f].module.c_str(), modn) == 0 )
 					if( hModule )
 					{
-//						ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(ret, gHookToDoList[f].func.c_str()+3);
-						ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hModule, gHookToDoList[f].func.c_str()+3);
-						bool      okay  =  NtHookEngine::HookFunction(pAPIF, gHookToDoList[f].hook, gHookToDoList[f].next);
+						pAPIF = (ULONG_PTR)GetProcAddress(hModule, gHookToDoList[f].func.c_str()+3);
+						okay  =  NtHookEngine::HookFunction(pAPIF, gHookToDoList[f].hook, gHookToDoList[f].next);
 
 						gHookToDoList[f].hooked = okay ? 1 : 2;
 
 						if( okay )
 							gHookOkay++;
 					}
+#ifdef _LOGBUILD
+					{
+					CHAR    msg[1024];
+					sprintf(msg, "** %s delayed hook set=%s", gHookToDoList[f].func.c_str(), okay ? "yes" : "no");
+					LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+					}
+#endif
 				}
 			}
 		}
@@ -803,6 +887,15 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 // ----------------------------------------------------------------------------
 void HookLibInit(HMODULE hDLL, bool& exitProcess)
 {
+	DWORD osVersion =  GetVersion();
+	DWORD osVersMaj = (DWORD)(LOBYTE(LOWORD(osVersion)));
+	DWORD osVersMin = (DWORD)(HIBYTE(LOWORD(osVersion)));
+	gHookWin7Plus   =  osVersMaj > 6 || (osVersMaj == 6 && osVersMin > 0);
+
+#ifdef _LOGBUILD
+	gHookWin7Plus   =  true;
+#endif
+
 	if( NtHookEngine::Init() )
 	{
 		HMODULE   hLib  =  GetModuleHandleA("kernel32.dll");
@@ -810,8 +903,6 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 		bool      ret   =  NtHookEngine::HookFunction(pAPIF,
 								(ULONG_PTR)  NtHookEngine::hookLoadLibraryExW,
 								(ULONG_PTR*)&NtHookEngine::apifLoadLibraryExW);
-//		if( ret ) gHookOkay++;
-//		gHookWant++;
 	}
 }
 

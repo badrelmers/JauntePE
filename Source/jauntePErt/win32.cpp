@@ -2479,9 +2479,9 @@ void LogCaller()
 {
 #ifdef _MODBUILD
 	CHAR    msg[1024];
-	sprintf(msg, "** caller=%s", (char*)gsCaller);
+	sprintf(msg,  "** caller=%s", (char*)gsCaller);
 #else
-	CHAR    msg[] = "<unknown>";
+	LPCSTR  msg = "** caller=<unknown>";
 #endif
 	LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 }
