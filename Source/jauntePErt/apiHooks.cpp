@@ -716,7 +716,8 @@ bool HookLibAPI(LPCSTR module, LPCSTR func, ULONG_PTR pCallback, ULONG_PTR* pNex
 {
 	gHookWant++;
 
-	HMODULE   hLib  =  gHookWin7Plus ? LoadLibrary(module) : GetModuleHandleA(module);
+	HMODULE   hLib  =  GetModuleHandleA(module);
+	hLib            = !hLib && gHookWin7Plus ? LoadLibrary(module) : hLib;
 	ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hLib, func+3);
 	bool      ret   =  NtHookEngine::HookFunction(pAPIF, pCallback, pNextHook);
 

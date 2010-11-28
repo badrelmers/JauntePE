@@ -543,6 +543,24 @@ JauntePE.exe - 0 error(s), 0 warning(s)
 <h3>Results</h3>
 JauntePE.exe - 0 error(s), 0 warning(s)
 <h3>
+--------------------Configuration: diStorm3 - Win32 Release--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+diStorm.lib - 0 error(s), 0 warning(s)
+<h3>
+--------------------Configuration: diStorm3 - Win32 ReleaseFull--------------------
+</h3>
+<h3>Command Lines</h3>
+
+
+
+<h3>Results</h3>
+diStormFull.lib - 0 error(s), 0 warning(s)
+<h3>
 --------------------Configuration: jauntePErt - Win32 ReleaseDef--------------------
 </h3>
 <h3>Command Lines</h3>
@@ -623,24 +641,6 @@ jauntePE.dll - 0 error(s), 0 warning(s)
 
 <h3>Results</h3>
 jauntePE.dll - 0 error(s), 0 warning(s)
-<h3>
---------------------Configuration: diStorm3 - Win32 Release--------------------
-</h3>
-<h3>Command Lines</h3>
-
-
-
-<h3>Results</h3>
-diStorm.lib - 0 error(s), 0 warning(s)
-<h3>
---------------------Configuration: diStorm3 - Win32 ReleaseFull--------------------
-</h3>
-<h3>Command Lines</h3>
-
-
-
-<h3>Results</h3>
-diStormFull.lib - 0 error(s), 0 warning(s)
 </pre>
 </body>
 </html>
