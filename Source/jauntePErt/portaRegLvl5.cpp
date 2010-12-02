@@ -1148,7 +1148,8 @@ bool MemRegUnload()
 
 	FILE* file = NULL;
 
-	if( (file = fopen(GetPrfA(), "wb")) == NULL )
+//	if( (file = fopen(GetPrfA(), "wb")) == NULL )
+	if( (file = _wfopen(GetPrfW(), L"wb")) == NULL )
 	{
 		LOGTOINI("MemRegUnload: ***** FAILED TO OPEN .REG FILE *****", true);
 		LOGTOINI(GetPrfA(), true);

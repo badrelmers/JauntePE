@@ -219,11 +219,18 @@ void SetPipe(pipeData& pd, bool suspended)
 	pd.launchApp = true;
 	#endif
 
-	#if PIPEVERS != PIPEVERS2
+	#if PIPEVERS != PIPEVERS2 && PIPEVERS != PIPEVERS5
 	strcpy(pd.regIni, gregprf1A);
 	strcpy(pd.regDat, gportregA);
 	strcpy(pd.wfsIni, gwfsprf1A);
 	strcpy(pd.wfsDat, gportwfsA);
+	#endif
+
+	#if PIPEVERS == PIPEVERS5
+	wcscpy(pd.regIni, gregprf1W);
+	wcscpy(pd.regDat, gportregW);
+	wcscpy(pd.wfsIni, gwfsprf1W);
+	wcscpy(pd.wfsDat, gportwfsW);
 	#endif
 
 	#if PIPEVERS == PIPEVERS2

@@ -227,7 +227,7 @@ DLLVERSIONINFO2      gVersionCC = { sizeof(gVersionCC) };
 #ifdef ADMPLUGIN
 bool                 gSysAdmin  =   false;
 #endif
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astring& name, astrings& log)
@@ -296,6 +296,76 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 #endif
 
 	log.push_back("\n");
+}*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void Init(const pipeData& pipedata, wstring& name, wstrings& log)
+{
+	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+
+	name = L"No Annoyers";
+
+	swprintf(msg, L"   Use:               %s", gUse ? yes : no);
+	log.push_back(msg);
+
+#ifdef DTMPLUGIN
+	WCHAR ldt[128], ltm[128];
+	int   dsz = GetDateFormatW(LOCALE_NEUTRAL, DATE_LONGDATE, &gSysTime, NULL, ldt, SIZEOF(ldt));
+	int   tsz = GetTimeFormatW(LOCALE_NEUTRAL, 0,             &gSysTime, NULL, ltm, SIZEOF(ltm));
+	swprintf(msg, L"   Spoof system date: %04d-%02d-%02d %02d:%02d:%02d %d (%s %s)",
+			 gSysTime.wYear, gSysTime.wMonth,  gSysTime.wDay,
+			 gSysTime.wHour, gSysTime.wMinute, gSysTime.wSecond, gSysTime.wDayOfWeek,
+			 dsz ? ldt : L"invalid date", tsz ? ltm : L"invalid time");
+	log.push_back(msg);
+
+	#ifdef _LOGBUILD
+	SYSTEMTIME    sysTime;
+	GetLocalTime(&sysTime);
+	dsz       = GetDateFormatW(LOCALE_NEUTRAL, DATE_LONGDATE, &sysTime,  NULL, ldt, SIZEOF(ldt));
+	tsz       = GetTimeFormatW(LOCALE_NEUTRAL, 0,             &sysTime,  NULL, ltm, SIZEOF(ltm));
+	swprintf(msg, L"                      %04d-%02d-%02d %02d:%02d:%02d %d (%s %s)",
+			 sysTime.wYear, sysTime.wMonth,  sysTime.wDay,
+			 sysTime.wHour, sysTime.wMinute, sysTime.wSecond, sysTime.wDayOfWeek,
+			 dsz ? ldt : L"invalid date", tsz ? ltm : L"invalid time");
+	log.push_back(msg);
+	#endif
+
+	swprintf(msg, L"     Use as a timer:  %s", gUseTimer ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"     Use (valid):     %s", gUseTime  ? yes : no);
+	log.push_back(msg);
+#endif
+
+#ifdef VERPLUGIN
+	swprintf(msg, L"   Spoof OS version:  %s", gVersStr.size() ? gVersStr.c_str() : "<none given>");
+	log.push_back(msg);
+	swprintf(msg, L"     Returning info:  %lu.%2.2lu.%lu.%lu %lu.%lu.%lu.%lu (%lu.%2.2lu.%lu) (%s)",
+			       gVersionA.dwMajorVersion,           gVersionA.dwMinorVersion,
+			       gVersionA.dwBuildNumber,            gVersionA.dwPlatformId,
+			(DWORD)gVersionA.wServicePackMajor, (DWORD)gVersionA.wServicePackMinor,
+			(DWORD)gVersionA.wSuiteMask,        (DWORD)gVersionA.wProductType,
+			(DWORD)LOBYTE(LOWORD(gVersion)),    (DWORD)HIBYTE(LOWORD(gVersion)),
+			(DWORD)HIWORD(gVersion),
+			 gVersionA.szCSDVersion);
+	log.push_back(msg);
+	swprintf(msg, L"     Commctrl info:   %lu.%2.2lu.%lu.%lu (%lu-%lu.%2.2lu.%lu.%lu)",
+			 gVersionCC.info1.dwMajorVersion, gVersionCC.info1.dwMinorVersion,
+			 gVersionCC.info1.dwBuildNumber,  gVersionCC.info1.dwPlatformID,
+			 gVersionCC.dwFlags,
+			(DWORD)HIWORD(HIDWORD(gVersionCC.ullVersion)),
+			(DWORD)LOWORD(HIDWORD(gVersionCC.ullVersion)),
+			(DWORD)HIWORD(LODWORD(gVersionCC.ullVersion)),
+			(DWORD)LOWORD(LODWORD(gVersionCC.ullVersion)));
+	log.push_back(msg);
+#endif
+
+#ifdef ADMPLUGIN
+	swprintf(msg, L"   Spoof Admin:       %s", gSysAdmin ? yes : no);
+	log.push_back(msg);
+#endif
+
+	log.push_back(L"\n");
 }
 
 // ----------------------------------------------------------------------------

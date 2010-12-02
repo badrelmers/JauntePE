@@ -161,7 +161,7 @@ LONG __stdcall hookRegCloseKey(HKEY hKey)
 }
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegConnectRegistryA(LPSTR machine, HKEY hKey, HKEY* key)
 {
@@ -231,7 +231,7 @@ LONG iRegConnectRegistry(LPVOID machine, HKEY hKey, HKEY* key, LPCSTR fname, LPV
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegConnectRegistryA(LPSTR machine, HKEY hKey, HKEY* key)
 {
@@ -250,7 +250,7 @@ LONG __stdcall hookRegConnectRegistryW(LPWSTR machine, HKEY hKey, HKEY* key)
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegCreateKeyA(HKEY hKey, LPCSTR subKey, HKEY* key)
 {
@@ -411,7 +411,7 @@ LONG iRegCreateKey(HKEY hKey, LPCVOID subKey, HKEY* key, LPCSTR fname, LPVOID fh
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegCreateKeyA(HKEY hKey, LPCSTR subKey, HKEY* key)
 {
@@ -430,7 +430,7 @@ LONG __stdcall hookRegCreateKeyW(HKEY hKey, LPCWSTR subKey, HKEY* key)
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegCreateKeyExA(HKEY hKey, LPCSTR subKey, DWORD resv, LPSTR clss, DWORD opts, REGSAM rsam, SECURITY_ATTRIBUTES* sa, HKEY* key, DWORD* disp)
 {
@@ -588,7 +588,7 @@ LONG iRegCreateKeyEx(HKEY hKey, LPCVOID subKey, DWORD resv, LPVOID clss, DWORD o
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegCreateKeyExA(HKEY hKey, LPCSTR subKey, DWORD resv, LPSTR clss, DWORD opts, REGSAM rsam, SECURITY_ATTRIBUTES* sa, HKEY* key, DWORD* disp)
 {
@@ -607,7 +607,7 @@ LONG __stdcall hookRegCreateKeyExW(HKEY hKey, LPCWSTR subKey, DWORD resv, LPWSTR
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegDeleteKeyA(HKEY hKey, LPCSTR subKey)
 {
@@ -731,7 +731,7 @@ LONG __stdcall iRegDeleteKey(HKEY hKey, LPCVOID subKey, LPCSTR fname, LPVOID fho
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegDeleteKeyA(HKEY hKey, LPCSTR subKey)
 {
@@ -750,7 +750,7 @@ LONG __stdcall hookRegDeleteKeyW(HKEY hKey, LPCWSTR subKey)
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegDeleteValueA(HKEY hKey, LPCSTR value)
 {
@@ -884,7 +884,7 @@ LONG iRegDeleteValue(HKEY hKey, LPCVOID value, LPCSTR fname, LPVOID fhook, tRegD
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegDeleteValueA(HKEY hKey, LPCSTR value)
 {
@@ -903,7 +903,7 @@ LONG __stdcall hookRegDeleteValueW(HKEY hKey, LPCWSTR value)
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegEnumKeyA(HKEY hKey, DWORD index, LPSTR name, DWORD sznm)
 {
@@ -1098,7 +1098,7 @@ LONG iRegEnumKey(HKEY hKey, DWORD index, LPVOID name, DWORD sznm, LPCSTR fname, 
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegEnumKeyA(HKEY hKey, DWORD index, LPSTR name, DWORD sznm)
 {
@@ -1117,7 +1117,7 @@ LONG __stdcall hookRegEnumKeyW(HKEY hKey, DWORD index, LPWSTR name, DWORD sznm)
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegEnumKeyExA(HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWORD* resv, LPSTR clss, DWORD* szcl, FILETIME* lastwrite)
 {
@@ -1327,7 +1327,7 @@ LONG iRegEnumKeyEx(HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DWORD* resv
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegEnumKeyExA(HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWORD* resv, LPSTR clss, DWORD* szcl, FILETIME* lastwrite)
 {
@@ -1345,7 +1345,7 @@ LONG __stdcall hookRegEnumKeyExW(HKEY hKey, DWORD index, LPWSTR name, DWORD* szn
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegEnumValueA(HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
 {
@@ -1537,7 +1537,7 @@ LONG iRegEnumValue(HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DWORD* resv
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegEnumValueA(HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
 {
@@ -1661,7 +1661,7 @@ LONG __stdcall hookRegGetKeySecurity(HKEY hKey, SECURITY_INFORMATION si, SECURIT
 }
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegLoadKeyA(HKEY hKey, LPCSTR subKey, LPCSTR file)
 {
@@ -1771,7 +1771,7 @@ LONG iRegLoadKey(HKEY hKey, LPCVOID subKey, LPCVOID file, LPCSTR fname, LPVOID f
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegLoadKeyA(HKEY hKey, LPCSTR subKey, LPCSTR file)
 {
@@ -1893,7 +1893,7 @@ LONG __stdcall hookRegNotifyChangeKeyValue(HKEY hKey, BOOL watchTree, DWORD filt
 }
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegOpenKeyA(HKEY hKey, LPCSTR subKey, HKEY* key)
 {
@@ -2043,7 +2043,7 @@ LONG iRegOpenKey(HKEY hKey, LPCVOID subKey, HKEY* key, LPCSTR fname, LPVOID fhoo
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegOpenKeyA(HKEY hKey, LPCSTR subKey, HKEY* key)
 {
@@ -2062,7 +2062,7 @@ LONG __stdcall hookRegOpenKeyW(HKEY hKey, LPCWSTR subKey, HKEY* key)
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegOpenKeyExA(HKEY hKey, LPCSTR subKey, DWORD opts, REGSAM rsam, HKEY* key)
 {
@@ -2212,7 +2212,7 @@ LONG iRegOpenKeyEx(HKEY hKey, LPCVOID subKey, DWORD opts, REGSAM rsam, HKEY* key
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegOpenKeyExA(HKEY hKey, LPCSTR subKey, DWORD opts, REGSAM rsam, HKEY* key)
 {
@@ -2231,7 +2231,7 @@ LONG __stdcall hookRegOpenKeyExW(HKEY hKey, LPCWSTR subKey, DWORD opts, REGSAM r
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryInfoKeyA(HKEY hKey, LPSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite)
 {
@@ -2408,7 +2408,7 @@ LONG iRegQueryInfoKey(HKEY hKey, LPVOID clss, DWORD* szclass, DWORD* resv, DWORD
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryInfoKeyA(HKEY hKey, LPSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite)
 {
@@ -2427,7 +2427,7 @@ LONG __stdcall hookRegQueryInfoKeyW(HKEY hKey, LPWSTR clss, DWORD* szclass, DWOR
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryMultipleValuesA(HKEY hKey, VALENT* valList, DWORD numVals, LPSTR valBuf, DWORD* szval)
 {
@@ -2614,7 +2614,7 @@ LONG iRegQueryMultipleValues(HKEY hKey, VALENT* valList, DWORD numVals, LPVOID v
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryMultipleValuesA(HKEY hKey, VALENT* valList, DWORD numVals, LPSTR valBuf, DWORD* szval)
 {
@@ -2633,7 +2633,7 @@ LONG __stdcall hookRegQueryMultipleValuesW(HKEY hKey, VALENT* valList, DWORD num
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryValueA(HKEY hKey, LPCSTR subKey, LPSTR data, LONG* szdata)
 {
@@ -2844,7 +2844,7 @@ LONG iRegQueryValue(HKEY hKey, LPCVOID subKey, LPVOID data, LONG* szdata, LPCSTR
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryValueA(HKEY hKey, LPCSTR subKey, LPSTR data, LONG* szdata)
 {
@@ -2863,7 +2863,7 @@ LONG __stdcall hookRegQueryValueW(HKEY hKey, LPCWSTR subKey, LPWSTR data, LONG* 
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryValueExA(HKEY hKey, LPCSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
 {
@@ -3069,7 +3069,7 @@ LONG iRegQueryValueEx(HKEY hKey, LPCVOID value, DWORD* resv, DWORD* type, BYTE* 
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegQueryValueExA(HKEY hKey, LPCSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
 {
@@ -3088,7 +3088,7 @@ LONG __stdcall hookRegQueryValueExW(HKEY hKey, LPCWSTR value, DWORD* resv, DWORD
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegReplaceKeyA(HKEY hKey, LPCSTR subKey, LPCSTR newFile, LPCSTR oldFile)
 {
@@ -3188,7 +3188,7 @@ LONG iRegReplaceKey(HKEY hKey, LPCVOID subKey, LPCVOID newFile, LPCVOID oldFile,
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegReplaceKeyA(HKEY hKey, LPCSTR subKey, LPCSTR newFile, LPCSTR oldFile)
 {
@@ -3207,7 +3207,7 @@ LONG __stdcall hookRegReplaceKeyW(HKEY hKey, LPCWSTR subKey, LPCWSTR newFile, LP
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegRestoreKeyA(HKEY hKey, LPCSTR file, DWORD flags)
 {
@@ -3307,7 +3307,7 @@ LONG iRegRestoreKey(HKEY hKey, LPCVOID file, DWORD flags, LPCSTR fname, LPVOID f
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegRestoreKeyA(HKEY hKey, LPCSTR file, DWORD flags)
 {
@@ -3326,7 +3326,7 @@ LONG __stdcall hookRegRestoreKeyW(HKEY hKey, LPCWSTR file, DWORD flags)
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegSaveKeyA(HKEY hKey, LPCSTR file, SECURITY_ATTRIBUTES* sa)
 {
@@ -3416,7 +3416,7 @@ LONG iRegSaveKey(HKEY hKey, LPCVOID file, SECURITY_ATTRIBUTES* sa, LPCSTR fname,
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegSaveKeyA(HKEY hKey, LPCSTR file, SECURITY_ATTRIBUTES* sa)
 {
@@ -3479,7 +3479,7 @@ LONG __stdcall hookRegSetKeySecurity(HKEY hKey, SECURITY_INFORMATION si, SECURIT
 }
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegSetValueA(HKEY hKey, LPCSTR subKey, DWORD type, LPCSTR data, DWORD szdata)
 {
@@ -3633,7 +3633,7 @@ LONG iRegSetValue(HKEY hKey, LPCVOID subKey, DWORD type, LPCVOID data, DWORD szd
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegSetValueA(HKEY hKey, LPCSTR subKey, DWORD type, LPCSTR data, DWORD szdata)
 {
@@ -3652,7 +3652,7 @@ LONG __stdcall hookRegSetValueW(HKEY hKey, LPCWSTR subKey, DWORD type, LPCWSTR d
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegSetValueExA(HKEY hKey, LPCSTR value, DWORD resv, DWORD type, CONST BYTE* data, DWORD szdata)
 {
@@ -3797,7 +3797,7 @@ LONG iRegSetValueEx(HKEY hKey, LPCVOID value, DWORD resv, DWORD type, CONST BYTE
 #endif
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegSetValueExA(HKEY hKey, LPCSTR value, DWORD resv, DWORD type, CONST BYTE* data, DWORD szdata)
 {
@@ -3816,7 +3816,7 @@ LONG __stdcall hookRegSetValueExW(HKEY hKey, LPCWSTR value, DWORD resv, DWORD ty
 #endif // _FUNCSAW
 
 #ifdef _FUNCSAW
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegUnLoadKeyA(HKEY hKey, LPCSTR subKey)
 {
@@ -3916,7 +3916,7 @@ LONG iRegUnLoadKey(HKEY hKey, LPCVOID subKey, LPCSTR fname, LPVOID fhook, tRegUn
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 // ----------------------------------------------------------------------------
 LONG __stdcall hookRegUnLoadKeyA(HKEY hKey, LPCSTR subKey)
 {

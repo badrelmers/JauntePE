@@ -52,10 +52,13 @@ HOOKAPI(IUIL HOOKFNC(MsiSetInternalUI)(INSTALLUILEVEL UILevel, HWND* phWnd), Msi
 */
 #endif
 
+#ifdef _HOOK9x
 HOOKAPI(DWRD HOOKFNC(LoadModule)(LPCSTR moduleName, VOID* pBlock), LoadModule, prcnsp);
-
-HOOKAPI(BOOL HOOKFNC(CreateProcessW)(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi), CreateProcessW, prcnsp);
+#endif
+#ifdef _HOOK9x
 HOOKAPI(BOOL HOOKFNC(CreateProcessAsUserA)(HANDLE hUser, LPCSTR  appName, LPSTR  cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR  currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi), CreateProcessAsUserA, prcnsp);
+#endif
+HOOKAPI(BOOL HOOKFNC(CreateProcessW)(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi), CreateProcessW, prcnsp);
 HOOKAPI(BOOL HOOKFNC(CreateProcessAsUserW)(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi), CreateProcessAsUserW, prcnsp);
 HOOKAPI(BOOL HOOKFNC(CreateProcessWithLogonW)(LPCWSTR user, LPCWSTR domain, LPCWSTR pwd, DWORD logonFlags, LPCWSTR appName, LPWSTR cmdLine, DWORD createFlags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi), CreateProcessWithLogonW, prcnsp);
 /*
@@ -176,8 +179,9 @@ PVOID* apifFuncMisc[] =
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-astringsA gAppIncludes, gAppExcludes, gACSIncludes, gACSExcludes;
-
+astringsA gAppIncludesA, gAppExcludesA, gACSIncludesA, gACSExcludesA;
+wstringsA gAppIncludesW, gAppExcludesW, gACSIncludesW, gACSExcludesW;
+/*
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astrings& log)
 {
@@ -191,21 +195,51 @@ void Init(const pipeData& pipedata, astrings& log)
 	sprintf(msg, "   Stop MS installs:  %s", pipedata.redirMSI  ? yes : no);
 	log.push_back(msg);
 
-	bool    incall  = gAppIncludes.size() == 0;
-	bool    excall  = gAppExcludes.size() == 1 && gAppExcludes[0] == "*";
-	bool    incsome = gAppIncludes.size() >  0;
-	bool    excsome = gAppExcludes.size() >  0;
+	bool    incall  = gAppIncludesA.size() == 0;
+	bool    excall  = gAppExcludesA.size() == 1 && gAppExcludesA[0] == "*";
+	bool    incsome = gAppIncludesA.size() >  0;
+	bool    excsome = gAppExcludesA.size() >  0;
 	astring incttl  = "Execs redirected";
 	astring excttl  = "Not redirected";
 	astring incmsg  = "<everything except \"" + excttl + "\">";
 	astring excmsg  = "<everything except \"" + incttl + "\">";
-//	prt::InitLog(incttl+": ", incmsg, gAppIncludes, incall, incsome, log);
-//	prt::InitLog(excttl+": ", excmsg, gAppExcludes, excall, excsome, log);
-	prt::InitLog(incttl+": ", incmsg, gACSIncludes, incall, incsome, log);
-	prt::InitLog(excttl+": ", excmsg, gACSExcludes, excall, excsome, log);
-	gACSIncludes.clear();
-	gACSExcludes.clear();
+//	prt::InitLog(incttl+": ", incmsg, gAppIncludesA, incall, incsome, log);
+//	prt::InitLog(excttl+": ", excmsg, gAppExcludesA, excall, excsome, log);
+	prt::InitLog(incttl+": ", incmsg, gACSIncludesA, incall, incsome, log);
+	prt::InitLog(excttl+": ", excmsg, gACSExcludesA, excall, excsome, log);
+	gACSIncludesA.clear();
+	gACSExcludesA.clear();
 	log.push_back("\n");
+}*/
+
+// ----------------------------------------------------------------------------
+void Init(const pipeData& pipedata, wstrings& log)
+{
+	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+
+	log.push_back(L"-- Processes");
+//	swprintf(msg, L"   Use:               %s", pipedata.redirMisc ? yes : no);
+//	log.push_back(msg);
+	swprintf(msg, L"   Inject children:   %s", pipedata.redirMisc ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Stop MS installs:  %s", pipedata.redirMSI  ? yes : no);
+	log.push_back(msg);
+
+	bool    incall  = gAppIncludesW.size() == 0;
+	bool    excall  = gAppExcludesW.size() == 1 && gAppExcludesW[0] == L"*";
+	bool    incsome = gAppIncludesW.size() >  0;
+	bool    excsome = gAppExcludesW.size() >  0;
+	wstring incttl  = L"Execs redirected";
+	wstring excttl  = L"Not redirected";
+	wstring incmsg  = L"<everything except \"" + excttl + L"\">";
+	wstring excmsg  = L"<everything except \"" + incttl + L"\">";
+//	prt::InitLog(incttl+L": ", incmsg, gAppIncludesW, incall, incsome, log);
+//	prt::InitLog(excttl+L": ", excmsg, gAppExcludesW, excall, excsome, log);
+	prt::InitLog(incttl+L": ", incmsg, gACSIncludesW, incall, incsome, log);
+	prt::InitLog(excttl+L": ", excmsg, gACSExcludesW, excall, excsome, log);
+	gACSIncludesW.clear();
+	gACSExcludesW.clear();
+	log.push_back(L"\n");
 }
 
 // ----------------------------------------------------------------------------
@@ -256,12 +290,16 @@ void HookAPIs(bool redirectMSI, bool winNT, bool init)
 	}
 #endif
 
+#ifdef _HOOK9x
 	KERHKMD(LoadModule, NULL, true, init);
+#endif
 
 	if( winNT )
 	{
-	KERHKMD(CreateProcessW, NULL, true, init);
+#ifdef _HOOK9x
 	ADVHKMD(CreateProcessAsUserA, NULL, true, init);
+#endif
+	KERHKMD(CreateProcessW, NULL, true, init);
 	ADVHKMD(CreateProcessAsUserW, NULL, true, init);
 	ADVHKMD(CreateProcessWithLogonW, NULL, true, init);
 /*
@@ -314,12 +352,16 @@ void UnHookAPIs(bool redirectMSI, bool winNT)
 */
 #endif
 
+#ifdef _HOOK9x
 	ENDHOOK(LoadModule);
+#endif
 
 	if( winNT )
 	{
-	ENDHOOK(CreateProcessW);
+#ifdef _HOOK9x
 	ENDHOOK(CreateProcessAsUserA);
+#endif
+	ENDHOOK(CreateProcessW);
 	ENDHOOK(CreateProcessAsUserW);
 	ENDHOOK(CreateProcessWithLogonW);
 
@@ -752,6 +794,7 @@ BOOL __stdcall hookCreateProcessW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTR
 	return ret;
 }
 
+#ifdef _HOOK9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCreateProcessAsUserA(HANDLE hUser, LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi)
@@ -814,6 +857,7 @@ BOOL __stdcall hookCreateProcessAsUserA(HANDLE hUser, LPCSTR appName, LPSTR cmdL
 	ENDSERIALIZE(szCreateProcessAsUserA);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCreateProcessAsUserW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi)
@@ -911,6 +955,7 @@ BOOL __stdcall hookCreateProcessWithLogonW(LPCWSTR user, LPCWSTR domain, LPCWSTR
 	return ret;
 }
 
+#ifdef _HOOK9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookLoadModule(LPCSTR moduleName, VOID* pBlock)
 {
@@ -938,6 +983,7 @@ DWORD __stdcall hookLoadModule(LPCSTR moduleName, VOID* pBlock)
 	ENDSERIALIZE(szLoadModule);
 	return ret;
 }
+#endif
 
 #ifdef _HOOK9x
 // ----------------------------------------------------------------------------
@@ -2011,7 +2057,7 @@ bool InjectApp(LPCSTR app)
 			bypass = false;
 	}*/
 
-	bool bypass = ByPass(gAppExcludes, gAppIncludes, exe, false);
+	bool bypass = ByPass(gAppExcludesA, gAppIncludesA, exe, false);
 
 #ifdef _LOGBUILD
 	{

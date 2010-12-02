@@ -1000,7 +1000,7 @@ CritSect                threadHooks::lock;
 threadHooks             gThreadHooks;
 
 #endif
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astring& name, astrings& log)
@@ -1040,6 +1040,47 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 			pipedata.frameOuter);
 	log.push_back(msg);
 	log.push_back("\n");
+}*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void Init(const pipeData& pipedata, wstring& name, wstrings& log)
+{
+	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+
+	name = L"Identifying";
+
+	swprintf(msg, L"   Mode:              %d", gIdentMode);
+	log.push_back(msg);
+#ifdef USETOTRAY
+	swprintf(msg, L"   Minimize to tray:  %d", gMinToTray);
+	log.push_back(msg);
+#endif
+#ifdef USEREDUCE
+	swprintf(msg, L"   Reduce mem on min: %d", gReduceMem);
+	log.push_back(msg);
+#endif
+	swprintf(msg, L"   Border frame:      %s", pipedata.drawFrame ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Titlebar icons:    %s", pipedata.drawIcon  ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Disconnect flash:  %s", pipedata.flashDisc ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Disconnect icon:   %s", pipedata.iconDisc  ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Inner border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
+			GetRValue(pipedata.frameInner),
+			GetGValue(pipedata.frameInner),
+			GetBValue(pipedata.frameInner),
+			pipedata.frameInner);
+	log.push_back(msg);
+	swprintf(msg, L"   Outer border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
+			GetRValue(pipedata.frameOuter),
+			GetGValue(pipedata.frameOuter),
+			GetBValue(pipedata.frameOuter),
+			pipedata.frameOuter);
+	log.push_back(msg);
+	log.push_back(L"\n");
 }
 
 // ----------------------------------------------------------------------------

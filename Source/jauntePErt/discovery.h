@@ -25,7 +25,8 @@ namespace dsc
 #ifdef DISCOVER
 
 	void Init();
-	void Stat(int stat, DWORD pid=0, LPCSTR dpath=NULL, LPCSTR lpath=NULL);
+//	void Stat(int stat, DWORD pid=0, LPCSTR  dpath=NULL, LPCSTR  lpath=NULL);
+	void Stat(int stat, DWORD pid=0, LPCWSTR dpath=NULL, LPCWSTR lpath=NULL);
 
 	inline void Load(DWORD pid);
 	inline void Exec();

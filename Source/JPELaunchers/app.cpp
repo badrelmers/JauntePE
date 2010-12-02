@@ -378,7 +378,7 @@ bool app::LaunchExes(HWND hWnd, const runOpts& ro, void (*ProcessOK)(DWORD pid))
 //				MessageBox(0, ro.wfsPath.c_str(), _T("ro.wfsPath"), MB_OK);
 //				MessageBox(0, wfsDat.c_str(),     _T("wfsDat"),     MB_OK);
 
-				#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+				#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 				pipeDrives fakes;
 				#endif
 
@@ -389,10 +389,10 @@ bool app::LaunchExes(HWND hWnd, const runOpts& ro, void (*ProcessOK)(DWORD pid))
 #if PIPEVERS >  PIPEVERS2
 					   ,ro.logRun,   ro.pipeOnly
 #endif
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 					   ,ro.innerCol, ro.outerCol
 					   ,ro.regMerge, ro.regIgnDel, ro.excAppDir, ro.wfsMerge, ro.stopMRU, ro.fakeDrvs, fakes
-#if PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 					   ,ro.jobini
 #endif
 #endif
@@ -502,12 +502,12 @@ void app::SetPipe(pipeData& pd,
 #if PIPEVERS >  PIPEVERS2
 				 ,BYTE      logRun,    bool      justPipe
 #endif
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 				 ,COLORREF  innerCol,  COLORREF  outerCol
 				 ,bool      regMerge,  bool      regIgnDel, bool        excAppDir,
 				  bool      wfsMerge,
 				  bool      stopMRU,   bool      drvFakes,  pipeDrives& drives
-#if PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 				 ,ctstring& jobini
 #endif
 #endif
@@ -526,7 +526,7 @@ void app::SetPipe(pipeData& pd,
 	pd.flashDisc  = flashDisc;
 	pd.iconDisc   = iconDisc;
 	pd.suspended  = false;   // suspend thread flag - always launch w/o suspend
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 	pd.frameInner = innerCol;
 	pd.frameOuter = outerCol;
 #else
@@ -545,6 +545,20 @@ void app::SetPipe(pipeData& pd,
 	strcpy(pd.regDat, regDat.c_str());
 	strcpy(pd.wfsIni, wfsIni.c_str());
 	strcpy(pd.wfsDat, wfsDat.c_str());
+	#endif
+#endif
+
+#if PIPEVERS == PIPEVERS5
+	#ifdef _UNICODE
+	wcscpy(pd.regIni, regIni.c_str());
+	wcscpy(pd.regDat, regDat.c_str());
+	wcscpy(pd.wfsIni, wfsIni.c_str());
+	wcscpy(pd.wfsDat, wfsDat.c_str());
+	#else
+	wcscpy(pd.regIni, system::CharToWChar(regIni).c_str());
+	wcscpy(pd.regDat, system::CharToWChar(regDat).c_str());
+	wcscpy(pd.wfsIni, system::CharToWChar(wfsIni).c_str());
+	wcscpy(pd.wfsDat, system::CharToWChar(wfsDat).c_str());
 	#endif
 #endif
 
@@ -573,7 +587,7 @@ void app::SetPipe(pipeData& pd,
 	pd.launchApp   = false;
 	pd.justPipeDat = justPipe;
 #endif
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 	pd.regMerge    = regMerge;
 	pd.regIgnDel   = regIgnDel;
 	pd.excAppDir   = excAppDir;
@@ -604,7 +618,7 @@ void app::SetPipe(pipeData& pd,
 		#endif
 	}
 #endif
-#if PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 	FILETIME ct;
 	typedef  BOOL (__stdcall *tdGetProcessTimes)(HANDLE hProcess, LPFILETIME createTime, LPFILETIME exitTime, LPFILETIME kernelTime, LPFILETIME userTime);
 
@@ -623,11 +637,20 @@ void app::SetPipe(pipeData& pd,
 	pd.stopBin = false;
 //	pd.jobPID  = GetCurrentProcessId();
 	pd.jobPID  = ct.dwLowDateTime;
+
+#if PIPEVERS == PIPEVERS4
 	#ifdef _UNICODE
 	strcpy(pd.jobIni, system::WCharToChar(jobini).c_str());
 	#else
 	strcpy(pd.jobIni, jobini.c_str());
 	#endif
+#else
+	#ifdef _UNICODE
+	wcscpy(pd.jobIni, jobini.c_str());
+	#else
+	wcscpy(pd.jobIni, system::CharToWChar(jobini).c_str());
+	#endif
+#endif
 #endif
 }
 

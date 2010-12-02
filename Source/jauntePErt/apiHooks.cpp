@@ -101,8 +101,6 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 	asmLoadLibrary_start();
 
 	bool    okay = true;
-//	LPCTSTR fps  = NULL;
-//	int     fpt  = 0;
 
 	CONTEXT context;
 	DWORD   codeLength     = gasmEnd - gasmStart;
@@ -112,24 +110,20 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 	DWORD   currentEIP     = 0;
 	DWORD   oldProtect     = 0;
 
-//	fpt++; fps = "invalid injection code address and/or length";
 	if( codeLength > 100 ) okay = false;
 
 	if( okay )
 	{
-//		fpt++; fps = "invalid GetProcAddress(LoadLibraryA) call";
 		if( !(loadLibraryA = (DWORD)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryA")) ) okay = false;
 	}
 
 	if( okay )
 	{
-//		fpt++; fps = "invalid VirtualAllocEx call";
-		if( !(pLibraryString = VirtualAllocEx(hProcess, NULL, (size_t)(strlen(dllPath) + 1), MEM_COMMIT, PAGE_READWRITE)) ) okay = false;
+		if( !(pLibraryString = VirtualAllocEx(hProcess, NULL, (size_t)(strlen(dllPath)+1), MEM_COMMIT, PAGE_READWRITE)) ) okay = false;
 	}
 
 	if( okay )
 	{
-//		fpt++; fps = "invalid VirtualAllocEx call";
 		if( !(pCodeCave = VirtualAllocEx(hProcess, NULL, (size_t)codeLength, MEM_COMMIT, PAGE_EXECUTE_READWRITE)) ) okay = false;
 	}
 
@@ -137,7 +131,6 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 	{
 		context.ContextFlags = CONTEXT_CONTROL;
 
-//		fpt++; fps = "invalid GetThreadContext call";
 		if( !GetThreadContext(hThread, &context) ) okay = false;
 
 		if( okay )
@@ -149,7 +142,6 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 
 	if( okay )
 	{
-//		fpt++; fps = "invalid VirtualProtect call";
 		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
 	}
 
@@ -162,19 +154,16 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 
 	if( okay )
 	{
-//		fpt++; fps = "invalid VirtualProtect call";
 		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
 	}
 
 	if( okay )
 	{
-//		fpt++; fps = "invalid WriteProcessMemory call";
 		if( !WriteProcessMemory(hProcess, pLibraryString, (LPCVOID)dllPath, strlen(dllPath), NULL) ) okay = false;
 	}
 
 	if( okay )
 	{
-//		fpt++; fps = "invalid WriteProcessMemory call";
 		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
 	}
 
@@ -183,24 +172,91 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 		context.ContextFlags = CONTEXT_CONTROL;
 		context.Eip          = (DWORD)pCodeCave;
 
-//		fpt++; fps = "invalid SetThreadContext call";
 		if( !SetThreadContext(hThread, &context) ) okay = false;
 	}
 
-//	app::errAddl = "";
+	return okay;
+}
 
-//	if( !okay )
-//	{
-//		TCHAR     msg[1024];
-//		DWORD     err = GetLastError();
-//		LPVOID    ers;
-//		FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-//					  NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&ers, 0, NULL);
-//		_stprintf(msg, _T("<InjectDLLIntoProcess2::Failure point #%d - %s>\nLast error(%d): %s"),
-//				  fpt, fps, (int)err, (LPCSTR)ers);
-//		app::errAddl = msg;
-//		LocalFree(ers);
-//	}
+// ----------------------------------------------------------------------------
+static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPath)
+{
+	asmLoadLibrary_start();
+
+	bool    okay = true;
+
+	CONTEXT context;
+	DWORD   codeLength     = gasmEnd - gasmStart;
+	DWORD   loadLibraryW   = 0;
+	PVOID   pLibraryString = NULL;
+	PVOID   pCodeCave      = NULL;
+	DWORD   currentEIP     = 0;
+	DWORD   oldProtect     = 0;
+
+	if( codeLength > 100 ) okay = false;
+
+	if( okay )
+	{
+		if( !(loadLibraryW = (DWORD)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryW")) ) okay = false;
+	}
+
+	if( okay )
+	{
+		if( !(pLibraryString = VirtualAllocEx(hProcess, NULL, (size_t)(wcslen(dllPath)+1)*sizeof(wchar_t), MEM_COMMIT, PAGE_READWRITE)) ) okay = false;
+	}
+
+	if( okay )
+	{
+		if( !(pCodeCave = VirtualAllocEx(hProcess, NULL, (size_t)codeLength, MEM_COMMIT, PAGE_EXECUTE_READWRITE)) ) okay = false;
+	}
+
+	if( okay )
+	{
+		context.ContextFlags = CONTEXT_CONTROL;
+
+		if( !GetThreadContext(hThread, &context) ) okay = false;
+
+		if( okay )
+		{
+			currentEIP = context.Eip;
+			oldProtect = 0;
+		}
+	}
+
+	if( okay )
+	{
+		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
+	}
+
+	if( okay )
+	{
+		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
+		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
+		memcpy((void*)(gasmStart + 13), &loadLibraryW,   4);
+	}
+
+	if( okay )
+	{
+		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
+	}
+
+	if( okay )
+	{
+		if( !WriteProcessMemory(hProcess, pLibraryString, (LPCVOID)dllPath, wcslen(dllPath)*sizeof(wchar_t), NULL) ) okay = false;
+	}
+
+	if( okay )
+	{
+		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
+	}
+
+	if( okay )
+	{
+		context.ContextFlags = CONTEXT_CONTROL;
+		context.Eip          = (DWORD)pCodeCave;
+
+		if( !SetThreadContext(hThread, &context) ) okay = false;
+	}
 
 	return okay;
 }
@@ -971,8 +1027,9 @@ int InjectDLLsA(LPCSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=true
 int InjectDLLsW(LPCWSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=true)
 {
 	int     ret      = 0;
-	astring dllPathA = WCharToChar(dllPath, 0);
-	BOOL    okayD    = InjectDLLIntoProcess2(hProcess, hThread, dllPathA.c_str());
+//	astring dllPathA = WCharToChar(dllPath, 0);
+//	BOOL    okayD    = InjectDLLIntoProcess2(hProcess, hThread, dllPathA.c_str());
+	BOOL    okayD    = InjectDLLIntoProcess2(hProcess, hThread, dllPath);
 
 	if( !check || (check && okayD) )
 	{
@@ -1080,7 +1137,8 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 extern "C" __declspec(dllexport)
 int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
 {
-	bool   ok = InjectDLLIntoProcess2(hProcess, hThread, gadllPath);
+//	bool   ok = InjectDLLIntoProcess2(hProcess, hThread, gadllPath);
+	bool   ok = InjectDLLIntoProcess2(hProcess, hThread, gwdllPath);
 	if(    ok ) return 0;
 
 	TerminateProcess(hProcess, 0);

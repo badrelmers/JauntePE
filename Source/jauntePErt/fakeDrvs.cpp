@@ -40,9 +40,9 @@ HOOKAPI(HNDL HOOKFNC(CreateIoCompletionPort)(HANDLE hFile, HANDLE hPort, DWORD k
 HOOKAPI(BOOL HOOKFNC(DeviceIoControl)(HANDLE hDevice, DWORD ctlCode, LPVOID inBuffer, DWORD inBufSize, LPVOID outBuffer, DWORD outBufSize, LPDWORD bytesRet, LPOVERLAPPED pOverlapped), DeviceIoControl, drvnsp);
 HOOKAPI(BOOL HOOKFNC(DuplicateHandle)(HANDLE hSrcProc, HANDLE hSource, HANDLE hDupProc, LPHANDLE phDup, DWORD access, BOOL inherit, DWORD opts), DuplicateHandle, drvnsp);
 HOOKAPI(BOOL HOOKFNC(FindClose)(HANDLE hFindFile), FindClose, drvnsp);
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 HOOKAPI(BOOL HOOKFNC(FindNextFileA)(HANDLE hFindFile, WIN32_FIND_DATAA* pWFD), FindNextFileA, drvnsp);
-#endif // _HOOK9x
+#endif // _HOOKWFS9x
 HOOKAPI(BOOL HOOKFNC(FindNextFileW)(HANDLE hFindFile, WIN32_FIND_DATAW* pWFD), FindNextFileW, drvnsp);
 HOOKAPI(BOOL HOOKFNC(FlushFileBuffers)(HANDLE hFile), FlushFileBuffers, drvnsp);
 HOOKAPI(BOOL HOOKFNC(GetFileInformationByHandle)(HANDLE hFile, BY_HANDLE_FILE_INFORMATION* pFileInfo), GetFileInformationByHandle, drvnsp);
@@ -58,7 +58,7 @@ HOOKAPI(BOOL HOOKFNC(SetFilePointerEx)(HANDLE hFile, LARGE_INTEGER moveDist, PLA
 HOOKAPI(ULNG HOOKFNC(SHChangeNotifyRegister)(HWND hWnd, int sources, LONG events, UINT uMsg, int entries, const SHChangeNotifyEntry* pSHCNE), SHChangeNotifyRegister, drvnsp);
 #endif // DRVVIRTS
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 HOOKAPI(HNDL HOOKFNC(CreateFileA)(LPCSTR  fileName, DWORD access, DWORD share, SECURITY_ATTRIBUTES* sa, DWORD disp, DWORD attrs, HANDLE hTemplate), CreateFileA, drvnsp);
 HOOKAPI(HNDL HOOKFNC(CreateFileMappingA)(HANDLE hFile, SECURITY_ATTRIBUTES* pSA, DWORD protect, DWORD maxSizeHigh, DWORD maxSizeLow, LPCSTR  name), CreateFileMappingA, drvnsp);
 HOOKAPI(BOOL HOOKFNC(GetDiskFreeSpaceA)(LPCSTR  rootPathName, DWORD* clusterSectors, DWORD* sectorBytes, DWORD* freeClusters, DWORD* numClusters), GetDiskFreeSpaceA, drvnsp);
@@ -67,7 +67,7 @@ HOOKAPI(UINT HOOKFNC(GetTempFileNameA)(LPCSTR  pathName, LPCSTR  prefix, UINT un
 HOOKAPI(BOOL HOOKFNC(GetVolumeInformationA)(LPCSTR  rootPathName, LPSTR  volNameBuffer, DWORD volNameSize, DWORD* pSerialNumber, DWORD* pMaxComponentLen, DWORD* pFlags, LPSTR  fsNameBuffer, DWORD fsNameSize), GetVolumeInformationA, drvnsp);
 HOOKAPI(BOOL HOOKFNC(SetVolumeLabelA)(LPCSTR  rootPathName, LPCSTR  volName), SetVolumeLabelA, drvnsp);
 HOOKAPI(HFIL HOOKFNC(OpenFile)(LPCSTR fileName, OFSTRUCT* ofs, UINT style), OpenFile, drvnsp);
-#endif // _HOOK9x
+#endif // _HOOKWFS9x
 HOOKAPI(BOOL HOOKFNC(CloseHandle)(HANDLE hObject), CloseHandle, drvnsp);
 HOOKAPI(HNDL HOOKFNC(CreateFileW)(LPCWSTR fileName, DWORD access, DWORD share, SECURITY_ATTRIBUTES* sa, DWORD disp, DWORD attrs, HANDLE hTemplate), CreateFileW, drvnsp);
 HOOKAPI(HNDL HOOKFNC(CreateFileMappingW)(HANDLE hFile, SECURITY_ATTRIBUTES* pSA, DWORD protect, DWORD maxSizeHigh, DWORD maxSizeLow, LPCWSTR name), CreateFileMappingW, drvnsp);
@@ -84,7 +84,7 @@ HOOKAPI(BOOL HOOKFNC(UnmapViewOfFile)(LPCVOID pBaseAddress), UnmapViewOfFile, dr
 HOOKAPI(BOOL HOOKFNC(WriteFile)(HANDLE hFile, const VOID* pBuffer, DWORD bytesToWrite, DWORD* bytesWritten, OVERLAPPED* pOverlapped), WriteFile, drvnsp);
 
 #ifndef MERGEDRV
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 HOOKAPI(INT  HOOKFNC(GetExpandedNameA)(LPSTR source, LPSTR buffer), GetExpandedNameA, drvnsp);
 HOOKAPI(INT  HOOKFNC(LZOpenFileA)(LPSTR fileName, OFSTRUCT* OFStruct, WORD style), LZOpenFileA, drvnsp);
 HOOKAPI(BOOL HOOKFNC(GetFileVersionInfoA)(LPSTR fileName, DWORD handle, DWORD len, VOID* data), GetFileVersionInfoA, drvnsp);
@@ -137,7 +137,7 @@ HOOKAPI(BOOL HOOKFNC(WritePrivateProfileSectionA)(LPCSTR  sect, LPCSTR  str, LPC
 HOOKAPI(BOOL HOOKFNC(WritePrivateProfileStringA)(LPCSTR  sect, LPCSTR  key, LPCSTR  str, LPCSTR  iniFile), WritePrivateProfileStringA, drvnsp);
 HOOKAPI(BOOL HOOKFNC(WritePrivateProfileStructA)(LPCSTR  sect, LPCSTR  key, VOID* pStruct, UINT size, LPCSTR  iniFile), WritePrivateProfileStructA, drvnsp);
 #endif // REDIRPRF
-#endif // _HOOK9x
+#endif // _HOOKWFS9x
 
 HOOKAPI(INT  HOOKFNC(GetExpandedNameW)(LPWSTR source, LPWSTR buffer), GetExpandedNameW, drvnsp);
 HOOKAPI(INT  HOOKFNC(LZOpenFileW)(LPWSTR fileName, OFSTRUCT* OFStruct, WORD style), LZOpenFileW, drvnsp);
@@ -194,9 +194,11 @@ HOOKAPI(BOOL HOOKFNC(WritePrivateProfileStructW)(LPCWSTR sect, LPCWSTR key, VOID
 
 #ifndef MERGEDRV
 #ifdef _TGTVista
+#ifdef _HOOKWFS9x
 HOOKAPI(BOOL HOOKFNC(CreateDirectoryTransactedA)(LPCSTR  tmpltDir, LPCSTR  pathName, SECURITY_ATTRIBUTES* sa, HANDLE hTransaction), CreateDirectoryTransactedA, drvnsp);
-HOOKAPI(BOOL HOOKFNC(CreateDirectoryTransactedW)(LPCWSTR tmpltDir, LPCWSTR pathName, SECURITY_ATTRIBUTES* sa, HANDLE hTransaction), CreateDirectoryTransactedW, drvnsp);
 HOOKAPI(BOOL HOOKFNC(RemoveDirectoryTransactedA)(LPCSTR  pathName, HANDLE hTransaction), RemoveDirectoryTransactedA, drvnsp);
+#endif
+HOOKAPI(BOOL HOOKFNC(CreateDirectoryTransactedW)(LPCWSTR tmpltDir, LPCWSTR pathName, SECURITY_ATTRIBUTES* sa, HANDLE hTransaction), CreateDirectoryTransactedW, drvnsp);
 HOOKAPI(BOOL HOOKFNC(RemoveDirectoryTransactedW)(LPCWSTR pathName, HANDLE hTransaction), RemoveDirectoryTransactedW, drvnsp);
 #endif // _TGTVista
 #endif // MERGEDRV
@@ -552,12 +554,12 @@ files    gFiles;
 #ifdef DRVVIRTS
 fakeDirs gVirtDs;
 #endif
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astring& name, astrings& log)
 {
-	char msg[1024], *yes = "yes", *no = "no", *dtype, *etype;
+	CHAR msg[1024], *yes = "yes", *no = "no", *dtype, *etype;
 
 	name = "Fake drives";
 
@@ -617,6 +619,72 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 	}
 
 	log.push_back("\n");
+}*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void Init(const pipeData& pipedata, wstring& name, wstrings& log)
+{
+	WCHAR msg[1024], *yes = L"yes", *no = L"no", *dtype, *etype;
+
+	name = L"Fake drives";
+
+	swprintf(msg, L"   Use:               %s", gFakeDrvs && gDrives.size() > 0 ? yes : no);
+	log.push_back(msg);
+
+	for( driveIt it = gDrives.begin(); it != gDrives.end(); ++it )
+	{
+		switch( it->drivetype )
+		{
+		case 2:  dtype = L"removable"; break;
+		case 3:  dtype = L"fixed";     break;
+		case 4:  dtype = L"remote";    break;
+		case 5:  dtype = L"cdrom";     break;
+		case 6:  dtype = L"ramdisk";   break;
+		default: dtype = L"invalid";   break;
+		}
+
+		switch( it->crypttype )
+		{
+		case 0:  etype = L"none";       break;
+		case 1:  etype = L"simple xor"; break;
+		case 2:  etype = L"RCA RS4";    break;
+		case 3:  etype = L"Rijndael";   break;
+		default: etype = L"invalid";    break;
+		}
+
+		swprintf(msg, L"   Drive %c:",                  it->drive);
+		log.push_back(msg);
+		swprintf(msg, L"     Path:            %s",      it->pathA.size() ? it->pathA.c_str() : "<none given>");
+		log.push_back(msg);
+		swprintf(msg, L"     Drive type:      %d (%s)", (int)it->drivetype, dtype);
+		log.push_back(msg);
+		swprintf(msg, L"     Volume name:     %s",      it->volumeA.size() ? it->volumeA.c_str() : "<none given>");
+		log.push_back(msg);
+		swprintf(msg, L"     Serial number:   %lu",     it->serialno);
+		log.push_back(msg);
+		swprintf(msg, L"     Encryption type: %d (%s)", (int)it->crypttype, etype);
+		log.push_back(msg);
+		swprintf(msg, L"     Password:        %s",      it->passwordA.size() ? "<given>" : "<none given>");
+		log.push_back(msg);
+		swprintf(msg, L"     Encrypt names:   %s",      it->ennames ? yes : no);
+		log.push_back(msg);
+#ifdef DRVVIRTS
+		swprintf(msg, L"     Virtualized:     %s",      it->virtdir ? yes : no);
+		log.push_back(msg);
+		swprintf(msg, L"       Read-only:     %s",      it->virtro  ? yes : no);
+		log.push_back(msg);
+		swprintf(msg, L"        Size(MB):     %lu",     it->virtsz);
+		log.push_back(msg);
+#endif
+
+		if( it->pathA[it->pathA.size()-1] ==  '\\' )
+			it->pathA[it->pathA.size()-1] =   '\0';
+		if( it->pathW[it->pathW.size()-1] == L'\\' )
+			it->pathW[it->pathW.size()-1] =  L'\0';
+	}
+
+	log.push_back(L"\n");
 }
 
 // ----------------------------------------------------------------------------
@@ -637,18 +705,18 @@ void HookAPIs(bool winNT, bool init)
 	return;
 #endif // _USEJPEMCH
 
-	#ifdef _HOOK9x
+	#ifdef _HOOKWFS9x
 	KERHKMD(GetDiskFreeSpaceA, NULL, true, init);
 	KERHKMD(GetLogicalDriveStringsA, NULL, true, init);
 	KERHKMD(GetTempFileNameA, NULL, true, init);
 	KERHKMD(GetVolumeInformationA, NULL, true, init);
 	KERHKMD(SetVolumeLabelA, NULL, true, init);
-	#endif // _HOOK9x
+	#endif // _HOOKWFS9x
 
 	KERHKMD(GetLogicalDrives, NULL, true, init);
 
 #ifndef MERGEDRV
-	#ifdef _HOOK9x
+	#ifdef _HOOKWFS9x
 	KERHKMD(_lopen, NULL, true, init);
 	KERHKMD(_lcreat, NULL, true, init);
 	KERHKMD(CopyFileA, NULL, true, init);
@@ -692,7 +760,7 @@ void HookAPIs(bool winNT, bool init)
 	KERHKMD(WritePrivateProfileStringA, NULL, true, init);
 	KERHKMD(WritePrivateProfileStructA, NULL, true, init);
 	#endif // REDIRPRF
-	#endif // _HOOK9x
+	#endif // _HOOKWFS9x
 #endif // MERGEDRV
 
 	if( winNT )
@@ -705,7 +773,7 @@ void HookAPIs(bool winNT, bool init)
 		KERHKMD(SetVolumeLabelW, NULL, true, init);
 
 #ifndef MERGEDRV
-		#ifdef _HOOK9x
+		#ifdef _HOOKWFS9x
 		KERHKMD(CopyFileExA, NULL, true, init);
 		ADVHKMD(DecryptFileA, NULL, true, init);
 		ADVHKMD(EncryptFileA, NULL, true, init);
@@ -717,7 +785,7 @@ void HookAPIs(bool winNT, bool init)
 		KERHKMD(MoveFileWithProgressA, NULL, true, init);
 		KERHKMD(ReplaceFileA, NULL, true, init);
 		ADVHKMD(SetFileSecurityA, NULL, true, init);
-		#endif // _HOOK9x
+		#endif // _HOOKWFS9x
 
 		KERHKMD(CopyFileW, NULL, true, init);
 		KERHKMD(CopyFileExW, NULL, true, init);
@@ -775,18 +843,20 @@ void HookAPIs(bool winNT, bool init)
 
 #ifndef MERGEDRV
 	#ifdef _TGTVista
+	#ifdef _HOOKWFS9x
 	KERHKMD(CreateDirectoryTransactedA, NULL, true, init);
-	KERHKMD(CreateDirectoryTransactedW, NULL, true, init);
 	KERHKMD(RemoveDirectoryTransactedA, NULL, true, init);
+	#endif // _HOOKWFS9x
+	KERHKMD(CreateDirectoryTransactedW, NULL, true, init);
 	KERHKMD(RemoveDirectoryTransactedW, NULL, true, init);
 	#endif // _TGTVista
 #endif // MERGEDRV
 
 	if( gEncrypts )
 	{
-		#ifdef _HOOK9x
+		#ifdef _HOOKWFS9x
 		KERHKMD(CreateFileMappingA, NULL, true, init);
-		#endif // _HOOK9x
+		#endif // _HOOKWFS9x
 		KERHKMD(CloseHandle, NULL, true, init);
 		KERHKMD(MapViewOfFile, NULL, true, init);
 		KERHKMD(ReadFile, NULL, true, init);
@@ -808,9 +878,9 @@ void HookAPIs(bool winNT, bool init)
 		KERHKMD(LockFileEx, NULL, true, init);
 		KERHKMD(SetFilePointer, NULL, true, init);
 		KERHKMD(SetFilePointerEx, NULL, true, init);
-		#ifdef _HOOK9x
+		#ifdef _HOOKWFS9x
 		KERHKMD(FindNextFileA, NULL, true, init);
-		#endif // _HOOK9x
+		#endif // _HOOKWFS9x
 #endif // DRVVIRTS
 
 		if( winNT )
@@ -838,18 +908,18 @@ void UnHookAPIs(bool winNT)
 	return;
 #endif // _USEJPEMCH
 
-	#ifdef _HOOK9x
+	#ifdef _HOOKWFS9x
 	HOOKEND(GetDiskFreeSpaceA);
 	HOOKEND(GetLogicalDriveStringsA);
 	HOOKEND(GetTempFileNameA);
 	HOOKEND(GetVolumeInformationA);
 	HOOKEND(SetVolumeLabelA);
-	#endif // _HOOK9x
+	#endif // _HOOKWFS9x
 
 	HOOKEND(GetLogicalDrives);
 
 #ifndef MERGEDRV
-	#ifdef _HOOK9x
+	#ifdef _HOOKWFS9x
 	HOOKEND(_lopen);
 	HOOKEND(_lcreat);
 	HOOKEND(CopyFileA);
@@ -893,7 +963,7 @@ void UnHookAPIs(bool winNT)
 	HOOKEND(WritePrivateProfileStringA);
 	HOOKEND(WritePrivateProfileStructA);
 	#endif // REDIRPRF
-	#endif // _HOOK9x
+	#endif // _HOOKWFS9x
 #endif // MERGEDRV
 
 	if( winNT )
@@ -906,7 +976,7 @@ void UnHookAPIs(bool winNT)
 		HOOKEND(SetVolumeLabelW);
 
 #ifndef MERGEDRV
-		#ifdef _HOOK9x
+		#ifdef _HOOKWFS9x
 		HOOKEND(CopyFileExA);
 		HOOKEND(DecryptFileA);
 		HOOKEND(EncryptFileA);
@@ -918,7 +988,7 @@ void UnHookAPIs(bool winNT)
 		HOOKEND(MoveFileWithProgressA);
 		HOOKEND(ReplaceFileA);
 		HOOKEND(SetFileSecurityA);
-		#endif // _HOOK9x
+		#endif // _HOOKWFS9x
 
 		HOOKEND(CopyFileW);
 		HOOKEND(CopyFileExW);
@@ -985,7 +1055,7 @@ void UnHookAPIs(bool winNT)
 
 	if( gEncrypts )
 	{
-		#ifdef _HOOK9x
+		#ifdef _HOOKWFS9x
 		HOOKEND(CreateFileMappingA);
 		#endif
 		HOOKEND(CloseHandle);
@@ -1009,9 +1079,9 @@ void UnHookAPIs(bool winNT)
 		HOOKEND(LockFileEx);
 		HOOKEND(SetFilePointer);
 		HOOKEND(SetFilePointerEx);
-		#ifdef _HOOK9x
+		#ifdef _HOOKWFS9x
 		HOOKEND(FindNextFileA);
-		#endif // _HOOK9x
+		#endif // _HOOKWFS9x
 #endif // DRVVIRTS
 
 		if( winNT )
@@ -1157,7 +1227,7 @@ BOOL __stdcall hookCloseHandle(HANDLE hObject)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SECURITY_ATTRIBUTES* sa, DWORD disp, DWORD attrs, HANDLE hTemplate)
 {
@@ -1247,7 +1317,7 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookCreateFileMappingA(HANDLE hFile, SECURITY_ATTRIBUTES* pSA, DWORD protect, DWORD maxSizeHigh, DWORD maxSizeLow, LPCSTR name)
 {
@@ -1816,7 +1886,7 @@ LPVOID __stdcall hookMapViewOfFile(HANDLE hMapping, DWORD access, DWORD offsetHi
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 {
@@ -2306,7 +2376,7 @@ BOOL __stdcall hookWriteFile(HANDLE hFile, const VOID* pBuffer, DWORD bytesToWri
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 INT __stdcall hookGetExpandedNameA(LPSTR source, LPSTR buffer)
@@ -2395,7 +2465,7 @@ INT __stdcall hookGetExpandedNameW(LPWSTR source, LPWSTR buffer)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 INT __stdcall hookLZOpenFileA(LPSTR fileName, OFSTRUCT* OFStruct, WORD style)
 {
@@ -2483,7 +2553,7 @@ INT __stdcall hookLZOpenFileW(LPWSTR fileName, OFSTRUCT* OFStruct, WORD style)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetFileVersionInfoA(LPSTR fileName, DWORD handle, DWORD len, VOID* data)
@@ -2658,7 +2728,7 @@ DWORD __stdcall hookGetFileVersionInfoSizeW(LPWSTR fileName, DWORD* pHandle)
 	return ret;
 }*/
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookDecryptFileA(LPCSTR fileName, DWORD resv)
@@ -2747,7 +2817,7 @@ BOOL __stdcall hookDecryptFileW(LPCWSTR fileName, DWORD resv)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookEncryptFileA(LPCSTR fileName)
 {
@@ -2835,7 +2905,7 @@ BOOL __stdcall hookEncryptFileW(LPCWSTR fileName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetEnvironmentVariableA(LPCSTR name, LPCSTR value)
@@ -2924,7 +2994,7 @@ BOOL __stdcall hookSetEnvironmentVariableW(LPCWSTR name, LPCWSTR value)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HFILE __stdcall hook_lcreat(LPCSTR fileName, int attr)
@@ -2970,7 +3040,7 @@ HFILE __stdcall hook_lcreat(LPCSTR fileName, int attr)
 }
 #endif
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
@@ -3016,7 +3086,7 @@ HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
 }
 #endif
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIfExists)
@@ -3167,7 +3237,7 @@ void CopyFileExVirt(LPCWSTR oldfullPath, LPCWSTR newfullPath, LPPROGRESS_ROUTINE
 	}
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, BOOL* cancel, DWORD flags)
 {
@@ -3365,7 +3435,7 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 {
@@ -3495,7 +3565,7 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCreateDirectoryExA(LPCSTR tmpltDir, LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 {
@@ -3639,7 +3709,7 @@ wstring ParseCmdLineW(LPCWSTR cmdLine, LPWSTR tmpPath, bool strip)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCreateProcessA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi)
 {
@@ -3771,7 +3841,7 @@ BOOL __stdcall hookCreateProcessW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTR
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookDeleteFileA(LPCSTR fileName)
 {
@@ -3859,7 +3929,7 @@ BOOL __stdcall hookDeleteFileW(LPCWSTR fileName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookFindFirstChangeNotificationA(LPCSTR pathName, BOOL watchTree, DWORD filter)
 {
@@ -3963,7 +4033,7 @@ void WFDWtoWFDA(WIN32_FIND_DATAA* pWFD, WIN32_FIND_DATAW& wfd, LPCSTR fname)
 	LOGWFS(fname,   pWFD->cFileName, true);
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookFindFirstFileA(LPCSTR fileName, WIN32_FIND_DATAA* pWFD)
 {
@@ -4071,7 +4141,7 @@ HANDLE __stdcall hookFindFirstFileW(LPCWSTR fileName, WIN32_FIND_DATAW* pWFD)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookFindFirstFileExA(LPCSTR fileName, FINDEX_INFO_LEVELS infoLevel, VOID* ffd, FINDEX_SEARCH_OPS searchOp, VOID* filter, DWORD flags)
 {
@@ -4180,7 +4250,7 @@ HANDLE __stdcall hookFindFirstFileExW(LPCWSTR fileName, FINDEX_INFO_LEVELS infoL
 }
 
 #ifdef DRVVIRTS
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookFindNextFileA(HANDLE hFindFile, WIN32_FIND_DATAA* pWFD)
 {
@@ -4334,7 +4404,7 @@ BOOL __stdcall hookFindClose(HANDLE hFindFile)
 }
 #endif
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 {
@@ -4422,7 +4492,7 @@ BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetCompressedFileSizeA(LPCSTR fileName, DWORD* fileSizeHigh)
 {
@@ -4524,7 +4594,7 @@ DWORD __stdcall hookGetCompressedFileSizeW(LPCWSTR fileName, DWORD* fileSizeHigh
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetCurrentDirectoryA(DWORD bufLen, LPSTR pBuf)
 {
@@ -4634,7 +4704,7 @@ DWORD __stdcall hookGetCurrentDirectoryW(DWORD bufLen, LPWSTR pBuf)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetDiskFreeSpaceA(LPCSTR rootPathName, DWORD* clusterSectors, DWORD* sectorBytes, DWORD* freeClusters, DWORD* numClusters)
 {
@@ -4724,7 +4794,7 @@ BOOL __stdcall hookGetDiskFreeSpaceW(LPCWSTR rootPathName, DWORD* clusterSectors
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetDiskFreeSpaceExA(LPCSTR dirName, ULARGE_INTEGER* pUserFreeBytes, ULARGE_INTEGER* pTotlBytes, ULARGE_INTEGER* pTotlFreeBytes)
 {
@@ -4826,7 +4896,7 @@ BOOL __stdcall hookGetDiskFreeSpaceExW(LPCWSTR dirName, ULARGE_INTEGER* pUserFre
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 UINT __stdcall hookGetDriveTypeA(LPCSTR rootPathName)
 {
@@ -4910,7 +4980,7 @@ UINT __stdcall hookGetDriveTypeW(LPCWSTR rootPathName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetFileAttributesA(LPCSTR fileName)
 {
@@ -5006,7 +5076,7 @@ DWORD __stdcall hookGetFileAttributesW(LPCWSTR fileName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetFileAttributesExA(LPCSTR fileName, GET_FILEEX_INFO_LEVELS infoLevel, VOID* fileInfo)
 {
@@ -5134,7 +5204,7 @@ BOOL __stdcall hookGetFileAttributesExW(LPCWSTR fileName, GET_FILEEX_INFO_LEVELS
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd, DWORD length, DWORD* lenNeeded)
 {
@@ -5222,7 +5292,7 @@ BOOL __stdcall hookGetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetFullPathNameA(LPCSTR fileName, DWORD bufLen, LPSTR path, LPSTR* filePart)
 {
@@ -5382,7 +5452,7 @@ DWORD __stdcall hookGetLogicalDrives(VOID)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetLogicalDriveStringsA(DWORD bufLen, LPSTR pBuf)
 {
@@ -5498,7 +5568,7 @@ DWORD __stdcall hookGetLogicalDriveStringsW(DWORD bufLen, LPWSTR pBuf)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetLongPathNameA(LPCSTR shortPath, LPSTR longPath, DWORD buflen)
 {
@@ -5586,7 +5656,7 @@ DWORD __stdcall hookGetLongPathNameW(LPCWSTR shortPath, LPWSTR longPath, DWORD b
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetModuleFileNameA(HMODULE hModule, LPSTR fileName, DWORD size)
 {
@@ -5638,7 +5708,7 @@ DWORD __stdcall hookGetModuleFileNameW(HMODULE hModule, LPWSTR fileName, DWORD s
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetShortPathNameA(LPCSTR longPath, LPSTR shortPath, DWORD buflen)
 {
@@ -5734,7 +5804,7 @@ DWORD __stdcall hookGetShortPathNameW(LPCWSTR longPath, LPWSTR shortPath, DWORD 
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 UINT __stdcall hookGetTempFileNameA(LPCSTR pathName, LPCSTR prefix, UINT unique, LPSTR tempFileName)
 {
@@ -5822,7 +5892,7 @@ UINT __stdcall hookGetTempFileNameW(LPCWSTR pathName, LPCWSTR prefix, UINT uniqu
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetVolumeInformationA(LPCSTR rootPathName, LPSTR volNameBuffer, DWORD volNameSize, DWORD* pSerialNumber, DWORD* pMaxComponentLen, DWORD* pFlags, LPSTR fsNameBuffer, DWORD fsNameSize)
 {
@@ -5963,7 +6033,7 @@ BOOL __stdcall hookGetVolumeInformationW(LPCWSTR rootPathName, LPWSTR volNameBuf
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HINSTANCE __stdcall hookLoadLibraryA(LPCSTR fileName)
 {
@@ -6051,7 +6121,7 @@ HINSTANCE __stdcall hookLoadLibraryW(LPCWSTR fileName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HINSTANCE __stdcall hookLoadLibraryExA(LPCSTR fileName, HANDLE hFile, DWORD flags)
 {
@@ -6139,7 +6209,7 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 {
@@ -6251,7 +6321,7 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD flags)
 {
@@ -6363,7 +6433,7 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, DWORD flags)
 {
@@ -6463,7 +6533,7 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookRemoveDirectoryA(LPCSTR pathName)
 {
@@ -6551,7 +6621,7 @@ BOOL __stdcall hookRemoveDirectoryW(LPCWSTR pathName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookReplaceFileA(LPCSTR newFileName, LPCSTR oldFileName, LPCSTR bakFileName, DWORD flags, LPVOID exclude, LPVOID resv)
 {
@@ -6648,7 +6718,7 @@ BOOL __stdcall hookReplaceFileW(LPCWSTR newFileName, LPCWSTR oldFileName, LPCWST
 }
 
 //#ifdef _LOGBUILD
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookSearchPathA(LPCSTR path, LPCSTR fileName, LPCSTR ext, DWORD buflen, LPSTR buffer, LPSTR* filePart)
 {
@@ -6751,7 +6821,7 @@ DWORD __stdcall hookSearchPathW(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWO
 }
 //#endif
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetCurrentDirectoryA(LPCSTR pathName)
 {
@@ -6891,7 +6961,7 @@ BOOL __stdcall hookSetCurrentDirectoryW(LPCWSTR pathName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetFileAttributesA(LPCSTR fileName, DWORD fileAttrs)
 {
@@ -6979,7 +7049,7 @@ BOOL __stdcall hookSetFileAttributesW(LPCWSTR fileName, DWORD fileAttrs)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd)
 {
@@ -7067,7 +7137,7 @@ BOOL __stdcall hookSetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetVolumeLabelA(LPCSTR rootPathName, LPCSTR volName)
 {
@@ -7157,7 +7227,7 @@ BOOL __stdcall hookSetVolumeLabelW(LPCWSTR rootPathName, LPCWSTR volName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 UINT __stdcall hookGetPrivateProfileIntA(LPCSTR sect, LPCSTR key, INT def, LPCSTR iniFile)
@@ -7246,7 +7316,7 @@ UINT __stdcall hookGetPrivateProfileIntW(LPCWSTR sect, LPCWSTR key, INT def, LPC
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetPrivateProfileSectionA(LPCSTR sect, LPSTR str, DWORD size, LPCSTR iniFile)
 {
@@ -7334,7 +7404,7 @@ DWORD __stdcall hookGetPrivateProfileSectionW(LPCWSTR sect, LPWSTR str, DWORD si
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetPrivateProfileSectionNamesA(LPSTR str, DWORD size, LPCSTR iniFile)
 {
@@ -7422,7 +7492,7 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesW(LPWSTR str, DWORD size, LPCWS
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetPrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR def, LPSTR str, DWORD size, LPCSTR iniFile)
 {
@@ -7510,7 +7580,7 @@ DWORD __stdcall hookGetPrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR 
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetPrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pStruct, UINT size, LPCSTR iniFile)
 {
@@ -7598,7 +7668,7 @@ BOOL __stdcall hookGetPrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* pSt
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWritePrivateProfileSectionA(LPCSTR sect, LPCSTR str, LPCSTR iniFile)
 {
@@ -7686,7 +7756,7 @@ BOOL __stdcall hookWritePrivateProfileSectionW(LPCWSTR sect, LPCWSTR str, LPCWST
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWritePrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR str, LPCSTR iniFile)
 {
@@ -7774,7 +7844,7 @@ BOOL __stdcall hookWritePrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWritePrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pStruct, UINT size, LPCSTR iniFile)
 {

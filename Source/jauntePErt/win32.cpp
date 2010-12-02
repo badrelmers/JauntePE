@@ -199,9 +199,11 @@ inline  astring  WCharToChar(cwstring& wstr)               { return WCharToChar(
 void    CreateDirHierarchy(LPCSTR  path, SECURITY_ATTRIBUTES* sa);
 void    CreateDirHierarchy(LPCWSTR path, SECURITY_ATTRIBUTES* sa);
 
-astring Detokenize(LPCSTR drv, LPCSTR adir, LPCSTR fnm, LPCSTR pid, LPCSTR pdt, LPCSTR ptm, astring& str);
+astring Detokenize(LPCSTR  drv, LPCSTR  adir, LPCSTR  fnm, LPCSTR  pid, LPCSTR  pdt, LPCSTR  ptm, astring& str);
+wstring Detokenize(LPCWSTR drv, LPCWSTR adir, LPCWSTR fnm, LPCWSTR pid, LPCWSTR pdt, LPCWSTR ptm, wstring& str);
 
-DWORD   GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut);
+DWORD   GetFullPathA(LPCSTR  iniDir, LPCSTR  pathIn, LPSTR  pathOut);
+DWORD   GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut);
 
 astring GetIniSect(castring& sect);
 wstring GetIniSect(cwstring& sect);
@@ -229,15 +231,25 @@ bool UnChangePath(LPWSTR path, bool stupidMS, DWORD buflen, DWORD& reqlen);
 
 namespace prt
 {
-void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log);
-void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, bool all, bool some, astrings& log);
+//void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log);
+//void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, bool all, bool some, astrings& log);
+void Init(bool skipIni, const pipeData& pipedata, astring& name, wstrings& log);
+void InitLog(const wstring& ttl, const wstring& allmsg, const wstringsA& list, bool all, bool some, wstrings& log);
 };
-
+/*
 #ifdef _LOGBUILD
 void    SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LPSTR iniOut1, LPSTR iniOut2, LPSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPSTR profLog);
 void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
 #else
 void    SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LPSTR iniOut1, LPSTR iniOut2, LPSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA);
+void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
+#endif*/
+
+#ifdef _LOGBUILD
+void    SetPrfA(bool skipIni, LPCWSTR sect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPWSTR profLog);
+void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
+#else
+void    SetPrfA(bool skipIni, LPCWSTR sect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA);
 void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
 #endif
 
@@ -318,12 +330,20 @@ BOOL    LogRet(BOOL ret);
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 CHAR      gregprf1A[MAXPATH] =  "";
+WCHAR     gregprf1W[MAXPATH] = L"";
+
 CHAR      gregprf2A[MAXPATH] =  "";
+WCHAR     gregprf2W[MAXPATH] = L"";
+
 CHAR      gportregA[MAXPATH] =  "";
 WCHAR     gportregW[MAXPATH] = L"";
 
 CHAR      gwfsprf1A[MAXPATH] =  "";
+WCHAR     gwfsprf1W[MAXPATH] = L"";
+
 CHAR      gwfsprf2A[MAXPATH] =  "";
+WCHAR     gwfsprf2W[MAXPATH] = L"";
+
 CHAR      gportwfsA[MAXPATH] =  "";
 WCHAR     gportwfsW[MAXPATH] = L"";
 
@@ -356,13 +376,17 @@ funcTimes gFuncTimes;
 #endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
-astringsA gHokIncludes, gHokExcludes, gHCSIncludes, gHCSExcludes;
-astringsA gIniIncludes, gIniExcludes, gICSIncludes, gICSExcludes;
+astringsA gHokIncludesA, gHokExcludesA, gHCSIncludesA, gHCSExcludesA;
+wstringsA gHokIncludesW, gHokExcludesW, gHCSIncludesW, gHCSExcludesW;
+
+astringsA gIniIncludesA, gIniExcludesA, gICSIncludesA, gICSExcludesA;
+wstringsA gIniIncludesW, gIniExcludesW, gICSIncludesW, gICSExcludesW;
 //#endif
 
 #ifdef _MODBUILD
 #if defined(REGPLUGIN) || defined(WFSPLUGIN)
-astringsA gModIncludes, gModExcludes, gMCSIncludes, gMCSExcludes;
+astringsA gModIncludesA, gModExcludesA, gMCSIncludesA, gMCSExcludesA;
+wstringsA gModIncludesW, gModExcludesW, gMCSIncludesW, gMCSExcludesW;
 #endif
 #endif
 
@@ -1416,7 +1440,7 @@ wstring CorrectPathWFS(LPCWSTR pathIn, bool& uncpath)
 
 	return str;
 }
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
@@ -1497,6 +1521,21 @@ void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
 
 	ByPassWFSEnd();
 	ByPassDrvEnd();
+}*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
+{
+	LOGWFS("CreateDirHierarchy", path, true);
+
+	if( path )
+	{
+		wstring wpath = CharToWChar(path);
+		CreateDirHierarchy(wpath.c_str(), sa);
+	}
+	else
+		CreateDirHierarchy((LPCWSTR)path, sa);
 }
 
 // ----------------------------------------------------------------------------
@@ -1611,6 +1650,37 @@ astring Detokenize(LPCSTR drv, LPCSTR adir, LPCSTR fnm, LPCSTR pid, LPCSTR pdt, 
 
 	return str;
 }
+
+// ----------------------------------------------------------------------------
+wstring Detokenize(LPCWSTR drv, LPCWSTR adir, LPCWSTR fnm, LPCWSTR pid, LPCWSTR pdt, LPCWSTR ptm, wstring& str)
+{
+	ByPassDrvBeg();
+	ByPassWFSBeg();
+
+	WCHAR  stmp[MAXPATH], ltmp[MAXPATH];
+	GetEnvironmentVariableW(L"temp", stmp, SIZEOF(stmp));
+	GetLongPathNameW(stmp, ltmp, SIZEOF(ltmp));
+
+	LPCWSTR token[] = { L"appdrive", L"appdir", L"appname", L"pid", L"date", L"time", L"temp", L"tmp" };
+	LPCWSTR value[] = {   drv,         adir,      fnm,        pid,    pdt,     ptm,     ltmp,   ltmp  };
+
+	for( int t = 0; t < SIZEOF(token); t++ )
+	{
+		if( value[t] )
+			SetEnvironmentVariableW(token[t], value[t]);
+	}
+
+	WCHAR  path[MAXPATH];
+	ExpandEnvironmentStringsW(str.c_str(), path, SIZEOF(path));
+	SetEnvironmentVariableW(L"temp", stmp); // put these back the way they were
+	SetEnvironmentVariableW(L"tmp",  stmp);
+	str =  path;
+
+	ByPassWFSEnd();
+	ByPassDrvEnd();
+
+	return str;
+}
 /*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1687,6 +1757,51 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 }
 
 // ----------------------------------------------------------------------------
+DWORD GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
+{
+	WCHAR cur[MAX_PATH];
+	DWORD ret = wcslen(pathIn);
+
+	ByPassDrvBeg();
+	ByPassWFSBeg();
+	GetCurrentDirectoryW(SIZEOF(cur), cur);
+	ByPassWFSEnd();
+	ByPassDrvEnd();
+
+	// there is a bug in GetFullPathName where, if PathIn is just a drive root path,
+	// and it is for the same drive as the current directory's drive, the api will
+	// will return the current directory's path instead of just the drive root path,
+	// as it does if PathIn is just a drive root path but for a drive that isn't the
+	// same drive as the current directory's drive
+
+	if( ret >= 2 && ret <= 3 && _wcsnicmp(iniDir, pathIn, ret) == 0 )
+	{
+		pathOut[0] = iniDir[0];
+		pathOut[1] = iniDir[1];
+		pathOut[2] = L'\\';
+		pathOut[3] = L'\0';
+		ret        = 3;
+	}
+	else
+	{
+		LPWSTR      tmp;
+		WCHAR       hom[MAX_PATH], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
+		_wsplitpath(iniDir, hom,   dir, fnm, ext);
+		wcscat     (hom,    dir);
+
+		ByPassDrvBeg();
+		ByPassWFSBeg();
+		SetCurrentDirectoryW(hom);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
+		ret = GetFullPathNameW(pathIn, MAX_PATH, pathOut, &tmp);
+		SetCurrentDirectoryW(cur);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
+		ByPassWFSEnd();
+		ByPassDrvEnd();
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 astring GetIniSect(castring& sect)
 {
@@ -1718,6 +1833,14 @@ bool MemIniInit(LPCSTR iniPath)
 	CHAR    name[32];
 	sprintf(name, DLLNAMEA "ini%lu", GetCurrentProcessId());
 	return  gMemIni.Get(name, iniPath ? iniPath : NULL);
+}
+
+// ----------------------------------------------------------------------------
+bool MemIniInit(LPCWSTR iniPath)
+{
+	WCHAR    name[32];
+	swprintf(name, DLLNAMEW L"ini%lu", GetCurrentProcessId());
+	return   gMemIni.Get(name, iniPath ? iniPath : NULL);
 }
 /*
 // ----------------------------------------------------------------------------
@@ -1806,11 +1929,14 @@ void InitMakeListW(astringsA& lstA, wstringsA& lstW)
 {
 	lstW.clear();
 
-	astringAIt beg = lstA.begin(), end = lstA.end(), aIt;
-
-	for( aIt = beg; aIt != end; ++aIt )
+	if( lstA.size() )
 	{
-		lstW.push_back(CharToWChar(*aIt));
+		lstW.resize(lstA.size());
+
+		astringAIt beg = lstA.begin(), end = lstA.end(), aIt;
+
+		for( aIt = beg; aIt != end; ++aIt )
+			lstW.push_back(CharToWChar(*aIt));
 	}
 }
 
@@ -2572,8 +2698,8 @@ bool MakeHook(LPCSTR apiFunc, HMODULE hModule, bool useAnsi, bool init)
 			CHAR    lwrFunc[MAXPATH];
 			strcpy (lwrFunc, apiFunc);
 			_strlwr(lwrFunc);
-			hook = !ByPass(gHokExcludes, gHokIncludes, lwrFunc, false);
-			hkin = !ByPass(gIniExcludes, gIniIncludes, lwrFunc, false);
+			hook = !ByPass(gHokExcludesA, gHokIncludesA, lwrFunc, false);
+			hkin = !ByPass(gIniExcludesA, gIniIncludesA, lwrFunc, false);
 
 			if( hook )
 			{
@@ -2627,7 +2753,7 @@ void Init(bool skipIni, pipeData& pipedata)
 	gPipeData.redirMisc = true;
 }
 #endif*/
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
@@ -2657,7 +2783,7 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	log.push_back(msg);
 #endif
 #ifdef BASICLOG
-	sprintf(msg,  "   Logging path:      %s",  gLogRunPath.size() ? gLogRunPath.c_str() : "<none given>");
+	sprintf(msg,  "   Logging path:      %s",  gLogRunPathA.size() ? gLogRunPathA.c_str() : "<none given>");
 	log.push_back(msg);
 #endif
 #ifdef DISCOVER
@@ -2667,7 +2793,7 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	log.push_back(msg);
 	sprintf(msg,  "   Discovery jobpath: %s",  *pipedata.jobIni ? pipedata.jobIni : "<none given>");
 	log.push_back(msg);
-	sprintf(msg,  "   Discovery path:    %s",  gDiscoveryPath.size() ? gDiscoveryPath.c_str() : "<none given>");
+	sprintf(msg,  "   Discovery path:    %s",  gDiscoveryPathA.size() ? gDiscoveryPathA.c_str() : "<none given>");
 	log.push_back(msg);
 #endif
 	log.push_back("\n");
@@ -2678,54 +2804,54 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 //#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
-	incall  = gHokIncludes.size() == 0;
-	excall  = gHokExcludes.size() == 1 && gHokExcludes[0] == "*";
-	incsome = gHokIncludes.size() >  0;
-	excsome = gHokExcludes.size() >  0;
+	incall  = gHokIncludesA.size() == 0;
+	excall  = gHokExcludesA.size() == 1 && gHokExcludesA[0] == "*";
+	incsome = gHokIncludesA.size() >  0;
+	excsome = gHokExcludesA.size() >  0;
 	incttl  = "Funcs redirected";
 	excttl  = "Not redirected";
 	incmsg  = "<everything except \"" + excttl + "\">";
 	excmsg  = "<everything except \"" + incttl + "\">";
 	log.push_back("-- API Hooks");
-	InitLog(incttl+": ", incmsg, gHCSIncludes, incall, incsome, log);
-	InitLog(excttl+": ", excmsg, gHCSExcludes, excall, excsome, log);
-	gHCSIncludes.clear();
-	gHCSExcludes.clear();
+	InitLog(incttl+": ", incmsg, gHCSIncludesA, incall, incsome, log);
+	InitLog(excttl+": ", excmsg, gHCSExcludesA, excall, excsome, log);
+	gHCSIncludesA.clear();
+	gHCSExcludesA.clear();
 	log.push_back("\n");
 //#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
-	incall  = gIniIncludes.size() == 0;
-	excall  = gIniExcludes.size() == 1 && gIniExcludes[0] == "*";
-	incsome = gIniIncludes.size() >  0;
-	excsome = gIniExcludes.size() >  0;
+	incall  = gIniIncludesA.size() == 0;
+	excall  = gIniExcludesA.size() == 1 && gIniExcludesA[0] == "*";
+	incsome = gIniIncludesA.size() >  0;
+	excsome = gIniExcludesA.size() >  0;
 	incttl  = "Funcs init hooked";
 	excttl  = "Not init hooked";
 	incmsg  = "<everything except \"" + excttl + "\">";
 	excmsg  = "<everything except \"" + incttl + "\">";
 	log.push_back("-- API Init Hooks");
-	InitLog(incttl+": ", incmsg, gICSIncludes, incall, incsome, log);
-	InitLog(excttl+": ", excmsg, gICSExcludes, excall, excsome, log);
-	gICSIncludes.clear();
-	gICSExcludes.clear();
+	InitLog(incttl+": ", incmsg, gICSIncludesA, incall, incsome, log);
+	InitLog(excttl+": ", excmsg, gICSExcludesA, excall, excsome, log);
+	gICSIncludesA.clear();
+	gICSExcludesA.clear();
 	log.push_back("\n");
 //#endif
 
 #ifdef _MODBUILD
 #if defined(REGPLUGIN) || defined(WFSPLUGIN)
-	incall  = gModIncludes.size() == 0;
-	excall  = gModExcludes.size() == 1 && gModExcludes[0] == "*";
-	incsome = gModIncludes.size() >  0;
-	excsome = gModExcludes.size() >  0;
+	incall  = gModIncludesA.size() == 0;
+	excall  = gModExcludesA.size() == 1 && gModExcludesA[0] == "*";
+	incsome = gModIncludesA.size() >  0;
+	excsome = gModExcludesA.size() >  0;
 	incttl  = "Codes redirected";
 	excttl  = "Not redirected";
 	incmsg  = "<everything except \"" + excttl + "\">";
 	excmsg  = "<everything except \"" + incttl + "\">";
 	log.push_back("-- Modules");
-	InitLog(incttl+": ", incmsg, gMCSIncludes, incall, incsome, log);
-	InitLog(excttl+": ", excmsg, gMCSExcludes, excall, excsome, log);
-	gMCSIncludes.clear();
-	gMCSExcludes.clear();
+	InitLog(incttl+": ", incmsg, gMCSIncludesA, incall, incsome, log);
+	InitLog(excttl+": ", excmsg, gMCSExcludesA, excall, excsome, log);
+	gMCSIncludesA.clear();
+	gMCSExcludesA.clear();
 	log.push_back("\n");
 #endif
 #endif
@@ -2741,8 +2867,123 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 #ifdef WFSPLUGIN
 	wfs::Init(pipedata, log, skipIni);
 #endif
-}
+}*/
 
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
+{
+	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+
+	name = L"Portablizer";
+
+#ifdef    _USESEH
+	swprintf(msg,  L"   Capture SEH:       %s",  gUseSEH ? yes : no);
+	log.push_back(msg);
+#endif
+#ifdef _USENTDLL
+	swprintf(msg,  L"   Hook NT APIs:      %s",  gHookNT ? yes : no);
+	log.push_back(msg);
+#endif
+#ifdef USELOCK
+	swprintf(msg,  L"   Single thread:     %s",  gSerializeIt ? yes : no);
+	log.push_back(msg);
+#endif
+#ifdef BASICLOG
+	swprintf(msg,  L"   Logging mode:      %d", (int)gLogRunInfo);
+	log.push_back(msg);
+#endif
+#ifdef TIMEFUNCS
+	swprintf(msg,  L"   Logging funcs:     %s",  gTimeFuncs ? yes : no);
+	log.push_back(msg);
+#endif
+#ifdef BASICLOG
+	swprintf(msg,  L"   Logging path:      %s",  gLogRunPathW.size() ? gLogRunPathW.c_str() : L"<none given>");
+	log.push_back(msg);
+#endif
+#ifdef DISCOVER
+	swprintf(msg,  L"   Discovery mode:    %d", (int)pipedata.discovery);
+	log.push_back(msg);
+	swprintf(msg,  L"   Discovery job ID:  %lu", pipedata.jobPID);
+	log.push_back(msg);
+	swprintf(msg,  L"   Discovery jobpath: %s",  *pipedata.jobIni ? pipedata.jobIni : L"<none given>");
+	log.push_back(msg);
+	swprintf(msg,  L"   Discovery path:    %s",  gDiscoveryPathW.size() ? gDiscoveryPathW.c_str() : L"<none given>");
+	log.push_back(msg);
+#endif
+	log.push_back(L"\n");
+
+//#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+	bool    incall, excall, incsome, excsome;
+	wstring incttl, excttl, incmsg,  excmsg;
+//#endif
+
+//#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+	incall  = gHokIncludesW.size() == 0;
+	excall  = gHokExcludesW.size() == 1 && gHokExcludesW[0] == L"*";
+	incsome = gHokIncludesW.size() >  0;
+	excsome = gHokExcludesW.size() >  0;
+	incttl  = L"Funcs redirected";
+	excttl  = L"Not redirected";
+	incmsg  = L"<everything except \"" + excttl + L"\">";
+	excmsg  = L"<everything except \"" + incttl + L"\">";
+	log.push_back(L"-- API Hooks");
+	InitLog(incttl+L": ", incmsg, gHCSIncludesW, incall, incsome, log);
+	InitLog(excttl+L": ", excmsg, gHCSExcludesW, excall, excsome, log);
+	gHCSIncludesW.clear();
+	gHCSExcludesW.clear();
+	log.push_back(L"\n");
+//#endif
+
+//#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+	incall  = gIniIncludesW.size() == 0;
+	excall  = gIniExcludesW.size() == 1 && gIniExcludesW[0] == L"*";
+	incsome = gIniIncludesW.size() >  0;
+	excsome = gIniExcludesW.size() >  0;
+	incttl  = L"Funcs init hooked";
+	excttl  = L"Not init hooked";
+	incmsg  = L"<everything except \"" + excttl + L"\">";
+	excmsg  = L"<everything except \"" + incttl + L"\">";
+	log.push_back(L"-- API Init Hooks");
+	InitLog(incttl+L": ", incmsg, gICSIncludesW, incall, incsome, log);
+	InitLog(excttl+L": ", excmsg, gICSExcludesW, excall, excsome, log);
+	gICSIncludesW.clear();
+	gICSExcludesW.clear();
+	log.push_back(L"\n");
+//#endif
+
+#ifdef _MODBUILD
+#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+	incall  = gModIncludesW.size() == 0;
+	excall  = gModExcludesW.size() == 1 && gModExcludesW[0] == L"*";
+	incsome = gModIncludesW.size() >  0;
+	excsome = gModExcludesW.size() >  0;
+	incttl  = L"Codes redirected";
+	excttl  = L"Not redirected";
+	incmsg  = L"<everything except \"" + excttl + "\">";
+	excmsg  = L"<everything except \"" + incttl + "\">";
+	log.push_back(L"-- Modules");
+	InitLog(incttl+L": ", incmsg, gMCSIncludesW, incall, incsome, log);
+	InitLog(excttl+L": ", excmsg, gMCSExcludesW, excall, excsome, log);
+	gMCSIncludesW.clear();
+	gMCSExcludesW.clear();
+	log.push_back(L"\n");
+#endif
+#endif
+
+#ifdef PRCPLUGIN
+	prc::Init(pipedata, log);
+#endif
+
+#ifdef REGPLUGIN
+	reg::Init(pipedata, log, skipIni, gMapdMemReg, gPipeMemReg);
+#endif
+
+#ifdef WFSPLUGIN
+	wfs::Init(pipedata, log, skipIni);
+#endif
+}
+/*
 // ----------------------------------------------------------------------------
 void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, bool all, bool some, astrings& log)
 {
@@ -2757,6 +2998,25 @@ void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, b
 		for( size_t k = 1; k < list.size(); k++ )
 		{
 			sprintf(msg,  fmt, " ", list[k].c_str());
+			log.push_back(msg);
+		}
+	}
+}*/
+
+// ----------------------------------------------------------------------------
+void InitLog(const wstring& ttl, const wstring& allmsg, const wstringsA& list, bool all, bool some, wstrings& log)
+{
+	WCHAR    msg[1024];
+	LPCWSTR  fmt = L"   %18.18s %s";
+	wstring  txt = all  ? allmsg : (some ? list[0] : L"<nothing>");
+	swprintf(msg,  fmt, ttl.c_str(), txt.c_str());
+	log.push_back(msg);
+
+	if( !all && list.size() > 1 )
+	{
+		for( size_t k = 1; k < list.size(); k++ )
+		{
+			swprintf(msg,  fmt, L" ", list[k].c_str());
 			log.push_back(msg);
 		}
 	}
@@ -2887,7 +3147,18 @@ bool ChkPrfA(LPSTR profile, LPCSTR drv, LPCSTR dir, LPCSTR fnm, bool appReg=true
 }
 
 // ----------------------------------------------------------------------------
-bool ChkIniA(LPCTSTR sect, LPSTR inf, LPSTR in1)
+bool ChkPrfW(LPWSTR profile, LPCWSTR drv, LPCWSTR dir, LPCWSTR fnm, bool appReg=true, bool appIni=false)
+{
+	swprintf(profile, L"%s%s%s", drv, dir, fnm);
+
+	if( appReg ) wcscat(profile, L"_registry.reg");
+	if( appIni ) wcscat(profile, L"_" DLLNAMEW L".ini");
+	return PathExists(profile);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool ChkIniA(LPCSTR sect, LPSTR inf, LPSTR in1)
 {
 	CHAR drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
 
@@ -2910,6 +3181,31 @@ bool ChkIniA(LPCTSTR sect, LPSTR inf, LPSTR in1)
 	return ChkPrfA(inf, drv, dir, fnm, false, false);
 }
 
+// ----------------------------------------------------------------------------
+bool ChkIniW(LPCWSTR sect, LPWSTR inf, LPWSTR in1)
+{
+	WCHAR drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
+
+	wcscpy(in1, inf);
+
+	ByPassDrvBeg();
+	ByPassWFSBeg();
+	int len = GetPrivateProfileStringW(sect, L"Ini", L"", inf, MAX_PATH, in1);
+	ByPassWFSEnd();
+	ByPassDrvEnd();
+
+	if( *inf )
+		len = GetFullPathW(in1, inf, inf);
+	else
+		wcscpy(inf, in1);
+
+	_wsplitpath(inf, drv, dir, fnm, ext);
+	wcscat(fnm, ext);
+
+	return ChkPrfW(inf, drv, dir, fnm, false, false);
+}
+
+// ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void GetIniLists(LPCSTR sect, LPCSTR inf, LPCSTR edrv, LPCSTR edir, LPCSTR efnm, astringsA** lst)
 {
@@ -2944,6 +3240,46 @@ void GetIniLists(LPCSTR sect, LPCSTR inf, LPCSTR edrv, LPCSTR edir, LPCSTR efnm,
 	}
 }
 
+// ----------------------------------------------------------------------------
+void GetIniLists(LPCSTR sect, LPCWSTR inf, LPCWSTR edrv, LPCWSTR edir, LPCWSTR efnm, astringsA** lst)
+{
+	LPCSTR pfx[] = { "Exclude", "Include", "Ignore" };
+
+	CHAR   adrv[1024], adir[1024], afnm[1024];
+
+	strcpy(adrv, edrv ? WCharToChar(edrv).c_str() : "");
+	strcpy(adir, edir ? WCharToChar(edir).c_str() : "");
+	strcpy(afnm, efnm ? WCharToChar(efnm).c_str() : "");
+
+	for( int p = 0; p < SIZEOF(pfx); p++ )
+	{
+		if( !lst[p] ) continue;
+
+		astring ssect = astring(sect) + pfx[p];
+		LPCSTR  psect = ssect.c_str();
+
+		#ifdef _LOGBUILD
+		astring  msg  = "SetPrfA: Reading " + ssect + " paths";
+		LogToIni(msg.c_str(), true);
+		#endif
+
+		astringsA             keys, vals;
+		GetIniSectVals(psect, keys, vals);
+
+		for( size_t v = 0; v < vals.size(); v++ )
+		{
+			vals[v] = Detokenize(adrv, adir, afnm, NULL, NULL, NULL, vals[v]);
+			lst[p]->push_back(vals[v]);
+
+			#ifdef _LOGBUILD
+			LogToIni(vals[v].c_str(), true);
+			#endif
+		}
+
+		std::sort(lst[p]->begin(), lst[p]->end(), str::astringLess);
+	}
+}
+/*
 // ----------------------------------------------------------------------------
 #ifdef _LOGBUILD
 void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LPSTR iniOut1, LPSTR iniOut2, LPSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPSTR profLog)
@@ -3166,14 +3502,14 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 					#endif
 					#ifdef     BASICLOG
 					jkvByte,  "Logging",       &gLogRunInfo,
-					jkvAStr,  "LogPath",       &gLogRunPath,
+					jkvAStr,  "LogPath",       &gLogRunPathA,
 					#endif
 					#ifdef     TIMEFUNCS
 					jkvBool,  "LogFuncs",      &gTimeFuncs,
 					#endif
 					#ifdef     DISCOVER
 					jkvByte,  "Discovery",     &gPipeData.discovery,
-					jkvAStr,  "DiscoveryPath", &gDiscoveryPath,
+					jkvAStr,  "DiscoveryPath", &gDiscoveryPathA,
 					#endif
 					#ifdef     WIDPLUGIN
 					jkvByte,  "IdentMode",     &wid::gIdentMode,
@@ -3247,33 +3583,37 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 						LogToIni(msg, true);
 						sprintf (msg, "SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     logpath=%s", gLogRunPath.c_str());
+						sprintf (msg, "SetPrfA:     logpath=%s", gLogRunPathA.c_str());
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     dscpath=%s", gDiscoveryPath.c_str());
+						sprintf (msg, "SetPrfA:     dscpath=%s", gDiscoveryPathA.c_str());
 						LogToIni(msg, true);
 					}
 					#endif
 
 					#ifdef BASICLOG
-					if( gLogRunPath.size() )
+					gLogRunPathW = CharToWChar(gLogRunPathA);
+
+					if( gLogRunPathA.size() )
 					{
-						gLogRunPath = Detokenize(edrv, adir, efnm, epid, epsd, epst, gLogRunPath);
+						gLogRunPathA = Detokenize(edrv, adir, efnm, epid, epsd, epst, gLogRunPathA);
+						gLogRunPathW = CharToWChar(gLogRunPathA);
 
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     detokenized logpath=%s", gLogRunPath.c_str());
+							sprintf (msg, "SetPrfA:     detokenized logpath=%s", gLogRunPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
 
-						GetFullPathA(inip, gLogRunPath.c_str(), path);
-						gLogRunPath = path;
+						GetFullPathA(inip, gLogRunPathA.c_str(), path);
+						gLogRunPathA = path;
+						gLogRunPathW = CharToWChar(gLogRunPathA);
 
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     full logpath=%s", gLogRunPath.c_str());
+							sprintf (msg, "SetPrfA:     full logpath=%s", gLogRunPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -3282,36 +3622,39 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 //					{
 //						_splitpath(gaexePath, drv, dir, fnm, NULL);
 //						sprintf(path, "%s%s%s_%s.log", drv, dir, fnm, DLLNAMEA);
-//						gLogRunPath = path;
+//						gLogRunPathA = path;
+//						gLogRunPathW = CharToWChar(gLogRunPathA);
 //					}
 // already done in main
-//					if( gLogRunInfo && gLogRunPath.size() )
+//					if( gLogRunInfo && gLogRunPathA.size() )
 //					{
-//						LOGMIS("SetPrfA: Creating LogRunPath directory hierarchy", gLogRunPath.c_str(), true);
-//						CreateDirHierarchy(gLogRunPath.c_str(), NULL);
+//						LOGMIS("SetPrfA: Creating LogRunPath directory hierarchy", gLogRunPathA.c_str(), true);
+//						CreateDirHierarchy(gLogRunPathA.c_str(), NULL);
 //					}
 					#endif
 
 					#ifdef DISCOVER
-					if( gDiscoveryPath.size() )
+					if( gDiscoveryPathA.size() )
 					{
-						gDiscoveryPath = Detokenize(edrv, adir, efnm, epid, epsd, epst, gDiscoveryPath);
+						gDiscoveryPathA = Detokenize(edrv, adir, efnm, epid, epsd, epst, gDiscoveryPathA);
+						gDiscoveryPathW = CharToWChar(gDiscoveryPathA);
 
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     detokenized dscpath=%s", gDiscoveryPath.c_str());
+							sprintf (msg, "SetPrfA:     detokenized dscpath=%s", gDiscoveryPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
 
-						GetFullPathA(inip, gDiscoveryPath.c_str(), path);
-						gDiscoveryPath = path;
+						GetFullPathA(inip, gDiscoveryPathA.c_str(), path);
+						gDiscoveryPathA = path;
+						gDiscoveryPathW = CharToWChar(gDiscoveryPathA);
 
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     full dscpath=%s", gDiscoveryPath.c_str());
+							sprintf (msg, "SetPrfA:     full dscpath=%s", gDiscoveryPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -3320,21 +3663,22 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 					{
 						_splitpath(gadllPath, drv, dir, fnm, NULL);
 						sprintf(path, "%s%s%s_discovery.log", drv, dir, fnm);
-						gDiscoveryPath = path;
+						gDiscoveryPathA = path;
+						gDiscoveryPathW = CharToWChar(gDiscoveryPathA);
 
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     full dscpath=%s", gDiscoveryPath.c_str());
+							sprintf (msg, "SetPrfA:     full dscpath=%s", gDiscoveryPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
 					}
 
-					if( gPipeData.discovery && gDiscoveryPath.size() )
+					if( gPipeData.discovery && gDiscoveryPathA.size() )
 					{
-						LOGMIS("SetPrfA: Creating DiscoveryPath directory hierarchy", gDiscoveryPath.c_str(), true);
-						CreateDirHierarchy(gDiscoveryPath.c_str(), NULL);
+						LOGMIS("SetPrfA: Creating DiscoveryPath directory hierarchy", gDiscoveryPathA.c_str(), true);
+						CreateDirHierarchy(gDiscoveryPathA.c_str(), NULL);
 					}
 					#endif
 					#endif
@@ -3375,60 +3719,68 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 //			if( reg || !ino || !skipwfs )
 			{
 //				#if defined(REGPLUGIN) || defined(WFSPLUGIN)
-				if( !gHokExcludes.size() && !gHokIncludes.size() )
+				if( !gHokExcludesA.size() && !gHokIncludesA.size() )
 				{
-				lst[0] = &gHokExcludes;
-				lst[1] = &gHokIncludes;
+				lst[0] = &gHokExcludesA;
+				lst[1] = &gHokIncludesA;
 				lst[2] = NULL;
 				GetIniLists("Hook",          inf, edrv, adir, efnm, lst);
-				gHCSExcludes = gHokExcludes;
-				gHCSIncludes = gHokIncludes;
-				InitMakeListLC(gHokExcludes);
-				InitMakeListLC(gHokIncludes);
+				gHCSExcludesA = gHokExcludesA;
+				gHCSIncludesA = gHokIncludesA;
+				InitMakeListLC (gHokExcludesA);
+				InitMakeListLC (gHokIncludesA);
+				InitMakeListW  (gHokExcludesA, gHokExcludesW);
+				InitMakeListW  (gHokIncludesA, gHokIncludesW);
 				}
 //				#endif
 
 //				#if defined(REGPLUGIN) || defined(WFSPLUGIN)
-				if( !gIniExcludes.size() && !gIniIncludes.size() )
+				if( !gIniExcludesA.size() && !gIniIncludesA.size() )
 				{
-				lst[0] = &gIniExcludes;
-				lst[1] = &gIniIncludes;
+				lst[0] = &gIniExcludesA;
+				lst[1] = &gIniIncludesA;
 				lst[2] = NULL;
 				GetIniLists("HookInit",      inf, edrv, adir, efnm, lst);
-				gICSExcludes = gIniExcludes;
-				gICSIncludes = gIniIncludes;
-				InitMakeListLC(gIniExcludes);
-				InitMakeListLC(gIniIncludes);
+				gICSExcludesA = gIniExcludesA;
+				gICSIncludesA = gIniIncludesA;
+				InitMakeListLC (gIniExcludesA);
+				InitMakeListLC (gIniIncludesA);
+				InitMakeListW  (gIniExcludesA, gIniExcludesW);
+				InitMakeListW  (gIniIncludesA, gIniIncludesW);
 				}
 //				#endif
 
 				#ifdef _MODBUILD
 				#if defined(REGPLUGIN) || defined(WFSPLUGIN)
-				if( !gModExcludes.size() && !gModIncludes.size() )
+				if( !gModExcludesA.size() && !gModIncludesA.size() )
 				{
-				lst[0] = &gModExcludes;
-				lst[1] = &gModIncludes;
+				lst[0] = &gModExcludesA;
+				lst[1] = &gModIncludesA;
 				lst[2] = NULL;
 				GetIniLists("Module",        inf, edrv, adir, efnm, lst);
-				gMCSExcludes = gModExcludes;
-				gMCSIncludes = gModIncludes;
-				InitMakeListLC(gModExcludes);
-				InitMakeListLC(gModIncludes);
+				gMCSExcludesA = gModExcludesA;
+				gMCSIncludesA = gModIncludesA;
+				InitMakeListLC (gModExcludesA);
+				InitMakeListLC (gModIncludesA);
+				InitMakeListW  (gModExcludesA, gModExcludesW);
+				InitMakeListW  (gModIncludesA, gModIncludesW);
 				}
 				#endif
 				#endif
 
 				#ifdef PRCPLUGIN
-				if( !prc::gAppExcludes.size() && !prc::gAppIncludes.size() )
+				if( !prc::gAppExcludesA.size() && !prc::gAppIncludesA.size() )
 				{
-				lst[0] = &prc::gAppExcludes;
-				lst[1] = &prc::gAppIncludes;
+				lst[0] = &prc::gAppExcludesA;
+				lst[1] = &prc::gAppIncludesA;
 				lst[2] = NULL;
 				GetIniLists("Child",         inf, edrv, adir, efnm, lst);
-				prc::gACSExcludes = prc::gAppExcludes;
-				prc::gACSIncludes = prc::gAppIncludes;
-				InitMakeListLC(prc::gAppExcludes);
-				InitMakeListLC(prc::gAppIncludes);
+				prc::gACSExcludesA = prc::gAppExcludesA;
+				prc::gACSIncludesA = prc::gAppIncludesA;
+				InitMakeListLC(prc::gAppExcludesA);
+				InitMakeListLC(prc::gAppIncludesA);
+				InitMakeListW (prc::gAppExcludesA, prc::gAppExcludesW);
+				InitMakeListW (prc::gAppIncludesA, prc::gAppIncludesW);
 				}
 				#endif
 			}
@@ -3460,7 +3812,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 			}
 		}
 	}
-
+*/
 /*	#ifdef _LOGBUILD
 	{
 		astring msg;
@@ -3479,6 +3831,595 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 //		astring toks = itoa(ntok, nbr, 10);
 
 		msg = ttl + "Portable " + sect + ".";
+		LogToIni(msg.c_str(), true);
+		msg = ttl + (ini      ? "Ini1 used      (" + ini1 + ")." : "No ini1 used.");
+		LogToIni(msg.c_str(), true);
+		msg = ttl + (ini      ? "Ini2 used      (" + ini2 + ")." : "No ini2 used.");
+		LogToIni(msg.c_str(), true);
+		msg = ttl + (redirect ? "Redirection on (" + dout + ")." : "No redirection.");
+		LogToIni(msg.c_str(), true);
+		msg = ttl + (nexc     ? excs + " excludes read in." : "No excludes read in.");
+		LogToIni(msg.c_str(), true);
+		msg = ttl + (ninc     ? incs + " includes read in." : "No includes read in.");
+		LogToIni(msg.c_str(), true);
+		msg = ttl + (nign     ? igns + " ignores  read in." : "No ignores  read in.");
+		LogToIni(msg.c_str(), true);
+//		msg = ttl + (ntok     ? toks + " tokens   read in." : "No tokens   read in.");
+//		LogToIni(msg.c_str(), true);
+	}
+	#endif
+
+	#ifdef _LOGBUILD
+	{
+		CHAR     msg[MAXPATH];
+		LPCSTR   ttl  = "SetPrfA: ";
+
+		sprintf (msg, "%sini1=*****%s*****", ttl, iniOut1 ? iniOut1 : "<null>");
+		LogToIni(msg, true);
+		sprintf (msg, "%sini2=*****%s*****", ttl, iniOut2 ? iniOut2 : "<null>");
+		LogToIni(msg, true);
+		sprintf (msg, "%sdat =*****%s*****", ttl, datOut  ? datOut  : "<null>");
+		LogToIni(msg, true);
+	}
+	#endif*/
+/*
+	LOGMIS("SetPrfA: EXITING", (LPCSTR)NULL, true);
+}*/
+
+// ----------------------------------------------------------------------------
+#ifdef _LOGBUILD
+void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPWSTR profLog)
+#else
+void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA)
+#endif
+{
+	LOGMIS("SetPrfA: ENTERING", (LPCSTR)NULL, true);
+
+	DWORD len;
+	CHAR  asect[ 32];
+	WCHAR datIn[ MAX_PATH],  adir[ MAX_PATH];
+	WCHAR inf  [ MAX_PATH],  in1 [ MAX_PATH], pth [ MAX_PATH];
+	WCHAR edrv [_MAX_DRIVE], edir[_MAX_DIR],  efnm[_MAX_FNAME];
+	WCHAR ddrv [_MAX_DRIVE], ddir[_MAX_DIR],  dfnm[_MAX_FNAME];
+	bool  ini = false, set = false;
+
+	strcpy(asect, WCharToChar(wsect).c_str());
+
+	_wsplitpath(gwexePath, edrv, edir, efnm, NULL);
+	_wsplitpath(gwdllPath, ddrv, ddir, dfnm, NULL);
+
+	#ifdef _LOGBUILD
+	{
+	WCHAR    msg[4096];
+	swprintf(msg, L"SetPrfA: Entry - sect=%s, reg=%s, skipIni=%s", wsect, reg ? L"yes" : L"no", skipIni ? L"yes" : L"no");
+	LogToIni(msg, true);
+	swprintf(msg, L"SetPrfA: Entry - exePath=%s, drv=%s, dir=%s, fnm=%s", gwexePath, edrv, edir, efnm);
+	LogToIni(msg, true);
+	swprintf(msg, L"SetPrfA: Entry - dllPath=%s, drv=%s, dir=%s, fnm=%s", gwdllPath, ddrv, ddir, dfnm);
+	LogToIni(msg, true);
+	}
+	#endif
+
+	if( skipIni )
+	{
+		wcscpy(inf,   iniOut1);
+		wcscpy(in1,   iniOut1);
+		wcscpy(datIn, datOut);
+		ini = true;
+	}
+	else
+	{
+		#if PIPEVERS > PIPEVERS2
+		if( gPipeData.justPipeDat )
+		{
+			wcscpy(inf,   iniOut1);
+			wcscpy(in1,   iniOut1);
+			wcscpy(datIn, datOut);
+			ini =  PathExists(inf);
+		}
+		else
+		#endif
+		{
+			WCHAR iniIn[ MAX_PATH];
+			WCHAR idrv [_MAX_DRIVE], idir[_MAX_DIR], ifnm[_MAX_FNAME];
+			WCHAR tdrv [_MAX_DRIVE], tdir[_MAX_DIR], tfnm[_MAX_FNAME];
+
+			wcscpy(iniIn, iniOut1);
+			wcscpy(datIn, datOut);
+
+			_wsplitpath(iniIn, idrv, idir, ifnm, NULL);
+			_wsplitpath(datIn, tdrv, tdir, tfnm, NULL);
+
+			{
+				if( ini == false ) // appname_jauntePE.ini  in exe dir?
+				{
+					ini =  ChkPrfW(inf, edrv, edir, efnm,     false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+				if( ini == false ) // JauntePE_jauntePE.ini in exe dir?
+				{
+					ini =  ChkPrfW(inf, edrv, edir, APPNAMEW, false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+			}
+
+			if( _wcsicmp(tdrv, edrv) || _wcsicmp(tdir, edir) )
+			{
+				if( ini == false ) // appname_jauntePE.ini  in dat dir?
+				{
+					ini =  ChkPrfW(inf, tdrv, tdir, efnm,     false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+				if( ini == false ) // JauntePE_jauntePE.ini in dat dir?
+				{
+					ini =  ChkPrfW(inf, tdrv, tdir, APPNAMEW, false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+			}
+
+			if( _wcsicmp(idrv, edrv) || _wcsicmp(idir, edir) ||
+				_wcsicmp(idrv, tdrv) || _wcsicmp(idir, tdir) )
+			{
+				if( ini == false ) // appname_jauntePE.ini  in ini dir?
+				{
+					ini =  ChkPrfW(inf, idrv, idir, efnm,     false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+				if( ini == false ) // JauntePE_jauntePE.ini in ini dir?
+				{
+					ini =  ChkPrfW(inf, idrv, idir, APPNAMEW, false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+			}
+
+			if( _wcsicmp(ddrv, edrv) || _wcsicmp(ddir, edir) ||
+				_wcsicmp(ddrv, tdrv) || _wcsicmp(ddir, tdir) ||
+				_wcsicmp(ddrv, idrv) || _wcsicmp(ddir, idir) )
+			{
+				if( ini == false ) // appname_jauntePE.ini  in dll dir?
+				{
+					ini =  ChkPrfW(inf, ddrv, ddir, efnm,     false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+				if( ini == false ) // JauntePE_jauntePE.ini in dll dir?
+				{
+					ini =  ChkPrfW(inf, ddrv, ddir, APPNAMEW, false, true);
+					if( ini ) ini = ChkIniW(wsect, inf, in1);
+				}
+			}
+
+			if( ini == false )
+			{
+				wcscpy(inf,   iniOut1);
+				wcscpy(in1,   iniOut1);
+				wcscpy(datIn, datOut);
+				ini =  PathExists(inf);
+			}
+		}
+	}
+
+	if( ini )
+	{
+#if PIPEVERS > PIPEVERS2
+		if( !gPipeData.justPipeDat )
+#endif
+		{
+			if( skipIni )
+			{
+				jpeKeyVal jkvs[] = { jkvBool, "Use", &redirect };
+				GetIniSectVals(asect, jkvs, SIZEOF(jkvs));
+			}
+			else
+			{
+				ByPassDrvBeg();
+				ByPassWFSBeg();
+				redirect = GetPrivateProfileIntW(wsect, L"Use", redirect ? 1 : 0, inf) == 1;
+				ByPassWFSEnd();
+				ByPassDrvEnd();
+			}
+		}
+
+		// following commented out since it must go through no matter what
+		// to get possible hook and module settings
+
+//		if( redirect )
+		{
+			*pth = L'\0';
+			swprintf(adir, L"%s%s", edrv, edir);
+			adir[wcslen(adir)-1] = L'\0'; // get rid of trailing slash
+
+#if PIPEVERS > PIPEVERS2
+			if( !gPipeData.justPipeDat )
+#endif
+			{
+				if( skipIni )
+				{
+					astring   spth;
+					jpeKeyVal jkvs[] = { jkvAStr, "Data", &spth };
+					GetIniSectVals(asect, jkvs, SIZEOF(jkvs));
+					if( spth.size() ) wcscpy(pth, CharToWChar(spth.c_str()).c_str());
+				}
+				else
+				{
+					ByPassDrvBeg();
+					ByPassWFSBeg();
+					len = GetPrivateProfileStringW(wsect, L"Data", L"", pth, SIZEOF(pth), inf);
+					ByPassWFSEnd();
+					ByPassDrvEnd();
+				}
+			}
+
+			if( *pth )
+			{
+				wstring p    = pth;
+				LPCWSTR inip = skipIni ? (reg ? gPipeData.regIni : gPipeData.wfsIni) : inf;
+				p            = Detokenize(edrv, adir, efnm, NULL, NULL, NULL, p);
+				len          = GetFullPathW(inip, p.c_str(), datOut);
+				set          = true; // use ini-specified portable path
+			}
+
+#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+			bool skipwfs = !reg && ino && _wcsicmp(inf, ino) == 0;
+#else
+			bool skipwfs = false;
+			gPipeData.redirMisc = true;
+#endif
+
+			if( !skipIni  && (reg || !ino || !skipwfs) )
+			{
+//				astring msg  = "Before MemIniInit call: inf=\"";
+//				msg         += inf;
+//				msg         += "\", ino=\"";
+//				msg         += ino ? ino : "<null>";
+//				msg         += "\"\n";
+//				OutputDebugStringA(msg.c_str());
+				MemIniInit(inf);
+			}
+
+#if PIPEVERS > PIPEVERS2
+			if( !gPipeData.justPipeDat )
+#endif
+			{
+				static jpeKeyVal jkvs[] =
+				{
+					jkvBool,  "LaunchApp",     &gPipeData.launchApp,
+					#ifdef    _USESEH
+					jkvBool,  "UseSEH",        &gUseSEH,
+					#endif
+					#ifdef    _USENTDLL
+					jkvBool,  "HookNT",        &gHookNT,
+					#endif
+					#ifdef     BASICLOG
+					jkvByte,  "Logging",       &gLogRunInfo,
+					jkvAStr,  "LogPath",       &gLogRunPathA,
+					#endif
+					#ifdef     TIMEFUNCS
+					jkvBool,  "LogFuncs",      &gTimeFuncs,
+					#endif
+					#ifdef     DISCOVER
+					jkvByte,  "Discovery",     &gPipeData.discovery,
+					jkvAStr,  "DiscoveryPath", &gDiscoveryPathA,
+					#endif
+					#ifdef     WIDPLUGIN
+					jkvByte,  "IdentMode",     &wid::gIdentMode,
+					#ifdef     USETOTRAY
+					jkvBool,  "MinToTray",     &wid::gMinToTray,
+					#endif
+					#ifdef     USEREDUCE
+					jkvByte,  "ReduceMem",     &wid::gReduceMem,
+					#endif
+					jkvBool,  "UseIcon",       &gPipeData.drawIcon,
+					jkvBool,  "ModFrame",      &gPipeData.drawFrame,
+					jkvBool,  "FlashDisco",    &gPipeData.flashDisc,
+					jkvBool,  "IconDisco",     &gPipeData.iconDisc,
+					jkvColor, "InnerColor",    &gPipeData.frameInner,
+					jkvColor, "OuterColor",    &gPipeData.frameOuter,
+					#endif
+					#ifdef     REGPLUGIN
+					jkvByte,  "MemRegistry",   &gPipeData.memReg,
+					jkvBool,  "FillRegistry",  &gPipeData.filReg,
+					jkvBool,  "RegMerge",      &gPipeData.regMerge,
+					jkvBool,  "RegIgnDel",     &gPipeData.regIgnDel,
+					jkvByte,  "RegTokens",     &reg::gRegTokens,
+					#endif
+					#ifdef     WFSPLUGIN
+					jkvBool,  "ExcludeAppDir", &gPipeData.excAppDir,
+					jkvBool,  "WFSMerge",      &gPipeData.wfsMerge,
+					#endif
+					#ifdef     PRCPLUGIN
+					jkvBool,  "RedirMisc",     &gPipeData.redirMisc,
+					jkvBool,  "RedirMSI",      &gPipeData.redirMSI,
+					#endif
+					#ifdef     USELOCK
+					jkvBool,  "SingleThread",  &gSerializeIt
+					#endif
+				};
+
+				if( reg || !ino || !skipwfs )
+				{
+					LOGMIS("SetPrfA: Retrieving [Redirection] settings", (LPCSTR)NULL, true);
+
+					GetIniSectVals("Redirection", jkvs, SIZEOF(jkvs));
+
+					static WCHAR epid[16], epsd[16], epst[16];
+					static bool  gpid = false;
+
+					if( gpid == false )
+					{
+						gpid =  true;
+
+						SYSTEMTIME pst;
+						FILETIME   pct, pet, pkt, put;
+
+						ntGetProcessTimes(GetCurrentProcess(), &pct, &pet, &pkt, &put);
+						FileTimeToSystemTime(&pct, &pst);
+
+						swprintf(epid, L"%lu",                GetCurrentProcessId());
+						swprintf(epsd, L"%4.4lu%2.2lu%2.2lu", pst.wYear, pst.wMonth,  pst.wDay);
+						swprintf(epst, L"%2.2lu%2.2lu%2.2lu", pst.wHour, pst.wMinute, pst.wSecond);
+					}
+
+					#if defined BASICLOG || defined DISCOVER
+					WCHAR   path[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH];
+					LPCWSTR inip = skipIni ? (reg ? gPipeData.regIni : gPipeData.wfsIni) : inf;
+
+					#ifdef _LOGBUILD
+					{
+						CHAR     msg[4096];
+						sprintf (msg, "SetPrfA: Before setting log/discovery paths");
+						LogToIni(msg, true);
+						sprintf (msg, "SetPrfA:     inip=%s", inip);
+						LogToIni(msg, true);
+						sprintf (msg, "SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
+						LogToIni(msg, true);
+						sprintf (msg, "SetPrfA:     logpath=%s", gLogRunPathA.c_str());
+						LogToIni(msg, true);
+						sprintf (msg, "SetPrfA:     dscpath=%s", gDiscoveryPathA.c_str());
+						LogToIni(msg, true);
+					}
+					#endif
+
+					#ifdef BASICLOG
+					gLogRunPathW = CharToWChar(gLogRunPathA);
+
+					if( gLogRunPathW.size() )
+					{
+						gLogRunPathW = Detokenize(edrv, adir, efnm, epid, epsd, epst, gLogRunPathW);
+						gLogRunPathA = WCharToChar(gLogRunPathW);
+
+						#ifdef _LOGBUILD
+						{
+							WCHAR    msg[4096];
+							swprintf(msg, L"SetPrfA:     detokenized logpath=%s", gLogRunPathW.c_str());
+							LogToIni(msg, true);
+						}
+						#endif
+
+						GetFullPathW(inip, gLogRunPathW.c_str(), path);
+						gLogRunPathW = path;
+						gLogRunPathA = WCharToChar(gLogRunPathW);
+
+						#ifdef _LOGBUILD
+						{
+							WCHAR    msg[4096];
+							swprintf(msg, L"SetPrfA:     full logpath=%s", gLogRunPathW.c_str());
+							LogToIni(msg, true);
+						}
+						#endif
+					}
+//					else
+//					{
+//						_wsplitpath(gwexePath, drv, dir, fnm, NULL);
+//						swprintf(path, "%s%s%s_%s.log", drv, dir, fnm, DLLNAMEW);
+//						gLogRunPathW = path;
+//						gLogRunPathA = WCharToChar(gLogRunPathW);
+//					}
+// already done in main
+//					if( gLogRunInfo && gLogRunPathW.size() )
+//					{
+//						LOGMIS("SetPrfA: Creating LogRunPath directory hierarchy", gLogRunPathW.c_str(), true);
+//						CreateDirHierarchy(gLogRunPathW.c_str(), NULL);
+//					}
+					#endif
+
+					#ifdef DISCOVER
+					if( gDiscoveryPathA.size() )
+					{
+						gDiscoveryPathW = Detokenize(edrv, adir, efnm, epid, epsd, epst, gDiscoveryPathW);
+						gDiscoveryPathA = WCharToChar(gDiscoveryPathW);
+
+						#ifdef _LOGBUILD
+						{
+							WCHAR    msg[4096];
+							swprintf(msg, L"SetPrfA:     detokenized dscpath=%s", gDiscoveryPathW.c_str());
+							LogToIni(msg, true);
+						}
+						#endif
+
+						GetFullPathW(inip, gDiscoveryPathW.c_str(), path);
+						gDiscoveryPathW = path;
+						gDiscoveryPathA = WCharToChar(gDiscoveryPathW);
+
+						#ifdef _LOGBUILD
+						{
+							WCHAR    msg[4096];
+							swprintf(msg, L"SetPrfA:     full dscpath=%s", gDiscoveryPathW.c_str());
+							LogToIni(msg, true);
+						}
+						#endif
+					}
+					else
+					{
+						_wsplitpath(gwdllPath, drv, dir, fnm, NULL);
+						swprintf(path, L"%s%s%s_discovery.log", drv, dir, fnm);
+						gDiscoveryPathW = path;
+						gDiscoveryPathA = WCharToChar(gDiscoveryPathW);
+
+						#ifdef _LOGBUILD
+						{
+							WCHAR    msg[4096];
+							swprintf(msg, L"SetPrfA:     full dscpath=%s", gDiscoveryPathW.c_str());
+							LogToIni(msg, true);
+						}
+						#endif
+					}
+
+					if( gPipeData.discovery && gDiscoveryPathW.size() )
+					{
+						LOGMIS("SetPrfA: Creating DiscoveryPath directory hierarchy", gDiscoveryPathW.c_str(), true);
+						CreateDirHierarchy(gDiscoveryPathW.c_str(), NULL);
+					}
+					#endif
+					#endif
+				}
+			}
+
+			astringsA*  lst[] = { &excsA, &incsA, &ignsA };
+			GetIniLists(asect, inf, edrv,   adir,   efnm, lst);
+
+			// following reworked since it must go through no matter what
+			// to get possible hook and module settings, unless reg & wfs
+			// ini are the same
+
+			// what about non-reg and non-wfs builds that still want to
+			// use the hook and/or module lists? does this func get called?
+
+			#ifdef REGPLUGIN
+			if( reg )
+			{
+				if( !reg::gRegTokExcludesA.size() && !reg::gRegTokIncludesA.size() )
+				{
+				lst[0] = &reg::gRegTokExcludesA;
+				lst[1] = &reg::gRegTokIncludesA;
+				lst[2] = NULL;
+				GetIniLists("RegistryToken", inf, edrv, adir, efnm, lst);
+				}
+
+				if( !reg::gDotRegExcludesA.size() && !reg::gDotRegIncludesA.size() )
+				{
+				lst[0] = &reg::gDotRegExcludesA;
+				lst[1] = &reg::gDotRegIncludesA;
+				lst[2] = NULL;
+				GetIniLists("PortableReg",   inf, edrv, adir, efnm, lst);
+				}
+			}
+			#endif
+
+//			if( reg || !ino || !skipwfs )
+			{
+//				#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+				if( !gHokExcludesA.size() && !gHokIncludesA.size() )
+				{
+				lst[0] = &gHokExcludesA;
+				lst[1] = &gHokIncludesA;
+				lst[2] = NULL;
+				GetIniLists("Hook",          inf, edrv, adir, efnm, lst);
+				gHCSExcludesA = gHokExcludesA;
+				gHCSIncludesA = gHokIncludesA;
+				InitMakeListLC (gHokExcludesA);
+				InitMakeListLC (gHokIncludesA);
+				InitMakeListW  (gHokExcludesA, gHokExcludesW);
+				InitMakeListW  (gHokIncludesA, gHokIncludesW);
+				}
+//				#endif
+
+//				#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+				if( !gIniExcludesA.size() && !gIniIncludesA.size() )
+				{
+				lst[0] = &gIniExcludesA;
+				lst[1] = &gIniIncludesA;
+				lst[2] = NULL;
+				GetIniLists("HookInit",      inf, edrv, adir, efnm, lst);
+				gICSExcludesA = gIniExcludesA;
+				gICSIncludesA = gIniIncludesA;
+				InitMakeListLC (gIniExcludesA);
+				InitMakeListLC (gIniIncludesA);
+				InitMakeListW  (gIniExcludesA, gIniExcludesW);
+				InitMakeListW  (gIniIncludesA, gIniIncludesW);
+				}
+//				#endif
+
+				#ifdef _MODBUILD
+				#if defined(REGPLUGIN) || defined(WFSPLUGIN)
+				if( !gModExcludesA.size() && !gModIncludesA.size() )
+				{
+				lst[0] = &gModExcludesA;
+				lst[1] = &gModIncludesA;
+				lst[2] = NULL;
+				GetIniLists("Module",        inf, edrv, adir, efnm, lst);
+				gMCSExcludesA = gModExcludesA;
+				gMCSIncludesA = gModIncludesA;
+				InitMakeListLC (gModExcludesA);
+				InitMakeListLC (gModIncludesA);
+				InitMakeListW  (gModExcludesA, gModExcludesW);
+				InitMakeListW  (gModIncludesA, gModIncludesW);
+				}
+				#endif
+				#endif
+
+				#ifdef PRCPLUGIN
+				if( !prc::gAppExcludesA.size() && !prc::gAppIncludesA.size() )
+				{
+				lst[0] = &prc::gAppExcludesA;
+				lst[1] = &prc::gAppIncludesA;
+				lst[2] = NULL;
+				GetIniLists("Child",         inf, edrv, adir, efnm, lst);
+				prc::gACSExcludesA = prc::gAppExcludesA;
+				prc::gACSIncludesA = prc::gAppIncludesA;
+				InitMakeListLC(prc::gAppExcludesA);
+				InitMakeListLC(prc::gAppIncludesA);
+				InitMakeListW (prc::gAppExcludesA, prc::gAppExcludesW);
+				InitMakeListW (prc::gAppIncludesA, prc::gAppIncludesW);
+				}
+				#endif
+			}
+		}
+
+		wcscpy(iniOut1, in1);
+		wcscpy(iniOut2, inf);
+	}
+
+	if( !skipIni )
+	{
+		#if PIPEVERS > PIPEVERS2
+		if( reg && !gPipeData.justPipeDat )
+		#else
+		if( reg )
+		#endif
+		{
+			if( !set && !ChkPrfW(datOut, edrv, edir, efnm) )         // exe reg in exe dir?
+				if( !ChkPrfW(datOut, edrv, edir, APPNAMEW) )         // dll reg in exe dir?
+					if( !ChkPrfW(datOut, ddrv, ddir, efnm) )         // exe reg in dll dir?
+//						if( !ChkPrfW(datOut, ddrv, ddir, APPNAMEW) ) // dll reg in dll dir?
+							if( datIn ) wcscpy(datOut, datIn);       // use parent's reg
+		}
+		else
+		{
+			if( !set && datIn )
+			{
+				wcscpy(datOut, datIn); // use parent's location
+			}
+		}
+	}
+
+/*	#ifdef _LOGBUILD
+	{
+		astring msg;
+		CHAR    nbr[16];
+		int     nexc = excludes.size();
+		int     ninc = includes.size();
+		int     nign = ignores.size();
+//		int     ntok = tokens ? tokens->size() : 0;
+		astring ttl  = "SetPrfA: ";
+		astring ini1 = astring(iniOut1);
+		astring ini2 = astring(iniOut2);
+		astring dout = astring(datOut);
+		astring excs = itoa(nexc, nbr, 10);
+		astring incs = itoa(ninc, nbr, 10);
+		astring igns = itoa(nign, nbr, 10);
+//		astring toks = itoa(ntok, nbr, 10);
+
+		msg = ttl + "Portable " + asect + ".";
 		LogToIni(msg.c_str(), true);
 		msg = ttl + (ini      ? "Ini1 used      (" + ini1 + ")." : "No ini1 used.");
 		LogToIni(msg.c_str(), true);

@@ -107,10 +107,10 @@ bool    gRedirDesktop = false;
 astring gPortableBinDir;
 #endif
 appexts gRedirLaunchs;
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void Init(const pipeData& pipedata, astring& name, astrings& log)
+void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 {
 	CHAR msg[1024], *yes = "yes", *no = "no";
 
@@ -140,6 +140,40 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 	}
 
 	log.push_back("\n");
+}*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void Init(const pipeData& pipedata, wstring& name, wstrings& log)
+{
+	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+
+	name = L"Shell usage";
+
+	swprintf(msg, L"   Use:               %s", gUse                   ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Prevent MRUs:      %s", gRedirRecent           ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Prevent bin usage: %s", gRedirBinUse           ? yes : no);
+	log.push_back(msg);
+#ifdef _SHELLEXTRAS
+	swprintf(msg, L"   Portable bin use:  %s", gPortableBin           ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Portable bin dir:  %s", gPortableBinDir.size() ? gPortableBinDir.c_str() : "<none given>");
+	log.push_back(msg);
+	swprintf(msg, L"   Capture dtop chgs: %s", gRedirDesktop          ? yes : no);
+	log.push_back(msg);
+#endif
+	swprintf(msg, L"   Change docs usage: %s", gRedirLaunchs.size()   ? yes : no);
+	log.push_back(msg);
+
+	for( appexts::iterator it = gRedirLaunchs.begin(); it != gRedirLaunchs.end(); ++it )
+	{
+		swprintf(msg, L"                      %s ==> %s", it->first.c_str(), it->second.c_str());
+		log.push_back(msg);
+	}
+
+	log.push_back(L"\n");
 }
 
 // ----------------------------------------------------------------------------

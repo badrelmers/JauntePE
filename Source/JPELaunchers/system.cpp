@@ -435,7 +435,7 @@ tstring system::PathAbsToRel(ctstring& fromPath, bool fromIsDir, ctstring& toPat
 tstring system::PathDetokenize(ctstring& path)
 {
 	TCHAR* file;
-	TCHAR  curdir[MAX_PATH], tmpdir[MAX_PATH], outpath[MAX_PATH];
+	TCHAR  curdir[MAX_PATH], tmppath[MAX_PATH], outpath[MAX_PATH];
 	int    offset  = 0;
 
 	GetCurrentDirectory(SIZEOF(curdir), curdir);
@@ -447,23 +447,27 @@ tstring system::PathDetokenize(ctstring& path)
 
 	if( _tcsnicmp(outpath, w2path, lstrlen(w2path)) == 0 )
 	{
-		GetSystemDirectory (tmpdir, SIZEOF(tmpdir));
-		SetCurrentDirectory(tmpdir);
+		GetSystemDirectory (tmppath, SIZEOF(tmppath));
+		SetCurrentDirectory(tmppath);
 		offset = lstrlen(w2path);
 	}
 	else
 	if( _tcsnicmp(outpath, w1path, lstrlen(w1path)) == 0 )
 	{
-		GetWindowsDirectory(tmpdir, SIZEOF(tmpdir));
-		SetCurrentDirectory(tmpdir);
+		GetWindowsDirectory(tmppath, SIZEOF(tmppath));
+		SetCurrentDirectory(tmppath);
 		offset = lstrlen(w1path);
 	}
 
-	GetFullPathName(outpath+offset, SIZEOF(outpath), outpath, &file);
+//	NOTE: the following sets an invalid path when using Unicode strings (Ansi is fine)
+//	GetFullPathName(outpath+offset, SIZEOF(outpath), outpath, &file);
+
+	GetFullPathName(outpath+offset, SIZEOF(tmppath), tmppath, &file);
 
 	SetCurrentDirectory(curdir);
 
-	return outpath;
+//	return outpath;
+	return tmppath;
 }
 
 // ----------------------------------------------------------------------------

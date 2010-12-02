@@ -101,7 +101,7 @@ LONG WINAPI RegSetKeyValueW(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD type
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 HOOKAPI(LONG HOOKFNC(RegConnectRegistryA)(LPSTR  machine, HKEY hKey, HKEY* key), RegConnectRegistryA, regnsp);
 HOOKAPI(LONG HOOKFNC(RegCreateKeyA)(HKEY hKey, LPCSTR  subKey, HKEY* key), RegCreateKeyA, regnsp);
 HOOKAPI(LONG HOOKFNC(RegCreateKeyExA)(HKEY hKey, LPCSTR  subKey, DWORD resv, LPSTR  clss, DWORD opts, REGSAM rsam, SECURITY_ATTRIBUTES* sa, HKEY* key, DWORD* disp), RegCreateKeyExA, regnsp);
@@ -875,7 +875,7 @@ PVOID* apifFuncReg[] =
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-static LPCSTR baseKeys[] =
+static LPCSTR baseKeysA[] =
 {
 	"hkey_classes_root",
 	"hkey_current_config",
@@ -887,6 +887,18 @@ static LPCSTR baseKeys[] =
 	"hkey_users",
 };
 
+static LPCWSTR baseKeysW[] =
+{
+	L"hkey_classes_root",
+	L"hkey_current_config",
+	L"hkey_current_user",
+	L"hkey_current_user_local_settings",
+	L"hkey_dyn_data",
+	L"hkey_local_machine",
+	L"hkey_performance_data",
+	L"hkey_users",
+};
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, pipeData& pipedata)
@@ -912,19 +924,49 @@ void Init(bool skipIni, pipeData& pipedata)
 
 	SetPrfW(gportregA, gportregW);
 
-/*	LOGMIS("reg::Init: BEFORE Excludes test", (LPCSTR)NULL, true);
-	if( gRegExcludesA.size() == 1 && gRegExcludesA.front() == "*" )
-	{
-		gRegExcludesA.clear();
+	LOGMIS("reg::Init: BEFORE InitMakeListW calls", (LPCSTR)NULL, true);
+	InitMakeListW(gRegExcludesA,    gRegExcludesW);
+	InitMakeListW(gRegIncludesA,    gRegIncludesW);
+	InitMakeListW(gRegIgnoresA,     gRegIgnoresW);
+	InitMakeListW(gRegTokExcludesA, gRegTokExcludesW);
+	InitMakeListW(gRegTokIncludesA, gRegTokIncludesW);
+	InitMakeListW(gDotRegExcludesA, gDotRegExcludesW);
+	InitMakeListW(gDotRegIncludesA, gDotRegIncludesW);
+	LOGMIS("reg::Init: AFTER  InitMakeListW calls", (LPCSTR)NULL, true);
+}*/
 
-		for( int k = 0; k < SIZEOF(baseKeys); k++ )
-		{
-			gRegExcludesA.push_back(reg::baseKeys[k]);
-		}
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void Init(bool skipIni, pipeData& pipedata)
+{
+	gRegKeys.Reserve(256);
 
-		gRegExcludesA.push_back("hkey_unknown");
-	}
-	LOGMIS("reg::Init: AFTER  Excludes test", (LPCSTR)NULL, true);*/
+	#if PIPEVERS == PIPEVERS1 || PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+	strcpy(gregprf1A, pipedata.regIni);
+	strcpy(gregprf2A, pipedata.regIni);
+	strcpy(gportregA, pipedata.regDat);
+	#endif
+	#if PIPEVERS == PIPEVERS5
+	strcpy(gregprf1A, WCharToChar(pipedata.regIni).c_str());
+	strcpy(gregprf2A, WCharToChar(pipedata.regIni).c_str());
+	strcpy(gportregA, WCharToChar(pipedata.regDat).c_str());
+	wcscpy(gregprf1W, pipedata.regIni);
+	wcscpy(gregprf2W, pipedata.regIni);
+	wcscpy(gportregW, pipedata.regDat);
+	#endif
+	#if PIPEVERS == PIPEVERS2
+	strcpy(gregprf1A, pipedata.paths+pipedata.regIni);
+	strcpy(gregprf2A, pipedata.paths+pipedata.regIni);
+	strcpy(gportregA, pipedata.paths+pipedata.regDat);
+	#endif
+
+	#ifdef _LOGBUILD
+	SetPrfA(skipIni, L"Registry", true, NULL, pipedata.redirReg, gregprf1W, gregprf2W, gportregW, gRegExcludesA, gRegIncludesA, gRegIgnoresA, gproflogW);
+	#else
+	SetPrfA(skipIni, L"Registry", true, NULL, pipedata.redirReg, gregprf1W, gregprf2W, gportregW, gRegExcludesA, gRegIncludesA, gRegIgnoresA);
+	#endif
+
+	SetPrfW(gportregA, gportregW);
 
 	LOGMIS("reg::Init: BEFORE InitMakeListW calls", (LPCSTR)NULL, true);
 	InitMakeListW(gRegExcludesA,    gRegExcludesW);
@@ -936,11 +978,11 @@ void Init(bool skipIni, pipeData& pipedata)
 	InitMakeListW(gDotRegIncludesA, gDotRegIncludesW);
 	LOGMIS("reg::Init: AFTER  InitMakeListW calls", (LPCSTR)NULL, true);
 }
-
+/*
 // ----------------------------------------------------------------------------
 void InitChk(const astringsA& list, bool chkif0, bool& all, bool& some)
 {
-	const int  nkeys    = SIZEOF(baseKeys);
+	const int  nkeys    = SIZEOF(baseKeysA);
 	const bool samesize = list.size() == nkeys;
 
 	all  = samesize || (chkif0 ? list.size() == 0 : list.size() == 1 && list[0] == "*");
@@ -950,7 +992,29 @@ void InitChk(const astringsA& list, bool chkif0, bool& all, bool& some)
 	{
 		for( int k = 0; k < nkeys; k++ )
 		{
-			if( list[k] != baseKeys[k] )
+			if( list[k] != baseKeysA[k] )
+			{
+				all = false;
+				break;
+			}
+		}
+	}
+}*/
+
+// ----------------------------------------------------------------------------
+void InitChk(const wstringsA& list, bool chkif0, bool& all, bool& some)
+{
+	const int  nkeys    = SIZEOF(baseKeysW);
+	const bool samesize = list.size() == nkeys;
+
+	all  = samesize || (chkif0 ? list.size() == 0 : list.size() == 1 && list[0] == L"*");
+	some = list.size() > 0;
+
+	if( samesize )
+	{
+		for( int k = 0; k < nkeys; k++ )
+		{
+			if( list[k] != baseKeysW[k] )
 			{
 				all = false;
 				break;
@@ -958,7 +1022,7 @@ void InitChk(const astringsA& list, bool chkif0, bool& all, bool& some)
 		}
 	}
 }
-
+/*
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BYTE origMemReg)
 {
@@ -1025,6 +1089,74 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 	prt::InitLog(ipsttl+": ", ipsmsg, gDotRegIncludesA, ipsall, ipssome, log);
 	prt::InitLog(epsttl+": ", epsmsg, gDotRegExcludesA, epsall, epssome, log);
 	log.push_back("\n");
+}*/
+
+// ----------------------------------------------------------------------------
+void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BYTE origMemReg)
+{
+	WCHAR msg[1024], pmr[32] = L"", *yes = L"yes", *no = L"no";
+
+	if( origMemReg != pipedata.memReg )
+		swprintf(pmr, L" (changed from %d)", (int)origMemReg);
+
+	log.push_back(L"-- Registry");
+	swprintf(msg, L"   Use:               %s",        pipedata.redirReg  ?  yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   In-memory version: %d%s", (int)pipedata.memReg,      pmr);
+	log.push_back(msg);
+	swprintf(msg, L"   Fill in hierarchy: %s",        pipedata.filReg    ?  yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Browse w/real reg: %s",        pipedata.regMerge  ?  yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Stop delete loops: %s",        pipedata.regIgnDel ?  yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Path tokens mode:  %d",   (int)gRegTokens);
+	log.push_back(msg);
+	swprintf(msg, L"   PipeData ini:      %s",        pipedata.regIni);
+	log.push_back(msg);
+	swprintf(msg, L"   PipeData reg:      %s",        pipedata.regDat);
+	log.push_back(msg);
+	swprintf(msg, L"   Override ini1:     %s%s",      gregprf1W, skipIni ? L" <in shared memory>" : L"");
+	log.push_back(msg);
+	swprintf(msg, L"   Override ini2:     %s%s",      gregprf2W, skipIni ? L" <in shared memory>" : L"");
+	log.push_back(msg);
+	swprintf(msg, L"   Override reg:      %s%s",      gportregW, mapped  ? L" <in shared memory>" : L"");
+	log.push_back(msg);
+
+	bool    incall  = true,  ipsall  = true,  itkall  = true;
+	bool    excall  = false, epsall  = false, etkall  = false;
+	bool    incsome = false, ipssome = false, itksome = false;
+	bool    excsome = false, epssome = false, etksome = false;
+	bool    ignsome = gRegIgnoresW.size() > 0;
+	wstring incttl  = L"Paths redirected", ipsttl = L"Paths stored", itkttl = L"Paths tokenized";
+	wstring excttl  = L"Not redirected",   epsttl = L"Not stored",   etkttl = L"Not tokenized";
+	wstring ignttl  = L"Ignored";
+	wstring incmsg  = L"<everything except \"" + excttl + L"\">";
+	wstring excmsg  = L"<everything except \"" + incttl + L"\">";
+	wstring ipsmsg  = L"<everything except \"" + epsttl + L"\">";
+	wstring epsmsg  = L"<everything except \"" + ipsttl + L"\">";
+	wstring itkmsg  = L"<everything except \"" + etkttl + L"\">";
+	wstring etkmsg  = L"<everything except \"" + itkttl + L"\">";
+
+	InitChk(gRegIncludesW,    true,  incall, incsome);
+	InitChk(gRegExcludesW,    false, excall, excsome);
+	InitChk(gDotRegIncludesW, true,  ipsall, ipssome);
+	InitChk(gDotRegExcludesW, false, epsall, epssome);
+	InitChk(gRegTokIncludesW, true,  itkall, itksome);
+	InitChk(gRegTokExcludesW, false, etkall, etksome);
+
+	if( incall && !incsome && excall ) incall = false;
+	if( ipsall && !ipssome && epsall ) ipsall = false;
+	if( itkall && !itksome && etkall ) itkall = false;
+
+	prt::InitLog(incttl+L": ", incmsg, gRegIncludesW,    incall, incsome, log);
+	prt::InitLog(excttl+L": ", excmsg, gRegExcludesW,    excall, excsome, log);
+	prt::InitLog(ignttl+L": ", L"",    gRegIgnoresW,     false,  ignsome, log);
+	prt::InitLog(itkttl+L": ", itkmsg, gRegTokIncludesW, itkall, itksome, log);
+	prt::InitLog(etkttl+L": ", etkmsg, gRegTokExcludesW, etkall, etksome, log);
+	prt::InitLog(ipsttl+L": ", ipsmsg, gDotRegIncludesW, ipsall, ipssome, log);
+	prt::InitLog(epsttl+L": ", epsmsg, gDotRegExcludesW, epsall, epssome, log);
+	log.push_back(L"\n");
 }
 
 // ----------------------------------------------------------------------------
@@ -1039,7 +1171,7 @@ void HookAPIs(bool winNT, HMODULE hAdvApi, bool init)
 	bool hookReg[] = { false };
 	JPEHookReg(hookFuncReg, apifFuncReg, hookReg);
 #else
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 	ADVHKMD(RegConnectRegistryA, NULL, true, init);
 	ADVHKMD(RegCreateKeyA, NULL, true, init);
 	ADVHKMD(RegCreateKeyExA, NULL, true, init);
@@ -1146,7 +1278,7 @@ void UnHookAPIs(bool winNT, HMODULE hAdvApi)
 //	bool hookReg[] = { false };
 //	JPEUnhookReg(apifFuncReg, hookReg);
 #else
-#ifdef _HOOK9x
+#ifdef _HOOKREG9x
 	ENDHOOK(RegConnectRegistryA);
 	ENDHOOK(RegCreateKeyA);
 	ENDHOOK(RegCreateKeyExA);

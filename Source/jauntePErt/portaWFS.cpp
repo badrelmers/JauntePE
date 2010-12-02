@@ -95,7 +95,7 @@ NTSTATUS __stdcall hookNtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 HOOKAPI(int  HOOKFNC(AddFontResourceA)(LPCSTR path), AddFontResourceA, wfsnsp);
 HOOKAPI(HINS HOOKFNC(ShellExecuteA)(HWND hWnd, LPCSTR op, LPCSTR file, LPCSTR parms, LPCSTR dir, int showCmd), ShellExecuteA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(ShellExecuteExA)(SHELLEXECUTEINFOA* sei), ShellExecuteExA, wfsnsp);
@@ -166,19 +166,21 @@ HOOKAPI(BOOL HOOKFNC(WriteProfileSectionA)(LPCSTR sect, LPCSTR str), WriteProfil
 HOOKAPI(BOOL HOOKFNC(WriteProfileStringA)(LPCSTR sect, LPCSTR key, LPCSTR str), WriteProfileStringA, wfsnsp);
 #endif
 #endif
-#endif
+#endif // _HOOKWFS9x
 
 // ----------------------------------------------------------------------------
 HOOKAPI(int  HOOKFNC(AddFontResourceW)(LPCWSTR path), AddFontResourceW, wfsnsp);
 HOOKAPI(HINS HOOKFNC(ShellExecuteW)(HWND hWnd, LPCWSTR op, LPCWSTR file, LPCWSTR parms, LPCWSTR dir, int showCmd), ShellExecuteW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(ShellExecuteExW)(SHELLEXECUTEINFOW* sei), ShellExecuteExW, wfsnsp);
 #ifndef _USENTDLL2
+#ifdef _HOOKWFS9x
+HOOKAPI(HRES HOOKFNC(SHGetFolderPathA)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPSTR  path), SHGetFolderPathA, wfsnsp);
+HOOKAPI(HRES HOOKFNC(SHGetFolderPathAndSubDirA)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPCSTR  subDir, LPSTR  path), SHGetFolderPathAndSubDirA, wfsnsp);
+#endif
 //HOOKAPI(int  HOOKFNC(SHFileOperationW)(SHFILEOPSTRUCTW* fileOp), SHFileOperationW, wfsnsp);
 HOOKAPI(DPTR HOOKFNC(SHGetFileInfoW)(LPCWSTR path, DWORD attrs, SHFILEINFOW* sfi, UINT sizefi, UINT flags), SHGetFileInfoW, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetFolderLocation)(HWND hWnd, int folder, HANDLE hToken, DWORD resv, LPITEMIDLIST* pPIDL), SHGetFolderLocation, wfsnsp);
-HOOKAPI(HRES HOOKFNC(SHGetFolderPathA)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPSTR  path), SHGetFolderPathA, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetFolderPathW)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPWSTR path), SHGetFolderPathW, wfsnsp);
-HOOKAPI(HRES HOOKFNC(SHGetFolderPathAndSubDirA)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPCSTR  subDir, LPSTR  path), SHGetFolderPathAndSubDirA, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetFolderPathAndSubDirW)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPCWSTR subDir, LPWSTR path), SHGetFolderPathAndSubDirW, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetDataFromIDListW)(LPSHELLFOLDER pSF, LPCITEMIDLIST pIDL, int format, PVOID buffer, int size), SHGetDataFromIDListW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(SHGetPathFromIDListW)(const ITEMIDLIST* pIDL, LPWSTR path), SHGetPathFromIDListW, wfsnsp);
@@ -186,25 +188,29 @@ HOOKAPI(HRES HOOKFNC(SHGetSpecialFolderLocation)(HWND hWnd, int folder, LPITEMID
 HOOKAPI(HRES HOOKFNC(SHGetSpecialFolderPathW)(HWND hWnd, LPWSTR path, int folder, BOOL create), SHGetSpecialFolderPathW, wfsnsp);
 #endif
 #ifndef _USENTDLL2
+#ifdef _HOOKWFS9x
+HOOKAPI(BOOL HOOKFNC(DecryptFileA)(LPCSTR fileName, DWORD resv), DecryptFileA, wfsnsp);
+HOOKAPI(BOOL HOOKFNC(EncryptFileA)(LPCSTR fileName), EncryptFileA, wfsnsp);
+#endif
 //HOOKAPI(BOOL HOOKFNC(GetOpenFileNameW)(LPOPENFILENAMEW pOFN), GetOpenFileNameW, wfsnsp);
 //HOOKAPI(BOOL HOOKFNC(GetSaveFileNameW)(LPOPENFILENAMEW pOFN), GetSaveFileNameW, wfsnsp);
 HOOKAPI(INT  HOOKFNC(GetExpandedNameW)(LPWSTR source, LPWSTR buffer), GetExpandedNameW, wfsnsp);
 HOOKAPI(INT  HOOKFNC(LZOpenFileW)(LPWSTR fileName, OFSTRUCT* OFStruct, WORD style), LZOpenFileW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(GetFileVersionInfoW)(LPWSTR fileName, DWORD handle, DWORD len, VOID* data), GetFileVersionInfoW, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(DecryptFileA)(LPCSTR  fileName, DWORD resv), DecryptFileA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(DecryptFileW)(LPCWSTR fileName, DWORD resv), DecryptFileW, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(EncryptFileA)(LPCSTR  fileName), EncryptFileA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(EncryptFileW)(LPCWSTR fileName), EncryptFileW, wfsnsp);
 #endif
 HOOKAPI(BOOL HOOKFNC(SetEnvironmentVariableW)(LPCWSTR name, LPCWSTR value), SetEnvironmentVariableW, wfsnsp);
 #ifndef _USENTDLL2
+#ifdef _HOOKWFS9x
+HOOKAPI(BOOL HOOKFNC(CopyFileExA)(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, BOOL* cancel, DWORD flags), CopyFileExA, wfsnsp);
+//HOOKAPI(BOOL HOOKFNC(CreateHardLinkA)(LPCSTR  linkName, LPCSTR  fileName, SECURITY_ATTRIBUTES* sa), CreateHardLinkA, wfsnsp);
+#endif
 HOOKAPI(BOOL HOOKFNC(CopyFileW)(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL failIfExists), CopyFileW, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(CopyFileExA)(LPCSTR  oldFileName, LPCSTR  newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, BOOL* cancel, DWORD flags), CopyFileExA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(CopyFileExW)(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, BOOL* cancel, DWORD flags), CopyFileExW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(CreateDirectoryW)(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa), CreateDirectoryW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(CreateDirectoryExW)(LPCWSTR tmpltDir, LPCWSTR pathName, SECURITY_ATTRIBUTES* sa), CreateDirectoryExW, wfsnsp);
 HOOKAPI(HNDL HOOKFNC(CreateFileW)(LPCWSTR fileName, DWORD access, DWORD share, SECURITY_ATTRIBUTES* sa, DWORD disp, DWORD attrs, HANDLE hTemplate), CreateFileW, wfsnsp);
-//HOOKAPI(BOOL HOOKFNC(CreateHardLinkA)(LPCSTR  linkName, LPCSTR  fileName, SECURITY_ATTRIBUTES* sa), CreateHardLinkA, wfsnsp);
 //HOOKAPI(BOOL HOOKFNC(CreateHardLinkW)(LPCWSTR linkName, LPCWSTR fileName, SECURITY_ATTRIBUTES* sa), CreateHardLinkW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(DeleteFileW)(LPCWSTR fileName), DeleteFileW, wfsnsp);
 #endif
@@ -212,23 +218,29 @@ HOOKAPI(BOOL HOOKFNC(DeleteFileW)(LPCWSTR fileName), DeleteFileW, wfsnsp);
 HOOKAPI(HNDL HOOKFNC(FindFirstChangeNotificationW)(LPCWSTR pathName, BOOL watchTree, DWORD filter), FindFirstChangeNotificationW, wfsnsp);
 //HOOKAPI(BOOL HOOKFNC(ReadDirectoryChangesW)(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine), ReadDirectoryChangesW, wfsnsp);
 #endif
-HOOKAPI(HNDL HOOKFNC(FindFirstFileW)(LPCWSTR fileName, WIN32_FIND_DATAW* findFileData), FindFirstFileW, wfsnsp);
+#ifdef _HOOKWFS9x
 HOOKAPI(HNDL HOOKFNC(FindFirstFileExA)(LPCSTR  fileName, FINDEX_INFO_LEVELS fiil, VOID* findFileData, FINDEX_SEARCH_OPS fiso, VOID* searchFilter, DWORD addFlags), FindFirstFileExA, wfsnsp);
+#endif
+HOOKAPI(HNDL HOOKFNC(FindFirstFileW)(LPCWSTR fileName, WIN32_FIND_DATAW* findFileData), FindFirstFileW, wfsnsp);
 HOOKAPI(HNDL HOOKFNC(FindFirstFileExW)(LPCWSTR fileName, FINDEX_INFO_LEVELS fiil, VOID* findFileData, FINDEX_SEARCH_OPS fiso, VOID* searchFilter, DWORD addFlags), FindFirstFileExW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(FindNextFileW)(HANDLE hFindFile, WIN32_FIND_DATAW* findFileData), FindNextFileW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(FindClose)(HANDLE hFindFile), FindClose, wfsnsp);
 #ifndef _USENTDLL2
+#ifdef _HOOKWFS9x
 HOOKAPI(BOOL HOOKFNC(GetBinaryTypeA)(LPCSTR  fileName, DWORD* fileType), GetBinaryTypeA, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(GetBinaryTypeW)(LPCWSTR fileName, DWORD* fileType), GetBinaryTypeW, wfsnsp);
 HOOKAPI(DWRD HOOKFNC(GetCompressedFileSizeA)(LPCSTR  fileName, DWORD* fileSizeHigh), GetCompressedFileSizeA, wfsnsp);
+#endif
+HOOKAPI(BOOL HOOKFNC(GetBinaryTypeW)(LPCWSTR fileName, DWORD* fileType), GetBinaryTypeW, wfsnsp);
 HOOKAPI(DWRD HOOKFNC(GetCompressedFileSizeW)(LPCWSTR fileName, DWORD* fileSizeHigh), GetCompressedFileSizeW, wfsnsp);
 #endif
 HOOKAPI(DWRD HOOKFNC(GetCurrentDirectoryW)(DWORD buflen, LPWSTR buffer), GetCurrentDirectoryW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(GetDiskFreeSpaceExW)(LPCWSTR dirName, ULARGE_INTEGER* freeBytes, ULARGE_INTEGER* totalBytes, ULARGE_INTEGER* totalFree), GetDiskFreeSpaceExW, wfsnsp);
 #ifndef _USENTDLL2
+#ifdef _HOOKWFS9x
+HOOKAPI(BOOL HOOKFNC(GetFileSecurityA)(LPCSTR  fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd, DWORD length, DWORD* lenNeeded), GetFileSecurityA, wfsnsp);
+#endif
 HOOKAPI(DWRD HOOKFNC(GetFileAttributesW)(LPCWSTR fileName), GetFileAttributesW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(GetFileAttributesExW)(LPCWSTR fileName, GET_FILEEX_INFO_LEVELS gfil, VOID* fi), GetFileAttributesExW, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(GetFileSecurityA)(LPCSTR  fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd, DWORD length, DWORD* lenNeeded), GetFileSecurityA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(GetFileSecurityW)(LPCWSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd, DWORD length, DWORD* lenNeeded), GetFileSecurityW, wfsnsp);
 #endif
 HOOKAPI(DWRD HOOKFNC(GetFullPathNameW)(LPCWSTR fileName, DWORD buflen, LPWSTR path, LPWSTR* filePart), GetFullPathNameW, wfsnsp);
@@ -237,22 +249,26 @@ HOOKAPI(DWRD HOOKFNC(GetModuleFileNameW)(HMODULE hModule, LPWSTR fileName, DWORD
 HOOKAPI(HMOD HOOKFNC(GetModuleHandleW)(LPCWSTR moduleName), GetModuleHandleW, wfsnsp);
 HOOKAPI(DWRD HOOKFNC(GetShortPathNameW)(LPCWSTR longPath, LPWSTR shortPath, DWORD buflen), GetShortPathNameW, wfsnsp);
 #ifndef _USENTDLL2
+#ifdef _HOOKWFS9x
+HOOKAPI(BOOL HOOKFNC(MoveFileExA)(LPCSTR  oldFileName, LPCSTR  newFileName, DWORD flags), MoveFileExA, wfsnsp);
+HOOKAPI(BOOL HOOKFNC(MoveFileWithProgressA)(LPCSTR  oldFileName, LPCSTR  newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, DWORD flags), MoveFileWithProgressA, wfsnsp);
+//HOOKAPI(BOOL HOOKFNC(ReplaceFileA)(LPCSTR  newFileName, LPCSTR  oldFileName, LPCSTR  bakFileName, DWORD flags, LPVOID exclude, LPVOID resv), ReplaceFileA, wfsnsp);
+#endif
 HOOKAPI(HINS HOOKFNC(LoadLibraryW)(LPCWSTR fileName), LoadLibraryW, wfsnsp);
 HOOKAPI(HINS HOOKFNC(LoadLibraryExW)(LPCWSTR fileName, HANDLE hFile, DWORD flags), LoadLibraryExW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(MoveFileW)(LPCWSTR oldFileName, LPCWSTR newFileName), MoveFileW, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(MoveFileExA)(LPCSTR  oldFileName, LPCSTR  newFileName, DWORD flags), MoveFileExA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(MoveFileExW)(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD flags), MoveFileExW, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(MoveFileWithProgressA)(LPCSTR  oldFileName, LPCSTR  newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, DWORD flags), MoveFileWithProgressA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(MoveFileWithProgressW)(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, DWORD flags), MoveFileWithProgressW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(RemoveDirectoryW)(LPCWSTR pathName), RemoveDirectoryW, wfsnsp);
-//HOOKAPI(BOOL HOOKFNC(ReplaceFileA)(LPCSTR  newFileName, LPCSTR  oldFileName, LPCSTR  bakFileName, DWORD flags, LPVOID exclude, LPVOID resv), ReplaceFileA, wfsnsp);
 //HOOKAPI(BOOL HOOKFNC(ReplaceFileW)(LPCWSTR newFileName, LPCWSTR oldFileName, LPCWSTR bakFileName, DWORD flags, LPVOID exclude, LPVOID resv), ReplaceFileW, wfsnsp);
 HOOKAPI(DWRD HOOKFNC(SearchPathW)(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWORD buflen, LPWSTR buffer, LPWSTR* filePart), SearchPathW, wfsnsp);
 #endif
 HOOKAPI(BOOL HOOKFNC(SetCurrentDirectoryW)(LPCWSTR pathName), SetCurrentDirectoryW, wfsnsp);
 #ifndef _USENTDLL2
-HOOKAPI(BOOL HOOKFNC(SetFileAttributesW)(LPCWSTR fileName, DWORD fileAttrs), SetFileAttributesW, wfsnsp);
+#ifdef _HOOKWFS9x
 HOOKAPI(BOOL HOOKFNC(SetFileSecurityA)(LPCSTR  fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd), SetFileSecurityA, wfsnsp);
+#endif
+HOOKAPI(BOOL HOOKFNC(SetFileAttributesW)(LPCWSTR fileName, DWORD fileAttrs), SetFileAttributesW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(SetFileSecurityW)(LPCWSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd), SetFileSecurityW, wfsnsp);
 #endif
 #ifndef _USENTDLL2
@@ -273,7 +289,9 @@ HOOKAPI(BOOL HOOKFNC(WriteProfileStringW)(LPCWSTR sect, LPCWSTR key, LPCWSTR str
 #endif
 #endif
 #ifdef WFSNOTIFY
+#ifdef _HOOKWFS9x
 HOOKAPI(HNDL HOOKFNC(FindFirstChangeNotificationA)(LPCSTR  pathName, BOOL watchTree, DWORD filter), FindFirstChangeNotificationA, wfsnsp);
+#endif
 HOOKAPI(HNDL HOOKFNC(FindFirstChangeNotificationW)(LPCWSTR pathName, BOOL watchTree, DWORD filter), FindFirstChangeNotificationW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(FindNextChangeNotification)(HANDLE hHandle), FindNextChangeNotification, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(FindCloseChangeNotification)(HANDLE hHandle), FindCloseChangeNotification, wfsnsp);
@@ -286,13 +304,17 @@ HOOKAPI(DWORD HOOKFNC(WaitForSingleObject)(HANDLE hHandle, DWORD msecs), WaitFor
 HOOKAPI(DWORD HOOKFNC(WaitForSingleObjectEx)(HANDLE hHandle, DWORD msecs, BOOL alert), WaitForSingleObjectEx, wfsnsp);
 #endif
 #ifdef _TGTVista
+#ifdef _HOOKWFS9x
 HOOKAPI(BOOL HOOKFNC(CreateDirectoryTransactedA)(LPCSTR  tmpltDir, LPCSTR  pathName, SECURITY_ATTRIBUTES* sa, HANDLE hTransaction), CreateDirectoryTransactedA, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(CreateDirectoryTransactedW)(LPCWSTR tmpltDir, LPCWSTR pathName, SECURITY_ATTRIBUTES* sa, HANDLE hTransaction), CreateDirectoryTransactedW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(RemoveDirectoryTransactedA)(LPCSTR  pathName, HANDLE hTransaction), RemoveDirectoryTransactedA, wfsnsp);
+#endif
+HOOKAPI(BOOL HOOKFNC(CreateDirectoryTransactedW)(LPCWSTR tmpltDir, LPCWSTR pathName, SECURITY_ATTRIBUTES* sa, HANDLE hTransaction), CreateDirectoryTransactedW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(RemoveDirectoryTransactedW)(LPCWSTR pathName, HANDLE hTransaction), RemoveDirectoryTransactedW, wfsnsp);
 HOOKAPI(HNDL HOOKFNC(FindFirstFileNameW)(LPCWSTR fileName, DWORD flags, DWORD* strLength, WCHAR* linkName), FindFirstFileNameW, wfsnsp);
 #endif
+#ifdef _HOOKWFS9x
 HOOKAPI(HHOOK HOOKFNC(SetWindowsHookExA)(int type, HOOKPROC hookProc, HINSTANCE hModule, DWORD tid), SetWindowsHookExA, wfsnsp);
+#endif
 HOOKAPI(HHOOK HOOKFNC(SetWindowsHookExW)(int type, HOOKPROC hookProc, HINSTANCE hModule, DWORD tid), SetWindowsHookExW, wfsnsp);
 
 // ----------------------------------------------------------------------------
@@ -662,7 +684,7 @@ void SetWFSFonts(bool add);
 
 astringsA gWFSIncludesA, gWFSExcludesA, gWFSIgnoresA;
 wstringsA gWFSIncludesW, gWFSExcludesW, gWFSIgnoresW;
-
+/*
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, pipeData& pipedata)
 {
@@ -688,15 +710,57 @@ void Init(bool skipIni, pipeData& pipedata)
 	InitMakeListW(gWFSExcludesA, gWFSExcludesW);
 	InitMakeListW(gWFSIncludesA, gWFSIncludesW);
 	InitMakeListW(gWFSIgnoresA,  gWFSIgnoresW);
-}
+}*/
 
+// ----------------------------------------------------------------------------
+void Init(bool skipIni, pipeData& pipedata)
+{
+	#if PIPEVERS == PIPEVERS1 || PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+	strcpy(gwfsprf1A, gPipeData.wfsIni);
+	strcpy(gwfsprf2A, gPipeData.wfsIni);
+	strcpy(gportwfsA, gPipeData.wfsDat);
+	#endif
+	#if PIPEVERS == PIPEVERS5
+	strcpy(gwfsprf1A, WCharToChar(gPipeData.wfsIni).c_str());
+	strcpy(gwfsprf2A, WCharToChar(gPipeData.wfsIni).c_str());
+	strcpy(gportwfsA, WCharToChar(gPipeData.wfsDat).c_str());
+	wcscpy(gwfsprf1W, gPipeData.wfsIni);
+	wcscpy(gwfsprf2W, gPipeData.wfsIni);
+	wcscpy(gportwfsW, gPipeData.wfsDat);
+	#endif
+	#if PIPEVERS == PIPEVERS2
+	strcpy(gwfsprf1A, gPipeData.paths+gPipeData.wfsIni);
+	strcpy(gwfsprf2A, gPipeData.paths+gPipeData.wfsIni);
+	strcpy(gportwfsA, gPipeData.paths+gPipeData.wfsDat);
+	#endif
+
+	#ifdef _LOGBUILD
+	SetPrfA(skipIni, L"Filesystem", false, gregprf2W, gPipeData.redirWFS, gwfsprf1W, gwfsprf2W, gportwfsW, gWFSExcludesA, gWFSIncludesA, gWFSIgnoresA, gproflogW);
+	#else
+	SetPrfA(skipIni, L"Filesystem", false, gregprf2W, gPipeData.redirWFS, gwfsprf1W, gwfsprf2W, gportwfsW, gWFSExcludesA, gWFSIncludesA, gWFSIgnoresA);
+	#endif
+
+	SetWFSA();
+
+	InitMakeListW(gWFSExcludesA, gWFSExcludesW);
+	InitMakeListW(gWFSIncludesA, gWFSIncludesW);
+	InitMakeListW(gWFSIgnoresA,  gWFSIgnoresW);
+}
+/*
 // ----------------------------------------------------------------------------
 void InitChk(castringsA& list, bool chkif0, bool& all, bool& some)
 {
 	all  = chkif0 ? list.size() == 0 : list.size() == 1 && list[0] == "*";
 	some = list.size() > 0;
-}
+}*/
 
+// ----------------------------------------------------------------------------
+void InitChk(cwstringsA& list, bool chkif0, bool& all, bool& some)
+{
+	all  = chkif0 ? list.size() == 0 : list.size() == 1 && list[0] == L"*";
+	some = list.size() > 0;
+}
+/*
 void InitLogSpecials(castring& ttl, astrings& log);
 
 // ----------------------------------------------------------------------------
@@ -744,6 +808,55 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni)
 
 	InitLogSpecials("Dirs to redir: ", log);
 	log.push_back("\n");
+}*/
+
+void InitLogSpecials(cwstring& ttl, wstrings& log);
+
+// ----------------------------------------------------------------------------
+void Init(const pipeData& pipedata, wstrings& log, bool skipIni)
+{
+	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+
+	log.push_back(L"-- File system");
+	swprintf(msg, L"   Use:               %s",   pipedata.redirWFS  ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Exclude app dir:   %s",   pipedata.excAppDir ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   Browse w/real wfs: %s",   pipedata.wfsMerge  ? yes : no);
+	log.push_back(msg);
+	swprintf(msg, L"   PipeData ini:      %s",   pipedata.wfsIni);
+	log.push_back(msg);
+	swprintf(msg, L"   PipeData dir:      %s",   pipedata.wfsDat);
+	log.push_back(msg);
+	swprintf(msg, L"   Override ini1:     %s%s", gwfsprf1W, skipIni ? L" <in shared memory>" : L"");
+	log.push_back(msg);
+	swprintf(msg, L"   Override ini2:     %s%s", gwfsprf2W, skipIni ? L" <in shared memory>" : L"");
+	log.push_back(msg);
+	swprintf(msg, L"   Override dir:      %s",   gportwfsW);
+	log.push_back(msg);
+
+	bool    incall  = true;
+	bool    excall  = false;
+	bool    incsome = false;
+	bool    excsome = false;
+	bool    ignsome = gWFSIgnoresA.size() > 0;
+	wstring incttl  = L"Paths redirected";
+	wstring excttl  = L"Not redirected";
+	wstring ignttl  = L"Ignored";
+	wstring incmsg  = L"<everything except \"" + excttl + L"\">";
+	wstring excmsg  = L"<everything except \"" + incttl + L"\">";
+
+	InitChk(gWFSIncludesW, true,  incall, incsome);
+	InitChk(gWFSExcludesW, false, excall, excsome);
+
+	if( incall && !incsome && excall ) incall = false;
+
+	prt::InitLog(incttl+L": ", incmsg, gWFSIncludesW, incall, incsome, log);
+	prt::InitLog(excttl+L": ", excmsg, gWFSExcludesW, excall, excsome, log);
+	prt::InitLog(ignttl+L": ", L"",    gWFSIgnoresW,  false,  ignsome, log);
+
+	InitLogSpecials(L"Dirs to redir: ", log);
+	log.push_back(L"\n");
 }
 /*
 // ----------------------------------------------------------------------------
@@ -798,7 +911,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifdef _USEJPEMCH
 	JPEHookWFS(hookFuncWFS, apifFuncWFS, hookWFS);
 #else
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 	GDIHKMD(AddFontResourceA, NULL, true, init);
 	SHLHKMD(ShellExecuteA, NULL, true, init);
 	SHLHKMD(ShellExecuteExA, NULL, true, init);
@@ -887,7 +1000,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #endif
 	}
 #endif
-#endif
+#endif // _HOOKWFS9x
 	KERHKMD(FindClose, NULL, true, init);
 #ifndef _USENTDLL2
 //	if( !winNT || !hookNT )
@@ -895,8 +1008,9 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 	SHLHKMD(SHGetSpecialFolderLocation, NULL, true, init);
 	}
 #endif
+#ifdef _HOOKWFS9x
 	USRHKMD(SetWindowsHookExA, NULL, true, init);
-
+#endif
 	if( winNT )
 	{
 	GDIHKMD(AddFontResourceW, NULL, true, init);
@@ -905,12 +1019,14 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	SHLHKMD(SHGetFolderPathA, NULL, true, init);
+	SHLHKMD(SHGetFolderPathAndSubDirA, NULL, true, init);
+#endif
 //	SHLHKMD(SHFileOperationW, NULL, true, init);
 	SHLHKMD(SHGetFileInfoW, NULL, true, init);
 	SHLHKMD(SHGetFolderLocation, NULL, true, init);
-	SHLHKMD(SHGetFolderPathA, NULL, true, init);
 	SHLHKMD(SHGetFolderPathW, NULL, true, init);
-	SHLHKMD(SHGetFolderPathAndSubDirA, NULL, true, init);
 	SHLHKMD(SHGetFolderPathAndSubDirW, NULL, true, init);
 	SHLHKMD(SHGetDataFromIDListW, NULL, true, init);
 	SHLHKMD(SHGetPathFromIDListW, NULL, true, init);
@@ -920,14 +1036,16 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	ADVHKMD(DecryptFileA, NULL, true, init);
+	ADVHKMD(EncryptFileA, NULL, true, init);
+#endif
 //	DLGHKMD(GetOpenFileNameW, NULL, true, init);
 //	DLGHKMD(GetSaveFileNameW, NULL, true, init);
 	LZWHKMD(GetExpandedNameW, NULL, true, init);
 	LZWHKMD(LZOpenFileW, NULL, true, init);
 	VERHKMD(GetFileVersionInfoW, NULL, true, init);
-	ADVHKMD(DecryptFileA, NULL, true, init);
 	ADVHKMD(DecryptFileW, NULL, true, init);
-	ADVHKMD(EncryptFileA, NULL, true, init);
 	ADVHKMD(EncryptFileW, NULL, true, init);
 	}
 #endif
@@ -935,13 +1053,15 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
-	KERHKMD(CopyFileW, NULL, true, init);
+#ifdef _HOOKWFS9x
 	KERHKMD(CopyFileExA, NULL, true, init);
+//	KERHKMD(CreateHardLinkA, NULL, true, init);
+#endif
+	KERHKMD(CopyFileW, NULL, true, init);
 	KERHKMD(CopyFileExW, NULL, true, init);
 	KERHKMD(CreateDirectoryW, NULL, true, init);
 	KERHKMD(CreateDirectoryExW, NULL, true, init);
 	KERHKMD(CreateFileW, NULL, true, init);
-//	KERHKMD(CreateHardLinkA, NULL, true, init);
 //	KERHKMD(CreateHardLinkW, NULL, true, init);
 	KERHKMD(DeleteFileW, NULL, true, init);
 	}
@@ -950,16 +1070,20 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 	KERHKMD(FindFirstChangeNotificationW, NULL, true, init);
 //	KERHKMD(ReadDirectoryChangesW, NULL, true, init);
 #endif
-	KERHKMD(FindFirstFileW, NULL, true, init);
+#ifdef _HOOKWFS9x
 	KERHKMD(FindFirstFileExA, NULL, true, init);
+#endif
+	KERHKMD(FindFirstFileW, NULL, true, init);
 	KERHKMD(FindFirstFileExW, NULL, true, init);
 	KERHKMD(FindNextFileW, NULL, true, init);
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
 	KERHKMD(GetBinaryTypeA, NULL, true, init);
-	KERHKMD(GetBinaryTypeW, NULL, true, init);
 	KERHKMD(GetCompressedFileSizeA, NULL, true, init);
+#endif
+	KERHKMD(GetBinaryTypeW, NULL, true, init);
 	KERHKMD(GetCompressedFileSizeW, NULL, true, init);
 	}
 #endif
@@ -968,9 +1092,11 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	ADVHKMD(GetFileSecurityA, NULL, true, init);
+#endif
 	KERHKMD(GetFileAttributesW, NULL, true, init);
 	KERHKMD(GetFileAttributesExW, NULL, true, init);
-	ADVHKMD(GetFileSecurityA, NULL, true, init);
 	ADVHKMD(GetFileSecurityW, NULL, true, init);
 	}
 #endif
@@ -982,15 +1108,17 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	KERHKMD(MoveFileExA, NULL, true, init);
+	KERHKMD(MoveFileWithProgressA, NULL, true, init);
+//	KERHKMD(ReplaceFileA, NULL, true, init);
+#endif
 	KERHKMD(LoadLibraryW, NULL, true, init);
 	KERHKMD(LoadLibraryExW, NULL, true, init);
 	KERHKMD(MoveFileW, NULL, true, init);
-	KERHKMD(MoveFileExA, NULL, true, init);
 	KERHKMD(MoveFileExW, NULL, true, init);
-	KERHKMD(MoveFileWithProgressA, NULL, true, init);
 	KERHKMD(MoveFileWithProgressW, NULL, true, init);
 	KERHKMD(RemoveDirectoryW, NULL, true, init);
-//	KERHKMD(ReplaceFileA, NULL, true, init);
 //	KERHKMD(ReplaceFileW, NULL, true, init);
 	KERHKMD(SearchPathW, NULL, true, init);
 	}
@@ -999,8 +1127,10 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
-	KERHKMD(SetFileAttributesW, NULL, true, init);
+#ifdef _HOOKWFS9x
 	ADVHKMD(SetFileSecurityA, NULL, true, init);
+#endif
+	KERHKMD(SetFileAttributesW, NULL, true, init);
 	ADVHKMD(SetFileSecurityW, NULL, true, init);
 #ifdef REDIRPRF
 	KERHKMD(GetPrivateProfileIntW, NULL, true, init);
@@ -1020,7 +1150,9 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 	}
 #endif
 #ifdef WFSNOTIFY
+#ifdef _HOOKWFS9x
 	KERHKMD(FindFirstChangeNotificationA, hKernel, true, init);
+#endif
 	KERHKMD(FindFirstChangeNotificationW, hKernel, true, init);
 	KERHKMD(FindNextChangeNotification, hKernel, true, init);
 	KERHKMD(FindCloseChangeNotification, hKernel, true, init);
@@ -1033,9 +1165,11 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 	KERHKMD(WaitForSingleObjectEx, hKernel, true, init);
 #endif
 #ifdef _TGTVista
+#ifdef _HOOKWFS9x
 	KERHKMD(CreateDirectoryTransactedA, hKernel, true, init);
-	KERHKMD(CreateDirectoryTransactedW, hKernel, true, init);
 	KERHKMD(RemoveDirectoryTransactedA, hKernel, true, init);
+#endif
+	KERHKMD(CreateDirectoryTransactedW, hKernel, true, init);
 	KERHKMD(RemoveDirectoryTransactedW, hKernel, true, init);
 	KERHKMD(FindFirstFileNameW,         hKernel, true, init);
 #endif
@@ -1063,7 +1197,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifdef _USEJPEMCH
 //	JPEUnhookWFS(apifFuncWFS, hookWFS);
 #else
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 	ENDHOOK(AddFontResourceA);
 	ENDHOOK(ShellExecuteA);
 	ENDHOOK(ShellExecuteExA);
@@ -1152,7 +1286,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #endif
 	}
 #endif
-#endif
+#endif // _HOOKWFS9x
 	ENDHOOK(FindClose);
 #ifndef _USENTDLL2
 //	if( !winNT || !hookNT )
@@ -1160,8 +1294,9 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 	ENDHOOK(SHGetSpecialFolderLocation);
 	}
 #endif
+#ifdef _HOOKWFS9x
 	ENDHOOK(SetWindowsHookExA);
-
+#endif
 	if( winNT )
 	{
 	ENDHOOK(AddFontResourceW);
@@ -1170,12 +1305,14 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	ENDHOOK(SHGetFolderPathA);
+	ENDHOOK(SHGetFolderPathAndSubDirA);
+#endif
 //	ENDHOOK(SHFileOperationW);
 	ENDHOOK(SHGetFileInfoW);
 	ENDHOOK(SHGetFolderLocation);
-	ENDHOOK(SHGetFolderPathA);
 	ENDHOOK(SHGetFolderPathW);
-	ENDHOOK(SHGetFolderPathAndSubDirA);
 	ENDHOOK(SHGetFolderPathAndSubDirW);
 	ENDHOOK(SHGetDataFromIDListW);
 	ENDHOOK(SHGetPathFromIDListW);
@@ -1185,14 +1322,16 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	ENDHOOK(DecryptFileA);
+	ENDHOOK(EncryptFileA);
+#endif
 //	ENDHOOK(GetOpenFileNameW);
 //	ENDHOOK(GetSaveFileNameW);
 	ENDHOOK(GetExpandedNameW);
 	ENDHOOK(LZOpenFileW);
 	ENDHOOK(GetFileVersionInfoW);
-	ENDHOOK(DecryptFileA);
 	ENDHOOK(DecryptFileW);
-	ENDHOOK(EncryptFileA);
 	ENDHOOK(EncryptFileW);
 	}
 #endif
@@ -1200,13 +1339,15 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
-	ENDHOOK(CopyFileW);
+#ifdef _HOOKWFS9x
 	ENDHOOK(CopyFileExA);
+//	ENDHOOK(CreateHardLinkA);
+#endif
+	ENDHOOK(CopyFileW);
 	ENDHOOK(CopyFileExW);
 	ENDHOOK(CreateDirectoryW);
 	ENDHOOK(CreateDirectoryExW);
 	ENDHOOK(CreateFileW);
-//	ENDHOOK(CreateHardLinkA);
 //	ENDHOOK(CreateHardLinkW);
 	ENDHOOK(DeleteFileW);
 	}
@@ -1215,16 +1356,20 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 	ENDHOOK(FindFirstChangeNotificationW);
 //	ENDHOOK(ReadDirectoryChangesW);
 #endif
-	ENDHOOK(FindFirstFileW);
+#ifdef _HOOKWFS9x
 	ENDHOOK(FindFirstFileExA);
+#endif
+	ENDHOOK(FindFirstFileW);
 	ENDHOOK(FindFirstFileExW);
 	ENDHOOK(FindNextFileW);
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
 	ENDHOOK(GetBinaryTypeA);
-	ENDHOOK(GetBinaryTypeW);
 	ENDHOOK(GetCompressedFileSizeA);
+#endif
+	ENDHOOK(GetBinaryTypeW);
 	ENDHOOK(GetCompressedFileSizeW);
 	}
 #endif
@@ -1233,9 +1378,11 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	ENDHOOK(GetFileSecurityA);
+#endif
 	ENDHOOK(GetFileAttributesW);
 	ENDHOOK(GetFileAttributesExW);
-	ENDHOOK(GetFileSecurityA);
 	ENDHOOK(GetFileSecurityW);
 	}
 #endif
@@ -1247,15 +1394,17 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
+#ifdef _HOOKWFS9x
+	ENDHOOK(MoveFileExA);
+	ENDHOOK(MoveFileWithProgressA);
+//	ENDHOOK(ReplaceFileA);
+#endif
 	ENDHOOK(LoadLibraryW);
 	ENDHOOK(LoadLibraryExW);
 	ENDHOOK(MoveFileW);
-	ENDHOOK(MoveFileExA);
 	ENDHOOK(MoveFileExW);
-	ENDHOOK(MoveFileWithProgressA);
 	ENDHOOK(MoveFileWithProgressW);
 	ENDHOOK(RemoveDirectoryW);
-//	ENDHOOK(ReplaceFileA);
 //	ENDHOOK(ReplaceFileW);
 	ENDHOOK(SearchPathW);
 	}
@@ -1264,8 +1413,10 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifndef _USENTDLL2
 //	if( !hookNT )
 	{
-	ENDHOOK(SetFileAttributesW);
+#ifdef _HOOKWFS9x
 	ENDHOOK(SetFileSecurityA);
+#endif
+	ENDHOOK(SetFileAttributesW);
 	ENDHOOK(SetFileSecurityW);
 #ifdef REDIRPRF
 	ENDHOOK(GetPrivateProfileIntW);
@@ -1285,7 +1436,9 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 	}
 #endif
 #ifdef WFSNOTIFY
+#ifdef _HOOKWFS9x
 	ENDHOOK(FindFirstChangeNotificationA);
+#endif
 	ENDHOOK(FindFirstChangeNotificationW);
 	ENDHOOK(FindNextChangeNotification);
 	ENDHOOK(FindCloseChangeNotification);
@@ -1298,9 +1451,11 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 	ENDHOOK(WaitForSingleObjectEx);
 #endif
 #ifdef _TGTVista
+#ifdef _HOOKWFS9x
 	ENDHOOK(CreateDirectoryTransactedA);
-	ENDHOOK(CreateDirectoryTransactedW);
 	ENDHOOK(RemoveDirectoryTransactedA);
+#endif
+	ENDHOOK(CreateDirectoryTransactedW);
 	ENDHOOK(RemoveDirectoryTransactedW);
 	ENDHOOK(FindFirstFileNameW);
 #endif
@@ -1355,7 +1510,7 @@ inline DWORD DiscoverIt(DWORD hash, LPCWSTR path, LPCSTR func, BYTE action, bool
 #else
 #define     DiscoverIt(hash, path, func, action, redir)
 #endif
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 int SetFontResource(LPCSTR path, bool add, bool init, bool stop)
@@ -1421,9 +1576,75 @@ int SetFontResource(LPCSTR path, bool add, bool init, bool stop)
 
 	SetLastError(err);
 	return ret;
+}*/
+
+// ----------------------------------------------------------------------------
+int SetFontResource(LPCWSTR path, bool add, bool init, bool stop)
+{
+	typedef int  (__stdcall *tdAFRW) (LPCWSTR);
+	typedef BOOL (__stdcall *tdRFRW) (LPCWSTR);
+	typedef int  (__stdcall *tdAFREW)(LPCWSTR, DWORD, PVOID);
+
+	static  HMODULE hGDI                 = NULL;
+	static  tdAFRW  pAddFontResourceW    = NULL;
+	static  tdRFRW  pRemoveFontResourceW = NULL;
+	static  tdAFREW pAddFontResourceExW  = NULL;
+
+	int   ret = TRUE;
+	DWORD err = GetLastError();
+
+	if( init )
+	{
+		hGDI = LoadLibraryA("gdi32.dll");
+
+		if( hGDI )
+		{
+			pAddFontResourceW    = (tdAFRW) GetProcAddress(hGDI, "AddFontResourceW");
+			pRemoveFontResourceW = (tdRFRW) GetProcAddress(hGDI, "RemoveFontResourceW");
+			pAddFontResourceExW  = (tdAFREW)GetProcAddress(hGDI, "AddFontResourceExW");
+		}
+		else
+		{
+			pAddFontResourceW    = NULL;
+			pRemoveFontResourceW = NULL;
+			pAddFontResourceExW  = NULL;
+		}
+	}
+
+	if( path &&  add )
+	{
+#ifdef _WIN2K
+		if( pAddFontResourceExW )  ret = pAddFontResourceExW (path,  FR_PRIVATE, NULL);
+		else
+#endif
+		if( pAddFontResourceW )    ret = pAddFontResourceW   (path); // needs to be removed at app end
+		err = GetLastError();
+	}
+
+	if( path && !add )
+	{
+		if( pAddFontResourceExW )  ; // nothing to do since the fonts were added as "private"
+		else
+		if( pRemoveFontResourceW ) ret = pRemoveFontResourceW(path);
+		err = GetLastError();
+	}
+
+	if( stop )
+	{
+		if( hGDI )
+			FreeLibrary(hGDI);
+
+		hGDI                 = NULL;
+		pAddFontResourceW    = NULL;
+		pRemoveFontResourceW = NULL;
+		pAddFontResourceExW  = NULL;
+	}
+
+	SetLastError(err);
+	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 int __stdcall hookAddFontResourceA(LPCSTR path)
 {
@@ -1468,8 +1689,12 @@ int __stdcall hookAddFontResourceA(LPCSTR path)
 
 	if( !ignoreIt )
 	{
+		wstring wfont = *font ? CharToWChar(font) : L"";
+//		wstring wfont = *font ? CharToWChar(font, wfont) : L"";
+
 		ByPassWFSBeg();
-		ret = SetFontResource(font, true, true, true);
+//		ret = SetFontResource(font, true, true, true);
+		ret = SetFontResource(wfont.c_str(), true, true, true);
 		err = GetLastError();
 		ByPassWFSEnd();
 	}
@@ -1525,11 +1750,12 @@ int __stdcall hookAddFontResourceW(LPCWSTR path)
 
 	if( !ignoreIt )
 	{
-		astring afont = *font ? WCharToChar(font) : "";
-//		astring afont = *font ? WCharToChar(font, afont) : "";
+//		astring afont = *font ? WCharToChar(font) : "";
+////	astring afont = *font ? WCharToChar(font, afont) : "";
 
 		ByPassWFSBeg();
-		ret = SetFontResource(afont.c_str(), true, true, true);
+//		ret = SetFontResource(afont.c_str(), true, true, true);
+		ret = SetFontResource(font, true, true, true);
 		err = GetLastError();
 		ByPassWFSEnd();
 	}
@@ -1540,7 +1766,7 @@ int __stdcall hookAddFontResourceW(LPCWSTR path)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HINSTANCE __stdcall hookShellExecuteA(HWND hWnd, LPCSTR op, LPCSTR fileName, LPCSTR parms, LPCSTR dir, int showCmd)
@@ -1679,7 +1905,7 @@ HINSTANCE __stdcall hookShellExecuteW(HWND hWnd, LPCWSTR op, LPCWSTR fileName, L
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookShellExecuteExA(SHELLEXECUTEINFOA* sei)
@@ -1833,7 +2059,7 @@ BOOL __stdcall hookShellExecuteExW(SHELLEXECUTEINFOW* sei)
 }
 
 #ifndef _USENTDLL2
-/*#ifdef  _HOOK9x
+/*#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 int __stdcall hookSHFileOperationA(SHFILEOPSTRUCTA* fileOp)
@@ -1958,7 +2184,7 @@ int __stdcall hookSHFileOperationW(SHFILEOPSTRUCTW* fileOp)
 #endif // _USENTDLL2
 
 #ifndef _USENTDLL2
-#ifdef  _HOOK9x
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 DWORD_PTR __stdcall hookSHGetFileInfoA(LPCSTR pathFolder, DWORD attrs, SHFILEINFOA* sfi, UINT sizefi, UINT flags)
@@ -2172,6 +2398,7 @@ HRESULT __stdcall hookSHGetFolderLocation(HWND hWnd, int folder, HANDLE hToken, 
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HRESULT __stdcall hookSHGetFolderPathA(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPSTR pathFolder)
@@ -2203,6 +2430,7 @@ HRESULT __stdcall hookSHGetFolderPathA(HWND hWnd, int folder, HANDLE hToken, DWO
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 HRESULT __stdcall hookSHGetFolderPathW(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPWSTR pathFolder)
@@ -2235,6 +2463,7 @@ HRESULT __stdcall hookSHGetFolderPathW(HWND hWnd, int folder, HANDLE hToken, DWO
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HRESULT __stdcall hookSHGetFolderPathAndSubDirA(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPCSTR subDir, LPSTR path)
@@ -2266,6 +2495,7 @@ HRESULT __stdcall hookSHGetFolderPathAndSubDirA(HWND hWnd, int folder, HANDLE hT
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 HRESULT __stdcall hookSHGetFolderPathAndSubDirW(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPCWSTR subDir, LPWSTR path)
@@ -2298,7 +2528,7 @@ HRESULT __stdcall hookSHGetFolderPathAndSubDirW(HWND hWnd, int folder, HANDLE hT
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HRESULT __stdcall hookSHGetDataFromIDListA(LPSHELLFOLDER pSF, LPCITEMIDLIST pIDL, int format, PVOID buffer, int size)
@@ -2377,7 +2607,7 @@ HRESULT __stdcall hookSHGetDataFromIDListW(LPSHELLFOLDER pSF, LPCITEMIDLIST pIDL
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSHGetPathFromIDListA(const ITEMIDLIST* pIDL, LPSTR pathFolder)
@@ -2490,7 +2720,7 @@ HRESULT __stdcall hookSHGetSpecialFolderLocation(HWND hWnd, int folder, LPITEMID
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HRESULT __stdcall hookSHGetSpecialFolderPathA(HWND hWnd, LPSTR pathFolder, int folder, BOOL create)
@@ -2557,7 +2787,7 @@ HRESULT __stdcall hookSHGetSpecialFolderPathW(HWND hWnd, LPWSTR pathFolder, int 
 #endif // _USENTDLL2
 
 #ifndef _USENTDLL2
-/*#ifdef  _HOOK9x
+/*#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetOpenFileNameA(LPOPENFILENAMEA pOFN)
@@ -2610,7 +2840,7 @@ BOOL __stdcall hookGetOpenFileNameW(LPOPENFILENAMEW pOFN)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetSaveFileNameA(LPOPENFILENAMEA pOFN)
@@ -2663,7 +2893,7 @@ BOOL __stdcall hookGetSaveFileNameW(LPOPENFILENAMEW pOFN)
 	return ret;
 }*/
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 INT __stdcall hookGetExpandedNameA(LPSTR source, LPSTR buffer)
@@ -2758,7 +2988,7 @@ INT __stdcall hookGetExpandedNameW(LPWSTR source, LPWSTR buffer)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 INT __stdcall hookLZOpenFileA(LPSTR fileName, OFSTRUCT* OFStruct, WORD style)
@@ -2853,7 +3083,7 @@ INT __stdcall hookLZOpenFileW(LPWSTR fileName, OFSTRUCT* OFStruct, WORD style)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetFileVersionInfoA(LPSTR fileName, DWORD handle, DWORD len, VOID* data)
@@ -2948,6 +3178,7 @@ BOOL __stdcall hookGetFileVersionInfoW(LPWSTR fileName, DWORD handle, DWORD len,
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookDecryptFileA(LPCSTR fileName, DWORD resv)
@@ -2994,6 +3225,7 @@ BOOL __stdcall hookDecryptFileA(LPCSTR fileName, DWORD resv)
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookDecryptFileW(LPCWSTR fileName, DWORD resv)
@@ -3041,6 +3273,7 @@ BOOL __stdcall hookDecryptFileW(LPCWSTR fileName, DWORD resv)
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookEncryptFileA(LPCSTR fileName)
 {
@@ -3086,6 +3319,7 @@ BOOL __stdcall hookEncryptFileA(LPCSTR fileName)
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookEncryptFileW(LPCWSTR fileName)
@@ -3134,7 +3368,7 @@ BOOL __stdcall hookEncryptFileW(LPCWSTR fileName)
 }
 #endif // _USENTDLL2
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetEnvironmentVariableA(LPCSTR name, LPCSTR value)
@@ -3232,7 +3466,7 @@ BOOL __stdcall hookSetEnvironmentVariableW(LPCWSTR name, LPCWSTR value)
 }
 
 #ifndef _USENTDLL2
-#ifdef  _HOOK9x
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HFILE __stdcall hook_lcreat(LPCSTR fileName, int attr)
@@ -3283,7 +3517,7 @@ HFILE __stdcall hook_lcreat(LPCSTR fileName, int attr)
 }
 #endif
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
@@ -3357,7 +3591,7 @@ HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
 #endif // _USENTDLL2
 
 #ifndef _USENTDLL2
-#ifdef  _HOOK9x
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIfExists)
@@ -3542,6 +3776,7 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, BOOL* cancel, DWORD flags)
 {
@@ -3632,6 +3867,7 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, BOOL* cancel, DWORD flags)
@@ -3724,7 +3960,7 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 {
@@ -3850,7 +4086,7 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookCreateDirectoryExA(LPCSTR tmpltDir, LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 {
@@ -3976,7 +4212,7 @@ BOOL __stdcall hookCreateDirectoryExW(LPCWSTR tmpltDir, LPCWSTR pathName, SECURI
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SECURITY_ATTRIBUTES* sa, DWORD disp, DWORD attrs, HANDLE hTemplate)
 {
@@ -4254,7 +4490,7 @@ BOOL __stdcall hookCreateHardLinkW(LPCWSTR linkName, LPCWSTR fileName, SECURITY_
 	return ret;
 }*/
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookDeleteFileA(LPCSTR fileName)
 {
@@ -4370,7 +4606,7 @@ BOOL __stdcall hookDeleteFileW(LPCWSTR fileName)
 #endif // _USENTDLL2
 
 #ifndef WFSNOTIFY
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookFindFirstChangeNotificationA(LPCSTR pathName, BOOL watchTree, DWORD filter)
 {
@@ -4794,7 +5030,7 @@ HANDLE FindFilePrepList(LPCWSTR fileName, LPCWSTR pathRedir, WIN32_FIND_DATAW* f
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookFindFirstFileA(LPCSTR fileName, WIN32_FIND_DATAA* findFileData)
 {
@@ -4892,6 +5128,7 @@ HANDLE __stdcall hookFindFirstFileW(LPCWSTR fileName, WIN32_FIND_DATAW* findFile
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookFindFirstFileExA(LPCSTR fileName, FINDEX_INFO_LEVELS fiil, VOID* findFileData, FINDEX_SEARCH_OPS fiso, VOID* searchFilter, DWORD addFlags)
 {
@@ -4940,6 +5177,7 @@ HANDLE __stdcall hookFindFirstFileExA(LPCSTR fileName, FINDEX_INFO_LEVELS fiil, 
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 HANDLE __stdcall hookFindFirstFileExW(LPCWSTR fileName, FINDEX_INFO_LEVELS fiil, VOID* findFileData, FINDEX_SEARCH_OPS fiso, VOID* searchFilter, DWORD addFlags)
@@ -4990,7 +5228,7 @@ HANDLE __stdcall hookFindFirstFileExW(LPCWSTR fileName, FINDEX_INFO_LEVELS fiil,
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookFindNextFileA(HANDLE hFindFile, WIN32_FIND_DATAA* findFileData)
 {
@@ -5206,6 +5444,7 @@ BOOL __stdcall hookFindClose(HANDLE hFindFile)
 }
 
 #ifndef _USENTDLL2
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
@@ -5252,6 +5491,7 @@ BOOL __stdcall hookGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
@@ -5270,7 +5510,7 @@ BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 	WCHAR   newpath[MAXPATH];
 	bool    ignoreIt;
 
-	if( RedirectPath(szGetBinaryTypeA, fileName, newpath, ignoreIt, false, WFSACCESS) )
+	if( RedirectPath(szGetBinaryTypeW, fileName, newpath, ignoreIt, false, WFSACCESS) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
@@ -5299,6 +5539,7 @@ BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetCompressedFileSizeA(LPCSTR fileName, DWORD* fileSizeHigh)
 {
@@ -5344,6 +5585,7 @@ DWORD __stdcall hookGetCompressedFileSizeA(LPCSTR fileName, DWORD* fileSizeHigh)
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetCompressedFileSizeW(LPCWSTR fileName, DWORD* fileSizeHigh)
@@ -5392,7 +5634,7 @@ DWORD __stdcall hookGetCompressedFileSizeW(LPCWSTR fileName, DWORD* fileSizeHigh
 }
 #endif // _USENTDLL2
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetCurrentDirectoryA(DWORD buflen, LPSTR buffer)
 {
@@ -5512,7 +5754,7 @@ DWORD __stdcall hookGetCurrentDirectoryW(DWORD buflen, LPWSTR buffer)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetDiskFreeSpaceExA(LPCSTR dirName, ULARGE_INTEGER* freeBytes, ULARGE_INTEGER* totalBytes, ULARGE_INTEGER* totalFree)
 {
@@ -5601,7 +5843,7 @@ BOOL __stdcall hookGetDiskFreeSpaceExW(LPCWSTR dirName, ULARGE_INTEGER* freeByte
 }
 
 #ifndef _USENTDLL2
-#ifdef  _HOOK9x
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetFileAttributesA(LPCSTR fileName)
 {
@@ -5695,7 +5937,7 @@ DWORD __stdcall hookGetFileAttributesW(LPCWSTR fileName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetFileAttributesExA(LPCSTR fileName, GET_FILEEX_INFO_LEVELS gfil, VOID* fi)
 {
@@ -5789,6 +6031,7 @@ BOOL __stdcall hookGetFileAttributesExW(LPCWSTR fileName, GET_FILEEX_INFO_LEVELS
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd, DWORD length, DWORD* lenNeeded)
 {
@@ -5834,6 +6077,7 @@ BOOL __stdcall hookGetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd, DWORD length, DWORD* lenNeeded)
@@ -5882,7 +6126,7 @@ BOOL __stdcall hookGetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 }
 #endif // _USENTDLL2
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetFullPathNameA(LPCSTR fileName, DWORD buflen, LPSTR fpath, LPSTR* filePart)
 {
@@ -6016,7 +6260,7 @@ DWORD __stdcall hookGetFullPathNameW(LPCWSTR fileName, DWORD buflen, LPWSTR fpat
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetLongPathNameA(LPCSTR shortPath, LPSTR longPath, DWORD buflen)
 {
@@ -6154,7 +6398,7 @@ DWORD __stdcall hookGetLongPathNameW(LPCWSTR shortPath, LPWSTR longPath, DWORD b
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetModuleFileNameA(HMODULE hModule, LPSTR fileName, DWORD size)
 {
@@ -6274,7 +6518,7 @@ DWORD __stdcall hookGetModuleFileNameW(HMODULE hModule, LPWSTR fileName, DWORD s
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HMODULE __stdcall hookGetModuleHandleA(LPCSTR moduleName)
 {
@@ -6362,7 +6606,7 @@ HMODULE __stdcall hookGetModuleHandleW(LPCWSTR moduleName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetShortPathNameA(LPCSTR longPath, LPSTR shortPath, DWORD buflen)
 {
@@ -6501,7 +6745,7 @@ DWORD __stdcall hookGetShortPathNameW(LPCWSTR longPath, LPWSTR shortPath, DWORD 
 }
 
 #ifndef _USENTDLL2
-#ifdef  _HOOK9x
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HINSTANCE __stdcall hookLoadLibraryA(LPCSTR fileName)
 {
@@ -6589,7 +6833,7 @@ HINSTANCE __stdcall hookLoadLibraryW(LPCWSTR fileName)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HINSTANCE __stdcall hookLoadLibraryExA(LPCSTR fileName, HANDLE hFile, DWORD flags)
 {
@@ -6677,7 +6921,7 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 {
@@ -6861,6 +7105,7 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD flags)
 {
@@ -6951,6 +7196,7 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD flags)
@@ -7043,6 +7289,7 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, DWORD flags)
 {
@@ -7133,6 +7380,7 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGRESS_ROUTINE progRoutine, VOID* data, DWORD flags)
@@ -7225,7 +7473,7 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 {
@@ -7312,7 +7560,7 @@ HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 }
 #endif
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookRemoveDirectoryA(LPCSTR pathName)
 {
@@ -7462,7 +7710,7 @@ BOOL __stdcall hookReplaceFileW(LPCWSTR newFileName, LPCWSTR oldFileName, LPCWST
 	return ret;
 }*/
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookSearchPathA(LPCSTR path, LPCSTR fileName, LPCSTR ext, DWORD buflen, LPSTR buffer, LPSTR* filePart)
 {
@@ -7591,7 +7839,7 @@ DWORD __stdcall hookSearchPathW(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWO
 }
 #endif // _USENTDLL2
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetCurrentDirectoryA(LPCSTR pathName)
 {
@@ -7686,7 +7934,7 @@ BOOL __stdcall hookSetCurrentDirectoryW(LPCWSTR pathName)
 }
 
 #ifndef _USENTDLL2
-#ifdef  _HOOK9x
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetFileAttributesA(LPCSTR fileName, DWORD fileAttrs)
 {
@@ -7786,6 +8034,7 @@ BOOL __stdcall hookSetFileAttributesW(LPCWSTR fileName, DWORD fileAttrs)
 	return ret;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd)
 {
@@ -7834,6 +8083,7 @@ BOOL __stdcall hookSetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookSetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, SECURITY_DESCRIPTOR* sd)
@@ -7887,6 +8137,7 @@ BOOL __stdcall hookSetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 
 #ifndef _USENTDLL2
 #ifdef REDIRPRF
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 LPCSTR GetProfilePath(LPCSTR iniFile, LPSTR path)
@@ -7935,6 +8186,7 @@ LPCSTR GetProfilePath(LPCSTR iniFile, LPSTR path)
 
 	return iniFile;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 LPCWSTR GetProfilePath(LPCWSTR iniFile, LPWSTR path)
@@ -7984,6 +8236,7 @@ LPCWSTR GetProfilePath(LPCWSTR iniFile, LPWSTR path)
 	return iniFile;
 }
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool RedirectIniPath(LPCSTR func, LPCSTR sect, LPCSTR key, LPCSTR iniFile, bool write, LPSTR iniPath, LPSTR newpath, bool& ignore, LPCSTR& path)
@@ -8051,6 +8304,7 @@ bool RedirectIniPath(LPCSTR func, LPCSTR sect, LPCSTR key, LPCSTR iniFile, bool 
 
 	return redir;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 bool RedirectIniPath(LPCSTR func, LPCWSTR sect, LPCWSTR key, LPCWSTR iniFile, bool write, LPWSTR iniPath, LPWSTR newpath, bool& ignore, LPCWSTR& path)
@@ -8119,7 +8373,7 @@ bool RedirectIniPath(LPCSTR func, LPCWSTR sect, LPCWSTR key, LPCWSTR iniFile, bo
 	return redir;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 UINT __stdcall hookGetPrivateProfileIntA(LPCSTR sect, LPCSTR key, INT def, LPCSTR iniFile)
@@ -8200,7 +8454,7 @@ UINT __stdcall hookGetPrivateProfileIntW(LPCWSTR sect, LPCWSTR key, INT def, LPC
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetPrivateProfileSectionA(LPCSTR sect, LPSTR str, DWORD size, LPCSTR iniFile)
 {
@@ -8286,7 +8540,7 @@ DWORD __stdcall hookGetPrivateProfileSectionW(LPCWSTR sect, LPWSTR str, DWORD si
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetPrivateProfileSectionNamesA(LPSTR str, DWORD size, LPCSTR iniFile)
 {
@@ -8372,7 +8626,7 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesW(LPWSTR str, DWORD size, LPCWS
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetPrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR def, LPSTR str, DWORD size, LPCSTR iniFile)
 {
@@ -8458,7 +8712,7 @@ DWORD __stdcall hookGetPrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR 
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookGetPrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pStruct, UINT size, LPCSTR iniFile)
 {
@@ -8544,7 +8798,7 @@ BOOL __stdcall hookGetPrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* pSt
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWritePrivateProfileSectionA(LPCSTR sect, LPCSTR str, LPCSTR iniFile)
 {
@@ -8630,7 +8884,7 @@ BOOL __stdcall hookWritePrivateProfileSectionW(LPCWSTR sect, LPCWSTR str, LPCWST
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWritePrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR str, LPCSTR iniFile)
 {
@@ -8716,7 +8970,7 @@ BOOL __stdcall hookWritePrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWritePrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pStruct, UINT size, LPCSTR iniFile)
 {
@@ -8802,6 +9056,7 @@ BOOL __stdcall hookWritePrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* p
 	return ret;
 }
 
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 LPSTR GetWinIniPath(LPSTR iniPath)
@@ -8812,6 +9067,7 @@ LPSTR GetWinIniPath(LPSTR iniPath)
 	strcat(iniPath, "\\win.ini");
 	return iniPath;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 LPWSTR GetWinIniPath(LPWSTR iniPath)
@@ -8824,7 +9080,7 @@ LPWSTR GetWinIniPath(LPWSTR iniPath)
 }
 
 #ifndef _USENTDLL2
-#ifdef  _HOOK9x
+#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 UINT __stdcall hookGetProfileIntA(LPCSTR sect, LPCSTR key, INT def)
@@ -8876,7 +9132,7 @@ UINT __stdcall hookGetProfileIntW(LPCWSTR sect, LPCWSTR key, INT def)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetProfileSectionA(LPCSTR sect, LPSTR str, DWORD size)
 {
@@ -8924,7 +9180,7 @@ DWORD __stdcall hookGetProfileSectionW(LPCWSTR sect, LPWSTR str, DWORD size)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 DWORD __stdcall hookGetProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR def, LPSTR str, DWORD size)
 {
@@ -8975,7 +9231,7 @@ DWORD __stdcall hookGetProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR def, LP
 }
 #endif // _USENTDLL2
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWriteProfileSectionA(LPCSTR sect, LPCSTR str)
 {
@@ -9025,7 +9281,7 @@ BOOL __stdcall hookWriteProfileSectionW(LPCWSTR sect, LPCWSTR str)
 	return ret;
 }
 
-#ifdef _HOOK9x
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookWriteProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR str)
 {
@@ -9622,6 +9878,7 @@ HANDLE __stdcall hookFindFirstFileNameW(LPCWSTR fileName, DWORD flags, DWORD* st
 
 #endif // _TGTVista
 
+#ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HHOOK __stdcall hookSetWindowsHookExA(int type, HOOKPROC hookProc, HINSTANCE hModule, DWORD tid)
@@ -9652,6 +9909,7 @@ HHOOK __stdcall hookSetWindowsHookExA(int type, HOOKPROC hookProc, HINSTANCE hMo
 	SetLastError(err);
 	return ret;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 HHOOK __stdcall hookSetWindowsHookExW(int type, HOOKPROC hookProc, HINSTANCE hModule, DWORD tid)
@@ -10030,7 +10288,8 @@ struct sysFolder
 	size_t  number;    // the special folder number (could be one of the above #defines)
 	size_t  longLen;   // the length of the long  path string
 	size_t  shrtLen;   // the length of the short path string
-	astring path;      //
+//	astring path;      //
+	wstring path;
 	astring longPathA; //
 	astring shrtPathA; //
 	wstring longPathW; //
@@ -10038,7 +10297,8 @@ struct sysFolder
 
 	static bool greaterThan(const sysFolder& s1, const sysFolder& s2)
 	{
-		int c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
+//		int c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
+		int c = _wcsicmp(s1.longPathW.c_str(), s2.longPathW.c_str());
 		if( c == 0 ) c = s1.number - s2.number;
 		return c > 0;
 	};
@@ -10053,8 +10313,8 @@ public:
 typedef sysFolders::iterator        sysFolderIt;
 typedef sysFolders::const_iterator csysFolderIt;
 
-astringsA  grelPathsL;
-astringsA  grelPathsS;
+//astringsA  grelPathsLA, grelPathsSA;
+wstringsA  grelPathsLW, grelPathsSW;
 sysFolders gsysFolders;
 
 // The following maps a path to a bool that indicates the existence of the path.
@@ -10077,7 +10337,7 @@ CHAR   gshrtwfsA[MAXPATH] =  "";
 WCHAR  gshrtwfsW[MAXPATH] = L"";
 size_t gportwfsl          = 0;
 size_t gshrtwfsl          = 0;
-
+/*
 // ----------------------------------------------------------------------------
 void ShortPathInit()
 {
@@ -10096,6 +10356,27 @@ void ShortPathInit()
 
 		gportwfsl = strlen(gportwfsA);
 		gshrtwfsl = strlen(gshrtwfsA);
+	}
+}*/
+
+// ----------------------------------------------------------------------------
+void ShortPathInit()
+{
+	if( *gportwfsA && *gportwfsW )      // wait until these have been finalized
+	{
+		WCHAR  temp[MAXPATH];
+		wcscpy(temp, gportwfsW);
+		wcscat(temp, L"dummy.dum");
+
+		CreateDirHierarchy(temp, NULL); // make sure dir exists before calls are made
+
+		ByPassWFSBeg();
+		  GetShortPathNameA(gportwfsA, gshrtwfsA, SIZEOF(gshrtwfsA));
+		ntGetShortPathNameW(gportwfsW, gshrtwfsW, SIZEOF(gshrtwfsW));
+		ByPassWFSEnd();
+
+		gportwfsl = wcslen(gportwfsW);
+		gshrtwfsl = wcslen(gshrtwfsW);
 	}
 }
 
@@ -10169,8 +10450,10 @@ void BuildSpecialsList(sysFolders& folders)
 				}
 
 				folder.number  = f;
-				folder.longLen = folder.longPathA.size();
-				folder.shrtLen = folder.shrtPathA.size();
+//				folder.longLen = folder.longPathA.size();
+//				folder.shrtLen = folder.shrtPathA.size();
+				folder.longLen = folder.longPathW.size();
+				folder.shrtLen = folder.shrtPathW.size();
 				folders.push_back(folder);
 			}
 		}
@@ -10181,7 +10464,7 @@ void BuildSpecialsList(sysFolders& folders)
 
 	ENDINTFS("*BuildSpecialsList");
 }
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool longUse)
@@ -10189,13 +10472,13 @@ void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool long
 	LPCSTR relFolder = "Unknown";
 	size_t relFldLen = 7;
 	size_t folder    = it->number;
-	size_t count     = longUse ? grelPathsL.size() : grelPathsS.size();
-	size_t length    = longUse ? it->longLen       : it->shrtLen;
+	size_t count     = longUse ? grelPathsLA.size() : grelPathsSA.size();
+	size_t length    = longUse ? it->longLen        : it->shrtLen;
 
 	if( folder != (size_t)-1 && folder < count )
 	{
-		relFolder = longUse ? grelPathsL[folder].c_str() : grelPathsS[folder].c_str();
-		relFldLen = longUse ? grelPathsL[folder].size () : grelPathsS[folder].size ();
+		relFolder = longUse ? grelPathsLA[folder].c_str() : grelPathsSA[folder].c_str();
+		relFldLen = longUse ? grelPathsLA[folder].size () : grelPathsSA[folder].size ();
 	}
 
 //	bool fullr = strlen(relFolder) > 2 && relFolder[1] == ':' && relFolder[2] == '\\';
@@ -10215,34 +10498,69 @@ void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool long
 	if( strlen(pathOut) >= MAXPATH )
 		MessageBoxA(NULL, "MakeFolderPathRelA - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
 #endif
+}*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool longUse)
+{
+	LPCWSTR relFolder = L"Unknown";
+	size_t  relFldLen = 7;
+	size_t  folder    = it->number;
+	size_t  count     = longUse ? grelPathsLW.size() : grelPathsSW.size();
+	size_t  length    = longUse ? it->longLen        : it->shrtLen;
+
+	if( folder != (size_t)-1 && folder < count )
+	{
+		relFolder = longUse ? grelPathsLW[folder].c_str() : grelPathsSW[folder].c_str();
+		relFldLen = longUse ? grelPathsLW[folder].size () : grelPathsSW[folder].size ();
+	}
+
+//	bool fullr = strlen(relFolder) > 2 && relFolder[1] == ':' && relFolder[2] == '\\';
+	bool fullr = relFldLen > 2 && (
+				(relFolder[1]  == L':'   && relFolder[2] == L'\\') ||
+				(relFolder[0]  == L'\\'  && relFolder[1] == L'\\'));
+
+	if( longUse )
+	strcpy(pathOut, fullr ? "" : gportwfsA);
+	else
+	strcpy(pathOut, fullr ? "" : gshrtwfsA);
+
+	strcat(pathOut, WCharToChar(relFolder).c_str());
+	strcat(pathOut, pathIn+length);
+
+#ifdef _LOGWFS
+	if( strlen(pathOut) >= MAXPATH )
+		MessageBoxA(NULL, "MakeFolderPathRelA - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
+#endif
 }
 
 // ----------------------------------------------------------------------------
 void MakeFolderPathRel(csysFolderIt& it, LPCWSTR pathIn, LPWSTR pathOut, bool longUse)
 {
-	LPCSTR relFolder = "Unknown";
-	size_t relFldLen = 7;
-	size_t folder    = it->number;
-	size_t count     = longUse ? grelPathsL.size() : grelPathsS.size();
-	size_t length    = longUse ? it->longLen       : it->shrtLen;
+	LPCWSTR relFolder = L"Unknown";
+	size_t  relFldLen = 7;
+	size_t  folder    = it->number;
+	size_t  count     = longUse ? grelPathsLW.size() : grelPathsSW.size();
+	size_t  length    = longUse ? it->longLen        : it->shrtLen;
 
 	if( folder != (size_t)-1 && folder < count )
 	{
-		relFolder = longUse ? grelPathsL[folder].c_str() : grelPathsS[folder].c_str();
-		relFldLen = longUse ? grelPathsL[folder].size () : grelPathsS[folder].size ();
+		relFolder = longUse ? grelPathsLW[folder].c_str() : grelPathsSW[folder].c_str();
+		relFldLen = longUse ? grelPathsLW[folder].size () : grelPathsSW[folder].size ();
 	}
 
 //	bool fullr = strlen(relFolder) > 2 && relFolder[1] == ':' && relFolder[2] == '\\';
 	bool fullr = relFldLen > 2 && (
-				(relFolder[1]  == ':'   && relFolder[2] == '\\') ||
-				(relFolder[0]  == '\\'  && relFolder[1] == '\\'));
+				(relFolder[1]  == L':'   && relFolder[2] == L'\\') ||
+				(relFolder[0]  == L'\\'  && relFolder[1] == L'\\'));
 
 	if( longUse )
 	wcscpy(pathOut, fullr ? L"" : gportwfsW);
 	else
 	wcscpy(pathOut, fullr ? L"" : gshrtwfsW);
 
-	wcscat(pathOut, CharToWChar(relFolder).c_str());
+	wcscat(pathOut, relFolder);
 	wcscat(pathOut, pathIn+length);
 
 #ifdef _LOGWFS
@@ -10250,7 +10568,7 @@ void MakeFolderPathRel(csysFolderIt& it, LPCWSTR pathIn, LPWSTR pathOut, bool lo
 		MessageBoxA(NULL, "MakeFolderPathRelW - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
 #endif
 }
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 astring MakeShortPath(LPCSTR lpth)
@@ -10293,14 +10611,64 @@ astring MakeShortPath(LPCSTR lpth)
 	}
 
 	return spth;
-}
+}*/
 
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+wstring MakeShortPath(LPCWSTR lpth)
+{
+	// assume subdir paths longer than 8 chars will always have a ~1 at the end,
+	// and will always be uppercase, to form the short form version of the long path's
+	// subdirs that way - need to do this for each subdir piece in the long path's
+	// path, e.g., Common\StartMenu\Programs\AdminTools
+	// becomes     Common\STARTM~1\Programs\ADMINT~1
+	// also need to get rid of trailing spaces, e.g.,
+	// Local Settings becomes LOCALS~1
+
+	WCHAR   path[MAXPATH];
+	wcscpy (path, lpth);
+	LPCWSTR delim = L"\\";
+	bool    unc   = path[0] && path[1] && path[0] == L'\\' && path[1] == L'\\';
+	int     beg   = unc ? 2 : 0;
+	wstring spth  = unc ? L"\\\\" : L"";
+	WCHAR*  p     = wcstok(path+beg, delim);
+	wstring tok;
+
+	while( p )
+	{
+		tok = p;
+		if( tok.size() > 8 )
+		{
+			_wcsupr(p);
+			tok =   p;
+
+			size_t  b = wstring::npos;
+			while( (b = tok.find(L" ")) != wstring::npos )
+				tok.replace(b, 1, L"");
+
+			tok = tok.substr(0, 6) + L"~1";
+		}
+
+		spth += tok;
+		p     = wcstok(NULL, delim);
+		if( p ) spth += L'\\';
+	}
+
+	return spth;
+}
+/*
 // ----------------------------------------------------------------------------
 inline astring MakeShortPath(castring& lpth)
 {
 	return MakeShortPath(lpth.c_str());
-}
+}*/
 
+// ----------------------------------------------------------------------------
+inline wstring MakeShortPath(cwstring& lpth)
+{
+	return MakeShortPath(lpth.c_str());
+}
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void RectifyFolderList(astringsA& ielist)
@@ -10327,11 +10695,45 @@ void RectifyFolderList(astringsA& ielist)
 
 	adlist.insert(adlist.end(), ielist.begin(), ielist.end());
 	std::sort    (adlist.begin(), adlist.end(), str::astringLess);
+
 	ielist.clear ();
+
 	leIt = std::unique(adlist.begin(), adlist.end(), str::astringEqual);
 	ielist.insert(ielist.end(), adlist.begin(), leIt);
-}
+}*/
 
+// ----------------------------------------------------------------------------
+void RectifyFolderList(wstringsA& ielist)
+{
+	int        last;
+	WCHAR      fpath[MAX_PATH];
+	wstring    shrt;
+	wstringsA  adlist;
+	wstringAIt lbIt = ielist.begin(),  leIt = ielist.end(),  lIt;
+
+	for( lIt = lbIt; lIt != leIt; ++lIt )
+	{
+		if( *lIt == L"*" ) continue;
+		if( GetFullPathW(gwfsprf2W, lIt->c_str(), fpath) && *fpath )
+		{
+			last = wcslen(fpath) - 1;
+			if( fpath[last] == L'\\' ) fpath[last] = L'\0';
+			*lIt = fpath;
+		}
+
+		shrt = MakeShortPath(*lIt);
+		adlist.push_back(shrt);
+	}
+
+	adlist.insert(adlist.end(), ielist.begin(), ielist.end());
+	std::sort    (adlist.begin(), adlist.end(), str::wstringLess);
+
+	ielist.clear ();
+
+	leIt = std::unique(adlist.begin(), adlist.end(), str::wstringEqual);
+	ielist.insert(ielist.end(), adlist.begin(), leIt);
+}
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
@@ -10409,7 +10811,8 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 
 				sysFolder f;
 				f.number    = profl ? (userp ? UPRFCHANGE : PROFCHANGE) : UNKNCHANGE;
-				f.path      = rpath;
+//				f.path      = rpath;
+				f.path      = CharToWChar(rpath);
 				f.longPathA = *lIt;
 				f.shrtPathA = shrt.size() ? shrt : MakeShortPath(f.longPathA); // really need to get short path and if not found then make it
 				f.longPathW = CharToWChar(f.longPathA);
@@ -10418,6 +10821,112 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 //				f.shrtPathW = CharToWChar(f.shrtPathA, f.shrtPathW);
 				f.longLen   = f.longPathA.size();
 				f.shrtLen   = f.shrtPathA.size();
+				folders.push_back(f);
+			}
+		}
+	}
+
+	#ifdef _LOGWFS
+	{
+		CHAR    msg[1024];
+		sprintf(msg, "***** RectifyFolderList: File system %s list *****", listType);
+		LOGWFS (msg, (LPCSTR)NULL, false);
+
+		castringAIt lbIt = ielist.begin(), leIt = ielist.end(), lIt;
+
+		for( lIt = lbIt; lIt != leIt; ++lIt )
+			LOGWFS(lIt->c_str(), (LPCSTR)NULL, true);
+
+		LOGWFS("********************************************************", (LPCSTR)NULL, false);
+	}
+	#endif
+}*/
+
+// ----------------------------------------------------------------------------
+void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
+{
+	size_t       fnd;
+	wstring      shrt,   rpath;
+	bool         chngd,  profl, userp;
+	WCHAR        nbr[8], fpath[MAX_PATH];
+	wstringAIt   lbIt =  ielist.begin(),  leIt = ielist.end(),  lIt;
+	csysFolderIt fbIt =  folders.begin(), feIt = folders.end(), fIt;
+
+	for( lIt = lbIt; lIt != leIt; ++lIt )
+	{
+		if( wcsspn(lIt->c_str(), L"0123456789") == (size_t)lIt->size() )
+		{
+			size_t enbr = _wtoi(lIt->c_str());
+
+			for( fIt = fbIt; fIt != feIt; ++fIt )
+			{
+				if( enbr == fIt->number )
+				{
+					*lIt =  fIt->longPathW;
+					break;
+				}
+			}
+		}
+		else
+		{
+			chngd = profl = userp = false;
+			rpath = *lIt;
+			shrt  = L"";
+
+			for( size_t f = 0; f < 256; f++ )
+			{
+				swprintf(nbr, L"%%%d%%", (int)f);
+
+				if( (fnd = lIt->find(nbr)) != astring::npos )
+				{
+					for( fIt = fbIt; fIt != feIt; ++fIt )
+					{
+						if( fIt->number == f )
+						{
+							*lIt  = lIt->replace(fnd, wcslen(nbr), fIt->longPathW);
+							profl = f == CSIDL_PROFILE || f == CSIDL_PROFILES;
+							userp = f == CSIDL_PROFILE;
+							chngd = !profl;
+							break;
+						}
+					}
+					break;
+				}
+			}
+
+			// only includes are added as temporary special folders (since excludes
+			// and ignores don't result in paths being redirected into the portable
+			// file system)
+
+			// includes that do not use special folder number tokens, or includes that
+			// use the userprofile or profiles special folder number tokens, are added to
+			// the special folders list so that they can be matched on for redirection -
+			// the userprofile and profiles entries are added since those special folder
+			// entries are eventually removed from the list to avoid the redirection
+			// complications they introduce by redirecting "to much stuff" that
+			// shouldn't be redirected under normal conditions
+
+			if( !chngd && ielist == gWFSIncludesW )
+			{
+				if( GetFullPathW(gwfsprf2W, lIt->c_str(), fpath) && *fpath )
+				{
+					int last = wcslen(fpath) - 1;
+					if( fpath[last] == L'\\' ) fpath[last] = L'\0';
+					*lIt = fpath;
+					shrt = MakeShortPath(fpath);
+				}
+
+				sysFolder f;
+				f.number    = profl ? (userp ? UPRFCHANGE : PROFCHANGE) : UNKNCHANGE;
+				f.path      = rpath;
+				f.longPathW = *lIt;
+				f.shrtPathW = shrt.size() ? shrt : MakeShortPath(f.longPathW); // really need to get short path and if not found then make it
+				f.longPathA = WCharToChar(f.longPathW);
+//				f.longPathA = WCharToChar(f.longPathW, f.longPathA);
+				f.shrtPathA = WCharToChar(f.shrtPathW);
+//				f.shrtPathA = WCharToChar(f.shrtPathW, f.shrtPathA);
+				f.longLen   = f.longPathW.size();
+				f.shrtLen   = f.shrtPathW.size();
 				folders.push_back(f);
 			}
 		}
@@ -10456,9 +10965,12 @@ void SetWFSA()
 	ShortPathInit();
 
 	BuildSpecialsList(gsysFolders);
-	RectifyFolderList(gWFSExcludesA, gsysFolders, "excludes");
-	RectifyFolderList(gWFSIncludesA, gsysFolders, "includes");
-	RectifyFolderList(gWFSIgnoresA,  gsysFolders, "ignores ");
+//	RectifyFolderList(gWFSExcludesA, gsysFolders, "excludes");
+//	RectifyFolderList(gWFSIncludesA, gsysFolders, "includes");
+//	RectifyFolderList(gWFSIgnoresA,  gsysFolders, "ignores ");
+	RectifyFolderList(gWFSExcludesW, gsysFolders, L"excludes");
+	RectifyFolderList(gWFSIncludesW, gsysFolders, L"includes");
+	RectifyFolderList(gWFSIgnoresW,  gsysFolders, L"ignores ");
 
 	gsysFolders.rsort();
 
@@ -10556,8 +11068,10 @@ void SetWFSA()
 		size_t p;
 		for( p = 0; p < SIZEOF(relPaths); p++ )
 		{
-			grelPathsL.push_back(relPaths[p]);
-			grelPathsS.push_back(MakeShortPath(relPaths[p]));
+//			grelPathsLA.push_back(relPaths[p]);
+//			grelPathsSA.push_back(MakeShortPath(relPaths[p]));
+			grelPathsLW.push_back(CharToWChar(relPaths[p]));
+			grelPathsSW.push_back(MakeShortPath(CharToWChar(relPaths[p])));
 		}
 
 		astringsA keys, vals;
@@ -10580,17 +11094,20 @@ void SetWFSA()
 
 			size_t f = atoi(keys[p].c_str());
 
-			if( f < grelPathsL.size() && strspn(keys[p].c_str(), "0123456789") == (size_t)keys[p].size() )
+//			if( f < grelPathsLA.size() && strspn(keys[p].c_str(), "0123456789") == (size_t)keys[p].size() )
+			if( f < grelPathsLW.size() && wcsspn(CharToWChar(keys[p]).c_str(), L"0123456789") == (size_t)keys[p].size() )
 			{
-				grelPathsL[f] = vals[p];
-				grelPathsS[f] = MakeShortPath(vals[p]);
+//				grelPathsLA[f] = vals[p];
+//				grelPathsSA[f] = MakeShortPath(vals[p]);
+				grelPathsLW[f] = CharToWChar(vals[p]);
+				grelPathsSW[f] = MakeShortPath(CharToWChar(vals[p]));
 
 				#ifdef _LOGWFS
 				{
 					CHAR    msg[MAXPATH*2];
-					sprintf(msg, "%5.5d: %s", f, grelPathsL[f].c_str());
+					sprintf(msg, "%5.5d: %s", f, grelPathsLA[f].c_str());
 					LOGWFS (msg, (LPCSTR)NULL, true);
-					sprintf(msg, "%5.5d: %s", f, grelPathsS[f].c_str());
+					sprintf(msg, "%5.5d: %s", f, grelPathsSA[f].c_str());
 					LOGWFS (msg, (LPCSTR)NULL, true);
 				}
 				#endif
@@ -10603,19 +11120,23 @@ void SetWFSA()
 
 				for( sysFolderIt sit = gsysFolders.begin(); sit != gsysFolders.end(); ++sit )
 				{
-					if( _stricmp(sit->path.c_str(), keys[p].c_str()) == 0 )
+//					if( _stricmp(sit->path.c_str(), keys[p].c_str()) == 0 )
+					if( _wcsicmp(sit->path.c_str(), CharToWChar(keys[p]).c_str()) == 0 )
 					{
-						int s        = grelPathsL.size();
+//						int s        = grelPathsLA.size();
+						int s        = grelPathsLW.size();
 						sit->number  = s;
-						grelPathsL.push_back(vals[p]);
-						grelPathsS.push_back(MakeShortPath(vals[p]));
+//						grelPathsLA.push_back(vals[p]);
+//						grelPathsSA.push_back(MakeShortPath(vals[p]));
+						grelPathsLW.push_back(CharToWChar(vals[p]));
+						grelPathsSW.push_back(MakeShortPath(CharToWChar(vals[p])));
 
 						#ifdef _LOGWFS
 						fnd          = true;
 						CHAR    msg[MAXPATH*2];
-						sprintf(msg, "%5.5d: %s", s, grelPathsL[s].c_str());
+						sprintf(msg, "%5.5d: %s", s, grelPathsLA[s].c_str());
 						LOGWFS (msg, (LPCSTR)NULL, true);
-						sprintf(msg, "%5.5d: %s", s, grelPathsS[s].c_str());
+						sprintf(msg, "%5.5d: %s", s, grelPathsSA[s].c_str());
 						LOGWFS (msg, (LPCSTR)NULL, true);
 						#endif
 
@@ -10643,20 +11164,32 @@ void SetWFSA()
 					if( (sit->number == UPRFCHANGE && fIt->number == CSIDL_PROFILE) ||
 						(sit->number == PROFCHANGE && fIt->number == CSIDL_PROFILES) )
 					{
-						int     s    = grelPathsL.size();
-						astring tmp  = sit->path;
+//						int     s    = grelPathsLA.size();
+						int     s    = grelPathsLW.size();
+//						astring tmp  = sit->path;
+						wstring tmp  = sit->path;
 						sit->number  = s;
-//						sit->path    = grelPathsL[fIt->number]+sit->path.substr(fIt->longPathA.size());
-						sit->path    = grelPathsL[fIt->number];
-						if( tmp.size() > fIt->longPathA.size() ) sit->path += tmp.substr(fIt->longPathA.size());
-						grelPathsL.push_back(sit->path);
-						grelPathsS.push_back(MakeShortPath(sit->path));
+//						sit->path    = grelPathsLA[fIt->number]+sit->path.substr(fIt->longPathA.size());
+//						sit->path    = grelPathsLA[fIt->number];
+						sit->path    = grelPathsLW[fIt->number];
+
+//						if( tmp.size() > fIt->longPathA.size() )
+						if( tmp.size() > fIt->longPathW.size() )
+						{
+//							sit->path += tmp.substr(fIt->longPathA.size());
+							sit->path += tmp.substr(fIt->longPathW.size());
+						}
+
+//						grelPathsLA.push_back(sit->path);
+//						grelPathsSA.push_back(MakeShortPath(sit->path));
+						grelPathsLW.push_back(sit->path);
+						grelPathsSW.push_back(MakeShortPath(sit->path));
 
 						#ifdef _LOGWFS
 						CHAR    msg[MAXPATH*2];
-						sprintf(msg, "%5.5d: %s", s, grelPathsL[s].c_str());
+						sprintf(msg, "%5.5d: %s", s, grelPathsLA[s].c_str());
 						LOGWFS (msg, (LPCSTR)NULL, true);
-						sprintf(msg, "%5.5d: %s", s, grelPathsS[s].c_str());
+						sprintf(msg, "%5.5d: %s", s, grelPathsSA[s].c_str());
 						LOGWFS (msg, (LPCSTR)NULL, true);
 						#endif
 						break;
@@ -10668,12 +11201,12 @@ void SetWFSA()
 		LOGWFS("*************************************************", (LPCSTR)NULL, false);
 
 		#ifdef _LOGWFS
-		for( p = 0; p < grelPathsL.size(); p++ )
+		for( p = 0; p < grelPathsLA.size(); p++ )
 		{
 			CHAR    msg[MAXPATH*2];
-			sprintf(msg, "%5.5d: %s", p, grelPathsL[p].c_str());
+			sprintf(msg, "%5.5d: %s", p, grelPathsLA[p].c_str());
 			LOGWFS (msg, (LPCSTR)NULL, true);
-			sprintf(msg, "%5.5d: %s", p, grelPathsS[p].c_str());
+			sprintf(msg, "%5.5d: %s", p, grelPathsSA[p].c_str());
 			LOGWFS (msg, (LPCSTR)NULL, true);
 		}
 		#endif
@@ -10699,22 +11232,25 @@ void SetWFSA()
 	for( iIt = iBIt; iIt != iEIt; ++iIt )
 		gsysFolders.erase(*iIt);
 
-	RectifyFolderList(gWFSExcludesA);
-	RectifyFolderList(gWFSIncludesA);
-	RectifyFolderList(gWFSIgnoresA);
+//	RectifyFolderList(gWFSExcludesA);
+//	RectifyFolderList(gWFSIncludesA);
+//	RectifyFolderList(gWFSIgnoresA);
+	RectifyFolderList(gWFSExcludesW);
+	RectifyFolderList(gWFSIncludesW);
+	RectifyFolderList(gWFSIgnoresW);
 
 	ENDINTFS("*SetWFSA");
 }
-
+/*
 // ----------------------------------------------------------------------------
 void SetWFSFonts(bool add)
 {
-	if( grelPathsL.size() < CSIDL_FONTS ) return;
+	if( grelPathsLA.size() < CSIDL_FONTS ) return;
 
 	ByPassWFSBeg();
 
 	CHAR    path[MAX_PATH];
-	sprintf(path, "%s%s\\*.*", gportwfsA, grelPathsL[CSIDL_FONTS].c_str());
+	sprintf(path, "%s%s\\*.*", gportwfsA, grelPathsLA[CSIDL_FONTS].c_str());
 
 	WIN32_FIND_DATAA wfd;
 	HANDLE           hFile = FindFirstFileA(path, &wfd);
@@ -10726,11 +11262,45 @@ void SetWFSFonts(bool add)
 		if( *wfd.cFileName != '.' &&
 			(wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY )
 		{
-			sprintf(path, "%s%s\\%s", gportwfsA, grelPathsL[CSIDL_FONTS].c_str(), wfd.cFileName);
+			sprintf(path, "%s%s\\%s", gportwfsA, grelPathsLA[CSIDL_FONTS].c_str(), wfd.cFileName);
 			SetFontResource(path, add, false, false);
 		}
 
 		okay = FindNextFileA(hFile, &wfd) == TRUE;
+	}
+
+	FindClose(hFile);
+
+	SetFontResource(NULL, false, false, true);
+
+	ByPassWFSEnd();
+}*/
+
+// ----------------------------------------------------------------------------
+void SetWFSFonts(bool add)
+{
+	if( grelPathsLW.size() < CSIDL_FONTS ) return;
+
+	ByPassWFSBeg();
+
+	WCHAR    path[MAX_PATH];
+	swprintf(path, L"%s%s\\*.*", gportwfsW, grelPathsLW[CSIDL_FONTS].c_str());
+
+	WIN32_FIND_DATAW wfd;
+	HANDLE           hFile = FindFirstFileW(path, &wfd);
+	bool             okay  = hFile != INVALID_HANDLE_VALUE;
+	if(              okay )  SetFontResource(NULL, false, true, false);
+
+	while( okay )
+	{
+		if( *wfd.cFileName != L'.' &&
+			(wfd.dwFileAttributes  & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY )
+		{
+			swprintf(path, L"%s%s\\%s", gportwfsW, grelPathsLW[CSIDL_FONTS].c_str(), wfd.cFileName);
+			SetFontResource(path, add, false, false);
+		}
+
+		okay = FindNextFileW(hFile, &wfd) == TRUE;
 	}
 
 	FindClose(hFile);
@@ -10904,19 +11474,25 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 //	LOGWFS("******** pwfs", useLong ? gportwfsA : gshrtwfsA, true);
 //	LOGWFS("******** rst1", rest1,                           true);
 
-	size_t r     = (size_t)-1;
-	size_t rlen2 =  0;
-	size_t plen2 =  strlen(rest1);
-	size_t np    =  useLong ? grelPathsL.size() : grelPathsS.size();
-	size_t rplen;
-	LPCSTR str;
+	size_t  r     = (size_t)-1;
+	size_t  rlen2 =  0;
+	size_t  plen2 =  strlen(rest1);
+//	size_t  np    =  useLong ? grelPathsLA.size() : grelPathsSA.size();
+	size_t  np    =  useLong ? grelPathsLW.size() : grelPathsSW.size();
+	size_t  rplen;
+	astring arelPathr;
+	LPCWSTR str;
 
 	for( size_t rp = 0; rp < np; rp++ )
 	{
-		rplen = useLong ? grelPathsL[rp].size()  : grelPathsS[rp].size();
-		str   = useLong ? grelPathsL[rp].c_str() : grelPathsS[rp].c_str();
+//		rplen     = useLong ? grelPathsLA[rp].size()  : grelPathsSA[rp].size();
+		rplen     = useLong ? grelPathsLW[rp].size()  : grelPathsSW[rp].size();
+//		str       = useLong ? grelPathsLA[rp].c_str() : grelPathsSA[rp].c_str();
+		str       = useLong ? grelPathsLW[rp].c_str() : grelPathsSW[rp].c_str();
+//		arelPathr = WCharToChar(str);
 
-		if( plen2 >= rplen && _strnicmp(rest1, str, rplen) == 0 )
+//		if( plen2 >= rplen && _strnicmp(rest1, str, rplen) == 0 )
+		if( plen2 >= rplen && _strnicmp(rest1, arelPathr.c_str(), rplen) == 0 )
 		{
 			if( rplen > rlen2 )
 			{
@@ -10933,9 +11509,9 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 
 //		#ifdef _LOGWFS
 //		CHAR   nbr[16];
-//		LOGWFS("******** relp", useLong ? grelPathsL[r].c_str() : grelPathsS[r].c_str(), true);
-//		LOGWFS("******** eqls", equal   ? "yes"                 : "no",                  true);
-//		LOGWFS("******** rest", equal   ? ""                    : rest2,                 true);
+//		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
+//		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
+//		LOGWFS("******** rest", equal   ? ""                     : rest2,                  true);
 //		LOGWFS("******** r = ", itoa(r, nbr, 10), true);
 //		#endif
 
@@ -11003,16 +11579,19 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 	size_t  plen2 =  wcslen(rest1);
 	size_t  rplen;
 	wstring wrelPathr;
+//	LPCSTR  str;
 
-	LPCSTR str;
-	size_t np = useLong ? grelPathsL.size() : grelPathsS.size();
+//	size_t  np = useLong ? grelPathsLA.size() : grelPathsSA.size();
+	size_t  np = useLong ? grelPathsLW.size() : grelPathsSW.size();
 
 	for( size_t rp = 0; rp < np; rp++ )
 	{
-		rplen     = useLong ? grelPathsL[rp].size()  : grelPathsS[rp].size();
-		str       = useLong ? grelPathsL[rp].c_str() : grelPathsS[rp].c_str();
-		wrelPathr = CharToWChar(str);
-//		wrelPathr = CharToWChar(str, wrelPathr, rplen);
+//		rplen     = useLong ? grelPathsLA[rp].size()  : grelPathsSA[rp].size();
+		rplen     = useLong ? grelPathsLW[rp].size()  : grelPathsSW[rp].size();
+//		str       = useLong ? grelPathsLA[rp].c_str() : grelPathsSA[rp].c_str();
+		wrelPathr = useLong ? grelPathsLW[rp].c_str() : grelPathsSW[rp].c_str();
+//		wrelPathr = CharToWChar(str);
+////	wrelPathr = CharToWChar(str, wrelPathr, rplen);
 
 		if( plen2 >= rplen && _wcsnicmp(rest1, wrelPathr.c_str(), rplen) == 0 )
 		{
@@ -11031,9 +11610,9 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 
 //		#ifdef _LOGWFS
 //		WCHAR   nbr[16];
-//		LOGWFS("******** relp", useLong ? grelPathsL[r].c_str() : grelPathsS[r].c_str(), true);
-//		LOGWFS("******** eqls", equal   ? "yes"                 : "no",                  true);
-//		LOGWFS("******** rest", equal   ? L""                   : rest2,                 true);
+//		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
+//		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
+//		LOGWFS("******** rest", equal   ? L""                    : rest2,                  true);
 //		LOGWFS("******** r = ", _itow(r, nbr, 10), true);
 //		#endif
 
@@ -11734,7 +12313,7 @@ bool ValidateEnvP(LPCWSTR pathIn, LPWSTR pathOut)
 
 	return fnd;
 }
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, int plen, bool useLong, astrings& log, LPCSTR& fm1)
@@ -11748,8 +12327,22 @@ void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, int plen, bool useLong, 
 		log.push_back(msg);
 		fm1 = " ";
 	}
-}
+}*/
 
+// ----------------------------------------------------------------------------
+void InitLogSpecialsOut(csysFolderIt& fIt, LPCWSTR path, int plen, bool useLong, wstrings& log, LPCWSTR& fm1)
+{
+	if( !SkipWFSRedir(path, plen) )
+	{
+		LPCWSTR fmt  = L"   %18.18s %s ==> %s";
+		WCHAR   msg[1024],            relPath[MAXPATH];
+		MakeFolderPathRel (fIt, path, relPath, useLong);
+		swprintf(msg, fmt, fm1, path, relPath);
+		log.push_back(msg);
+		fm1 = L" ";
+	}
+}
+/*
 // ----------------------------------------------------------------------------
 void InitLogSpecials(castring& ttl, astrings& log)
 {
@@ -11810,6 +12403,70 @@ void InitLogSpecials(castring& ttl, astrings& log)
 	if( fm1 == ttl.c_str() )
 	{
 		sprintf(msg, "   %18.18s %s", fm1, "<nothing>");
+		log.push_back(msg);
+	}
+}*/
+
+// ----------------------------------------------------------------------------
+void InitLogSpecials(cwstring& ttl, wstrings& log)
+{
+	WCHAR        msg[1024];
+	LPCWSTR      fm1  = ttl.c_str();
+	csysFolderIt bfIt = gsysFolders.begin(), efIt = gsysFolders.end(), fIt;
+	LPWSTR       ttl1 = L"Special folders:";
+
+	for( size_t f = 0; f < 256; f++ )
+	{
+		for( fIt = bfIt; fIt != efIt; ++fIt )
+		{
+			if( fIt->number == f )
+			{
+				swprintf(msg, L"   %18.18s %2.2d - %s (%s)",
+						 ttl1, f, fIt->longPathW.c_str(), fIt->shrtPathW.c_str());
+				log.push_back(msg);
+				ttl1 = L" ";
+				break;
+			}
+		}
+	}
+
+	for( fIt = bfIt; fIt != efIt; ++fIt )
+	{
+		InitLogSpecialsOut(fIt, fIt->longPathW.c_str(), fIt->longLen, true,  log, fm1);
+	}
+
+	for( fIt = bfIt; fIt != efIt; ++fIt )
+	{
+		InitLogSpecialsOut(fIt, fIt->shrtPathW.c_str(), fIt->shrtLen, false, log, fm1);
+	}
+
+	wstringAIt biIt = gWFSIncludesW.begin(), eiIt = gWFSIncludesW.end(), iIt;
+
+	for( iIt = biIt; iIt != eiIt; ++iIt )
+	{
+		bool fnd = false;
+		for( fIt = bfIt; fIt != efIt; ++fIt )
+		{
+			if( *iIt == fIt->longPathW || *iIt == fIt->shrtPathW )
+			{
+				fnd  =  true;
+				break;
+			}
+		}
+
+		if( !fnd )
+		{
+			bool useLong = false;
+			fIt  = GetSysFolder(iIt->c_str(), wcslen(iIt->c_str()), useLong);
+
+			if( fIt != gsysFolders.end() )
+				InitLogSpecialsOut(fIt, iIt->c_str(), iIt->size(), useLong, log, fm1);
+		}
+	}
+
+	if( fm1 == ttl.c_str() )
+	{
+		swprintf(msg, L"   %18.18s %s", fm1, L"<nothing>");
 		log.push_back(msg);
 	}
 }

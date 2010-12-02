@@ -113,7 +113,7 @@ h2, h3 {
 	text-indent: 6px;
 	font-style: italic;
 	font-weight: bold;
-	background: #DDD;
+	background: #BBCCCC;
 	filter: alpha(style=0,opacity=60);
 	opacity: 0.6;
 	}
@@ -151,7 +151,7 @@ h2, h3 {
 	width: 100%;
 	padding: 3px 0px;
 	text-indent: 6px;
-	color: #000;
+	color: #000000;
 	text-decoration: none;
 	}
 
@@ -174,7 +174,7 @@ h2, h3 {
 	text-indent: 6px;
 	color: #105289;
 	text-decoration: none;
-	background: #DDEEEE;
+	background: #FFFFFF;
 	filter: alpha(style=0,opacity=60);
 	opacity: 0.6;
 	}
@@ -184,7 +184,7 @@ h2, h3 {
 	width: 100%;
 	padding: 0px 0px;
 	text-indent: 6px;
-	color: #777;
+	color: #777777;
 	text-decoration: none;
 	font-style: italic;
 	font-weight: bold;
@@ -208,13 +208,12 @@ h2, h3 {
 	}
 
 #menu li.cat a:focus, #menu li.cat a:hover {
-	background: #FFF;
+	background: #FFFFFF;
 	color: #AA0000;
 	}
 
 #menu ul.active a:focus, #menu ul.active a:hover {
-	background: #FFF;
-/*	color: #000;*/
+	background: #FFFFFF;
 	color: #AA0000;
 	}
 

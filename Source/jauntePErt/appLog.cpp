@@ -33,7 +33,8 @@ public:
 	static void  Init(BYTE _logRun, bool firstTime=true);
 	static void  Exit();
 
-	static void  Start(LPCSTR path, bool _logToLog=true, bool logInit=true);
+//	static void  Start(LPCSTR  path, bool _logToLog=true, bool logInit=true);
+	static void  Start(LPCWSTR path, bool _logToLog=true, bool logInit=true);
 	static void  Stop ();
 
 	static void  __cdecl Logv(LPCSTR  line, ...);
@@ -51,7 +52,8 @@ public:
 #endif
 
 private:
-	static CHAR   logFile[MAX_PATH];
+//	static CHAR   logFile[MAX_PATH];
+	static WCHAR  logFile[MAX_PATH];
 	static bool   logToLog;
 	static FILE*  logFP;
 #ifdef _LOGMSLOT
@@ -63,14 +65,16 @@ private:
 #endif
 #ifdef _LOGBUILD
 	static BYTE          logRun;
-	static astringsA     logLines;
+//	static astringsA     logLines;
+	static wstringsA     logLines;
 	static utl::CritSect logLinesCS;
 #endif
 };
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-CHAR   AppLog::logFile[MAX_PATH] = "applog.log";
+//CHAR   AppLog::logFile[MAX_PATH] = "applog.log";
+WCHAR  AppLog::logFile[MAX_PATH] = L"applog.log";
 bool   AppLog::logToLog          = false;
 FILE*  AppLog::logFP             = NULL;
 
@@ -85,7 +89,8 @@ int    AppLog::logLine           = 0;
 
 #ifdef _LOGBUILD
 BYTE          AppLog::logRun     = 0;
-astringsA     AppLog::logLines;
+//astringsA     AppLog::logLines;
+wstringsA     AppLog::logLines;
 utl::CritSect AppLog::logLinesCS;
 #endif
 
@@ -173,7 +178,7 @@ void AppLog::Exit() {}
 
 #endif // _LOGTOREG
 #endif // _LOGMSLOT
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void AppLog::Start(LPCSTR path, bool _logToLog, bool logInit)
@@ -187,6 +192,32 @@ void AppLog::Start(LPCSTR path, bool _logToLog, bool logInit)
 		FILE* tmpFP =  fopen (logFile, "w");
 		if(   tmpFP )  fclose(tmpFP);
 		logFP       = _fsopen(logFile, "ac", _SH_DENYNO);
+	}
+
+	#ifdef _LOGBUILD
+	if( logInit )
+		Log("AppLog::Init - Initializing log file\n", true, false);
+	#else
+	if( logInit )
+		Log("AppLog::Init - Initializing log file\n");
+	#endif
+}*/
+
+// ----------------------------------------------------------------------------
+void AppLog::Start(LPCWSTR path, bool _logToLog, bool logInit)
+{
+	wcscpy(logFile, path);
+
+	logToLog = _logToLog;
+
+	if( logToLog )
+	{
+		FILE* tmpFP = _wfopen (logFile, L"wb");
+		if(   tmpFP )  fclose (tmpFP);
+		logFP       = _wfsopen(logFile, L"acb", _SH_DENYNO);
+
+		BYTE   ucmarker[] = { 0xFF, 0xFE };
+		fwrite(ucmarker, sizeof(BYTE), SIZEOF(ucmarker), logFP);
 	}
 
 	#ifdef _LOGBUILD
@@ -316,11 +347,20 @@ void AppLog::Log(LPCSTR line)
 	}
 #ifdef _LOGBUILD
 	else if( logRun > 1 )
-	{
+	{/*
 		logLinesCS.Lock();
 //		logLines.push_back( line);
 		logLines.push_back(aline);
+		logLinesCS.Unlock();*/
+		int      size   = strlen(aline);
+		wchar_t* wline  = new wchar_t[size+2];
+		for( int c   = 0; c < size; c++ )
+			wline[c] = (wchar_t)aline[c];
+		wline[size]  = L'\0';
+		logLinesCS.Lock();
+		logLines.push_back(wline);
 		logLinesCS.Unlock();
+		delete [] wline;
 	}
 #endif
 }
@@ -409,7 +449,7 @@ void AppLog::Log(LPCWSTR line)
 	}
 #ifdef _LOGBUILD
 	else if( logRun > 1 )
-	{
+	{/*
 //		int   size   = wcslen( line);
 		int   size   = wcslen(wline);
 		char* aline  = new char[size+2];
@@ -422,7 +462,10 @@ void AppLog::Log(LPCWSTR line)
 		logLinesCS.Lock();
 		logLines.push_back(aline);
 		logLinesCS.Unlock();
-		delete [] aline;
+		delete [] aline;*/
+		logLinesCS.Lock();
+		logLines.push_back(wline);
+		logLinesCS.Unlock();
 	}
 #endif
 }
@@ -433,8 +476,10 @@ void AppLog::LogLines(FILE* file)
 {
 	size_t n = logLines.size();
 
+//	for( size_t l = 0; l < n; l++ )
+//		fputs(logLines[l].c_str(), file);
 	for( size_t l = 0; l < n; l++ )
-		fputs(logLines[l].c_str(), file);
+		fputws(logLines[l].c_str(), file);
 }
 #endif
 

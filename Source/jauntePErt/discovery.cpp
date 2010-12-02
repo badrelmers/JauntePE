@@ -145,10 +145,14 @@ void Init()
 	{
 		CreateDirHierarchy(gPipeData.jobIni, NULL);
 
-		if( gLogRunInfo && gLogRunPath.size() )
-			Stat(1, 0, gDiscoveryPath.c_str(), gLogRunPath.c_str());
+/*		if( gLogRunInfo && gLogRunPathA.size() )
+			Stat(1, 0, gDiscoveryPathA.c_str(), gLogRunPathA.c_str());
 		else
-			Stat(1, 0, gDiscoveryPath.c_str());
+			Stat(1, 0, gDiscoveryPathA.c_str());*/
+		if( gLogRunInfo && gLogRunPathW.size() )
+			Stat(1, 0, gDiscoveryPathW.c_str(), gLogRunPathW.c_str());
+		else
+			Stat(1, 0, gDiscoveryPathW.c_str());
 	}
 }
 
@@ -169,7 +173,7 @@ inline void Exit()
 {
 	Stat(3);
 }
-
+/*
 // ----------------------------------------------------------------------------
 void Stat(LPCSTR sect, LPCSTR key, LPCSTR str)
 {
@@ -185,8 +189,25 @@ void Stat(LPCSTR sect, LPCSTR key, LPCSTR str)
 			Sleep(sleep);
 		}
 	}
-}
+}*/
 
+// ----------------------------------------------------------------------------
+void Stat(LPCWSTR sect, LPCWSTR key, LPCWSTR str)
+{
+	const int   ntrys = 4;
+	const DWORD sleep = 500;
+	int         itry  = ntrys;
+
+	if( *gPipeData.jobIni && sect && *sect && key && *key && str && *str )
+	{
+		while( itry-- )
+		{
+			if( WritePrivateProfileStringW(sect, key, str, gPipeData.jobIni) ) break;
+			Sleep(sleep);
+		}
+	}
+}
+/*
 // ----------------------------------------------------------------------------
 void AbsPathToRelPath(LPCSTR fpath, LPCSTR ipath, LPSTR rpath)
 {
@@ -203,8 +224,26 @@ void AbsPathToRelPath(LPCSTR fpath, LPCSTR ipath, LPSTR rpath)
 	}
 	else
 		strcpy(rpath, fpath);
-}
+}*/
 
+// ----------------------------------------------------------------------------
+void AbsPathToRelPath(LPCWSTR fpath, LPCWSTR ipath, LPWSTR rpath)
+{
+	WCHAR  dpath[MAXPATH], dir[_MAX_DIR];
+	_wsplitpath(ipath, dpath, dir, NULL, NULL);
+
+	wcscat(dpath, dir);
+	size_t lpath = wcslen(dpath);
+
+	if( wcslen(fpath) > lpath && _wcsnicmp(fpath, dpath, lpath) == 0 )
+	{
+		wcscpy(rpath, L".\\");
+		wcscat(rpath, fpath+lpath);
+	}
+	else
+		wcscpy(rpath, fpath);
+}
+/*
 // ----------------------------------------------------------------------------
 void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 {
@@ -260,6 +299,66 @@ void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 	}
 	else
 		Stat(sect, "Log", lpath);
+
+	ByPassWFSEnd();
+	ByPassDrvEnd();
+}*/
+
+// ----------------------------------------------------------------------------
+void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
+{
+	if( !gPipeData.discovery || !gPipeData.jobIni[0] ) return;
+
+	LPCWSTR tckn;
+	WCHAR   sect[1024], stts[16], tcks[16];
+
+	DWORD  spid = pid ? pid : GetCurrentProcessId();
+	DWORD  tick = GetTickCount();
+
+	switch( stat )
+	{
+	case 0:  tckn = L"Load";  break;
+	case 1:  tckn = L"Init";  break;
+	case 2:  tckn = L"Start"; break;
+	case 3:  tckn = L"Stop";  break;
+	default: tckn = L"?";     break;
+	}
+
+	ULARGE_INTEGER dt = { gDiscovTim.dwLowDateTime, gDiscovTim.dwHighDateTime };
+
+	_itow   (stat, stts,   10);
+	swprintf(sect, L"PID=%lu-%I64u", spid, dt.QuadPart);
+	swprintf(tcks, L"%lu", tick);
+
+	ByPassDrvBeg();
+	ByPassWFSBeg();
+
+	if( stat < 2 )
+	{
+		WCHAR nbr[16];
+		Stat (sect, L"Job", _ultow(gPipeData.jobPID, nbr, 10));
+	}
+
+	Stat(sect, L"Stat", stts);
+	Stat(sect,   tckn,  tcks);
+
+	if( dpath && *dpath )
+	{
+		WCHAR rpath[MAXPATH];
+		AbsPathToRelPath(dpath, gPipeData.jobIni, rpath);
+		Stat(sect, L"Discovery", rpath);
+	}
+	else
+		Stat(sect, L"Discovery", dpath);
+
+	if( lpath && *lpath )
+	{
+		WCHAR rpath[MAXPATH];
+		AbsPathToRelPath(lpath, gPipeData.jobIni, rpath);
+		Stat(sect, L"Log", rpath);
+	}
+	else
+		Stat(sect, L"Log", lpath);
 
 	ByPassWFSEnd();
 	ByPassDrvEnd();
@@ -426,7 +525,7 @@ void DumpLog()
 
 		LOGMIS("*************************" DLLNAMEA "::ProcessDetach - before discovery output      *************************", (LPCSTR)NULL, false);
 
-		strcpy(profile, gDiscoveryPath.c_str());
+		strcpy(profile, gDiscoveryPathA.c_str());
 
 		ByPassDrvBeg();
 		ByPassWFSBeg();

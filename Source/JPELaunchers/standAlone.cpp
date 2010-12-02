@@ -64,6 +64,11 @@ bool standAlone::Init(HINSTANCE hInstance)
 
 	GetModuleFileName(NULL, launcher, SIZEOF(launcher));
 
+#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
+	extern  tstring   gTestModPath;
+	_tcscpy(launcher, gTestModPath.c_str());
+#endif
+
 	lstrcpy(lpath, launcher);
 	_tcslwr(lpath);
 
@@ -377,33 +382,40 @@ bool standAlone::SearchPathEx(LPCTSTR file, LPTSTR pathOut, runOpts& runopts, LP
 		runopts.innerCol    = pPipeData->frameInner;
 		runopts.outerCol    = pPipeData->frameOuter;
 
-#ifdef _UNICODE
-		runopts.regPath     = system::CharToWChar(pPipeData->regDat);
-		runopts.wfsPath     = system::CharToWChar(pPipeData->wfsDat);
-		runopts.dllPaths    = _T(""); // there is no pipe data equivalent to this
-#else
+//#ifdef _UNICODE
+//		runopts.regPath     = system::CharToWChar(pPipeData->regDat);
+//		runopts.wfsPath     = system::CharToWChar(pPipeData->wfsDat);
+//		runopts.dllPaths    = _T(""); // there is no pipe data equivalent to this
+//#else
 		runopts.regPath     = pPipeData->regDat;
 		runopts.wfsPath     = pPipeData->wfsDat;
 		runopts.dllPaths    = _T(""); // there is no pipe data equivalent to this
-#endif
+//#endif
 
-#ifdef _UNICODE
+//#ifdef _UNICODE
+//		#if PIPEVERS != PIPEVERS2
+//		lstrcatW(pathOut,   system::CharToWChar(pPipeData->regIni).c_str());
+//		lstrcpyW(iniRelDir, system::CharToWChar(pPipeData->regIni).c_str());
+//		#else
+//		lstrcatW(pathOut,   system::CharToWChar(pPipeData->paths+pPipeData->regIni).c_str());
+//		lstrcpyW(iniRelDir, system::CharToWChar(pPipeData->paths+pPipeData->regIni).c_str());
+//		#endif
+//#else
+//		#if PIPEVERS != PIPEVERS2
+//		lstrcatA(pathOut,   pPipeData->regIni);
+//		lstrcpyA(iniRelDir, pPipeData->regIni);
+//		#else
+//		lstrcatA(pathOut,   pPipeData->paths+pPipeData->regIni);
+//		lstrcpyA(iniRelDir, pPipeData->paths+pPipeData->regIni);
+//		#endif
+//#endif
 		#if PIPEVERS != PIPEVERS2
-		lstrcatW(pathOut,   system::CharToWChar(pPipeData->regIni).c_str());
-		lstrcpyW(iniRelDir, system::CharToWChar(pPipeData->regIni).c_str());
+		lstrcat(pathOut,   pPipeData->regIni);
+		lstrcpy(iniRelDir, pPipeData->regIni);
 		#else
-		lstrcatW(pathOut,   system::CharToWChar(pPipeData->paths+pPipeData->regIni).c_str());
-		lstrcpyW(iniRelDir, system::CharToWChar(pPipeData->paths+pPipeData->regIni).c_str());
+		lstrcat(pathOut,   pPipeData->paths+pPipeData->regIni);
+		lstrcpy(iniRelDir, pPipeData->paths+pPipeData->regIni);
 		#endif
-#else
-		#if PIPEVERS != PIPEVERS2
-		lstrcatA(pathOut,   pPipeData->regIni);
-		lstrcpyA(iniRelDir, pPipeData->regIni);
-		#else
-		lstrcatA(pathOut,   pPipeData->paths+pPipeData->regIni);
-		lstrcpyA(iniRelDir, pPipeData->paths+pPipeData->regIni);
-		#endif
-#endif
 	}
 
 	UnlockResource(hResData);

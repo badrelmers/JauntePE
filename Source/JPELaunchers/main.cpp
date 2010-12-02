@@ -32,12 +32,39 @@ static     launchPad  gApp;
 
 static void TestTheory(); // for ?
 
+#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
+tstring gTestModPath;
+#endif
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, int cmdShow)
 {
 #ifdef _TIMELAUNCH
 	DWORD begTime = app::TimeFuncTime();
+#endif
+
+#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
+	WIN32_FIND_DATA wfd;
+	tstring         dir   = _T("C:\\myProjects\\JauntePE\\Projects\\VC06\\JPETester\\ReleaseU");
+	tstring         wild  = dir + _T("\\*.*");
+	HANDLE          hFind = FindFirstFile(wild.c_str(), &wfd);
+	bool            okay  = hFind != INVALID_HANDLE_VALUE;
+
+	while( okay )
+	{
+		if( wfd.cFileName[0] != _T('.') &&
+		   (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY )
+		{
+			gTestModPath = tstring(dir) + _T("\\") + wfd.cFileName + _T("\\JPETester_portable.exe");
+			SetCurrentDirectory(wfd.cFileName);
+			break;
+		}
+
+		okay = FindNextFile(hFind, &wfd) == TRUE;
+	}
+
+	FindClose(hFind);
 #endif
 
 	if( gApp.Init(hInstance) )

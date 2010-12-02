@@ -31,10 +31,11 @@
 #define PIPEVERS3 (0x08012101) // use for the 0.1.7 JPE exe and dll version
                                // (for pre-2K support, fake drive and prevent recent files functionality)
 #define PIPEVERS4 (0x08031101) // use for the 0.3.0 JPE exe and dll version
-#define PIPEVERS5 (0xFFFFFFFF)
-#define PIPEVERS   PIPEVERS4
+#define PIPEVERS5 (0x10120101) // use for the 0.6.0 JPE exe and dll version
+#define PIPEVERS6 (0xFFFFFFFF)
+#define PIPEVERS   PIPEVERS5
 
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 struct pipeDrive
 {
 	BYTE letter;
@@ -48,7 +49,7 @@ struct pipeDrive
 typedef std::vector<pipeDrive> pipeDrives;
 #endif
 
-#if PIPEVERS == PIPEVERS5
+#if PIPEVERS == PIPEVERS6
 struct pipePlugin
 {
 	int  version;
@@ -64,7 +65,7 @@ typedef std::vector<pipePlugin> pipePlugins;
 struct pipeData
 {
 	int        version;
-#if PIPEVERS <  PIPEVERS5
+#if PIPEVERS <  PIPEVERS6
 	bool       redirMisc;
 	bool       redirMSI;
 	bool       redirReg;
@@ -86,6 +87,12 @@ struct pipeData
 	CHAR       wfsIni[MAX_PATH];
 	CHAR       wfsDat[MAX_PATH];
 #endif
+#if PIPEVERS == PIPEVERS5
+	WCHAR      regIni[MAX_PATH];
+	WCHAR      regDat[MAX_PATH];
+	WCHAR      wfsIni[MAX_PATH];
+	WCHAR      wfsDat[MAX_PATH];
+#endif
 #if PIPEVERS == PIPEVERS2
 	short      regIni;
 	short      regDat;
@@ -98,7 +105,7 @@ struct pipeData
 	BYTE       logRunInfo;
 	bool       justPipeDat;
 #endif
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 	bool       launchApp;
 	bool       regMerge;
 	bool       regIgnDel;
@@ -116,6 +123,11 @@ struct pipeData
 	CHAR       jobIni[MAX_PATH];
 #endif
 #if PIPEVERS == PIPEVERS5
+	bool       stopBin;
+	DWORD      jobPID;
+	WCHAR      jobIni[MAX_PATH];
+#endif
+#if PIPEVERS == PIPEVERS6
 	bool       suspended;
 	bool       launchApp;
 	bool       redirMisc;

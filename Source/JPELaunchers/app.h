@@ -151,12 +151,12 @@ protected:
 #if PIPEVERS >  PIPEVERS2
 					   ,BYTE      logRun,    bool        justPipe
 #endif
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 					   ,COLORREF  innerCol,  COLORREF    outerCol
 					   ,bool      regMerge,  bool        regIgnDel, bool        excAppDir,
 					    bool      wfsMerge,
 					    bool      stopMRU,   bool        drvFakes,  pipeDrives& drives
-#if PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 					   ,ctstring& jobini
 #endif
 #endif
