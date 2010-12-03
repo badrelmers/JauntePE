@@ -31,12 +31,13 @@
 
 // Build switches for including various plugin-spanning functionality
 
+#define _JPEANSI     // support code is ...A based rather than ...W based (for testing only)
 #undef  _TGT9x       // target 9x in build as well as 2K+
 #undef  _TGTVista    // target newer-than-XPSP2 in build - not finished
 #define _FUNCSAW     // separate A and W functions (larger but faster - undef "version" is not complete (reg only))
-#undef  _HOOK9x      // hook the non-unicode api funcs (non-reg & non-wfs only)
+#define _HOOK9x      // hook the non-unicode api funcs (non-reg & non-wfs only)
 #define _HOOKREG9x   // hook the non-unicode reg api funcs
-#undef  _HOOKWFS9x   // hook the non-unicode file system api funcs
+#define _HOOKWFS9x   // hook the non-unicode file system api funcs
 #define _MODBUILD    // include calling module tracking code
 #define  BASICLOG    // output basic log of runtime info
 #define  DISCOVER    // include discover mode processing
@@ -270,12 +271,15 @@ extern "C" BOOL APIENTRY DllMain(HINSTANCE hModule, DWORD reason, VOID* resv)
 // ----------------------------------------------------------------------------
 DWORD   WINAPI DeferredThreadProc(LPVOID lParam);
 
-//BOOL    GetExeParent (DWORD   pid,     LPCSTR module, MODULEENTRY32& me32);
-//BOOL    GetModule    (DWORD   pid,     LPCSTR module, MODULEENTRY32& me32);
-//LPSTR   GetVersionStr(HMODULE hModule, LPSTR  version);
+#ifdef _JPEANSI
+BOOL    GetExeParent (DWORD   pid,     LPCSTR  module, MODULEENTRY32& me32);
+BOOL    GetModule    (DWORD   pid,     LPCSTR  module, MODULEENTRY32& me32);
+LPSTR   GetVersionStr(HMODULE hModule, LPSTR   version);
+#else
 BOOL    GetExeParent (DWORD   pid,     LPCWSTR module, MODULEENTRY32W& me32);
 BOOL    GetModule    (DWORD   pid,     LPCWSTR module, MODULEENTRY32W& me32);
 LPWSTR  GetVersionStr(HMODULE hModule, LPWSTR  version);
+#endif
 
 void    ReduceMemory();
 void    SetHooksWithSEH(bool winNT);
@@ -930,7 +934,8 @@ BOOL ProcessAttach(HMODULE hDLL)
 	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - returning", false);
 	return TRUE;
 }
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL ProcessDetach(HMODULE hDLL)
@@ -1139,7 +1144,9 @@ BOOL ProcessDetach(HMODULE hDLL)
 	dsc::Exit();
 
 	return TRUE;
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1350,6 +1357,8 @@ BOOL ProcessDetach(HMODULE hDLL)
 
 	return TRUE;
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1595,8 +1604,9 @@ DWORD WINAPI DeferredThreadProc(LPVOID lParam)
 	return 0;
 }
 #endif // BASICLOG PRCPLUGIN REGPLUGIN WFSPLUGIN
-/*
+
 #ifdef BASICLOG
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
@@ -1827,9 +1837,9 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 		ByPassDrvEnd();
 	}
 }
-#endif // BASICLOG*/
 
-#ifdef BASICLOG
+#else // _JPEANSI
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
@@ -2060,6 +2070,8 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 		ByPassDrvEnd();
 	}
 }
+
+#endif // _JPEANSI
 #endif // BASICLOG
 
 #ifdef VERPLUGIN
@@ -2128,7 +2140,8 @@ astring DLLVersion(LPCSTR dllfile)
 	return ret;
 }
 #endif // VERPLUGIN
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL GetExeParent(DWORD pid, LPCSTR module, MODULEENTRY32& me32)
@@ -2187,7 +2200,9 @@ BOOL GetExeParent(DWORD pid, LPCSTR module, MODULEENTRY32& me32)
 		ext::CloseHandle(hpSnap);
 
 	return ret;
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 BOOL GetExeParent(DWORD pid, LPCWSTR module, MODULEENTRY32W& me32)
@@ -2247,7 +2262,10 @@ BOOL GetExeParent(DWORD pid, LPCWSTR module, MODULEENTRY32W& me32)
 
 	return ret;
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 BOOL GetModule(DWORD pid, LPCSTR module, MODULEENTRY32& me32)
 {
@@ -2272,7 +2290,9 @@ BOOL GetModule(DWORD pid, LPCSTR module, MODULEENTRY32& me32)
 		ext::CloseHandle(hmSnap);
 
 	return ret;
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 BOOL GetModule(DWORD pid, LPCWSTR module, MODULEENTRY32W& me32)
@@ -2299,7 +2319,10 @@ BOOL GetModule(DWORD pid, LPCWSTR module, MODULEENTRY32W& me32)
 
 	return ret;
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 LPSTR GetVersionStr(HMODULE hModule, LPSTR version)
 {
@@ -2315,7 +2338,7 @@ LPSTR GetVersionStr(HMODULE hModule, LPSTR version)
 		WORD             Children[1];
 	};
 	#define VS_VI        VS_VERSIONINFO
-	#define RT_VERSIONA  MAKEINTRESOURCEW(16)
+	#define RT_VERSIONA  MAKEINTRESOURCEA(16)
 
 	HRSRC   hResInfo = FindResourceA (hModule, MAKEINTRESOURCEA(VS_VERSION_INFO), RT_VERSIONA);
 	HGLOBAL hResData = LoadResource  (hModule, hResInfo);
@@ -2344,7 +2367,9 @@ LPSTR GetVersionStr(HMODULE hModule, LPSTR version)
 	FreeResource(hResData);
 
 	return version;
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 LPWSTR GetVersionStr(HMODULE hModule, LPWSTR version)
@@ -2392,6 +2417,8 @@ LPWSTR GetVersionStr(HMODULE hModule, LPWSTR version)
 
 	return version;
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

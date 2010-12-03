@@ -231,20 +231,24 @@ bool UnChangePath(LPWSTR path, bool stupidMS, DWORD buflen, DWORD& reqlen);
 
 namespace prt
 {
-//void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log);
-//void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, bool all, bool some, astrings& log);
+#ifdef _JPEANSI
+void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log);
+void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, bool all, bool some, astrings& log);
+#else
 void Init(bool skipIni, const pipeData& pipedata, astring& name, wstrings& log);
 void InitLog(const wstring& ttl, const wstring& allmsg, const wstringsA& list, bool all, bool some, wstrings& log);
+#endif
 };
-/*
+
+#ifdef _JPEANSI
 #ifdef _LOGBUILD
 void    SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LPSTR iniOut1, LPSTR iniOut2, LPSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPSTR profLog);
 void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
 #else
 void    SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LPSTR iniOut1, LPSTR iniOut2, LPSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA);
 void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
-#endif*/
-
+#endif
+#else // _JPEANSI
 #ifdef _LOGBUILD
 void    SetPrfA(bool skipIni, LPCWSTR sect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPWSTR profLog);
 void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
@@ -252,6 +256,7 @@ void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
 void    SetPrfA(bool skipIni, LPCWSTR sect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA);
 void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
 #endif
+#endif // _JPEANSI
 
 #ifdef _LOGBUILD
 // ----------------------------------------------------------------------------
@@ -2752,8 +2757,9 @@ void Init(bool skipIni, pipeData& pipedata)
 
 	gPipeData.redirMisc = true;
 }
-#endif*/
-/*
+#endif // !REGPLUGIN && !WFSPLUGIN*/
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
@@ -2867,7 +2873,9 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 #ifdef WFSPLUGIN
 	wfs::Init(pipedata, log, skipIni);
 #endif
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -2983,7 +2991,10 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	wfs::Init(pipedata, log, skipIni);
 #endif
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, bool all, bool some, astrings& log)
 {
@@ -3001,7 +3012,9 @@ void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, b
 			log.push_back(msg);
 		}
 	}
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void InitLog(const wstring& ttl, const wstring& allmsg, const wstringsA& list, bool all, bool some, wstrings& log)
@@ -3021,6 +3034,8 @@ void InitLog(const wstring& ttl, const wstring& allmsg, const wstringsA& list, b
 		}
 	}
 }
+
+#endif // _JPEANSI
 
 } // namespace prt
 
@@ -3279,7 +3294,8 @@ void GetIniLists(LPCSTR sect, LPCWSTR inf, LPCWSTR edrv, LPCWSTR edir, LPCWSTR e
 		std::sort(lst[p]->begin(), lst[p]->end(), str::astringLess);
 	}
 }
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 #ifdef _LOGBUILD
 void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LPSTR iniOut1, LPSTR iniOut2, LPSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPSTR profLog)
@@ -3812,7 +3828,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 			}
 		}
 	}
-*/
+
 /*	#ifdef _LOGBUILD
 	{
 		astring msg;
@@ -3862,9 +3878,11 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 		LogToIni(msg, true);
 	}
 	#endif*/
-/*
+
 	LOGMIS("SetPrfA: EXITING", (LPCSTR)NULL, true);
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 #ifdef _LOGBUILD
@@ -4454,6 +4472,8 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 
 	LOGMIS("SetPrfA: EXITING", (LPCSTR)NULL, true);
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void SetPrfW(LPCSTR profileA, LPWSTR profileW)

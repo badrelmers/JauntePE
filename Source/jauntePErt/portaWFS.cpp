@@ -684,7 +684,8 @@ void SetWFSFonts(bool add);
 
 astringsA gWFSIncludesA, gWFSExcludesA, gWFSIgnoresA;
 wstringsA gWFSIncludesW, gWFSExcludesW, gWFSIgnoresW;
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, pipeData& pipedata)
 {
@@ -710,7 +711,9 @@ void Init(bool skipIni, pipeData& pipedata)
 	InitMakeListW(gWFSExcludesA, gWFSExcludesW);
 	InitMakeListW(gWFSIncludesA, gWFSIncludesW);
 	InitMakeListW(gWFSIgnoresA,  gWFSIgnoresW);
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, pipeData& pipedata)
@@ -746,13 +749,18 @@ void Init(bool skipIni, pipeData& pipedata)
 	InitMakeListW(gWFSIncludesA, gWFSIncludesW);
 	InitMakeListW(gWFSIgnoresA,  gWFSIgnoresW);
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void InitChk(castringsA& list, bool chkif0, bool& all, bool& some)
 {
 	all  = chkif0 ? list.size() == 0 : list.size() == 1 && list[0] == "*";
 	some = list.size() > 0;
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void InitChk(cwstringsA& list, bool chkif0, bool& all, bool& some)
@@ -760,7 +768,11 @@ void InitChk(cwstringsA& list, bool chkif0, bool& all, bool& some)
 	all  = chkif0 ? list.size() == 0 : list.size() == 1 && list[0] == L"*";
 	some = list.size() > 0;
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
+// ----------------------------------------------------------------------------
 void InitLogSpecials(castring& ttl, astrings& log);
 
 // ----------------------------------------------------------------------------
@@ -808,8 +820,11 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni)
 
 	InitLogSpecials("Dirs to redir: ", log);
 	log.push_back("\n");
-}*/
+}
 
+#else // _JPEANSI
+
+// ----------------------------------------------------------------------------
 void InitLogSpecials(cwstring& ttl, wstrings& log);
 
 // ----------------------------------------------------------------------------
@@ -858,6 +873,8 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni)
 	InitLogSpecials(L"Dirs to redir: ", log);
 	log.push_back(L"\n");
 }
+
+#endif // _JPEANSI
 /*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1510,7 +1527,8 @@ inline DWORD DiscoverIt(DWORD hash, LPCWSTR path, LPCSTR func, BYTE action, bool
 #else
 #define     DiscoverIt(hash, path, func, action, redir)
 #endif
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 int SetFontResource(LPCSTR path, bool add, bool init, bool stop)
@@ -1576,7 +1594,9 @@ int SetFontResource(LPCSTR path, bool add, bool init, bool stop)
 
 	SetLastError(err);
 	return ret;
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 int SetFontResource(LPCWSTR path, bool add, bool init, bool stop)
@@ -1644,6 +1664,8 @@ int SetFontResource(LPCWSTR path, bool add, bool init, bool stop)
 	return ret;
 }
 
+#endif // _JPEANSI
+
 #ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 int __stdcall hookAddFontResourceA(LPCSTR path)
@@ -1689,12 +1711,16 @@ int __stdcall hookAddFontResourceA(LPCSTR path)
 
 	if( !ignoreIt )
 	{
+		ByPassWFSBeg();
+
+#ifdef _JPEANSI
+		ret = SetFontResource(font, true, true, true);
+#else
 		wstring wfont = *font ? CharToWChar(font) : L"";
 //		wstring wfont = *font ? CharToWChar(font, wfont) : L"";
 
-		ByPassWFSBeg();
-//		ret = SetFontResource(font, true, true, true);
 		ret = SetFontResource(wfont.c_str(), true, true, true);
+#endif
 		err = GetLastError();
 		ByPassWFSEnd();
 	}
@@ -1750,12 +1776,16 @@ int __stdcall hookAddFontResourceW(LPCWSTR path)
 
 	if( !ignoreIt )
 	{
-//		astring afont = *font ? WCharToChar(font) : "";
-////	astring afont = *font ? WCharToChar(font, afont) : "";
-
 		ByPassWFSBeg();
-//		ret = SetFontResource(afont.c_str(), true, true, true);
+
+#ifdef _JPEANSI
+		astring afont = *font ? WCharToChar(font) : "";
+//		astring afont = *font ? WCharToChar(font, afont) : "";
+
+		ret = SetFontResource(afont.c_str(), true, true, true);
+#else
 		ret = SetFontResource(font, true, true, true);
+#endif
 		err = GetLastError();
 		ByPassWFSEnd();
 	}
@@ -10288,8 +10318,11 @@ struct sysFolder
 	size_t  number;    // the special folder number (could be one of the above #defines)
 	size_t  longLen;   // the length of the long  path string
 	size_t  shrtLen;   // the length of the short path string
-//	astring path;      //
-	wstring path;
+#ifdef _JPEANSI
+	astring path;      //
+#else
+	wstring path;      //
+#endif
 	astring longPathA; //
 	astring shrtPathA; //
 	wstring longPathW; //
@@ -10297,8 +10330,11 @@ struct sysFolder
 
 	static bool greaterThan(const sysFolder& s1, const sysFolder& s2)
 	{
-//		int c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
+#ifdef _JPEANSI
+		int c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
+#else
 		int c = _wcsicmp(s1.longPathW.c_str(), s2.longPathW.c_str());
+#endif
 		if( c == 0 ) c = s1.number - s2.number;
 		return c > 0;
 	};
@@ -10313,8 +10349,12 @@ public:
 typedef sysFolders::iterator        sysFolderIt;
 typedef sysFolders::const_iterator csysFolderIt;
 
-//astringsA  grelPathsLA, grelPathsSA;
+#ifdef _JPEANSI
+astringsA  grelPathsLA, grelPathsSA;
+#else
 wstringsA  grelPathsLW, grelPathsSW;
+#endif
+
 sysFolders gsysFolders;
 
 // The following maps a path to a bool that indicates the existence of the path.
@@ -10464,7 +10504,8 @@ void BuildSpecialsList(sysFolders& folders)
 
 	ENDINTFS("*BuildSpecialsList");
 }
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool longUse)
@@ -10498,7 +10539,43 @@ void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool long
 	if( strlen(pathOut) >= MAXPATH )
 		MessageBoxA(NULL, "MakeFolderPathRelA - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
 #endif
-}*/
+}
+
+// ----------------------------------------------------------------------------
+void MakeFolderPathRel(csysFolderIt& it, LPCWSTR pathIn, LPWSTR pathOut, bool longUse)
+{
+	LPCSTR relFolder = "Unknown";
+	size_t relFldLen = 7;
+	size_t folder    = it->number;
+	size_t count     = longUse ? grelPathsLA.size() : grelPathsSA.size();
+	size_t length    = longUse ? it->longLen        : it->shrtLen;
+
+	if( folder != (size_t)-1 && folder < count )
+	{
+		relFolder = longUse ? grelPathsLA[folder].c_str() : grelPathsSA[folder].c_str();
+		relFldLen = longUse ? grelPathsLA[folder].size () : grelPathsSA[folder].size ();
+	}
+
+//	bool fullr = strlen(relFolder) > 2 && relFolder[1] == ':' && relFolder[2] == '\\';
+	bool fullr = relFldLen > 2 && (
+				(relFolder[1]  == ':'   && relFolder[2] == '\\') ||
+				(relFolder[0]  == '\\'  && relFolder[1] == '\\'));
+
+	if( longUse )
+	wcscpy(pathOut, fullr ? L"" : gportwfsW);
+	else
+	wcscpy(pathOut, fullr ? L"" : gshrtwfsW);
+
+	wcscat(pathOut, CharToWChar(relFolder).c_str());
+	wcscat(pathOut, pathIn+length);
+
+#ifdef _LOGWFS
+	if( wcslen(pathOut) >= MAXPATH )
+		MessageBoxA(NULL, "MakeFolderPathRelA - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
+#endif
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -10516,7 +10593,7 @@ void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool long
 		relFldLen = longUse ? grelPathsLW[folder].size () : grelPathsSW[folder].size ();
 	}
 
-//	bool fullr = strlen(relFolder) > 2 && relFolder[1] == ':' && relFolder[2] == '\\';
+//	bool fullr = wcslen(relFolder) > 2 && relFolder[1] == L':' && relFolder[2] == L'\\';
 	bool fullr = relFldLen > 2 && (
 				(relFolder[1]  == L':'   && relFolder[2] == L'\\') ||
 				(relFolder[0]  == L'\\'  && relFolder[1] == L'\\'));
@@ -10531,7 +10608,7 @@ void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool long
 
 #ifdef _LOGWFS
 	if( strlen(pathOut) >= MAXPATH )
-		MessageBoxA(NULL, "MakeFolderPathRelA - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
+		MessageBoxA(NULL, "MakeFolderPathRelW - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
 #endif
 }
 
@@ -10550,7 +10627,7 @@ void MakeFolderPathRel(csysFolderIt& it, LPCWSTR pathIn, LPWSTR pathOut, bool lo
 		relFldLen = longUse ? grelPathsLW[folder].size () : grelPathsSW[folder].size ();
 	}
 
-//	bool fullr = strlen(relFolder) > 2 && relFolder[1] == ':' && relFolder[2] == '\\';
+//	bool fullr = wcslen(relFolder) > 2 && relFolder[1] == L':' && relFolder[2] == L'\\';
 	bool fullr = relFldLen > 2 && (
 				(relFolder[1]  == L':'   && relFolder[2] == L'\\') ||
 				(relFolder[0]  == L'\\'  && relFolder[1] == L'\\'));
@@ -10568,7 +10645,10 @@ void MakeFolderPathRel(csysFolderIt& it, LPCWSTR pathIn, LPWSTR pathOut, bool lo
 		MessageBoxA(NULL, "MakeFolderPathRelW - MAXPATH ERROR", DLLNAMEA " Runtime Warning", MB_OK);
 #endif
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 astring MakeShortPath(LPCSTR lpth)
@@ -10611,7 +10691,15 @@ astring MakeShortPath(LPCSTR lpth)
 	}
 
 	return spth;
-}*/
+}
+
+// ----------------------------------------------------------------------------
+inline astring MakeShortPath(castring& lpth)
+{
+	return MakeShortPath(lpth.c_str());
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -10656,19 +10744,16 @@ wstring MakeShortPath(LPCWSTR lpth)
 
 	return spth;
 }
-/*
-// ----------------------------------------------------------------------------
-inline astring MakeShortPath(castring& lpth)
-{
-	return MakeShortPath(lpth.c_str());
-}*/
 
 // ----------------------------------------------------------------------------
 inline wstring MakeShortPath(cwstring& lpth)
 {
 	return MakeShortPath(lpth.c_str());
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void RectifyFolderList(astringsA& ielist)
@@ -10700,7 +10785,9 @@ void RectifyFolderList(astringsA& ielist)
 
 	leIt = std::unique(adlist.begin(), adlist.end(), str::astringEqual);
 	ielist.insert(ielist.end(), adlist.begin(), leIt);
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void RectifyFolderList(wstringsA& ielist)
@@ -10733,7 +10820,10 @@ void RectifyFolderList(wstringsA& ielist)
 	leIt = std::unique(adlist.begin(), adlist.end(), str::wstringEqual);
 	ielist.insert(ielist.end(), adlist.begin(), leIt);
 }
-/*
+
+#endif _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
@@ -10811,8 +10901,11 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 
 				sysFolder f;
 				f.number    = profl ? (userp ? UPRFCHANGE : PROFCHANGE) : UNKNCHANGE;
-//				f.path      = rpath;
+#ifdef _JPEANSI
+				f.path      = rpath;
+#else
 				f.path      = CharToWChar(rpath);
+#endif
 				f.longPathA = *lIt;
 				f.shrtPathA = shrt.size() ? shrt : MakeShortPath(f.longPathA); // really need to get short path and if not found then make it
 				f.longPathW = CharToWChar(f.longPathA);
@@ -10840,7 +10933,9 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 		LOGWFS("********************************************************", (LPCSTR)NULL, false);
 	}
 	#endif
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
@@ -10938,15 +11033,17 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
 		sprintf(msg, "***** RectifyFolderList: File system %s list *****", listType);
 		LOGWFS (msg, (LPCSTR)NULL, false);
 
-		castringAIt lbIt = ielist.begin(), leIt = ielist.end(), lIt;
+		cwstringAIt lbIt = ielist.begin(), leIt = ielist.end(), lIt;
 
 		for( lIt = lbIt; lIt != leIt; ++lIt )
-			LOGWFS(lIt->c_str(), (LPCSTR)NULL, true);
+			LOGWFS(lIt->c_str(), (LPCWSTR)NULL, true);
 
 		LOGWFS("********************************************************", (LPCSTR)NULL, false);
 	}
 	#endif
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -10965,12 +11062,16 @@ void SetWFSA()
 	ShortPathInit();
 
 	BuildSpecialsList(gsysFolders);
-//	RectifyFolderList(gWFSExcludesA, gsysFolders, "excludes");
-//	RectifyFolderList(gWFSIncludesA, gsysFolders, "includes");
-//	RectifyFolderList(gWFSIgnoresA,  gsysFolders, "ignores ");
+
+#ifdef _JPEANSI
+	RectifyFolderList(gWFSExcludesA, gsysFolders, "excludes");
+	RectifyFolderList(gWFSIncludesA, gsysFolders, "includes");
+	RectifyFolderList(gWFSIgnoresA,  gsysFolders, "ignores ");
+#else
 	RectifyFolderList(gWFSExcludesW, gsysFolders, L"excludes");
 	RectifyFolderList(gWFSIncludesW, gsysFolders, L"includes");
 	RectifyFolderList(gWFSIgnoresW,  gsysFolders, L"ignores ");
+#endif
 
 	gsysFolders.rsort();
 
@@ -11068,10 +11169,13 @@ void SetWFSA()
 		size_t p;
 		for( p = 0; p < SIZEOF(relPaths); p++ )
 		{
-//			grelPathsLA.push_back(relPaths[p]);
-//			grelPathsSA.push_back(MakeShortPath(relPaths[p]));
+#ifdef _JPEANSI
+			grelPathsLA.push_back(relPaths[p]);
+			grelPathsSA.push_back(MakeShortPath(relPaths[p]));
+#else
 			grelPathsLW.push_back(CharToWChar(relPaths[p]));
 			grelPathsSW.push_back(MakeShortPath(CharToWChar(relPaths[p])));
+#endif
 		}
 
 		astringsA keys, vals;
@@ -11094,21 +11198,34 @@ void SetWFSA()
 
 			size_t f = atoi(keys[p].c_str());
 
-//			if( f < grelPathsLA.size() && strspn(keys[p].c_str(), "0123456789") == (size_t)keys[p].size() )
+#ifdef _JPEANSI
+			if( f < grelPathsLA.size() && strspn(keys[p].c_str(), "0123456789") == (size_t)keys[p].size() )
+#else
 			if( f < grelPathsLW.size() && wcsspn(CharToWChar(keys[p]).c_str(), L"0123456789") == (size_t)keys[p].size() )
+#endif
 			{
-//				grelPathsLA[f] = vals[p];
-//				grelPathsSA[f] = MakeShortPath(vals[p]);
+#ifdef _JPEANSI
+				grelPathsLA[f] = vals[p];
+				grelPathsSA[f] = MakeShortPath(vals[p]);
+#else
 				grelPathsLW[f] = CharToWChar(vals[p]);
 				grelPathsSW[f] = MakeShortPath(CharToWChar(vals[p]));
-
+#endif
 				#ifdef _LOGWFS
 				{
-					CHAR    msg[MAXPATH*2];
-					sprintf(msg, "%5.5d: %s", f, grelPathsLA[f].c_str());
-					LOGWFS (msg, (LPCSTR)NULL, true);
-					sprintf(msg, "%5.5d: %s", f, grelPathsSA[f].c_str());
-					LOGWFS (msg, (LPCSTR)NULL, true);
+					#ifdef _JPEANSI
+					CHAR     msg[MAXPATH*2];
+					sprintf (msg,  "%5.5d: %s",  f, grelPathsLA[f].c_str());
+					LOGWFS  (msg, (LPCSTR)NULL,  true);
+					sprintf (msg,  "%5.5d: %s",  f, grelPathsSA[f].c_str());
+					LOGWFS  (msg, (LPCSTR)NULL,  true);
+					#else
+					WCHAR    msg[MAXPATH*2];
+					swprintf(msg, L"%5.5d: %s",  f, grelPathsLW[f].c_str());
+					LOGWFS  (msg, (LPCWSTR)NULL, true);
+					swprintf(msg, L"%5.5d: %s",  f, grelPathsSW[f].c_str());
+					LOGWFS  (msg, (LPCWSTR)NULL, true);
+					#endif
 				}
 				#endif
 			}
@@ -11120,24 +11237,42 @@ void SetWFSA()
 
 				for( sysFolderIt sit = gsysFolders.begin(); sit != gsysFolders.end(); ++sit )
 				{
-//					if( _stricmp(sit->path.c_str(), keys[p].c_str()) == 0 )
+#ifdef _JPEANSI
+					if( _stricmp(sit->path.c_str(), keys[p].c_str()) == 0 )
+#else
 					if( _wcsicmp(sit->path.c_str(), CharToWChar(keys[p]).c_str()) == 0 )
+#endif
 					{
-//						int s        = grelPathsLA.size();
+#ifdef _JPEANSI
+						int s        = grelPathsLA.size();
+#else
 						int s        = grelPathsLW.size();
+#endif
 						sit->number  = s;
-//						grelPathsLA.push_back(vals[p]);
-//						grelPathsSA.push_back(MakeShortPath(vals[p]));
+#ifdef _JPEANSI
+						grelPathsLA.push_back(vals[p]);
+						grelPathsSA.push_back(MakeShortPath(vals[p]));
+#else
 						grelPathsLW.push_back(CharToWChar(vals[p]));
 						grelPathsSW.push_back(MakeShortPath(CharToWChar(vals[p])));
-
+#endif
 						#ifdef _LOGWFS
-						fnd          = true;
-						CHAR    msg[MAXPATH*2];
-						sprintf(msg, "%5.5d: %s", s, grelPathsLA[s].c_str());
-						LOGWFS (msg, (LPCSTR)NULL, true);
-						sprintf(msg, "%5.5d: %s", s, grelPathsSA[s].c_str());
-						LOGWFS (msg, (LPCSTR)NULL, true);
+						{
+							fnd          = true;
+							#ifdef _JPEANSI
+							CHAR     msg[MAXPATH*2];
+							sprintf (msg,  "%5.5d: %s",  s, grelPathsLA[s].c_str());
+							LOGWFS  (msg, (LPCSTR)NULL,  true);
+							sprintf (msg,  "%5.5d: %s",  s, grelPathsSA[s].c_str());
+							LOGWFS  (msg, (LPCSTR)NULL,  true);
+							#else
+							WCHAR    msg[MAXPATH*2];
+							swprintf(msg, L"%5.5d: %s",  s, grelPathsLW[s].c_str());
+							LOGWFS  (msg, (LPCWSTR)NULL, true);
+							swprintf(msg, L"%5.5d: %s",  s, grelPathsSW[s].c_str());
+							LOGWFS  (msg, (LPCWSTR)NULL, true);
+							#endif
+						}
 						#endif
 
 						break;
@@ -11164,33 +11299,50 @@ void SetWFSA()
 					if( (sit->number == UPRFCHANGE && fIt->number == CSIDL_PROFILE) ||
 						(sit->number == PROFCHANGE && fIt->number == CSIDL_PROFILES) )
 					{
-//						int     s    = grelPathsLA.size();
+#ifdef _JPEANSI
+						int     s    = grelPathsLA.size();
+						astring tmp  = sit->path;
+#else
 						int     s    = grelPathsLW.size();
-//						astring tmp  = sit->path;
 						wstring tmp  = sit->path;
+#endif
 						sit->number  = s;
+#ifdef _JPEANSI
 //						sit->path    = grelPathsLA[fIt->number]+sit->path.substr(fIt->longPathA.size());
-//						sit->path    = grelPathsLA[fIt->number];
+						sit->path    = grelPathsLA[fIt->number];
+#else
 						sit->path    = grelPathsLW[fIt->number];
+#endif
+#ifdef _JPEANSI
+						if( tmp.size() > fIt->longPathA.size() )
+							sit->path += tmp.substr(fIt->longPathA.size());
 
-//						if( tmp.size() > fIt->longPathA.size() )
+						grelPathsLA.push_back(sit->path);
+						grelPathsSA.push_back(MakeShortPath(sit->path));
+#else
 						if( tmp.size() > fIt->longPathW.size() )
-						{
-//							sit->path += tmp.substr(fIt->longPathA.size());
 							sit->path += tmp.substr(fIt->longPathW.size());
-						}
 
-//						grelPathsLA.push_back(sit->path);
-//						grelPathsSA.push_back(MakeShortPath(sit->path));
 						grelPathsLW.push_back(sit->path);
 						grelPathsSW.push_back(MakeShortPath(sit->path));
+#endif
 
 						#ifdef _LOGWFS
-						CHAR    msg[MAXPATH*2];
-						sprintf(msg, "%5.5d: %s", s, grelPathsLA[s].c_str());
-						LOGWFS (msg, (LPCSTR)NULL, true);
-						sprintf(msg, "%5.5d: %s", s, grelPathsSA[s].c_str());
-						LOGWFS (msg, (LPCSTR)NULL, true);
+						{
+							#ifdef _JPEANSI
+							CHAR     msg[MAXPATH*2];
+							sprintf (msg,  "%5.5d: %s",  s, grelPathsLA[s].c_str());
+							LOGWFS  (msg, (LPCSTR)NULL,  true);
+							sprintf (msg,  "%5.5d: %s",  s, grelPathsSA[s].c_str());
+							LOGWFS  (msg, (LPCSTR)NULL,  true);
+							#else
+							WCHAR    msg[MAXPATH*2];
+							swprintf(msg, L"%5.5d: %s",  s, grelPathsLW[s].c_str());
+							LOGWFS  (msg, (LPCWSTR)NULL, true);
+							swprintf(msg, L"%5.5d: %s",  s, grelPathsSW[s].c_str());
+							LOGWFS  (msg, (LPCWSTR)NULL, true);
+							#endif
+						}
 						#endif
 						break;
 					}
@@ -11201,14 +11353,25 @@ void SetWFSA()
 		LOGWFS("*************************************************", (LPCSTR)NULL, false);
 
 		#ifdef _LOGWFS
+		#ifdef _JPEANSI
 		for( p = 0; p < grelPathsLA.size(); p++ )
 		{
-			CHAR    msg[MAXPATH*2];
-			sprintf(msg, "%5.5d: %s", p, grelPathsLA[p].c_str());
-			LOGWFS (msg, (LPCSTR)NULL, true);
-			sprintf(msg, "%5.5d: %s", p, grelPathsSA[p].c_str());
-			LOGWFS (msg, (LPCSTR)NULL, true);
+			CHAR     msg[MAXPATH*2];
+			sprintf (msg,  "%5.5d: %s",  p, grelPathsLA[p].c_str());
+			LOGWFS  (msg, (LPCSTR)NULL,  true);
+			sprintf (msg,  "%5.5d: %s",  p, grelPathsSA[p].c_str());
+			LOGWFS  (msg, (LPCSTR)NULL,  true);
 		}
+		#else
+		for( p = 0; p < grelPathsLW.size(); p++ )
+		{
+			WCHAR    msg[MAXPATH*2];
+			swprintf(msg, L"%5.5d: %s",  p, grelPathsLW[p].c_str());
+			LOGWFS  (msg, (LPCWSTR)NULL, true);
+			swprintf(msg, L"%5.5d: %s",  p, grelPathsSW[p].c_str());
+			LOGWFS  (msg, (LPCWSTR)NULL, true);
+		}
+		#endif
 		#endif
 
 		LOGWFS("*************************************************", (LPCSTR)NULL, false);
@@ -11232,16 +11395,20 @@ void SetWFSA()
 	for( iIt = iBIt; iIt != iEIt; ++iIt )
 		gsysFolders.erase(*iIt);
 
-//	RectifyFolderList(gWFSExcludesA);
-//	RectifyFolderList(gWFSIncludesA);
-//	RectifyFolderList(gWFSIgnoresA);
+#ifdef _JPEANSI
+	RectifyFolderList(gWFSExcludesA);
+	RectifyFolderList(gWFSIncludesA);
+	RectifyFolderList(gWFSIgnoresA);
+#else
 	RectifyFolderList(gWFSExcludesW);
 	RectifyFolderList(gWFSIncludesW);
 	RectifyFolderList(gWFSIgnoresW);
+#endif
 
 	ENDINTFS("*SetWFSA");
 }
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void SetWFSFonts(bool add)
 {
@@ -11274,7 +11441,9 @@ void SetWFSFonts(bool add)
 	SetFontResource(NULL, false, false, true);
 
 	ByPassWFSEnd();
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void SetWFSFonts(bool add)
@@ -11309,6 +11478,8 @@ void SetWFSFonts(bool add)
 
 	ByPassWFSEnd();
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -11474,25 +11645,34 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 //	LOGWFS("******** pwfs", useLong ? gportwfsA : gshrtwfsA, true);
 //	LOGWFS("******** rst1", rest1,                           true);
 
+	size_t  rplen;
 	size_t  r     = (size_t)-1;
 	size_t  rlen2 =  0;
 	size_t  plen2 =  strlen(rest1);
-//	size_t  np    =  useLong ? grelPathsLA.size() : grelPathsSA.size();
-	size_t  np    =  useLong ? grelPathsLW.size() : grelPathsSW.size();
-	size_t  rplen;
-	astring arelPathr;
+
+#ifdef _JPEANSI
+	LPCSTR  str;
+	size_t  np    =  useLong ? grelPathsLA.size() : grelPathsSA.size();
+#else
 	LPCWSTR str;
+	astring arelPathr;
+	size_t  np    =  useLong ? grelPathsLW.size() : grelPathsSW.size();
+#endif
 
 	for( size_t rp = 0; rp < np; rp++ )
 	{
-//		rplen     = useLong ? grelPathsLA[rp].size()  : grelPathsSA[rp].size();
-		rplen     = useLong ? grelPathsLW[rp].size()  : grelPathsSW[rp].size();
-//		str       = useLong ? grelPathsLA[rp].c_str() : grelPathsSA[rp].c_str();
-		str       = useLong ? grelPathsLW[rp].c_str() : grelPathsSW[rp].c_str();
-//		arelPathr = WCharToChar(str);
+#ifdef _JPEANSI
+		rplen     = useLong ? grelPathsLA[rp].size()  : grelPathsSA[rp].size();
+		str       = useLong ? grelPathsLA[rp].c_str() : grelPathsSA[rp].c_str();
 
-//		if( plen2 >= rplen && _strnicmp(rest1, str, rplen) == 0 )
+		if( plen2 >= rplen && _strnicmp(rest1, str, rplen) == 0 )
+#else
+		rplen     = useLong ? grelPathsLW[rp].size()  : grelPathsSW[rp].size();
+		str       = useLong ? grelPathsLW[rp].c_str() : grelPathsSW[rp].c_str();
+		arelPathr = WCharToChar(str);
+
 		if( plen2 >= rplen && _strnicmp(rest1, arelPathr.c_str(), rplen) == 0 )
+#endif
 		{
 			if( rplen > rlen2 )
 			{
@@ -11574,26 +11754,34 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 //	LOGWFS("******** pwfs", useLong ? gportwfsA : gshrtwfsA, true);
 //	LOGWFS("******** rst1", rest1,                           true);
 
+	size_t  rplen;
 	size_t  r     = (size_t)-1;
 	size_t  rlen2 =  0;
 	size_t  plen2 =  wcslen(rest1);
-	size_t  rplen;
-	wstring wrelPathr;
-//	LPCSTR  str;
 
-//	size_t  np = useLong ? grelPathsLA.size() : grelPathsSA.size();
-	size_t  np = useLong ? grelPathsLW.size() : grelPathsSW.size();
+#ifdef _JPEANSI
+	LPCSTR  str;
+	wstring wrelPathr;
+	size_t  np    = useLong ? grelPathsLA.size() : grelPathsSA.size();
+#else
+	LPCWSTR str;
+	size_t  np    = useLong ? grelPathsLW.size() : grelPathsSW.size();
+#endif
 
 	for( size_t rp = 0; rp < np; rp++ )
 	{
-//		rplen     = useLong ? grelPathsLA[rp].size()  : grelPathsSA[rp].size();
-		rplen     = useLong ? grelPathsLW[rp].size()  : grelPathsSW[rp].size();
-//		str       = useLong ? grelPathsLA[rp].c_str() : grelPathsSA[rp].c_str();
-		wrelPathr = useLong ? grelPathsLW[rp].c_str() : grelPathsSW[rp].c_str();
-//		wrelPathr = CharToWChar(str);
-////	wrelPathr = CharToWChar(str, wrelPathr, rplen);
+#ifdef _JPEANSI
+		rplen     = useLong ? grelPathsLA[rp].size()  : grelPathsSA[rp].size();
+		str       = useLong ? grelPathsLA[rp].c_str() : grelPathsSA[rp].c_str();
+		wrelPathr = CharToWChar(str);
 
 		if( plen2 >= rplen && _wcsnicmp(rest1, wrelPathr.c_str(), rplen) == 0 )
+#else
+		rplen     = useLong ? grelPathsLW[rp].size()  : grelPathsSW[rp].size();
+		str       = useLong ? grelPathsLW[rp].c_str() : grelPathsSW[rp].c_str();
+
+		if( plen2 >= rplen && _wcsnicmp(rest1, str, rplen) == 0 )
+#endif
 		{
 			if( rplen > rlen2 )
 			{
@@ -12313,7 +12501,8 @@ bool ValidateEnvP(LPCWSTR pathIn, LPWSTR pathOut)
 
 	return fnd;
 }
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, int plen, bool useLong, astrings& log, LPCSTR& fm1)
@@ -12327,7 +12516,9 @@ void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, int plen, bool useLong, 
 		log.push_back(msg);
 		fm1 = " ";
 	}
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void InitLogSpecialsOut(csysFolderIt& fIt, LPCWSTR path, int plen, bool useLong, wstrings& log, LPCWSTR& fm1)
@@ -12342,7 +12533,10 @@ void InitLogSpecialsOut(csysFolderIt& fIt, LPCWSTR path, int plen, bool useLong,
 		fm1 = L" ";
 	}
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void InitLogSpecials(castring& ttl, astrings& log)
 {
@@ -12405,7 +12599,9 @@ void InitLogSpecials(castring& ttl, astrings& log)
 		sprintf(msg, "   %18.18s %s", fm1, "<nothing>");
 		log.push_back(msg);
 	}
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void InitLogSpecials(cwstring& ttl, wstrings& log)
@@ -12470,5 +12666,7 @@ void InitLogSpecials(cwstring& ttl, wstrings& log)
 		log.push_back(msg);
 	}
 }
+
+#endif // _JPEANSI
 
 } // namespace wfs

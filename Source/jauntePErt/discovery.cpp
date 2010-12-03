@@ -145,14 +145,17 @@ void Init()
 	{
 		CreateDirHierarchy(gPipeData.jobIni, NULL);
 
-/*		if( gLogRunInfo && gLogRunPathA.size() )
+#ifdef _JPEANSI
+		if( gLogRunInfo && gLogRunPathA.size() )
 			Stat(1, 0, gDiscoveryPathA.c_str(), gLogRunPathA.c_str());
 		else
-			Stat(1, 0, gDiscoveryPathA.c_str());*/
+			Stat(1, 0, gDiscoveryPathA.c_str());
+#else
 		if( gLogRunInfo && gLogRunPathW.size() )
 			Stat(1, 0, gDiscoveryPathW.c_str(), gLogRunPathW.c_str());
 		else
 			Stat(1, 0, gDiscoveryPathW.c_str());
+#endif
 	}
 }
 
@@ -173,7 +176,8 @@ inline void Exit()
 {
 	Stat(3);
 }
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void Stat(LPCSTR sect, LPCSTR key, LPCSTR str)
 {
@@ -189,7 +193,9 @@ void Stat(LPCSTR sect, LPCSTR key, LPCSTR str)
 			Sleep(sleep);
 		}
 	}
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void Stat(LPCWSTR sect, LPCWSTR key, LPCWSTR str)
@@ -207,7 +213,10 @@ void Stat(LPCWSTR sect, LPCWSTR key, LPCWSTR str)
 		}
 	}
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void AbsPathToRelPath(LPCSTR fpath, LPCSTR ipath, LPSTR rpath)
 {
@@ -224,7 +233,9 @@ void AbsPathToRelPath(LPCSTR fpath, LPCSTR ipath, LPSTR rpath)
 	}
 	else
 		strcpy(rpath, fpath);
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void AbsPathToRelPath(LPCWSTR fpath, LPCWSTR ipath, LPWSTR rpath)
@@ -243,7 +254,10 @@ void AbsPathToRelPath(LPCWSTR fpath, LPCWSTR ipath, LPWSTR rpath)
 	else
 		wcscpy(rpath, fpath);
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 {
@@ -302,7 +316,9 @@ void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 
 	ByPassWFSEnd();
 	ByPassDrvEnd();
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
@@ -363,6 +379,8 @@ void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
 	ByPassWFSEnd();
 	ByPassDrvEnd();
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

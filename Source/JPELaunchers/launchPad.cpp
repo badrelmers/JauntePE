@@ -1179,10 +1179,10 @@ bool launchPad::MakePortable(LPCTSTR appPath, LPCTSTR newPath, LPCTSTR dllDir, b
 				pipeData pipedata;
 				tstring  relPath = system::PathAbsToRel(newName, false, dllDir ? dllDir : settings::IniDir(), true);
 
-				#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+				#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 				pipeDrives fakes;
 				#endif
-				#if PIPEVERS == PIPEVERS4
+				#if PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 				tstring    gJobIni;
 				#endif
 
@@ -1194,12 +1194,12 @@ bool launchPad::MakePortable(LPCTSTR appPath, LPCTSTR newPath, LPCTSTR dllDir, b
 #if PIPEVERS >  PIPEVERS2
 					   ,gLogRun,              gJustPipe
 #endif
-#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 					   ,settings::gInnerCol,  settings::gOuterCol,
 					    gRegMerge,            gRegIgnDel,          gExcAppDir,
 					    gWFSMerge,
 					    gStopMRU,             gDrvFakes,           fakes
-#if PIPEVERS == PIPEVERS4
+#if PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 					   ,gJobIni
 #endif
 #endif

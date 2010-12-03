@@ -554,7 +554,8 @@ files    gFiles;
 #ifdef DRVVIRTS
 fakeDirs gVirtDs;
 #endif
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astring& name, astrings& log)
@@ -619,7 +620,9 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 	}
 
 	log.push_back("\n");
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -686,6 +689,8 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 
 	log.push_back(L"\n");
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void HookAPIs(bool winNT, bool init)

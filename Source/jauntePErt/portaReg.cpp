@@ -898,7 +898,8 @@ static LPCWSTR baseKeysW[] =
 	L"hkey_performance_data",
 	L"hkey_users",
 };
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, pipeData& pipedata)
@@ -933,7 +934,9 @@ void Init(bool skipIni, pipeData& pipedata)
 	InitMakeListW(gDotRegExcludesA, gDotRegExcludesW);
 	InitMakeListW(gDotRegIncludesA, gDotRegIncludesW);
 	LOGMIS("reg::Init: AFTER  InitMakeListW calls", (LPCSTR)NULL, true);
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -978,7 +981,10 @@ void Init(bool skipIni, pipeData& pipedata)
 	InitMakeListW(gDotRegIncludesA, gDotRegIncludesW);
 	LOGMIS("reg::Init: AFTER  InitMakeListW calls", (LPCSTR)NULL, true);
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void InitChk(const astringsA& list, bool chkif0, bool& all, bool& some)
 {
@@ -999,7 +1005,9 @@ void InitChk(const astringsA& list, bool chkif0, bool& all, bool& some)
 			}
 		}
 	}
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void InitChk(const wstringsA& list, bool chkif0, bool& all, bool& some)
@@ -1022,7 +1030,10 @@ void InitChk(const wstringsA& list, bool chkif0, bool& all, bool& some)
 		}
 	}
 }
-/*
+
+#endif // _JPEANSI
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BYTE origMemReg)
 {
@@ -1089,7 +1100,9 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 	prt::InitLog(ipsttl+": ", ipsmsg, gDotRegIncludesA, ipsall, ipssome, log);
 	prt::InitLog(epsttl+": ", epsmsg, gDotRegExcludesA, epsall, epssome, log);
 	log.push_back("\n");
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BYTE origMemReg)
@@ -1158,6 +1171,8 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BY
 	prt::InitLog(epsttl+L": ", epsmsg, gDotRegExcludesW, epsall, epssome, log);
 	log.push_back(L"\n");
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

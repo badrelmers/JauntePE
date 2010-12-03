@@ -25,8 +25,12 @@ namespace dsc
 #ifdef DISCOVER
 
 	void Init();
-//	void Stat(int stat, DWORD pid=0, LPCSTR  dpath=NULL, LPCSTR  lpath=NULL);
+
+#ifdef _JPEANSI
+	void Stat(int stat, DWORD pid=0, LPCSTR  dpath=NULL, LPCSTR  lpath=NULL);
+#else
 	void Stat(int stat, DWORD pid=0, LPCWSTR dpath=NULL, LPCWSTR lpath=NULL);
+#endif
 
 	inline void Load(DWORD pid);
 	inline void Exec();

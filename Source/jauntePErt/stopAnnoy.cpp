@@ -227,7 +227,8 @@ DLLVERSIONINFO2      gVersionCC = { sizeof(gVersionCC) };
 #ifdef ADMPLUGIN
 bool                 gSysAdmin  =   false;
 #endif
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astring& name, astrings& log)
@@ -296,7 +297,9 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 #endif
 
 	log.push_back("\n");
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -367,6 +370,8 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 
 	log.push_back(L"\n");
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void HookAPIs(bool winNT)

@@ -107,10 +107,11 @@ bool    gRedirDesktop = false;
 astring gPortableBinDir;
 #endif
 appexts gRedirLaunchs;
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void Init(const pipeData& pipedata, wstring& name, wstrings& log)
+void Init(const pipeData& pipedata, astring& name, astrings& log)
 {
 	CHAR msg[1024], *yes = "yes", *no = "no";
 
@@ -140,7 +141,9 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 	}
 
 	log.push_back("\n");
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -175,6 +178,8 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 
 	log.push_back(L"\n");
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void HookAPIs(bool winNT)

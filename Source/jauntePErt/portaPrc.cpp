@@ -181,7 +181,8 @@ PVOID* apifFuncMisc[] =
 // ----------------------------------------------------------------------------
 astringsA gAppIncludesA, gAppExcludesA, gACSIncludesA, gACSExcludesA;
 wstringsA gAppIncludesW, gAppExcludesW, gACSIncludesW, gACSExcludesW;
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astrings& log)
 {
@@ -210,7 +211,9 @@ void Init(const pipeData& pipedata, astrings& log)
 	gACSIncludesA.clear();
 	gACSExcludesA.clear();
 	log.push_back("\n");
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, wstrings& log)
@@ -241,6 +244,8 @@ void Init(const pipeData& pipedata, wstrings& log)
 	gACSExcludesW.clear();
 	log.push_back(L"\n");
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
