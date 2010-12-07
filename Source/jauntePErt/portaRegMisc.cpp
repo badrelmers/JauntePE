@@ -1448,12 +1448,18 @@ bool RegProfileSet(bool& userMemReg)
 {
 	FILE*   file    = NULL;
 	bool    binary  = false;
-//	LPCSTR  profile = GetPrfA();
+#ifdef _JPEANSI
+	LPCSTR  profile = GetPrfA();
+#else
 	LPCWSTR profile = GetPrfW();
+#endif
 	userMemReg      = true;
 
-//	if( (file = fopen(profile, "rb")) == NULL )
+#ifdef _JPEANSI
+	if( (file = fopen(profile, "rb")) == NULL )
+#else
 	if( (file = _wfopen(profile, L"rb")) == NULL )
+#endif
 	{
 		LOGTOINI("RegProfileSet: ***** FAILED TO OPEN .REG FILE *****", true);
 		LOGTOINI(profile, true);
@@ -1464,8 +1470,11 @@ bool RegProfileSet(bool& userMemReg)
 
 		if( gPipeData.memReg < 2 )
 		{
-//			if( file = fopen(profile, "wb") )
+#ifdef _JPEANSI
+			if( file = fopen(profile, "wb") )
+#else
 			if( file = _wfopen(profile, L"wb") )
+#endif
 			{
 				LPCSTR hdr  = "Windows Registry Editor Version 5.00\x0d\x0a\x0d\x0a";
 				fwrite(hdr, 1, strlen(hdr), file);

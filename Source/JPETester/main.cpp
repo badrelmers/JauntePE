@@ -181,11 +181,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 			FILE*   fpc     = _tfopen(cmdPath, _T("w"));
 			if(    !fpc )      return Return(2, APPTITLE);
 
-			_fputts(_T("del *.reg\n"), fpc);
-			_fputts(_T("rd  JauntePE_Files /Q/S\n"), fpc);
-
 			if( l == 0 )
 			{
+				_fputts(_T("rd    JauntePE_Files /Q/S\n"), fpc);
+				_fputts(_T("del   *.reg\n"),  fpc);
 				_fputts(_T("del   *.log\n"),  fpc);
 				_fputts(_T("ren   ") APPNAME _T("1.bin ") APPNAME _T("_portable.exe\n"), fpc);
 				_fputts(_T("ren   ") APPNAME _T("2.bin ")         _T("jauntePE.dll\n"),  fpc);
@@ -193,7 +192,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 			}
 			else
 			{
-				_fputts(_T("del   *.ini\n"),  fpc);
+//				_fputts(_T("rd    JauntePE_Files /Q/S\n"), fpc);
+//				_fputts(_T("del   *.reg\n"),  fpc);
+//				_fputts(_T("del   *.ini\n"),  fpc);
 				_fputts(_T("ren   ") APPNAME _T("_portable.exe ") APPNAME _T("1.bin\n"), fpc);
 				_fputts(_T("ren   ")         _T("jauntePE.dll  ") APPNAME _T("2.bin\n"), fpc);
 			}
@@ -209,13 +210,16 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 				_fputts(_T("ExeDir=1\n"), fpi);
 				_fputts(_T("MemIni=1\n"), fpi);
 				_fputts(_T("RedirReg=1\n"), fpi);
+//				_fputts(_T("RedirReg=0\n"), fpi);
 				_fputts(_T("RedirWFS=1\n"), fpi);
+//				_fputts(_T("RedirWFS=0\n"), fpi);
 				_fputts(_T("JPERuntimeWFS=JauntePE_Files\\\n"), fpi);
 				_fputts(_T("\n"), fpi);
 				_fputts(_T("[Redirection]\n"), fpi);
 				_fputts(_T("UseSEH=0\n"), fpi);
 				_fputts(_T("RedirMSI=0\n"), fpi);
 				_fputts(_T("RedirMisc=1\n"), fpi);
+//				_fputts(_T("RedirMisc=0\n"), fpi);
 				_fputts(_T("FillRegistry=1\n"), fpi);
 				_fputts(_T("MemRegistry=2\n"), fpi);
 				_fputts(_T("RegIgnDel=1\n"), fpi);
@@ -225,6 +229,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 				_fputts(_T("WFSMerge=1\n"), fpi);
 				_fputts(_T("IdentMode=3\n"), fpi);
 				_fputts(_T("Logging=1\n"), fpi);
+//				_fputts(_T("Logging=2\n"), fpi);
 				_fputts(_T("LogFuncs=1\n"), fpi);
 				_fputts(_T("LogPath=%appname%%pid%.log\n"), fpi);
 				fclose (fpi);
@@ -712,6 +717,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 		return Return(0, APPTITLE);
 	}
 
+//	return 0;
+
 	// ------------------------------------------------------------------------
 	astring tpathA  =  "JauntePETest";
 	wstring tpathW  = L"JauntePETest";
@@ -1111,11 +1118,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	if( doGFPAS )
 		SHGetFolderPathAndSubDirW(0, CSIDL_DESKTOP, 0, SHGFP_TYPE_CURRENT, tpathWC, buffW);
 	SHGetPathFromIDListW(pIDLDT, buffW);
-	WritePrivateProfileSectionW(sectW, L"Key=value\0", fpathWC);
+/*	WritePrivateProfileSectionW(sectW, L"Key=value\0", fpathWC);
 	WritePrivateProfileStringW(sectW, keyW, 0, fpathWC);
 	WritePrivateProfileStructW(sectW, keyW, L"Key=value\0", 10, fpathWC);
 
-/*	WriteProfileSectionW(sectW, L"Key=value\0");
+	WriteProfileSectionW(sectW, L"Key=value\0");
 	WriteProfileStringW(sectW, keyW, 0);*/
 
 	DeleteFileW(fpathWC);
@@ -1125,10 +1132,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 //		pGetSaveFileNameW(&ofnW);
 	SetCurrentDirectoryW(sfpW);
 	RemoveDirectoryW(dpathWC);
-	CreateDirectoryExW(sfpW, dpathWC, 0);
-	SetEnvironmentVariableW(L"PATH", dpathWC);
-	RemoveDirectoryW(dpathWC);
-
+/*	CreateDirectoryExW(sfpW, dpathWC, 0);
+*/	SetEnvironmentVariableW(L"PATH", dpathWC);
+/*	RemoveDirectoryW(dpathWC);
+*/
 	if( pIDLDT )
 	{
 		LPMALLOC     pMalloc = 0;

@@ -56,16 +56,7 @@ inline void Unlock()
 class captkey
 {
 public:
-	DWORD   hash;   // hashed key
-
-	BYTE    type;   // 0=registry, 1=file system, 2=create process
-	BYTE    action; // 0=create,   1=access,      2=modify, 3=delete
-	astring path;   // the object's path as passed (could be relative, wildcard, ...)
-	astring func;   // the api function called
-	astring call;   // the module that called the api function
-	astring valnam; // value name, if any - empty if key (registry only)
-
-	size_t  hasher()
+	size_t hasher()
 	{
 		return ((size_t)type << 24) + ((size_t)action << 16) +
 			str::tcshash(call.c_str()) + str::tcshash(func.c_str()) +
@@ -78,10 +69,17 @@ public:
 
 		return  type   == p.type   &&
 				action == p.action &&
+#ifdef _JPEANSI
 			   (_stricmp(call.c_str(),   p.call.c_str())   == 0) &&
 			   (_stricmp(func.c_str(),   p.func.c_str())   == 0) &&
 			   (_stricmp(path.c_str(),   p.path.c_str())   == 0) &&
 			   (_stricmp(valnam.c_str(), p.valnam.c_str()) == 0);
+#else
+			   (_wcsicmp(call.c_str(),   p.call.c_str())   == 0) &&
+			   (_wcsicmp(func.c_str(),   p.func.c_str())   == 0) &&
+			   (_wcsicmp(path.c_str(),   p.path.c_str())   == 0) &&
+			   (_wcsicmp(valnam.c_str(), p.valnam.c_str()) == 0);
+#endif
 	}
 
 	bool operator < (const captkey& p) const
@@ -92,12 +90,37 @@ public:
 		if( action < p.action ) return true;
 		if( action > p.action ) return false;
 		int ret;
+#ifdef _JPEANSI
 		if( ret = _stricmp(call.c_str(),   p.call.c_str()) )   return ret < 0;
 		if( ret = _stricmp(func.c_str(),   p.func.c_str()) )   return ret < 0;
 		if( ret = _stricmp(path.c_str(),   p.path.c_str()) )   return ret < 0;
 		if( ret = _stricmp(valnam.c_str(), p.valnam.c_str()) ) return ret < 0;
+#else
+		if( ret = _wcsicmp(call.c_str(),   p.call.c_str()) )   return ret < 0;
+		if( ret = _wcsicmp(func.c_str(),   p.func.c_str()) )   return ret < 0;
+		if( ret = _wcsicmp(path.c_str(),   p.path.c_str()) )   return ret < 0;
+		if( ret = _wcsicmp(valnam.c_str(), p.valnam.c_str()) ) return ret < 0;
+#endif
 		return false;
 	}
+
+public:
+	DWORD   hash;   // hashed key
+
+	BYTE    type;   // 0=registry, 1=file system, 2=create process
+	BYTE    action; // 0=create,   1=access,      2=modify, 3=delete
+
+#ifdef _JPEANSI
+	astring path;   // the object's path as passed (could be relative, wildcard, ...)
+	astring func;   // the api function called
+	astring call;   // the module that called the api function
+	astring valnam; // value name, if any - empty if key (registry only)
+#else
+	wstring path;   // the object's path as passed (could be relative, wildcard, ...)
+	wstring func;   // the api function called
+	wstring call;   // the module that called the api function
+	wstring valnam; // value name, if any - empty if key (registry only)
+#endif
 };
 
 class capture
@@ -105,10 +128,16 @@ class capture
 public:
 	DWORD   number; // time-of-insert sequence indicator
 	bool    redir;  // true if was subsequently redirected
-	astring full;   // the full path of object's path as passed (filesystem only)
 	BYTE    valtyp; // value type (registry only)
+#ifdef _JPEANSI
+	astring full;   // the full path of object's path as passed (filesystem only)
 	astring valbef; // value before modify was made, if any (registry only)
 	astring valaft; // value before modify was made, if any (registry only)
+#else
+	wstring full;   // the full path of object's path as passed (filesystem only)
+	wstring valbef; // value before modify was made, if any (registry only)
+	wstring valaft; // value before modify was made, if any (registry only)
+#endif
 };
 
 typedef std::map<captkey, capture>                  captures;
@@ -118,7 +147,12 @@ typedef std::map<captkey, capture>::value_type      captureVT;
 typedef std::pair<captureIt, bool>                  captureIns;
 
 captures gCaptures;
+
+#ifdef _JPEANSI
 astring  gHKCR, gHKCU, gHKCC;
+#else
+wstring  gHKCR, gHKCU, gHKCC;
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -286,6 +320,7 @@ void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 
 	ByPassDrvBeg();
 	ByPassWFSBeg();
+	ByPassRegBeg();
 
 	if( stat < 2 )
 	{
@@ -314,6 +349,7 @@ void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 	else
 		Stat(sect, "Log", lpath);
 
+	ByPassRegEnd();
 	ByPassWFSEnd();
 	ByPassDrvEnd();
 }
@@ -348,6 +384,7 @@ void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
 
 	ByPassDrvBeg();
 	ByPassWFSBeg();
+	ByPassRegBeg();
 
 	if( stat < 2 )
 	{
@@ -376,12 +413,14 @@ void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
 	else
 		Stat(sect, L"Log", lpath);
 
+	ByPassRegEnd();
 	ByPassWFSEnd();
 	ByPassDrvEnd();
 }
 
 #endif // _JPEANSI
 
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, bool redir, BYTE valtyp, LPCSTR valnam, CONST BYTE* valval, DWORD valsiz, bool before, bool ansi)
@@ -397,16 +436,22 @@ DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, boo
 	key.path   = path;
 	key.func   = _func && *_func ? _func : "<unknown>";
 #ifdef _MODBUILD
-	key.call   = (char*)gsCaller;
+	key.call   = gsCaller ? (char*)gsCaller : "";
 #else
-	key.call   = (char*)0;
+	key.call   = "";
 #endif
-	key.hash   = hash ? hash : key.hasher();
-
-	ret        = key.hash;
+//	key.hash   = hash ? hash : key.hasher();
+//
+//	ret        = key.hash;
 
 	if( key.call.empty() )
 		key.call = "<unknown>";
+
+	key.valnam = valnam ? valnam : "";
+
+	key.hash   = hash ? hash : key.hasher();
+
+	ret        = key.hash;
 
 	cap.redir  = false;
 	cap.valtyp = valtyp;
@@ -422,22 +467,26 @@ DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, boo
 			LPSTR file;
 			ByPassDrvBeg();
 			ByPassWFSBeg();
+			ByPassRegBeg();
 			GetFullPathNameA(path, SIZEOF(full), full, &file);
+			ByPassRegEnd();
 			ByPassWFSEnd();
 			ByPassDrvEnd();
 		}
 
 		ByPassDrvBeg();
 		ByPassWFSBeg();
+		ByPassRegBeg();
 		GetLongPathNameA(full, full, SIZEOF(full));
+		ByPassRegEnd();
 		ByPassWFSEnd();
 		ByPassDrvEnd();
 
 		cap.full = full;
 	}
 
-	if( valnam )
-		key.valnam = valnam;
+//	if( valnam )
+//		key.valnam = valnam;
 
 	if( valval && valsiz )
 	{
@@ -497,12 +546,148 @@ DWORD LogUse(DWORD hash, LPCWSTR _path, LPCSTR _func, BYTE type, BYTE action, bo
 //		astring avaln = valnam ? WCharToChar(valnam, avaln) : "";
 
 		ret = LogUse(hash, apath.c_str(), _func, type, action, redir, valtyp,
-					 avaln.size() ? avaln.c_str() : NULL,
-					 valval, valsiz, before, false);
+//					 avaln.size() ? avaln.c_str() : NULL,
+//					 valval, valsiz, before, false);
+					 avaln.c_str(), valval, valsiz, before, true);
 	}
 
 	return ret;
 }
+
+#else // _JPEANSI
+
+// ----------------------------------------------------------------------------
+DWORD LogUse(DWORD hash, LPCWSTR _path, LPCSTR _func, BYTE type, BYTE action, bool redir, BYTE valtyp, LPCWSTR valnam, CONST BYTE* valval, DWORD valsiz, bool before, bool ansi)
+{
+	DWORD   ret  = 0;
+	bool    good = _path && *_path;
+	LPCWSTR path = good  ?   _path : L"<null>";
+	captkey key;
+	capture cap;
+
+	key.type   = type;
+	key.action = action;
+	key.path   = path;
+	key.func   = _func && *_func ? CharToWChar(_func) : L"<unknown>";
+#ifdef _MODBUILD
+	key.call   = gsCaller ? CharToWChar((char*)gsCaller) : L"";
+#else
+	key.call   = L"";
+#endif
+//	key.hash   = hash ? hash : key.hasher();
+//
+//	ret        = key.hash;
+
+	if( key.call.empty() )
+		key.call = L"<unknown>";
+
+	key.valnam = valnam ? valnam : L"";
+
+	key.hash   = hash ? hash : key.hasher();
+
+	ret        = key.hash;
+
+	cap.redir  = false;
+	cap.valtyp = valtyp;
+
+	if( type )
+	{
+		WCHAR full[MAXPATH];
+
+		if( !good || ((path[0] == L'\\' && path[1] == L'\\') || path[1] == L':') )
+			wcscpy(full, path);
+		else
+		{
+			LPWSTR file;
+			ByPassDrvBeg();
+			ByPassWFSBeg();
+			ByPassRegBeg();
+			GetFullPathNameW(path, SIZEOF(full), full, &file);
+			ByPassRegEnd();
+			ByPassWFSEnd();
+			ByPassDrvEnd();
+		}
+
+		ByPassDrvBeg();
+		ByPassWFSBeg();
+		ByPassRegBeg();
+		GetLongPathNameW(full, full, SIZEOF(full));
+		ByPassRegEnd();
+		ByPassWFSEnd();
+		ByPassDrvEnd();
+
+		cap.full = full;
+	}
+
+//	if( valnam )
+//		key.valnam = valnam;
+
+	if( valval && valsiz )
+	{
+		WCHAR hex[] = L"00";
+		bool a      = ansi && (valtyp == REG_SZ || valtyp == REG_EXPAND_SZ || valtyp == REG_MULTI_SZ);
+
+		if( before )
+		{
+			for( DWORD c = 0; c < valsiz; c++ )
+			{
+				if( c ) cap.valbef += L",";
+				cap.valbef += BtoHW(valval[c], hex);
+				if( a ) cap.valbef += L",00";
+			}
+		}
+		else
+		{
+			for( DWORD c = 0; c < valsiz; c++ )
+			{
+				if( c ) cap.valaft += L",";
+				cap.valaft += BtoHW(valval[c], hex);
+				if( a ) cap.valaft += L",00";
+			}
+		}
+	}
+
+	Lock();
+
+	captureIns p   = gCaptures.insert(captureVT(key, cap));
+	captureIt  fit = p.first;
+
+	if( p.second )
+	{
+		fit->second.number = gCaptures.size();
+	}
+	else
+	{
+		if( redir )             fit->second.redir  = redir;
+		if( cap.valaft.size() ) fit->second.valaft = cap.valaft;
+	}
+
+	Unlock();
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, bool redir, BYTE valtyp, LPCSTR valnam, CONST BYTE* valval, DWORD valsiz, bool before)
+{
+	DWORD ret = 0;
+
+	if( _path && *_path )
+	{
+		wstring wpath =          CharToWChar(_path);
+//		wstring wpath =          CharToWChar(_path, wpath);
+		wstring wvaln = valnam ? CharToWChar(valnam) : L"";
+//		wstring wvaln = valnam ? CharToWChar(valnam, wvaln) : L"";
+
+		ret = LogUse(hash, wpath.c_str(), _func, type, action, redir, valtyp,
+//					 wvaln.size() ? wvaln.c_str() : NULL,
+//					 valval, valsiz, before, true);
+					 wvaln.c_str(), valval, valsiz, before, true);
+	}
+
+	return ret;
+}
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void SetHasChild()
@@ -514,25 +699,41 @@ void SetHasChild()
 // ----------------------------------------------------------------------------
 void KeyPath(LPCSTR path, BYTE type)
 {
+#ifdef _JPEANSI
 	switch( type )
 	{
 	case 0: gHKCR = path; break;
 	case 1: gHKCU = path; break;
 	case 2: gHKCC = path; break;
 	}
+#else
+	wstring wpath = CharToWChar(path);
+//	wstring wpath = CharToWChar(path, apath);
+	KeyPath(wpath.c_str(), type);
+#endif
 }
 
 // ----------------------------------------------------------------------------
 void KeyPath(LPCWSTR path, BYTE type)
 {
+#ifdef _JPEANSI
 	if( path )
 	{
 		astring apath = WCharToChar(path);
 //		astring apath = WCharToChar(path, apath);
 		KeyPath(apath.c_str(), type);
 	}
+#else
+	switch( type )
+	{
+	case 0: gHKCR = path; break;
+	case 1: gHKCU = path; break;
+	case 2: gHKCC = path; break;
+	}
+#endif
 }
 
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void DumpLog()
@@ -547,21 +748,23 @@ void DumpLog()
 
 		ByPassDrvBeg();
 		ByPassWFSBeg();
+		ByPassRegBeg();
 
 		FILE* file = NULL;
 
-		while( (file = fopen(profile, "w")) == NULL )
+		while( (file = fopen(profile, "wb")) == NULL )
 		{
 			CHAR    msg[1024];
 			sprintf(msg, "Cannot access discovery mode output file:\n\n%s.\n\n"
 						 "If you have corrected the problem, select OK, otherwise Cancel.",
-						 profile);
+						  profile);
 			UINT    cmd = MessageBoxA(NULL, msg, DLLNAMEA " Runtime Message",
 									  MB_OKCANCEL | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
 			if( cmd == IDCANCEL )
 				break;
 		}
 
+		ByPassRegEnd();
 		ByPassWFSEnd();
 		ByPassDrvEnd();
 
@@ -573,6 +776,7 @@ void DumpLog()
 
 		ByPassDrvBeg();
 		ByPassWFSBeg();
+		ByPassRegBeg();
 
 		Lock(); // need this since we're no longer unhooking
 
@@ -610,10 +814,10 @@ void DumpLog()
 
 		astring    path;
 		int        c, i, l, t;
-		ccaptureIt cbIt    =    gCaptures.begin(),    ceIt = gCaptures.end(), cIt;
-		astringsA               flist[3],  llist[3],  rlist[3], wlist[3],  clist[3],  olist[3],  mlist[3],  dlist[3],  plist[3];
-		astringsA* lists[] = {  flist,     llist,     rlist,    wlist,     clist,     olist,     mlist,     dlist,     plist  };
-		LPCSTR     lsecs[] = { "Funcs",   "Modules", "Redirs", "Warns",   "Create",  "Open",    "Modify",  "Delete",  "Paths" };
+		ccaptureIt cbIt    =    gCaptures.begin(), ceIt = gCaptures.end(), cIt;
+		astringsA               flist[3],  llist[3],  rlist[3], wlist[3], clist[3], olist[3], mlist[3], dlist[3], plist[3];
+		astringsA* lists[] = {  flist,     llist,     rlist,    wlist,    clist,    olist,    mlist,    dlist,    plist  };
+		LPCSTR     lsecs[] = { "Funcs",   "Modules", "Redirs", "Warns",  "Create", "Open",   "Modify", "Delete", "Paths" };
 		LPCTSTR    tsecs[] = { "Reg",     "WFS",     "Prc" };
 
 		c = 0;
@@ -741,6 +945,7 @@ void DumpLog()
 
 		fclose(file);
 
+		ByPassRegEnd();
 		ByPassWFSEnd();
 		ByPassDrvEnd();
 
@@ -761,6 +966,247 @@ void DumpLog()
 		break;
 	}
 }
+
+#else // _JPEANSI
+
+#define DumpLogLine() lines.push_back(line)
+//#define DumpLogLine() fputws((line + L"\n").c_str(), file)
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void DumpLog()
+{
+	while( gUseHooks && gPipeData.discovery ) // while loop so we can easily break out when needed
+	{
+		WCHAR nbr[16], profile[MAX_PATH];
+
+		LOGMIS("*************************" DLLNAMEA "::ProcessDetach - before discovery output      *************************", (LPCSTR)NULL, false);
+
+		wcscpy(profile, gDiscoveryPathW.c_str());
+
+		ByPassDrvBeg();
+		ByPassWFSBeg();
+		ByPassRegBeg();
+
+		FILE* file = NULL;
+
+		while( (file = _wfopen(profile, L"wb")) == NULL )
+		{
+			WCHAR    msg[1024];
+			swprintf(msg, L"Cannot access discovery mode output file:\n\n%s.\n\n"
+						  L"If you have corrected the problem, select OK, otherwise Cancel.",
+						    profile);
+			UINT    cmd = MessageBoxW(NULL, msg, DLLNAMEW L" Runtime Message",
+									  MB_OKCANCEL | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
+			if( cmd == IDCANCEL )
+				break;
+		}
+
+		ByPassRegEnd();
+		ByPassWFSEnd();
+		ByPassDrvEnd();
+
+		if( !file ) break;
+
+		LPCWSTR   jpedll = DLLNAMEW L".dll";
+		wstring   line;
+		wstringsA lines;
+
+		ByPassDrvBeg();
+		ByPassWFSBeg();
+		ByPassRegBeg();
+
+		Lock(); // need this since we're no longer unhooking
+
+		BYTE   ucmarker[] = { 0xFF, 0xFE };
+		fwrite(ucmarker, sizeof(BYTE), SIZEOF(ucmarker), file);
+
+		line = L"[RegKey]";	                    DumpLogLine();
+		line = L"HKEY_CLASSES_ROOT="   + gHKCR; DumpLogLine();
+		line = L"HKEY_CURRENT_USER="   + gHKCU; DumpLogLine();
+		line = L"HKEY_CURRENT_CONFIG=" + gHKCC; DumpLogLine();
+		line = L"";                             DumpLogLine();
+		line = L"[SpecialFoldersLong]";         DumpLogLine();
+
+		wfs::csysFolderIt sbIt = wfs::gsysFolders.begin(), seIt = wfs::gsysFolders.end(), sIt;
+
+		for( sIt = sbIt; sIt != seIt; ++sIt )
+		{
+			line = wstring(_itow(sIt->number, nbr, 10)) + L"=" + sIt->longPathW;
+			DumpLogLine();
+		}
+
+		line = L"";                      DumpLogLine();
+		line = L"[SpecialFoldersShort]"; DumpLogLine();
+
+		for( sIt = sbIt; sIt != seIt; ++sIt )
+		{
+			line = wstring(_itow(sIt->number, nbr, 10)) + L"=" + sIt->shrtPathW;
+			DumpLogLine();
+		}
+
+		line = L""; DumpLogLine();
+
+		WCHAR  fnm[MAX_PATH],  ext[_MAX_EXT];
+		_wsplitpath(gwexePath, NULL, NULL, fnm, ext);
+		wcscat(fnm, ext);
+
+		wstring    path;
+		int        c, i, l, t;
+		ccaptureIt cbIt    =   gCaptures.begin(), ceIt = gCaptures.end(), cIt;
+		wstringsA              flist[3], llist[3],   rlist[3],  wlist[3], clist[3],  olist[3], mlist[3],  dlist[3],  plist[3];
+		wstringsA* lists[] = { flist,    llist,      rlist,     wlist,    clist,     olist,    mlist,     dlist,     plist  };
+		LPCWSTR    lsecs[] = { L"Funcs", L"Modules", L"Redirs", L"Warns", L"Create", L"Open",  L"Modify", L"Delete", L"Paths" };
+		LPCWSTR    tsecs[] = { L"Reg",   L"WFS",     L"Prc" };
+
+		c = 0;
+		for( cIt = cbIt; cIt != ceIt; ++cIt )
+		{
+			c++;
+			t    = cIt->first.type;
+			path = cIt->first.path;
+
+			flist[t].push_back(cIt->first.func);
+			llist[t].push_back(cIt->first.call);
+
+			if( cIt->first.action != 1 ) // only changes logged for redirs & warns
+			{
+				if( cIt->second.redir )  // redirs - changes for possible optimizations
+					rlist[t].push_back(path);
+				else                     // warns  - changes let through to the system
+					wlist[t].push_back(_itow(c, nbr, 10));
+			}
+
+			if( cIt->first.action == 0 ) clist[t].push_back(path); // create
+			if( cIt->first.action == 1 ) olist[t].push_back(path); // open
+			if( cIt->first.action == 2 ) mlist[t].push_back(path); // modify
+			if( cIt->first.action == 3 ) dlist[t].push_back(path); // delete
+
+			plist[t].push_back(path);
+		}
+
+		for( l = 0; l < SIZEOF(lsecs); l++ )
+		{
+			for( t = 0; t < SIZEOF(tsecs); t++ )
+			{
+				std::sort  (lists[l][t].begin(), lists[l][t].end(), str::wstringLess);
+				wstringAIt  end = 
+				std::unique(lists[l][t].begin(), lists[l][t].end(), str::wstringEqual);
+
+				line = wstring(L"[") + tsecs[t] + lsecs[l] + L"]";
+				DumpLogLine();
+
+				if( &lists[l][t] == &llist[t] )
+				{
+					line = wstring(L"*=") + fnm;
+					DumpLogLine();
+				}
+
+				i = 0;
+				for( wstringAIt iIt = lists[l][t].begin(); iIt != end; ++iIt )
+				{
+					line = wstring(_itow(i, nbr, 10)) + L"=" + *iIt;
+					DumpLogLine();
+					i++;
+				}
+
+				line = L""; DumpLogLine();
+			}
+		}
+
+		c = 0;
+		for( cIt = cbIt; cIt != ceIt; ++cIt )
+		{
+			line = wstring (L"[")       + _itow(++c, nbr, 10) + L"]";
+			DumpLogLine();
+
+			line = wstring (L"seq#=")   + _itow((int)cIt->second.number, nbr, 10);
+			DumpLogLine();
+
+			line = wstring (L"path=")   + cIt->first.path;
+			DumpLogLine();
+
+			if( cIt->second.full.size() )
+			{
+			line = wstring (L"full=")   + cIt->second.full;
+			DumpLogLine();
+			}
+
+			line = wstring (L"func=")   + cIt->first.func;
+			DumpLogLine();
+
+			line = wstring (L"call=")   + cIt->first.call;
+			DumpLogLine();
+
+			line = wstring (L"type=")   + _itow((int)cIt->first.type,   nbr, 10);
+			DumpLogLine();
+
+			line = wstring (L"action=") + _itow((int)cIt->first.action, nbr, 10);
+			DumpLogLine();
+
+			line = wstring (L"redir=")  + (cIt->second.redir ? L"1" : L"0");
+			DumpLogLine();
+
+			if( cIt->second.valtyp )
+			{
+			line = wstring (L"valtyp=") + _itow((int)cIt->second.valtyp, nbr, 10);
+			DumpLogLine();
+			}
+
+			if( cIt->first.valnam.size() )
+			{
+			line = wstring (L"valnam=") + cIt->first.valnam;
+			DumpLogLine();
+			}
+
+			if( cIt->second.valbef.size() )
+			{
+			line = wstring (L"valbef=") + cIt->second.valbef;
+			DumpLogLine();
+			}
+
+			if( cIt->second.valaft.size() )
+			{
+			line = wstring (L"valaft=") + cIt->second.valaft;
+			DumpLogLine();
+			}
+
+			line = L""; DumpLogLine();
+		}
+
+		Unlock(); // need this since we're no longer unhooking
+
+		for( wstringAIt it = lines.begin(); it != lines.end(); ++it )
+		{
+			line = *it + L"\n";
+			fputws(line.c_str(), file);
+		}
+
+		fclose(file);
+
+		ByPassRegEnd();
+		ByPassWFSEnd();
+		ByPassDrvEnd();
+
+		if( !gHasChild )
+		{
+			HANDLE hDone = OpenEventA(EVENT_MODIFY_STATE, FALSE, DLLNAMEA "Disc");
+
+			if( hDone )
+			{
+				LOGMIS("***** Setting \"Discovery Done\" event to signaled", (LPCSTR)NULL, false);
+
+				SetEvent(hDone);
+				ext::CloseHandle(hDone);
+			}
+		}
+
+		LOGMIS("*************************" DLLNAMEA "::ProcessDetach - after  discovery output      *************************", (LPCSTR)NULL, false);
+		break;
+	}
+}
+
+#endif // _JPEANSI
 
 #endif // DISCOVER
 

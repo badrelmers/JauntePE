@@ -1023,7 +1023,7 @@ wstring CharToWChar(LPCSTR astr, size_t len)
 	wstring ret;
 	ret.resize(len ? len : strlen(astr));
 	wstring::iterator it = ret.begin(), end = ret.end();
-	for ( ; it != end; ++it, astr++ )   *it = (WCHAR)*astr;
+	for ( ; it != end; ++it, astr++ )   *it = (WCHAR)(UCHAR)*astr;
 	return  ret;
 }
 
@@ -1033,7 +1033,7 @@ astring WCharToChar(LPCWSTR wstr, size_t len)
 	astring ret;
 	ret.resize(len ? len : wcslen(wstr));
 	astring::iterator it = ret.begin(), end = ret.end();
-	for ( ; it != end; ++it, wstr++ )   *it = (CHAR)*wstr;
+	for ( ; it != end; ++it, wstr++ )   *it = (UCHAR)*wstr;
 	return  ret;
 }
 /*
@@ -1046,7 +1046,7 @@ wstring& CharToWChar(LPCSTR astr, wstring& ret, size_t len)
 	{
 		ret.resize(len);
 		wstring::iterator it =  ret.begin(), end = ret.end();
-		for( ; it != end; ++it, astr++ )     *it = (WCHAR)*astr;
+		for( ; it != end; ++it, astr++ )     *it = (WCHAR)(UCHAR)*astr;
 	}
 	else
 		ret.clear();
@@ -1061,7 +1061,7 @@ astring& WCharToChar(LPCWSTR wstr, astring& ret, size_t len)
 	{
 		ret.resize(len);
 		astring::iterator it =  ret.begin(), end = ret.end();
-		for( ; it != end; ++it, wstr++ )     *it = (CHAR)*wstr;
+		for( ; it != end; ++it, wstr++ )     *it = (UCHAR)*wstr;
 	}
 	else
 		ret.clear();
@@ -1445,7 +1445,8 @@ wstring CorrectPathWFS(LPCWSTR pathIn, bool& uncpath)
 
 	return str;
 }
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
@@ -1526,7 +1527,9 @@ void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
 
 	ByPassWFSEnd();
 	ByPassDrvEnd();
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1542,6 +1545,8 @@ void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
 	else
 		CreateDirHierarchy((LPCWSTR)path, sa);
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void CreateDirHierarchy(LPCWSTR path, SECURITY_ATTRIBUTES* sa)
@@ -4181,25 +4186,26 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					WCHAR   path[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH];
 					LPCWSTR inip = skipIni ? (reg ? gPipeData.regIni : gPipeData.wfsIni) : inf;
 
+					gLogRunPathW    = CharToWChar(gLogRunPathA);
+					gDiscoveryPathW = CharToWChar(gDiscoveryPathA);
+
 					#ifdef _LOGBUILD
 					{
-						CHAR     msg[4096];
-						sprintf (msg, "SetPrfA: Before setting log/discovery paths");
+						WCHAR    msg[4096];
+						swprintf(msg, L"SetPrfA: Before setting log/discovery paths");
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     inip=%s", inip);
+						swprintf(msg, L"SetPrfA:     inip=%s", inip);
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
+						swprintf(msg, L"SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     logpath=%s", gLogRunPathA.c_str());
+						swprintf(msg, L"SetPrfA:     logpath=%s", gLogRunPathW.c_str());
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     dscpath=%s", gDiscoveryPathA.c_str());
+						swprintf(msg, L"SetPrfA:     dscpath=%s", gDiscoveryPathW.c_str());
 						LogToIni(msg, true);
 					}
 					#endif
 
 					#ifdef BASICLOG
-					gLogRunPathW = CharToWChar(gLogRunPathA);
-
 					if( gLogRunPathW.size() )
 					{
 						gLogRunPathW = Detokenize(edrv, adir, efnm, epid, epsd, epst, gLogRunPathW);
@@ -4241,7 +4247,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					#endif
 
 					#ifdef DISCOVER
-					if( gDiscoveryPathA.size() )
+					if( gDiscoveryPathW.size() )
 					{
 						gDiscoveryPathW = Detokenize(edrv, adir, efnm, epid, epsd, epst, gDiscoveryPathW);
 						gDiscoveryPathA = WCharToChar(gDiscoveryPathW);
@@ -4481,5 +4487,8 @@ void SetPrfW(LPCSTR profileA, LPWSTR profileW)
 	if( profileA && profileW && *profileA && *profileW == L'\0' )
 	{
 		wcscpy(profileW, CharToWChar(profileA).c_str());
+
+		LOGMIS("SetPrfW: profileA", profileA, true);
+		LOGMIS("SetPrfW: profileW", profileW, true);
 	}
 }

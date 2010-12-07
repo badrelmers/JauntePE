@@ -6,11 +6,24 @@
 --------------------Configuration: JPETester - Win32 ReleaseU--------------------
 </h3>
 <h3>Command Lines</h3>
+Creating temporary file "C:\Users\me\AppData\Local\Temp\RSP73EF.tmp" with contents
+[
+/nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\JPETester\Resource" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_UNICODE" /D "UNICODE" /Fo"ReleaseU/" /Fd"ReleaseU/" /FD /c 
+"C:\myProjects\JauntePE\Source\JPETester\main.cpp"
+]
+Creating command line "cl.exe @C:\Users\me\AppData\Local\Temp\RSP73EF.tmp" 
+Creating command line "link.exe kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /pdb:none /machine:I386 /out:"ReleaseU/JPETester.exe" /libpath:"..\_lib" /opt:nowin98  .\ReleaseU\main.obj "
+<h3>Output Window</h3>
+Compiling...
+main.cpp
+C:\myProjects\JauntePE\Source\JPETester\main.cpp(898) : warning C4101: 'buffA' : unreferenced local variable
+C:\myProjects\JauntePE\Source\JPETester\main.cpp(898) : warning C4101: 'fileA' : unreferenced local variable
+Linking...
 
 
 
 <h3>Results</h3>
-JPETester.exe - 0 error(s), 0 warning(s)
+JPETester.exe - 0 error(s), 2 warning(s)
 </pre>
 </body>
 </html>

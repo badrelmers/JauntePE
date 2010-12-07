@@ -36,11 +36,16 @@ namespace dsc
 	inline void Exec();
 	inline void Exit();
 
-	void KeyPath(LPCSTR  path, BYTE   type);
-	void KeyPath(LPCWSTR path, BYTE   type);
+	void KeyPath(LPCSTR  path, BYTE type);
+	void KeyPath(LPCWSTR path, BYTE type);
 
+#ifdef _JPEANSI
 	DWORD LogUse(DWORD hash, LPCSTR  path, LPCSTR func, BYTE type, BYTE action, bool redir, BYTE valtyp, LPCSTR  valnam, CONST BYTE* valval, DWORD valsiz, bool before, bool ansi=true);
 	DWORD LogUse(DWORD hash, LPCWSTR path, LPCSTR func, BYTE type, BYTE action, bool redir, BYTE valtyp, LPCWSTR valnam, CONST BYTE* valval, DWORD valsiz, bool before);
+#else
+	DWORD LogUse(DWORD hash, LPCWSTR path, LPCSTR func, BYTE type, BYTE action, bool redir, BYTE valtyp, LPCWSTR valnam, CONST BYTE* valval, DWORD valsiz, bool before, bool ansi=false);
+	DWORD LogUse(DWORD hash, LPCSTR  path, LPCSTR func, BYTE type, BYTE action, bool redir, BYTE valtyp, LPCSTR  valnam, CONST BYTE* valval, DWORD valsiz, bool before);
+#endif
 
 	void SetHasChild();
 	void DumpLog();
@@ -53,8 +58,8 @@ namespace dsc
 	inline void Exec() {}
 	inline void Exit() {}
 
-	inline void KeyPath(LPCSTR  path, BYTE   type) {}
-	inline void KeyPath(LPCWSTR path, BYTE   type) {}
+	inline void KeyPath(LPCSTR  path, BYTE type) {}
+	inline void KeyPath(LPCWSTR path, BYTE type) {}
 
 	inline void LogUse(LPCSTR  path, LPCSTR func, BYTE type, BYTE action, bool redir) {}
 	inline void LogUse(LPCWSTR path, LPCSTR func, BYTE type, BYTE action, bool redir) {}

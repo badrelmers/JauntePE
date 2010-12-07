@@ -223,10 +223,11 @@ template <class T>
 	class ThreadLocalStorage
 {
 public:
-	ThreadLocalStorage(int _size=0)
+	ThreadLocalStorage(int _size=0, DWORD _defval=0)
 	{
-		index = TlsAlloc();
-		size  = _size;
+		index  =  TlsAlloc();
+		size   = _size;
+		defval = _defval;
 	};
 
 	~ThreadLocalStorage()
@@ -257,6 +258,9 @@ private:
 			TlsSetValue(index, v);
 		}
 
+		if( v == 0 && GetLastError() != NO_ERROR )
+			v = (LPVOID)defval;
+
 		SetLastError(ec);
 		return v;
 	};
@@ -270,6 +274,7 @@ private:
 
 	DWORD index;
 	int   size;
+	DWORD defval;
 };
 #endif
 

@@ -31,10 +31,10 @@ typedef BOOL (__stdcall *CPROCAUW)(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine
 
 //#define _USEDETOURS
 //#define _USEJPEMCH
-//#define _USEMADCHOOK
+#define _USEMADCHOOK
 //#define _USEMCHDLL
 //#define _USEMCHPTRS // use the MadCodeHook function pointers set via LoadLibrary
-#define _USENTHOOKENGINE
+//#define _USENTHOOKENGINE
 
 struct HookToDo
 {
@@ -48,9 +48,9 @@ struct HookToDo
 
 typedef   std::vector<HookToDo> HookToDos;
 
-bool      gHookWin7Plus = false;
-int       gHookWant     = 0;
-int       gHookOkay     = 0;
+bool      gHookNoDelay = false;
+int       gHookWant    = 0;
+int       gHookOkay    = 0;
 astringsA gHookFailList;
 HookToDos gHookToDoList;
 
@@ -773,7 +773,7 @@ bool HookLibAPI(LPCSTR module, LPCSTR func, ULONG_PTR pCallback, ULONG_PTR* pNex
 	gHookWant++;
 
 	HMODULE   hLib  =  GetModuleHandleA(module);
-	hLib            = !hLib && gHookWin7Plus ? LoadLibrary(module) : hLib;
+	hLib            = !hLib && gHookNoDelay ? LoadLibrary(module) : hLib;
 	ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hLib, func+3);
 	bool      ret   =  NtHookEngine::HookFunction(pAPIF, pCallback, pNextHook);
 
@@ -947,10 +947,11 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 	DWORD osVersion =  GetVersion();
 	DWORD osVersMaj = (DWORD)(LOBYTE(LOWORD(osVersion)));
 	DWORD osVersMin = (DWORD)(HIBYTE(LOWORD(osVersion)));
-	gHookWin7Plus   =  osVersMaj > 6 || (osVersMaj == 6 && osVersMin > 0);
+//	gHookNoDelay    =  osVersMaj > 6 || (osVersMaj == 6 && osVersMin > 0);
+	gHookNoDelay    =  true;
 
 #ifdef _LOGBUILD
-	gHookWin7Plus   =  true;
+	gHookNoDelay    =  true;
 #endif
 
 	if( NtHookEngine::Init() )
@@ -1264,7 +1265,8 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 extern "C" __declspec(dllexport)
-int __stdcall WINAPI JPEInject(HANDLE hProcess)
+//int __stdcall WINAPI JPEInject(HANDLE hProcess)
+int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
 {
 	TerminateProcess(hProcess, 0);
 	return 3;
@@ -2033,7 +2035,8 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 extern "C" __declspec(dllexport)
-int __stdcall WINAPI JPEInject(HANDLE hProcess)
+//int __stdcall WINAPI JPEInject(HANDLE hProcess)
+int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
 {
 	return InjectDLLsA(gadllPath, hProcess, NULL, false);
 }

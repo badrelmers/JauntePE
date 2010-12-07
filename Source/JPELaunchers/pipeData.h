@@ -33,7 +33,7 @@
 #define PIPEVERS4 (0x08031101) // use for the 0.3.0 JPE exe and dll version
 #define PIPEVERS5 (0x10120101) // use for the 0.6.0 JPE exe and dll version
 #define PIPEVERS6 (0xFFFFFFFF)
-#define PIPEVERS   PIPEVERS4
+#define PIPEVERS   PIPEVERS5
 
 #if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 struct pipeDrive

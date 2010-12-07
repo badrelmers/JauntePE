@@ -31,10 +31,10 @@
 
 // Build switches for including various plugin-spanning functionality
 
-#define _JPEANSI     // support code is ...A based rather than ...W based (for testing only)
 #undef  _TGT9x       // target 9x in build as well as 2K+
 #undef  _TGTVista    // target newer-than-XPSP2 in build - not finished
 #define _FUNCSAW     // separate A and W functions (larger but faster - undef "version" is not complete (reg only))
+#undef  _JPEANSI     // support code is ...A based rather than ...W based
 #define _HOOK9x      // hook the non-unicode api funcs (non-reg & non-wfs only)
 #define _HOOKREG9x   // hook the non-unicode reg api funcs
 #define _HOOKWFS9x   // hook the non-unicode file system api funcs
@@ -391,38 +391,38 @@ FILETIME  gFuncsInit   = { 0xFFFFFFFF, 0x7FFFFFFF };
 
 #ifdef TLSBYPASS
 #ifdef TIMEFUNCS
-ThreadLocalStorage<DWORD> gTimer;
+ThreadLocalStorage<DWORD> gTimer;              //
 #endif
 #ifdef _MODBUILD
-ThreadLocalStorage<CHAR*> gsCaller(MAXPATH); // holds the calling module's name
+ThreadLocalStorage<CHAR*> gsCaller(MAXPATH);   // holds the calling module's name
 #endif
 #ifdef _USESEH
-ThreadLocalStorage<CHAR*> gsHooker(MAXPATH); // holds the called hooked api's name
-ThreadLocalStorage<DWORD> gpHookAddr;        // holds the called hooked api's entry point
+ThreadLocalStorage<CHAR*> gsHooker(MAXPATH);   // holds the called hooked api's name
+ThreadLocalStorage<DWORD> gpHookAddr;          // holds the called hooked api's entry point
 #endif
 #ifdef REDIRPRF
-ThreadLocalStorage<BOOL>  gMyIniCall;        // bypass GetCaller calls for ini api functions
+ThreadLocalStorage<BOOL>  gMyIniCall(0, TRUE); // bypass GetCaller calls for ini api functions
 #endif
 #ifdef REGPLUGIN
-ThreadLocalStorage<int>   gByPassReg;        // if on, bypass registry redirections
+ThreadLocalStorage<int>   gByPassReg(0, 1);    // if on, bypass registry redirections
 #endif
 #ifdef WFSPLUGIN
-ThreadLocalStorage<int>   gByPassWFS;        // if on, bypass file system redirections
+ThreadLocalStorage<int>   gByPassWFS(0, 1);    // if on, bypass file system redirections
 #endif
 #ifdef WIDPLUGIN
-ThreadLocalStorage<int>   gByPassGDI;        // if on, bypass gdi redirections
+ThreadLocalStorage<int>   gByPassGDI(0, 1);    // if on, bypass gdi redirections
 #endif
 #ifdef PRCPLUGIN
-ThreadLocalStorage<BOOL>  gByPassPrc;        // if on, bypass process creation redirections
+ThreadLocalStorage<BOOL>  gByPassPrc(0, TRUE); // if on, bypass process creation redirections
 #endif
 #ifdef DRVPLUGIN
-ThreadLocalStorage<int>   gByPassDrv;        // if on, bypass fake drive redirections
+ThreadLocalStorage<int>   gByPassDrv(0, 1);    // if on, bypass fake drive redirections
 #endif
 #ifdef DISCOVER
-ThreadLocalStorage<BOOL>  gByPassDis;        // if on, bypass usage discovery logging
+ThreadLocalStorage<BOOL>  gByPassDis(0, TRUE); // if on, bypass usage discovery logging
 #endif
 #ifdef _USENTDLL
-ThreadLocalStorage<int>   gByPassNTD;        // if on, bypass file system ntdll redirections
+ThreadLocalStorage<int>   gByPassNTD(0, 1);    // if on, bypass file system ntdll redirections
 #endif
 
 #else  // TLSBYPASS
@@ -984,7 +984,7 @@ BOOL ProcessDetach(HMODULE hDLL)
 		size_t rcalls = 0;
 		size_t pcalls,     ptimes,  tpcall;
 
-		if( file = fopen(gLogRunPathA.c_str(), "a") )
+		if( file = fopen(gLogRunPathA.c_str(), "ab") )
 		{
 			if( gFuncsInit.dwLowDateTime  == 0xFFFFFFFF &&
 				gFuncsInit.dwHighDateTime == 0x7FFFFFFF )

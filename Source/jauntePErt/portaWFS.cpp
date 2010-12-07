@@ -10377,7 +10377,8 @@ CHAR   gshrtwfsA[MAXPATH] =  "";
 WCHAR  gshrtwfsW[MAXPATH] = L"";
 size_t gportwfsl          = 0;
 size_t gshrtwfsl          = 0;
-/*
+
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void ShortPathInit()
 {
@@ -10397,7 +10398,9 @@ void ShortPathInit()
 		gportwfsl = strlen(gportwfsA);
 		gshrtwfsl = strlen(gshrtwfsA);
 	}
-}*/
+}
+
+#else // _JPEANSI
 
 // ----------------------------------------------------------------------------
 void ShortPathInit()
@@ -10419,6 +10422,8 @@ void ShortPathInit()
 		gshrtwfsl = wcslen(gshrtwfsW);
 	}
 }
+
+#endif // _JPEANSI
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
