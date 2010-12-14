@@ -101,7 +101,7 @@ HOOKAPI(HINS HOOKFNC(ShellExecuteA)(HWND hWnd, LPCSTR op, LPCSTR file, LPCSTR pa
 HOOKAPI(BOOL HOOKFNC(ShellExecuteExA)(SHELLEXECUTEINFOA* sei), ShellExecuteExA, wfsnsp);
 #ifndef _USENTDLL2
 //HOOKAPI(int  HOOKFNC(SHFileOperationA)(SHFILEOPSTRUCTA* fileOp), SHFileOperationA, wfsnsp);
-HOOKAPI(DPTR HOOKFNC(SHGetFileInfoA)(LPCSTR path, DWORD attrs, SHFILEINFOA* sfi, UINT sizefi, UINT flags), SHGetFileInfoA, wfsnsp);
+//HOOKAPI(DPTR HOOKFNC(SHGetFileInfoA)(LPCSTR path, DWORD attrs, SHFILEINFOA* sfi, UINT sizefi, UINT flags), SHGetFileInfoA, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetDataFromIDListA)(LPSHELLFOLDER pSF, LPCITEMIDLIST pIDL, int format, PVOID buffer, int size), SHGetDataFromIDListA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(SHGetPathFromIDListA)(const ITEMIDLIST* pIDL, LPSTR path), SHGetPathFromIDListA, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetSpecialFolderPathA)(HWND hWnd, LPSTR path, int folder, BOOL create), SHGetSpecialFolderPathA, wfsnsp);
@@ -178,7 +178,7 @@ HOOKAPI(HRES HOOKFNC(SHGetFolderPathA)(HWND hWnd, int folder, HANDLE hToken, DWO
 HOOKAPI(HRES HOOKFNC(SHGetFolderPathAndSubDirA)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPCSTR  subDir, LPSTR  path), SHGetFolderPathAndSubDirA, wfsnsp);
 #endif
 //HOOKAPI(int  HOOKFNC(SHFileOperationW)(SHFILEOPSTRUCTW* fileOp), SHFileOperationW, wfsnsp);
-HOOKAPI(DPTR HOOKFNC(SHGetFileInfoW)(LPCWSTR path, DWORD attrs, SHFILEINFOW* sfi, UINT sizefi, UINT flags), SHGetFileInfoW, wfsnsp);
+//HOOKAPI(DPTR HOOKFNC(SHGetFileInfoW)(LPCWSTR path, DWORD attrs, SHFILEINFOW* sfi, UINT sizefi, UINT flags), SHGetFileInfoW, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetFolderLocation)(HWND hWnd, int folder, HANDLE hToken, DWORD resv, LPITEMIDLIST* pPIDL), SHGetFolderLocation, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetFolderPathW)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPWSTR path), SHGetFolderPathW, wfsnsp);
 HOOKAPI(HRES HOOKFNC(SHGetFolderPathAndSubDirW)(HWND hWnd, int folder, HANDLE hToken, DWORD flags, LPCWSTR subDir, LPWSTR path), SHGetFolderPathAndSubDirW, wfsnsp);
@@ -216,7 +216,7 @@ HOOKAPI(BOOL HOOKFNC(DeleteFileW)(LPCWSTR fileName), DeleteFileW, wfsnsp);
 #endif
 #ifndef WFSNOTIFY
 HOOKAPI(HNDL HOOKFNC(FindFirstChangeNotificationW)(LPCWSTR pathName, BOOL watchTree, DWORD filter), FindFirstChangeNotificationW, wfsnsp);
-//HOOKAPI(BOOL HOOKFNC(ReadDirectoryChangesW)(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine), ReadDirectoryChangesW, wfsnsp);
+HOOKAPI(BOOL HOOKFNC(ReadDirectoryChangesW)(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine), ReadDirectoryChangesW, wfsnsp);
 #endif
 #ifdef _HOOKWFS9x
 HOOKAPI(HNDL HOOKFNC(FindFirstFileExA)(LPCSTR  fileName, FINDEX_INFO_LEVELS fiil, VOID* findFileData, FINDEX_SEARCH_OPS fiso, VOID* searchFilter, DWORD addFlags), FindFirstFileExA, wfsnsp);
@@ -397,7 +397,7 @@ BOOL __stdcall hookDeleteFileW(LPCWSTR fileName);
 #ifndef WFSNOTIFY
 HNDL __stdcall hookFindFirstChangeNotificationA(LPCSTR  pathName, BOOL watchTree, DWORD filter);
 HNDL __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTree, DWORD filter);
-//BOOL __stdcall hookReadDirectoryChangesW(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine);
+BOOL __stdcall hookReadDirectoryChangesW(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine);
 #endif
 HNDL __stdcall hookFindFirstFileA(LPCSTR  fileName, WIN32_FIND_DATAA* findFileData);
 HNDL __stdcall hookFindFirstFileW(LPCWSTR fileName, WIN32_FIND_DATAW* findFileData);
@@ -520,7 +520,7 @@ PVOID hookFuncWFS[] =
 	(PVOID)hookShellExecuteA,                  (PVOID)hookShellExecuteW,
 	(PVOID)hookShellExecuteExA,                (PVOID)hookShellExecuteExW,
 //	(PVOID)hookSHFileOperationA,               (PVOID)hookSHFileOperationW,
-	(PVOID)hookSHGetFileInfoA,                 (PVOID)hookSHGetFileInfoW,
+//	(PVOID)hookSHGetFileInfoA,                 (PVOID)hookSHGetFileInfoW,
 	(PVOID)hookSHGetFolderLocation,
 	(PVOID)hookSHGetFolderPathA,               (PVOID)hookSHGetFolderPathW,
 	(PVOID)hookSHGetFolderPathAndSubDirA,      (PVOID)hookSHGetFolderPathAndSubDirW,
@@ -594,7 +594,7 @@ PVOID* apifFuncWFS[] =
 	(PVOID*)&apifShellExecuteA,                  (PVOID*)&apifShellExecuteW,
 	(PVOID*)&apifShellExecuteExA,                (PVOID*)&apifShellExecuteExW,
 //	(PVOID*)&apifSHFileOperationA,               (PVOID*)&apifSHFileOperationW,
-	(PVOID*)&apifSHGetFileInfoA,                 (PVOID*)&apifSHGetFileInfoW,
+//	(PVOID*)&apifSHGetFileInfoA,                 (PVOID*)&apifSHGetFileInfoW,
 	(PVOID*)&apifSHGetFolderLocation,
 	(PVOID*)&apifSHGetFolderPathA,               (PVOID*)&apifSHGetFolderPathW,
 	(PVOID*)&apifSHGetFolderPathAndSubDirA,      (PVOID*)&apifSHGetFolderPathAndSubDirW,
@@ -819,7 +819,7 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni)
 	prt::InitLog(ignttl+": ", "",     gWFSIgnoresA,  false,  ignsome, log);
 
 	InitLogSpecials("Dirs to redir: ", log);
-	log.push_back("\n");
+	log.push_back("\r\n");
 }
 
 #else // _JPEANSI
@@ -871,7 +871,7 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni)
 	prt::InitLog(ignttl+L": ", L"",    gWFSIgnoresW,  false,  ignsome, log);
 
 	InitLogSpecials(L"Dirs to redir: ", log);
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 }
 
 #endif // _JPEANSI
@@ -936,7 +936,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 //	if( !winNT || !hookNT )
 	{
 //	SHLHKMD(SHFileOperationA, NULL, true, init);
-	SHLHKMD(SHGetFileInfoA, NULL, true, init);
+//	SHLHKMD(SHGetFileInfoA, NULL, true, init);
 	SHLHKMD(SHGetDataFromIDListA, NULL, true, init);
 	SHLHKMD(SHGetPathFromIDListA, NULL, true, init);
 	SHLHKMD(SHGetSpecialFolderPathA, NULL, true, init);
@@ -1041,7 +1041,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 	SHLHKMD(SHGetFolderPathAndSubDirA, NULL, true, init);
 #endif
 //	SHLHKMD(SHFileOperationW, NULL, true, init);
-	SHLHKMD(SHGetFileInfoW, NULL, true, init);
+//	SHLHKMD(SHGetFileInfoW, NULL, true, init);
 	SHLHKMD(SHGetFolderLocation, NULL, true, init);
 	SHLHKMD(SHGetFolderPathW, NULL, true, init);
 	SHLHKMD(SHGetFolderPathAndSubDirW, NULL, true, init);
@@ -1085,7 +1085,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #endif
 #ifndef WFSNOTIFY
 	KERHKMD(FindFirstChangeNotificationW, NULL, true, init);
-//	KERHKMD(ReadDirectoryChangesW, NULL, true, init);
+	KERHKMD(ReadDirectoryChangesW, NULL, true, init);
 #endif
 #ifdef _HOOKWFS9x
 	KERHKMD(FindFirstFileExA, NULL, true, init);
@@ -1222,7 +1222,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 //	if( !winNT || !hookNT )
 	{
 //	ENDHOOK(SHFileOperationA);
-	ENDHOOK(SHGetFileInfoA);
+//	ENDHOOK(SHGetFileInfoA);
 	ENDHOOK(SHGetDataFromIDListA);
 	ENDHOOK(SHGetPathFromIDListA);
 	ENDHOOK(SHGetSpecialFolderPathA);
@@ -1327,7 +1327,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 	ENDHOOK(SHGetFolderPathAndSubDirA);
 #endif
 //	ENDHOOK(SHFileOperationW);
-	ENDHOOK(SHGetFileInfoW);
+//	ENDHOOK(SHGetFileInfoW);
 	ENDHOOK(SHGetFolderLocation);
 	ENDHOOK(SHGetFolderPathW);
 	ENDHOOK(SHGetFolderPathAndSubDirW);
@@ -1371,7 +1371,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #endif
 #ifndef WFSNOTIFY
 	ENDHOOK(FindFirstChangeNotificationW);
-//	ENDHOOK(ReadDirectoryChangesW);
+	ENDHOOK(ReadDirectoryChangesW);
 #endif
 #ifdef _HOOKWFS9x
 	ENDHOOK(FindFirstFileExA);
@@ -2214,7 +2214,7 @@ int __stdcall hookSHFileOperationW(SHFILEOPSTRUCTW* fileOp)
 #endif // _USENTDLL2
 
 #ifndef _USENTDLL2
-#ifdef  _HOOKWFS9x
+/*#ifdef  _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 DWORD_PTR __stdcall hookSHGetFileInfoA(LPCSTR pathFolder, DWORD attrs, SHFILEINFOA* sfi, UINT sizefi, UINT flags)
@@ -2381,7 +2381,7 @@ DWORD_PTR __stdcall hookSHGetFileInfoW(LPCWSTR pathFolder, DWORD attrs, SHFILEIN
 	ENDSERIALIZE(szSHGetFileInfoW);
 	SetLastError(err);
 	return ret;
-}
+}*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -4723,7 +4723,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTr
 	SetLastError(err);
 	return ret;
 }
-/*
+
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookReadDirectoryChangesW(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine)
 {
@@ -4748,7 +4748,7 @@ BOOL __stdcall hookReadDirectoryChangesW(HANDLE hDir, LPVOID pBuffer, DWORD bufL
 	ENDSERIALIZE(szReadDirectoryChangesW);
 	SetLastError(err);
 	return ret;
-}*/
+}
 #endif // WFSNOTIFY
 
 // ----------------------------------------------------------------------------
@@ -4840,7 +4840,7 @@ findFilesList gFindFiles;
 // ----------------------------------------------------------------------------
 void FindFilePrepAppend(WIN32_FIND_DATAA* findFileData, findFiles& ffds, LPCSTR drv, LPCSTR dir)
 {
-	CHAR  fpath[MAXPATH], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	CHAR  fpath[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 	DWORD len = SIZEOF(findFileData->cFileName);
 	DWORD req = len;
 
@@ -4855,7 +4855,7 @@ void FindFilePrepAppend(WIN32_FIND_DATAA* findFileData, findFiles& ffds, LPCSTR 
 // ----------------------------------------------------------------------------
 void FindFilePrepAppend(WIN32_FIND_DATAW* findFileData, findFiles& ffds, LPCWSTR drv, LPCWSTR dir)
 {
-	WCHAR fpath[MAXPATH], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	WCHAR fpath[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 	DWORD len = SIZEOF(findFileData->cFileName);
 	DWORD req = len;
 
@@ -4930,7 +4930,7 @@ HANDLE FindFilePrepList(LPCSTR fileName, LPCSTR pathRedir, WIN32_FIND_DATAA* fin
 
 				// put all of portable file system's matches into the list
 
-				CHAR       drv[_MAX_DRIVE], dir[_MAX_DIR];
+				CHAR       drv[MAXPATH], dir[MAXPATH];
 				_splitpath(pathRedir, drv,  dir, NULL, NULL);
 
 				FindFilePrepAppend(findFileData, ffds, drv, dir);
@@ -5010,7 +5010,7 @@ HANDLE FindFilePrepList(LPCWSTR fileName, LPCWSTR pathRedir, WIN32_FIND_DATAW* f
 
 				// put all of portable file system's matches into the list
 
-				WCHAR       drv[_MAX_DRIVE], dir[_MAX_DIR];
+				WCHAR       drv[MAXPATH], dir[MAXPATH];
 				_wsplitpath(pathRedir, drv,  dir, NULL, NULL);
 
 				FindFilePrepAppend(findFileData, ffds, drv, dir);
@@ -7791,7 +7791,7 @@ DWORD __stdcall hookSearchPathA(LPCSTR path, LPCSTR fileName, LPCSTR ext, DWORD 
 		{
 			if( filePart )
 			{
-				CHAR drv[_MAX_DRIVE], dir[_MAX_DIR];
+				CHAR drv[MAXPATH], dir[MAXPATH];
 				_splitpath(buffer, drv, dir, NULL, NULL);
 				*filePart = buffer + strlen(drv) + strlen(dir);
 			}
@@ -7855,7 +7855,7 @@ DWORD __stdcall hookSearchPathW(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWO
 		{
 			if( filePart )
 			{
-				WCHAR drv[_MAX_DRIVE], dir[_MAX_DIR];
+				WCHAR drv[MAXPATH], dir[MAXPATH];
 				_wsplitpath(buffer, drv, dir, NULL, NULL);
 				*filePart = buffer + wcslen(drv) + wcslen(dir);
 			}
@@ -8172,7 +8172,7 @@ BOOL __stdcall hookSetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 // ----------------------------------------------------------------------------
 LPCSTR GetProfilePath(LPCSTR iniFile, LPSTR path)
 {
-	CHAR drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	CHAR drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 
 	if( iniFile )
 		_splitpath(iniFile, drv, dir, fnm, ext);
@@ -8221,7 +8221,7 @@ LPCSTR GetProfilePath(LPCSTR iniFile, LPSTR path)
 // ----------------------------------------------------------------------------
 LPCWSTR GetProfilePath(LPCWSTR iniFile, LPWSTR path)
 {
-	WCHAR drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	WCHAR drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 
 	if( iniFile )
 		_wsplitpath(iniFile, drv, dir, fnm, ext);
@@ -11184,7 +11184,7 @@ void SetWFSA()
 		}
 
 		astringsA keys, vals;
-		CHAR      edrv[_MAX_DRIVE], edir[_MAX_DIR], efnm[_MAX_FNAME], adir[MAX_PATH];
+		CHAR      edrv[MAXPATH], edir[MAXPATH], efnm[MAXPATH], adir[MAXPATH];
 		astring::size_type npos = astring::npos;
 
 		GetIniSectVals("SpecialFolders", keys, vals);
@@ -12066,6 +12066,7 @@ csysFolderIt GetSysFolder(LPCSTR fulpath, size_t lenpath, bool& useLong, bool ex
 
 	return eIt;
 }
+
 // ----------------------------------------------------------------------------
 csysFolderIt GetSysFolder(LPCWSTR fulpath, size_t lenpath, bool& useLong, bool exact=true)
 {

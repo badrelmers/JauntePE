@@ -283,11 +283,36 @@ private:
 class CritSect
 {
 public:
-	 CritSect() { InitializeCriticalSection(&cs); }
+//	 CritSect() { InitializeCriticalSection(&cs); }
+	 CritSect() { InitializeCriticalSectionAndSpinCount(&cs, 4000); }
 	~CritSect() { DeleteCriticalSection    (&cs); }
 
-	inline void Lock  () { EnterCriticalSection(&cs); }
-	inline void Unlock() { LeaveCriticalSection(&cs); }
+	inline void Lock()
+	{
+//		EnterCriticalSection(&cs);
+
+		int     maxTry = 1000;
+		while( !TryEnterCriticalSection(&cs) )
+		{
+			if( --maxTry > 0 )
+				Sleep(30);
+		}
+
+		if( maxTry <= 0 )
+		{
+//			EnterCriticalSection(&cs);
+
+			bool error;
+			ShowErrorMsg("An unrecoverable deadlock has occurred.", NULL, false, error);
+
+			ExitProcess(1);
+		}
+	}
+
+	inline void Unlock()
+	{
+		LeaveCriticalSection(&cs);
+	}
 
 private:
 	CRITICAL_SECTION cs;
@@ -487,7 +512,7 @@ public:
 		if( used )
 			memcpy(string, (const wchar_t*)pData+pos, used);
 
-		*(string+used) = '\0';
+		*(string+used) = L'\0';
 
 		pos  += used;
 		left -= used;

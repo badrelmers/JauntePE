@@ -27,15 +27,17 @@ typedef BOOL (__stdcall *CPROCW)(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRI
 typedef BOOL (__stdcall *CPROCAUA)(HANDLE hUser, LPCSTR  appName, LPSTR  cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR  currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi);
 typedef BOOL (__stdcall *CPROCAUW)(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi);
 
+// Following was moved to main.cpp
+/*
 // Mutually exclusive api hooking methods (only USEMADCHOOK and USENTHOOKENGINE are up-to-date)
 
-//#define _USEDETOURS
-//#define _USEJPEMCH
+#undef  _USEDETOURS
+#undef  _USEJPEMCH
 #define _USEMADCHOOK
-//#define _USEMCHDLL
-//#define _USEMCHPTRS // use the MadCodeHook function pointers set via LoadLibrary
-//#define _USENTHOOKENGINE
-
+#undef  _USEMCHDLL
+#undef  _USEMCHPTRS // use the MadCodeHook function pointers set via LoadLibrary
+#undef  _USENTHOOKENGINE
+*/
 struct HookToDo
 {
 	wstring    module;
@@ -56,9 +58,15 @@ HookToDos gHookToDoList;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-// http://forum.madshi.net/viewtopic.php?t=4671&start=0&postdays=0&postorder=asc&highlight=getthreadcontext&sid=f1c9daacb22d7cad775191af2d1804d2
+// This code, in its original form, was taken in part from the first post found at
+// http://forum.madshi.net/viewtopic.php?f=7&t=4671&sid=f4def6e442be4fdf226a69cf3140bfc7
 // subject: [Source]Vista DLL Injection
 // author:  aiwnjoo
+// There is no explicit copyright notice within the post, but there is no explicit
+// indication that the code was added to the "public domain" either.
+//
+// The given code below is a slight rework of the original to embed the "InjectLibrary"
+// function, and supporting functions, directly into the jauntePE runtime.
 
 // ----------------------------------------------------------------------------
 static DWORD gasmStart = 0;
@@ -343,7 +351,7 @@ namespace NtHookEngine
 // license for that code may be found in this project's CPOL.html file or at
 // http://www.codeproject.com/info/cpol10.aspx.
 //
-// The given code below is a complete rework of the original to embed the "mini
+// The given code below is a rework of the original to embed the "nt mini
 // hook engine" functionality directly into the jauntePE runtime. As such, it
 // makes direct use of the disassembling library functionality built from the
 // download link given at http://sourceforge.net/projects/distorm/. The copy-
@@ -826,6 +834,8 @@ inline void UnhookAPI(ULONG_PTR* pNextHook)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#define APIHOOKERA    "NtHookEngine"
+#define APIHOOKERW   L"NtHookEngine"
 #define HOOKFNC(func)(__stdcall *apif##func)
 #define HOOKAPI(hapi, rapi, prfx) hapi = NULL; LPCSTR sz##rapi = prfx#rapi
 #define APIHOOK(hapi, rapi)       hapi = NULL
@@ -1177,6 +1187,8 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#define APIHOOKERA          "detours"
+#define APIHOOKERW         L"detours"
 #define HOOKFNC(fn)         __stdcall apif##fn
 #define HOOKAPI(hapi, rapi, prfx) LPCSTR sz##rapi = ##prfx#rapi; DETOUR_TRAMPOLINE(hapi, rapi)
 
@@ -1296,7 +1308,9 @@ VOID NullExport()
 
 #define  REDUCEMCH // an attempt to reduce some unnecessary MCH resource overhead
 
-#define  HOOKFNC(fn)         (__stdcall *apif##fn)
+#define  APIHOOKERA   "jpeMCH"
+#define  APIHOOKERW  L"jpeMCH"
+#define  HOOKFNC(fn)  (__stdcall *apif##fn)
 #define  HOOKAPI(hapi, rapi, prfx) hapi = NULL
 
 inline   void    HookLibInit(HMODULE hDLL, bool& exitProcess) {}
@@ -1395,12 +1409,16 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 // ----------------------------------------------------------------------------
 #ifdef _USEMCHDLL
 #include <madCHookDLL.h>
+#define  APIHOOKERA   "madCHookDLL"
+#define  APIHOOKERW  L"madCHookDLL"
 #pragma  comment(lib, "madCHookDLL")
 #define  MCHNAMEA     "madCHook.dll"
 #define  MCHNAMEW    L"madCHook.dll"
 #define  MCHFILEA     "madchook.dll" // must be in lowercase
 #else
 #include <madCHook.h>
+#define  APIHOOKERA   "madCHook"
+#define  APIHOOKERW  L"madCHook"
 #pragma  comment(lib, "madCHook")
 #pragma  comment(lib, "oleaut32")    // only needed for static library
 
@@ -1409,6 +1427,11 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 #ifdef _USEMCHPTRS
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#undef   APIHOOKERA
+#undef   APIHOOKERW
+#define  APIHOOKERA   "mchDLLPtrs"
+#define  APIHOOKERW  L"mchDLLPtrs"
+
 typedef VOID (__stdcall *pAutoUnhook)      (HINSTANCE hInstDLL);
 typedef VOID (__stdcall *pCollectHooks)    ();
 typedef VOID (__stdcall *pFlushHooks)      ();
@@ -1618,7 +1641,7 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 
 		if( ghMCHDLL == NULL )
 		{
-			char drv[_MAX_DRIVE], dir[_MAX_DIR], dll[MAX_PATH];
+			char drv[MAXPATH], dir[MAXPATH], dll[MAXPATH];
 			_splitpath(gadllPath, drv, dir, NULL, NULL);
 			sprintf(dll, "%s%s" MCHNAMEA, drv, dir);
 			ghMCHDLL =  LoadLibrary(dll);
@@ -1819,7 +1842,7 @@ int InjectDLLsA(LPCSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=true
 	#ifdef _USEMCHPTRS
 	#else
 	#ifdef _USEMCHDLL
-	CHAR mchPath[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	CHAR mchPath[MAXPATH], drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 	_splitpath(dllPath, drv, dir, fnm, ext);
 
 	strcpy(mchPath, drv);
@@ -1889,7 +1912,7 @@ int InjectDLLsW(LPCWSTR dllPath, HANDLE hProcess, HANDLE hThread, bool check=tru
 	#ifdef _USEMCHPTRS
 	#else
 	#ifdef _USEMCHDLL
-	WCHAR mchPath[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
+	WCHAR mchPath[MAXPATH], drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 	_wsplitpath(dllPath, drv, dir, fnm, ext);
 
 	wcscpy(mchPath, drv);

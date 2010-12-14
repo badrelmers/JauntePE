@@ -619,7 +619,7 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 			it->pathW[it->pathW.size()-1] =  L'\0';
 	}
 
-	log.push_back("\n");
+	log.push_back("\r\n");
 }
 
 #else // _JPEANSI
@@ -687,7 +687,7 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 			it->pathW[it->pathW.size()-1] =  L'\0';
 	}
 
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 }
 
 #endif // _JPEANSI

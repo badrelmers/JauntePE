@@ -66,11 +66,41 @@ typedef  array<wstring> wstrings;
 // ----------------------------------------------------------------------------
 bool   gOnlyAPI = false;
 
+// ----------------------------------------------------------------------------
+struct captTID
+{
+	size_t item;
+	DWORD  tid;
+
+	bool operator == (const captTID& p) const { return tid == p.tid; }
+	bool operator <  (const captTID& p) const { return tid <  p.tid; }
+};
+
+class captTIDs : public set<captTID>
+{
+public:
+	captTIDs     () { InitializeCriticalSection(&cs); }
+	void   Lock  () { EnterCriticalSection     (&cs); }
+	void   Unlock() { LeaveCriticalSection     (&cs); }
+
+	void   Clear () { Lock(); clear(); Unlock(); }
+	size_t Size  () { Lock(); size_t ret = size(); Unlock(); return ret; }
+
+	void   Insert(const captTID& ct) { Lock(); insert(ct); Unlock(); }
+
+private:
+	CRITICAL_SECTION cs;
+};
+
+typedef set<captTID>::iterator captTIDsIt;
+
+// ----------------------------------------------------------------------------
 struct captInfo
 {
 	size_t   item;
-	LONGLONG time;
+//	LONGLONG time;
 	DWORD    pid;
+	DWORD    tid;
 	tstring  msg;
 	tstring  txt[5];
 
@@ -88,7 +118,7 @@ public:
 	void   Clear () { Lock(); clear(); Unlock(); }
 	size_t Size  () { Lock(); size_t ret = size(); Unlock(); return ret; }
 
-	void   Insert(captInfo& ci) { Lock(); insert(ci); Unlock(); }
+	void   Insert(const captInfo& ci) { Lock(); insert(ci); Unlock(); }
 
 private:
 	CRITICAL_SECTION cs;
@@ -105,6 +135,7 @@ BOOL    CALLBACK AboutProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 HMENU            CreateMainMenu(HACCEL& hAccel);
 HWND             CreateList (HWND hWnd, HINSTANCE hInstance, HFONT hFont);
 DWORD   WINAPI   CaptureThread(LPVOID lParam);
+void             CaptureAdd(ctstring& lstStr, DWORD pid, float tim=-1.0f);
 
 tstring          GetDlgCtlText(HWND hDlg, int ctlID);
 
@@ -116,6 +147,7 @@ double    pff      = 1.0f;
 const int append   = 9999999;
 LONGLONG  fTime    = 0;
 captInfos gMessages, gApiCalls;
+captTIDs  gTIDs;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -184,7 +216,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 
 enum fileMenu
 {
-	fmSaveAll = 1,
+	fmLoad = 1,
+	fmSaveAll,
 	fmSaveText,
 	fmSep1,
 	fmExit
@@ -225,7 +258,7 @@ bool  viewCols[] =  { true, true, true, true, true };
 // ----------------------------------------------------------------------------
 HMENU CreateMainMenu(HACCEL& hAccel)
 {
-	LPCTSTR fileItems[] = { _T("&File"), _T("Save &All"), _T("&Save Only Messages\tCtrl+S"), NULL, _T("E&xit\tAlt+F4") };
+	LPCTSTR fileItems[] = { _T("&File"), _T("L&oad"), _T("Save &All"), _T("&Save Only Messages\tCtrl+S"), NULL, _T("E&xit\tAlt+F4") };
 	LPCTSTR editItems[] = { _T("&Edit"), _T("&Copy\tCtrl+C"), _T("Clear &Display\tCtrl+X"), _T("Capture &Events\tCtrl+E"), NULL, _T("&Find...\tCtrl+F"), _T("Find &Next\tF3") };
 	LPCTSTR viewItems[] = { _T("&View"), _T("Message &Number\tCtrl+N"), _T("&Log Time\tCtrl+L"), _T("&Process ID\tCtrl+P"), _T("&Thread ID\tCtrl+T"), _T("Runtime &Message\tCtrl+M"), NULL, _T("&All Columns\tCtrl+A"), NULL, _T("Only &Hooked API Calls\tCtrl+H") };
 	LPCTSTR helpItems[] = { _T("&Help"), _T("&About ") APPNAME };
@@ -239,6 +272,7 @@ HMENU CreateMainMenu(HACCEL& hAccel)
 
 	ACCEL accel[] =
 	{
+		FNOINVERT | FVIRTKEY | FCONTROL, 'O',   FILEMENU+fmLoad,
 		FNOINVERT | FVIRTKEY | FCONTROL, 'S',   FILEMENU+fmSaveText,
 		FNOINVERT | FVIRTKEY | FCONTROL, 'C',   EDITMENU+emCopy,
 		FNOINVERT | FVIRTKEY | FCONTROL, 'X',   EDITMENU+emClear,
@@ -286,9 +320,11 @@ HWND CreateList(HWND hWnd, HINSTANCE hInstance, HFONT hFont)
 	InitCommonControls();
 	GetClientRect(hWnd, &r);
 
-	HWND hList = CreateWindowEx(WS_EX_CLIENTEDGE, WC_LISTVIEW, _T(""),
-								LVS_REPORT | LVS_SHOWSELALWAYS | WS_CHILD | WS_VISIBLE | LVS_OWNERDATA,
-								0, 0, r.right, r.bottom, hWnd, (HMENU)1, hInstance, NULL);
+//	DWORD style = LVS_REPORT | LVS_SHOWSELALWAYS | LVS_OWNERDATA;
+	DWORD style = LVS_REPORT | LVS_SHOWSELALWAYS | LVS_OWNERDATA | LVS_OWNERDRAWFIXED;
+
+	HWND  hList = CreateWindowEx(WS_EX_CLIENTEDGE, WC_LISTVIEW, _T(""), WS_CHILD | WS_VISIBLE | style,
+								 0, 0, r.right, r.bottom, hWnd, (HMENU)1, hInstance, NULL);
 
 	LVCOLUMN lvc   = { LVCF_TEXT | LVCF_WIDTH, 0, 0, 0, 0, 0, 0, 0 };
 	LPCTSTR  ttl[] = { _T("Msg"), _T("Time"), _T("PID"), _T("TID"), _T("Runtime Message") };
@@ -311,6 +347,9 @@ HWND CreateList(HWND hWnd, HINSTANCE hInstance, HFONT hFont)
 
 	if( hFont )
 		SendMessage(hList, WM_SETFONT, (WPARAM)hFont, FALSE);
+
+	ListView_SetBkColor(hList, CLR_NONE);
+//	ListView_SetBkColor(hList, RGB(0, 0, 0));
 
 	return hList;
 }
@@ -501,6 +540,56 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			switch( cmd )
 			{
+			case FILEMENU+fmLoad:
+//			case FILEMENU+fmLoadAll:
+				{
+					gCapture = false;
+					ListView_DeleteAllItems(hList);
+					ListView_SetItemCountEx(hList, 0, 0);
+					gMessages.Clear();
+					gApiCalls.Clear();
+
+					int     size = 65535;
+					tchar*  text = new tchar[size];
+//					bool    all  = cmd == FILEMENU+fmLoadAll;
+					bool    all  = true;
+					tstring file = tstring(_T(".\\JPELogger_")) + (all ? _T("all") : _T("msg")) + _T(".log");
+					FILE*   f    = _tfopen(file.c_str(), _T("rb"));
+
+					int     lno;
+					float   tim;
+					DWORD   pid, tid;
+					tchar   key[128];
+					tstring str;
+
+					while( !feof(f) )
+					{
+						if( !_fgetts(text, size, f) ) break;
+
+						_stscanf (text, _T("%d\t%f\t%lu\t%lu"),  &lno, &tim, &pid, &tid);
+						_stprintf(key,  _T("%8.8d-%8.8d(%5.5d)"), pid,  tid,  lno);
+
+						str = tstring(key) + _T("=") + &text[33] + _T("\n");
+
+						gCapture = true;
+						CaptureAdd(str, pid, tim);
+						gCapture = false;
+					}
+
+					delete [] text;
+					fclose(f);
+
+					int msize  = gOnlyAPI ? gApiCalls.Size() : gMessages.Size();
+					int lsize  = ListView_GetItemCount(hList);
+					if( lsize != msize )
+					{
+						ListView_SetItemCountEx(hList, msize, LVSICF_NOINVALIDATEALL | LVSICF_NOSCROLL);
+						tstring msg = _T("The log contents from ") + file + _T(" have been loaded.");
+						MessageBox(hWnd, msg.c_str(), MAINWNDTITLE, MB_OK);
+					}
+				}
+				break;
+
 			case FILEMENU+fmSaveAll:
 			case FILEMENU+fmSaveText:
 				{
@@ -665,15 +754,19 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 	case WM_NOTIFY:
 		{
-			LPNMHDR       pNMH = (LPNMHDR)lParam;
-			NMLVDISPINFO* pDI  = (NMLVDISPINFO*)lParam;
+			LPNMHDR         pNMH  = (LPNMHDR)lParam;
+			NMLVDISPINFO*   pDI   = (NMLVDISPINFO*)lParam;
+			NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
+			bool            gdi   =  pNMH->code == LVN_GETDISPINFO;
+//			bool            cd    =  pNMH->code == NM_CUSTOMDRAW;
 
-			if( pNMH->code != LVN_GETDISPINFO ) break;
-			if( (pDI->item.mask & LVIF_TEXT) != LVIF_TEXT ) break;
+//			if( !gdi &&  !cd ) break;
+			if( !gdi ) break;
+			if(  gdi && (pDI->item.mask & LVIF_TEXT) != LVIF_TEXT ) break;
 
 			captInfo    ci;
 			captInfosIt end, it;
-			ci.item =   pDI->item.iItem;
+			ci.item =   gdi ? pDI->item.iItem : pNMCD->nmcd.dwItemSpec;
 
 			if( gOnlyAPI )
 			{
@@ -690,11 +783,363 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				gMessages.Unlock();
 			}
 
-			if( it != end )
+			if( it == end ) break;
+
+			if( gdi )
 			{
 				if( pDI->item.iSubItem >= 0 && pDI->item.iSubItem < gNCols )
 					pDI->item.pszText   = (LPTSTR)it->txt[pDI->item.iSubItem].c_str();
 			}
+/*			else
+			if( cd )
+			{
+
+				switch( pNMCD->nmcd.dwDrawStage )
+				{
+				case CDDS_PREPAINT:
+					{
+						return CDRF_NOTIFYITEMDRAW;
+					}
+					break;
+
+				case CDDS_ITEMPOSTERASE:
+				case CDDS_ITEMPREPAINT:
+					{
+						bool hih = (pNMCD->nmcd.uItemState & (CDIS_FOCUS | CDIS_SELECTED)) == (CDIS_FOCUS | CDIS_SELECTED);
+						if(  hih )  break;
+
+						captTID  ct;
+						ct.tid = it->tid;
+
+						gTIDs.Lock();
+						captTIDsIt end = gTIDs.end();
+						captTIDsIt it  = gTIDs.find(ct);
+						size_t     nt  = gTIDs.size();
+						gTIDs.Unlock();
+
+						if( it != end )
+						{
+							static const int nr   = 2,      ng = 3,      nb = 3;
+							static const int rs   = 256/nr, gs = 256/ng, bs = 256/nb;
+							static const int nc   = nr*ng*nb;
+							static bool      init = true;
+
+							static COLORREF  colors[nc];
+
+							if( init )
+							{
+								init  = false;
+								int c = 0;
+
+								for( int r = 0; r < nr; r++ )
+								{
+									for( int g = 0; g < nr; g++ )
+									{
+										for( int b = 0; b < nr; b++ )
+										{
+											colors[c++] = RGB(r*rs, g*gs, b*bs);
+										}
+									}
+								}
+							}
+
+							pNMCD->clrText   = RGB(255, 255, 255);
+							pNMCD->clrTextBk = colors[it->item % nc];
+
+							return CDRF_NEWFONT;
+						}
+					}
+					break;
+				}
+			}*/
+		}
+		break;
+
+/*	case WM_ERASEBKGND:
+		{
+			RECT        rc;
+			captInfo    ci;
+			captInfosIt nfoEnd, nfoIt;
+			HDC         hDC = wParam ? (HDC)wParam : GetDC(hWnd);
+
+			GetClientRect(hWnd, &rc);
+
+			ci.item = ListView_GetTopIndex(hList);
+
+			if( ci.item < 0 )
+			{
+				HBRUSH   hBrush = CreateSolidBrush(0);
+				FillRect(hDC, &rc, hBrush);
+				DeleteObject(hBrush);
+				return 1;
+			}
+
+			if( gOnlyAPI )
+			{
+				gApiCalls.Lock();
+				nfoEnd = gApiCalls.end();
+				nfoIt  = gApiCalls.find(ci);
+				gApiCalls.Unlock();
+			}
+			else
+			{
+				gMessages.Lock();
+				nfoEnd = gMessages.end();
+				nfoIt  = gMessages.find(ci);
+				gMessages.Unlock();
+			}
+
+			if( nfoIt == nfoEnd ) break;
+
+			captTID  ct;
+			ct.tid = nfoIt->tid;
+
+			gTIDs.Lock();
+			captTIDsIt tidEnd = gTIDs.end();
+			captTIDsIt tidIt  = gTIDs.find(ct);
+			size_t     tidCnt = gTIDs.size();
+			gTIDs.Unlock();
+
+			if( tidIt == tidEnd ) break;
+
+			static const int nr   = 2,      ng = 3,      nb = 3;
+			static const int rs   = 256/nr, gs = 256/ng, bs = 256/nb;
+			static const int nc   = nr*ng*nb;
+			static bool      init = true;
+
+			static COLORREF  colors[nc];
+
+			if( init )
+			{
+				init  = false;
+				int c = 0;
+
+				for( int r = 0; r < nr; r++ )
+				{
+					for( int g = 0; g < nr; g++ )
+					{
+						for( int b = 0; b < nr; b++ )
+						{
+							colors[c++] = RGB(r*rs, g*gs, b*bs);
+						}
+					}
+				}
+			}
+
+			HBRUSH   hBrush = CreateSolidBrush(colors[tidIt->item % nc]);
+			FillRect(hDC, &rc, hBrush);
+			DeleteObject(hBrush);
+
+			return 1;
+		}
+		break;
+
+	case WM_DRAWITEM:
+		{
+			LPDRAWITEMSTRUCT pDI = (LPDRAWITEMSTRUCT)lParam;
+
+			captInfo    ci;
+			captInfosIt nfoEnd, nfoIt;
+			ci.item =   pDI->itemID;
+
+			if( gOnlyAPI )
+			{
+				gApiCalls.Lock();
+				nfoEnd = gApiCalls.end();
+				nfoIt  = gApiCalls.find(ci);
+				gApiCalls.Unlock();
+			}
+			else
+			{
+				gMessages.Lock();
+				nfoEnd = gMessages.end();
+				nfoIt  = gMessages.find(ci);
+				gMessages.Unlock();
+			}
+
+			if( nfoIt == nfoEnd ) break;
+
+			captTID  ct;
+			ct.tid = nfoIt->tid;
+
+			gTIDs.Lock();
+			captTIDsIt tidEnd = gTIDs.end();
+			captTIDsIt tidIt  = gTIDs.find(ct);
+			size_t     tidCnt = gTIDs.size();
+			gTIDs.Unlock();
+
+			if( tidIt == tidEnd ) break;
+
+//			static const int nr   = 2,      ng = 3,      nb = 3;
+//			static const int rs   = 256/nr, gs = 256/ng, bs = 256/nb;
+//			static const int nc   = nr*ng*nb;
+//			static bool      init = true;
+//
+//			static COLORREF  colors[nc];
+//
+//			if( init )
+//			{
+//				init  = false;
+//				int c = 0;
+//
+//				for( int r = 0; r < nr; r++ )
+//				{
+//					for( int g = 0; g < nr; g++ )
+//					{
+//						for( int b = 0; b < nr; b++ )
+//						{
+//							colors[c++] = RGB(r*rs, g*gs, b*bs);
+//						}
+//					}
+//				}
+//			}
+
+			bool hih = ((pDI->itemState & ODS_FOCUS) == ODS_FOCUS) || ((pDI->itemState & ODS_SELECTED) == ODS_SELECTED);
+
+			int      bakMode;
+			COLORREF txtColor, bakColor;
+
+			if( hih )
+			{
+				txtColor = RGB(0,   0,   0);
+//				bakColor = RGB(255, 255, 255);
+				bakMode  = OPAQUE;
+			}
+			else
+			{
+				txtColor = RGB(255, 255, 255);
+//				bakColor = colors[tidIt->item % nc];
+				bakMode  = TRANSPARENT;
+			}
+
+			bakColor = RGB(255, 255, 255);
+
+//			HBRUSH   hBrush  = CreateSolidBrush(bakColor);
+			int      oldMode = SetBkMode(pDI->hDC, bakMode);
+			COLORREF oldBack = SetBkColor(pDI->hDC, bakColor);
+			COLORREF oldText = SetTextColor(pDI->hDC, txtColor);
+
+//			FillRect(pDI->hDC, &pDI->rcItem, hBrush);
+			DrawText(pDI->hDC, nfoIt->msg.c_str(), -1, &pDI->rcItem, DT_SINGLELINE | DT_VCENTER);
+
+			if( hih )
+				DrawFocusRect(pDI->hDC, &pDI->rcItem);
+
+			SetTextColor(pDI->hDC, oldText);
+			SetBkColor(pDI->hDC, oldBack);
+			SetBkMode(pDI->hDC, oldMode);
+//			DeleteObject(hBrush);
+		}
+		break;*/
+
+	case WM_ERASEBKGND:
+		{
+			RECT   rc;
+			HDC    hDC    = wParam ? (HDC)wParam : GetDC(hWnd);
+			HBRUSH hBrush = CreateSolidBrush(0);
+
+			GetClientRect(hWnd, &rc);
+			FillRect(hDC, &rc, hBrush);
+			DeleteObject(hBrush);
+
+			return 1;
+		}
+		break;
+
+	case WM_DRAWITEM:
+		{
+			LPDRAWITEMSTRUCT pDI = (LPDRAWITEMSTRUCT)lParam;
+
+			captInfo    ci;
+			captInfosIt nfoEnd, nfoIt;
+			ci.item =   pDI->itemID;
+
+			if( gOnlyAPI )
+			{
+				gApiCalls.Lock();
+				nfoEnd = gApiCalls.end();
+				nfoIt  = gApiCalls.find(ci);
+				gApiCalls.Unlock();
+			}
+			else
+			{
+				gMessages.Lock();
+				nfoEnd = gMessages.end();
+				nfoIt  = gMessages.find(ci);
+				gMessages.Unlock();
+			}
+
+			if( nfoIt == nfoEnd ) break;
+
+			captTID  ct;
+			ct.tid = nfoIt->tid;
+
+			gTIDs.Lock();
+			captTIDsIt tidEnd = gTIDs.end();
+			captTIDsIt tidIt  = gTIDs.find(ct);
+			size_t     tidCnt = gTIDs.size();
+			gTIDs.Unlock();
+
+			if( tidIt == tidEnd ) break;
+
+			static const int nr   = 2,      ng = 3,      nb = 3;
+			static const int rs   = 256/nr, gs = 256/ng, bs = 256/nb;
+			static const int nc   = nr*ng*nb;
+			static bool      init = true;
+
+			static COLORREF  colors[nc];
+
+			if( init )
+			{
+				init  = false;
+				int c = 0;
+
+				for( int r = 0; r < nr; r++ )
+				{
+					for( int g = 0; g < nr; g++ )
+					{
+						for( int b = 0; b < nr; b++ )
+						{
+							colors[c++] = RGB(r*rs, g*gs, b*bs);
+						}
+					}
+				}
+			}
+
+			int      bakMode;
+			COLORREF txtColor, bakColor;
+			bool     focus =  (pDI->itemState & ODS_FOCUS)    == ODS_FOCUS;
+			bool     high  =  (pDI->itemState & ODS_SELECTED) == ODS_SELECTED;
+
+
+			if( high || focus )
+			{
+				txtColor = RGB(0,   0,   0);
+				bakColor = RGB(255, 255, 255);
+				bakMode  = OPAQUE;
+			}
+			else
+			{
+				txtColor = RGB(255, 255, 255);
+				bakColor = colors[tidIt->item % nc];
+				bakMode  = TRANSPARENT;
+			}
+
+			HBRUSH   hBrush  = CreateSolidBrush(bakColor);
+			int      oldMode = SetBkMode(pDI->hDC, bakMode);
+			COLORREF oldBack = SetBkColor(pDI->hDC, bakColor);
+			COLORREF oldText = SetTextColor(pDI->hDC, txtColor);
+
+			FillRect(pDI->hDC, &pDI->rcItem, hBrush);
+			DrawText(pDI->hDC, nfoIt->msg.c_str(), -1, &pDI->rcItem, DT_SINGLELINE | DT_VCENTER);
+
+			if( focus )
+				DrawFocusRect(pDI->hDC, &pDI->rcItem);
+
+			SetTextColor(pDI->hDC, oldText);
+			SetBkColor(pDI->hDC, oldBack);
+			SetBkMode(pDI->hDC, oldMode);
+			DeleteObject(hBrush);
 		}
 		break;
 	}
@@ -704,7 +1149,7 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-inline void CaptureAdd(ctstring& lstStr, DWORD pid)
+void CaptureAdd(ctstring& lstStr, DWORD pid, float tim)
 {
 	if( !gCapture )                return;
 	if( lstStr.size() <=  25 )     return;
@@ -715,14 +1160,33 @@ inline void CaptureAdd(ctstring& lstStr, DWORD pid)
 
 	tstring str   =   lstStr;
 	LPCTSTR msg   =   str.c_str();
-	static  tchar     slin[6], sstm[16], spid[9], stid[9];
+	tchar             slin[6], sstm[16], spid[9], stid[9];
 	LPCTSTR txt[] = { slin,    sstm,     spid,    stid,    msg+25 };
 	size_t  msgs  =   gMessages.Size();
+	float   dt;
 
-	LARGE_INTEGER mt;
-	QueryPerformanceCounter(&mt);
-
-	if( msgs == 0 ) fTime = mt.QuadPart;
+	if( msgs == 0 )
+	{
+		if( tim  >= 0.0f )
+			dt    = tim;
+		else
+		{
+			LARGE_INTEGER mt;
+			QueryPerformanceCounter(&mt);
+			fTime = mt.QuadPart;
+		}
+	}
+	else
+	{
+		if( tim >=  0.0f )
+			dt   =  tim;
+		else
+		{
+			LARGE_INTEGER mt;
+			QueryPerformanceCounter(&mt);
+			dt   = (float)((double)(mt.QuadPart - fTime)/pff);
+		}
+	}
 
 	int    loc =  str.size() - 1;
 	while( loc > -1 && str[loc] < _T(' ') )
@@ -734,12 +1198,13 @@ inline void CaptureAdd(ctstring& lstStr, DWORD pid)
 	_tcsncpy (spid, msg,    8); spid[8] = 0;
 	_tcsncpy (stid, msg+9,  8); stid[8] = 0;
 	_tcsncpy (slin, msg+18, 5); slin[5] = 0;
-	_stprintf(sstm, _T("%f"), (double)(mt.QuadPart - fTime)/pff);
+	_stprintf(sstm, _T("%f"),   dt);
 
 	captInfo    ci;
 	ci.item   = msgs;
-	ci.time   = mt.QuadPart;
+//	ci.time   = mt.QuadPart;
 	ci.pid    = pid;
+	ci.tid    = _tcstoul(stid, 0, 10);
 	ci.msg    = str;
 	ci.txt[0] = txt[0];
 	ci.txt[1] = txt[1];
@@ -756,6 +1221,12 @@ inline void CaptureAdd(ctstring& lstStr, DWORD pid)
 	}
 
 	gMessages.Insert(ci);
+
+	captTID   ct;
+	ct.item = gTIDs.size();
+	ct.tid  = ci.tid;
+
+	gTIDs.Insert(ct);
 }
 
 // ----------------------------------------------------------------------------

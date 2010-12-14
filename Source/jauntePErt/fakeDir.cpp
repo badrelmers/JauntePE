@@ -1647,7 +1647,7 @@ DWORD fakeDir::FileSPath(LPCWSTR fpath, LPWSTR spath, DWORD buflen) const
 
 			if( *wfd.cAlternateFileName )
 			{
-				wchar_t dir[_MAX_DIR];
+				wchar_t dir[MAXPATH];
 				_wsplitpath(pWFD->cFileName, wfd.cFileName, dir, NULL, NULL);
 				wcscat(wfd.cFileName,  dir);
 				wcscat(wfd.cFileName, pWFD->cAlternateFileName);
@@ -1992,7 +1992,7 @@ bool fakeDir::Find(bool first, handle& f, WFDUC& wfd, DWORD& err)
 #ifdef _LOGWFS
 		wchar_t nbr [16];
 #endif
-		wchar_t fdir[_MAX_DIR], fnam[_MAX_FNAME], fext[_MAX_EXT];
+		wchar_t fdir[MAXPATH], fnam[MAXPATH], fext[MAXPATH];
 		size_t  mlvs = CountOfChr(f.fpath, L'\\'), elvs;
 		bool    okay = false;
 
@@ -2331,7 +2331,7 @@ WFDUC* fakeDir::EntryMake(LPCWSTR file, LPCWSTR orig, LPBYTE& pData, DWORD& sDat
 	{
 		WFDUC* pWFD = &_entry.dataEntry;
 
-		WCHAR fnam[_MAX_FNAME], fext[_MAX_EXT];
+		WCHAR fnam[MAXPATH], fext[MAXPATH];
 
 		_wsplitpath(name, NULL, NULL, fnam, fext);
 
@@ -2609,7 +2609,7 @@ BOOL fakeDir::EntryRename(LPCWSTR file, LPCWSTR name) const
 
 				wcscpy(pWFD->cFileName, name);
 
-				wchar_t fnam[_MAX_FNAME], fext[_MAX_EXT];
+				wchar_t fnam[MAXPATH], fext[MAXPATH];
 				_wsplitpath(name, NULL, NULL, fnam, fext);
 
 				if( wcslen(fnam) > 8 )

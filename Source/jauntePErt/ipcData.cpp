@@ -52,7 +52,7 @@ bool PipeRead(CHAR* pipeBuff)
 	gPipeData.frameInner = RGB( 32, 32, 32);
 	gPipeData.frameOuter = RGB(255, 32, 32);
 
-	CHAR drv[_MAX_DRIVE], dir[_MAX_DIR];
+	CHAR drv[MAXPATH], dir[MAXPATH];
 	_splitpath(gadllPath, drv, dir, NULL, NULL);
 	#if PIPEVERS != PIPEVERS2
 	sprintf(gPipeData.regIni, "%s%s" APPNAMEA "_" DLLNAMEA ".ini", drv, dir);

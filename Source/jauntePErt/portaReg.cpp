@@ -1099,7 +1099,7 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 	prt::InitLog(etkttl+": ", etkmsg, gRegTokExcludesA, etkall, etksome, log);
 	prt::InitLog(ipsttl+": ", ipsmsg, gDotRegIncludesA, ipsall, ipssome, log);
 	prt::InitLog(epsttl+": ", epsmsg, gDotRegExcludesA, epsall, epssome, log);
-	log.push_back("\n");
+	log.push_back("\r\n");
 }
 
 #else // _JPEANSI
@@ -1169,7 +1169,7 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BY
 	prt::InitLog(etkttl+L": ", etkmsg, gRegTokExcludesW, etkall, etksome, log);
 	prt::InitLog(ipsttl+L": ", ipsmsg, gDotRegIncludesW, ipsall, ipssome, log);
 	prt::InitLog(epsttl+L": ", epsmsg, gDotRegExcludesW, epsall, epssome, log);
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 }
 
 #endif // _JPEANSI

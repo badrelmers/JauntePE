@@ -144,7 +144,7 @@ typedef std::map<captkey, capture>                  captures;
 typedef std::map<captkey, capture>::iterator        captureIt;
 typedef std::map<captkey, capture>::const_iterator ccaptureIt;
 typedef std::map<captkey, capture>::value_type      captureVT;
-typedef std::pair<captureIt, bool>                  captureIns;
+typedef std::pair<captureIt, bool>                  captureP;
 
 captures gCaptures;
 
@@ -254,7 +254,7 @@ void Stat(LPCWSTR sect, LPCWSTR key, LPCWSTR str)
 // ----------------------------------------------------------------------------
 void AbsPathToRelPath(LPCSTR fpath, LPCSTR ipath, LPSTR rpath)
 {
-	CHAR   dpath[MAXPATH], dir[_MAX_DIR];
+	CHAR   dpath[MAXPATH], dir[MAXPATH];
 	_splitpath(ipath, dpath, dir, NULL, NULL);
 
 	strcat(dpath, dir);
@@ -274,7 +274,7 @@ void AbsPathToRelPath(LPCSTR fpath, LPCSTR ipath, LPSTR rpath)
 // ----------------------------------------------------------------------------
 void AbsPathToRelPath(LPCWSTR fpath, LPCWSTR ipath, LPWSTR rpath)
 {
-	WCHAR  dpath[MAXPATH], dir[_MAX_DIR];
+	WCHAR  dpath[MAXPATH], dir[MAXPATH];
 	_wsplitpath(ipath, dpath, dir, NULL, NULL);
 
 	wcscat(dpath, dir);
@@ -318,9 +318,7 @@ void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 	sprintf(sect, "PID=%lu-%I64u", spid, dt.QuadPart);
 	sprintf(tcks, "%lu", tick);
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
-	ByPassRegBeg();
+	ByPassAllBeg();
 
 	if( stat < 2 )
 	{
@@ -349,9 +347,7 @@ void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 	else
 		Stat(sect, "Log", lpath);
 
-	ByPassRegEnd();
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 }
 
 #else // _JPEANSI
@@ -382,9 +378,7 @@ void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
 	swprintf(sect, L"PID=%lu-%I64u", spid, dt.QuadPart);
 	swprintf(tcks, L"%lu", tick);
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
-	ByPassRegBeg();
+	ByPassAllBeg();
 
 	if( stat < 2 )
 	{
@@ -413,9 +407,7 @@ void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
 	else
 		Stat(sect, L"Log", lpath);
 
-	ByPassRegEnd();
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 }
 
 #endif // _JPEANSI
@@ -436,7 +428,7 @@ DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, boo
 	key.path   = path;
 	key.func   = _func && *_func ? _func : "<unknown>";
 #ifdef _MODBUILD
-	key.call   = gsCaller ? (char*)gsCaller : "";
+	key.call   = (char *)gsCaller ? (char*)gsCaller : "";
 #else
 	key.call   = "";
 #endif
@@ -449,14 +441,14 @@ DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, boo
 
 	key.valnam = valnam ? valnam : "";
 
-	key.hash   = hash ? hash : key.hasher();
+	key.hash   = hash   ? hash   : key.hasher();
 
 	ret        = key.hash;
 
 	cap.redir  = false;
 	cap.valtyp = valtyp;
 
-	if( type )
+/*	if( type )
 	{
 		CHAR full[MAXPATH];
 
@@ -465,22 +457,14 @@ DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, boo
 		else
 		{
 			LPSTR file;
-			ByPassDrvBeg();
-			ByPassWFSBeg();
-			ByPassRegBeg();
+			ByPassAllBeg();
 			GetFullPathNameA(path, SIZEOF(full), full, &file);
-			ByPassRegEnd();
-			ByPassWFSEnd();
-			ByPassDrvEnd();
+			ByPassAllEnd();
 		}
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 		GetLongPathNameA(full, full, SIZEOF(full));
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 
 		cap.full = full;
 	}
@@ -511,21 +495,26 @@ DWORD LogUse(DWORD hash, LPCSTR _path, LPCSTR _func, BYTE type, BYTE action, boo
 				if( a ) cap.valaft += ",00";
 			}
 		}
-	}
+	}*/
+
+	cap.full = cap.valbef = cap.valaft = "";
 
 	Lock();
 
-	captureIns p   = gCaptures.insert(captureVT(key, cap));
-	captureIt  fit = p.first;
+	captureP  p   = gCaptures.insert(captureVT(key, cap));
+	captureIt fit = p.first;
 
-	if( p.second )
+	if( fit != gCaptures.end() )
 	{
-		fit->second.number = gCaptures.size();
-	}
-	else
-	{
-		if( redir )             fit->second.redir  = redir;
-		if( cap.valaft.size() ) fit->second.valaft = cap.valaft;
+		if( p.second )
+		{
+			fit->second.number = gCaptures.size();
+		}
+		else
+		{
+			if( redir )             fit->second.redir  = redir;
+			if( cap.valaft.size() ) fit->second.valaft = cap.valaft;
+		}
 	}
 
 	Unlock();
@@ -570,7 +559,7 @@ DWORD LogUse(DWORD hash, LPCWSTR _path, LPCSTR _func, BYTE type, BYTE action, bo
 	key.path   = path;
 	key.func   = _func && *_func ? CharToWChar(_func) : L"<unknown>";
 #ifdef _MODBUILD
-	key.call   = gsCaller ? CharToWChar((char*)gsCaller) : L"";
+	key.call   = (char *)gsCaller ? CharToWChar((char*)gsCaller) : L"";
 #else
 	key.call   = L"";
 #endif
@@ -583,14 +572,14 @@ DWORD LogUse(DWORD hash, LPCWSTR _path, LPCSTR _func, BYTE type, BYTE action, bo
 
 	key.valnam = valnam ? valnam : L"";
 
-	key.hash   = hash ? hash : key.hasher();
+	key.hash   = hash   ? hash   : key.hasher();
 
 	ret        = key.hash;
 
 	cap.redir  = false;
 	cap.valtyp = valtyp;
 
-	if( type )
+/*	if( type )
 	{
 		WCHAR full[MAXPATH];
 
@@ -599,22 +588,14 @@ DWORD LogUse(DWORD hash, LPCWSTR _path, LPCSTR _func, BYTE type, BYTE action, bo
 		else
 		{
 			LPWSTR file;
-			ByPassDrvBeg();
-			ByPassWFSBeg();
-			ByPassRegBeg();
+			ByPassAllBeg();
 			GetFullPathNameW(path, SIZEOF(full), full, &file);
-			ByPassRegEnd();
-			ByPassWFSEnd();
-			ByPassDrvEnd();
+			ByPassAllEnd();
 		}
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 		GetLongPathNameW(full, full, SIZEOF(full));
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 
 		cap.full = full;
 	}
@@ -645,21 +626,26 @@ DWORD LogUse(DWORD hash, LPCWSTR _path, LPCSTR _func, BYTE type, BYTE action, bo
 				if( a ) cap.valaft += L",00";
 			}
 		}
-	}
+	}*/
+
+	cap.full = cap.valbef = cap.valaft = L"";
 
 	Lock();
 
-	captureIns p   = gCaptures.insert(captureVT(key, cap));
-	captureIt  fit = p.first;
+	captureP  p   = gCaptures.insert(captureVT(key, cap));
+	captureIt fit = p.first;
 
-	if( p.second )
+	if( fit != gCaptures.end() )
 	{
-		fit->second.number = gCaptures.size();
-	}
-	else
-	{
-		if( redir )             fit->second.redir  = redir;
-		if( cap.valaft.size() ) fit->second.valaft = cap.valaft;
+		if( p.second )
+		{
+			fit->second.number = gCaptures.size();
+		}
+		else
+		{
+			if( redir )             fit->second.redir  = redir;
+			if( cap.valaft.size() ) fit->second.valaft = cap.valaft;
+		}
 	}
 
 	Unlock();
@@ -746,9 +732,7 @@ void DumpLog()
 
 		strcpy(profile, gDiscoveryPathA.c_str());
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 
 		FILE* file = NULL;
 
@@ -764,9 +748,7 @@ void DumpLog()
 				break;
 		}
 
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 
 		if( !file ) break;
 
@@ -774,9 +756,7 @@ void DumpLog()
 		astring   line;
 		astringsA lines;
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 
 		Lock(); // need this since we're no longer unhooking
 
@@ -808,7 +788,7 @@ void DumpLog()
 
 		lines.push_back("");
 
-		CHAR fnm[MAX_PATH], ext[_MAX_EXT];
+		CHAR fnm[MAXPATH], ext[MAXPATH];
 		_splitpath(gaexePath, NULL, NULL, fnm, ext);
 		strcat(fnm, ext);
 
@@ -939,15 +919,13 @@ void DumpLog()
 
 		for( astringAIt it = lines.begin(); it != lines.end(); ++it )
 		{
-			line = *it + "\n";
+			line = *it + "\r\n";
 			fputs(line.c_str(), file);
 		}
 
 		fclose(file);
 
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 
 		if( !gHasChild )
 		{
@@ -970,7 +948,7 @@ void DumpLog()
 #else // _JPEANSI
 
 #define DumpLogLine() lines.push_back(line)
-//#define DumpLogLine() fputws((line + L"\n").c_str(), file)
+//#define DumpLogLine() fputws((line + L"\r\n").c_str(), file)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -984,9 +962,7 @@ void DumpLog()
 
 		wcscpy(profile, gDiscoveryPathW.c_str());
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 
 		FILE* file = NULL;
 
@@ -1002,9 +978,7 @@ void DumpLog()
 				break;
 		}
 
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 
 		if( !file ) break;
 
@@ -1012,9 +986,7 @@ void DumpLog()
 		wstring   line;
 		wstringsA lines;
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 
 		Lock(); // need this since we're no longer unhooking
 
@@ -1047,7 +1019,7 @@ void DumpLog()
 
 		line = L""; DumpLogLine();
 
-		WCHAR  fnm[MAX_PATH],  ext[_MAX_EXT];
+		WCHAR fnm[MAXPATH], ext[MAXPATH];
 		_wsplitpath(gwexePath, NULL, NULL, fnm, ext);
 		wcscat(fnm, ext);
 
@@ -1178,15 +1150,13 @@ void DumpLog()
 
 		for( wstringAIt it = lines.begin(); it != lines.end(); ++it )
 		{
-			line = *it + L"\n";
+			line = *it + L"\r\n";
 			fputws(line.c_str(), file);
 		}
 
 		fclose(file);
 
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 
 		if( !gHasChild )
 		{

@@ -210,8 +210,8 @@ wstring GetIniSect(cwstring& sect);
 void    GetIniSectVals(LPCSTR sect, jpeKeyVal* jkvs, size_t     njkvs);
 void    GetIniSectVals(LPCSTR sect, astringsA& keys, astringsA& vals);
 
-void    InitMakeListLC(astringsA& lst);
-void    InitMakeListW (astringsA& lstA, wstringsA& lstW);
+void    InitMakeListLC( astringsA& lst);
+void    InitMakeListW (castringsA& lstA, wstringsA& lstW);
 
 bool    IsDevicePath(LPCSTR  path);
 bool    IsDevicePath(LPCWSTR path);
@@ -605,7 +605,7 @@ HRSRC __stdcall myFindResourceW(HMODULE hModule, LPCWSTR name, LPCWSTR type)
 // ----------------------------------------------------------------------------
 BOOL __stdcall myGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 {
-	CHAR   ext[_MAX_EXT] = "";
+	CHAR   ext[MAXPATH] = "";
 	_splitpath(fileName, NULL, NULL, NULL, ext);
 	BOOL   exe = _stricmp(ext, ".exe") == 0 || _stricmp(ext, ".dll") == 0;
 	if(    exe && fileType ) *fileType = SCS_32BIT_BINARY;
@@ -615,7 +615,7 @@ BOOL __stdcall myGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 // ----------------------------------------------------------------------------
 BOOL __stdcall myGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 {
-	WCHAR  ext[_MAX_EXT] = L"";
+	WCHAR  ext[MAXPATH] = L"";
 	_wsplitpath(fileName, NULL, NULL, NULL, ext);
 	BOOL   exe = _wcsicmp(ext, L".exe") == 0 || _wcsicmp(ext, L".dll") == 0;
 	if(    exe && fileType ) *fileType = SCS_32BIT_BINARY;
@@ -985,8 +985,8 @@ void BegSerialize(LPCSTR name, void* pBeg)
 #ifdef _USESEH
 	if( gUseSEH )
 	{
-		if( gsHooker )
-			strcpy(gsHooker, name ? name : "<unknown>");
+		if( (char *)gsHooker )
+			strcpy((char *)gsHooker, name ? name : "<unknown>");
 
 		gpHookAddr = pBeg ? (DWORD)pBeg : (DWORD)0;
 	}
@@ -1453,12 +1453,14 @@ void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
 {
 	LOGWFS("CreateDirHierarchy", path, true);
 
+	if( !path || path[0] == '\0' ) return;
+
 #ifdef WFSPLUGIN
 	DWORD  slen, attrs;
 	CHAR   spath[MAXPATH], fpath[MAXPATH];
 #endif
 	bool   unc, exists;
-	CHAR   pth[MAXPATH], dir[_MAX_DIR], dpath[MAXPATH];
+	CHAR   pth[MAXPATH], dir[MAXPATH], dpath[MAXPATH];
 	DWORD  lst =  strlen(path) - 1;
 	strcpy(pth,   path);
 
@@ -1482,8 +1484,7 @@ void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
 		p = strtok(NULL, delim);
 	}
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 
 	while( p )
 	{
@@ -1525,8 +1526,7 @@ void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
 		p = strtok(NULL, delim);
 	}
 
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 }
 
 #else // _JPEANSI
@@ -1542,8 +1542,8 @@ void CreateDirHierarchy(LPCSTR path, SECURITY_ATTRIBUTES* sa)
 		wstring wpath = CharToWChar(path);
 		CreateDirHierarchy(wpath.c_str(), sa);
 	}
-	else
-		CreateDirHierarchy((LPCWSTR)path, sa);
+//	else
+//		CreateDirHierarchy((LPCWSTR)path, sa);
 }
 
 #endif // _JPEANSI
@@ -1553,12 +1553,14 @@ void CreateDirHierarchy(LPCWSTR path, SECURITY_ATTRIBUTES* sa)
 {
 	LOGWFS("CreateDirHierarchy", path, true);
 
+	if( !path || path[0] == L'\0' ) return;
+
 #ifdef WFSPLUGIN
 	DWORD slen, attrs;
 	WCHAR spath[MAXPATH], fpath[MAXPATH];
 #endif
 	bool   unc, exists;
-	WCHAR  pth[MAXPATH], dir[_MAX_DIR], dpath[MAXPATH];
+	WCHAR  pth[MAXPATH], dir[MAXPATH], dpath[MAXPATH];
 	DWORD  lst =  wcslen(path) - 1;
 	wcscpy(pth,   path);
 
@@ -1582,8 +1584,7 @@ void CreateDirHierarchy(LPCWSTR path, SECURITY_ATTRIBUTES* sa)
 		p = wcstok(NULL, delim);
 	}
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 
 	while( p )
 	{
@@ -1625,16 +1626,14 @@ void CreateDirHierarchy(LPCWSTR path, SECURITY_ATTRIBUTES* sa)
 		p = wcstok(NULL, delim);
 	}
 
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 astring Detokenize(LPCSTR drv, LPCSTR adir, LPCSTR fnm, LPCSTR pid, LPCSTR pdt, LPCSTR ptm, astring& str)
 {
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 
 	CHAR   stmp[MAXPATH], ltmp[MAXPATH];
 	GetEnvironmentVariableA("temp", stmp, SIZEOF(stmp));
@@ -1655,8 +1654,7 @@ astring Detokenize(LPCSTR drv, LPCSTR adir, LPCSTR fnm, LPCSTR pid, LPCSTR pdt, 
 	SetEnvironmentVariableA("tmp",  stmp);
 	str =  path;
 
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	return str;
 }
@@ -1664,8 +1662,7 @@ astring Detokenize(LPCSTR drv, LPCSTR adir, LPCSTR fnm, LPCSTR pid, LPCSTR pdt, 
 // ----------------------------------------------------------------------------
 wstring Detokenize(LPCWSTR drv, LPCWSTR adir, LPCWSTR fnm, LPCWSTR pid, LPCWSTR pdt, LPCWSTR ptm, wstring& str)
 {
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 
 	WCHAR  stmp[MAXPATH], ltmp[MAXPATH];
 	GetEnvironmentVariableW(L"temp", stmp, SIZEOF(stmp));
@@ -1686,8 +1683,7 @@ wstring Detokenize(LPCWSTR drv, LPCWSTR adir, LPCWSTR fnm, LPCWSTR pid, LPCWSTR 
 	SetEnvironmentVariableW(L"tmp",  stmp);
 	str =  path;
 
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	return str;
 }
@@ -1698,12 +1694,11 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 {
 	DWORD ret;
 	LPSTR file;
-	CHAR  cur[MAX_PATH], home[MAX_PATH], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
+	CHAR  cur[MAXPATH], home[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 
 	*pathOut = '\0';
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 	GetCurrentDirectoryA(SIZEOF(cur), cur);
 
 	_splitpath(iniDir, home, dir, fnm, ext);
@@ -1714,8 +1709,7 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 	ret = GetFullPathNameA(pathIn, MAX_PATH, pathOut, &file);
 
 	SetCurrentDirectoryA(cur);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	return ret;
 }*/
@@ -1727,11 +1721,9 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 	CHAR  cur[MAX_PATH];
 	DWORD ret = strlen(pathIn);
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 	GetCurrentDirectoryA(SIZEOF(cur), cur);
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	// there is a bug in GetFullPathName where, if PathIn is just a drive root path,
 	// and it is for the same drive as the current directory's drive, the api will
@@ -1750,17 +1742,15 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 	else
 	{
 		LPSTR      tmp;
-		CHAR       hom[MAX_PATH], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
-		_splitpath(iniDir, hom,   dir, fnm, ext);
+		CHAR       hom[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
+		_splitpath(iniDir, hom,  dir, fnm, ext);
 		strcat    (hom,    dir);
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
+		ByPassAllBeg();
 		SetCurrentDirectoryA(hom);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
 		ret = GetFullPathNameA(pathIn, MAX_PATH, pathOut, &tmp);
 		SetCurrentDirectoryA(cur);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 	}
 
 	return ret;
@@ -1772,11 +1762,9 @@ DWORD GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
 	WCHAR cur[MAX_PATH];
 	DWORD ret = wcslen(pathIn);
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 	GetCurrentDirectoryW(SIZEOF(cur), cur);
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	// there is a bug in GetFullPathName where, if PathIn is just a drive root path,
 	// and it is for the same drive as the current directory's drive, the api will
@@ -1795,17 +1783,15 @@ DWORD GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
 	else
 	{
 		LPWSTR      tmp;
-		WCHAR       hom[MAX_PATH], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
-		_wsplitpath(iniDir, hom,   dir, fnm, ext);
+		WCHAR       hom[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
+		_wsplitpath(iniDir, hom,  dir, fnm, ext);
 		wcscat     (hom,    dir);
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
+		ByPassAllBeg();
 		SetCurrentDirectoryW(hom);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
 		ret = GetFullPathNameW(pathIn, MAX_PATH, pathOut, &tmp);
 		SetCurrentDirectoryW(cur);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllEnd();
 	}
 
 	return ret;
@@ -1935,15 +1921,30 @@ void InitMakeListLC(astringsA& lst)
 }
 
 // ----------------------------------------------------------------------------
-void InitMakeListW(astringsA& lstA, wstringsA& lstW)
+void InitMakeListLC(wstringsA& lst)
+{
+	wstringAIt beg = lst.begin(), end = lst.end(), aIt;
+	WCHAR      str[MAXPATH];
+
+	for( aIt = beg; aIt != end; ++aIt )
+	{
+		wcscpy (str, aIt->c_str());
+		_wcslwr(str);
+		*aIt =  str;
+	}
+}
+
+// ----------------------------------------------------------------------------
+void InitMakeListW(castringsA& lstA, wstringsA& lstW)
 {
 	lstW.clear();
 
 	if( lstA.size() )
 	{
-		lstW.resize(lstA.size());
+//		lstW.resize(lstA.size());
+		lstW.reserve(lstA.size());
 
-		astringAIt beg = lstA.begin(), end = lstA.end(), aIt;
+		castringAIt beg = lstA.begin(), end = lstA.end(), aIt;
 
 		for( aIt = beg; aIt != end; ++aIt )
 			lstW.push_back(CharToWChar(*aIt));
@@ -2060,11 +2061,9 @@ DWORD PathAttrs(LPCSTR path, bool devCheck)
 {
 	if( devCheck && IsDevicePath(path) ) return 0xFFFFFFFF;
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 	DWORD ret = GetFileAttributesA(path);
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	return ret;
 }
@@ -2074,11 +2073,9 @@ DWORD PathAttrs(LPCWSTR path, bool devCheck)
 {
 	if( devCheck && IsDevicePath(path) ) return 0xFFFFFFFF;
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 	DWORD ret = ntGetFileAttributesW(path);
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	return ret;
 }
@@ -2107,8 +2104,7 @@ void PathSecure(LPCSTR path)
 // ----------------------------------------------------------------------------
 void PathSecure(LPCWSTR path)
 {
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 
 	HANDLE hFile = ntCreateFileW(path, GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
 
@@ -2137,8 +2133,7 @@ void PathSecure(LPCWSTR path)
 		CloseHandle(hFile);
 	}
 
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 }
 
 #ifdef _LOGBUILD
@@ -2591,23 +2586,25 @@ fnline void GetCaller()
 // ----------------------------------------------------------------------------
 void SetCaller(HMODULE hModule)
 {
-	if( gsCaller && hModule != ghInstance )
+	if( (char *)gsCaller && hModule != ghInstance )
 	{
-		CHAR caller[MAXPATH], file[_MAX_FNAME], ext[_MAX_EXT];
+		CHAR caller[MAXPATH] = "";
 
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		GetModuleFileNameA(hModule, caller, MAXPATH);
-		ByPassWFSEnd();
-		ByPassDrvEnd();
+		ByPassAllBeg();
+		bool okay = GetModuleFileNameA(hModule, caller, MAXPATH) != 0;
+		ByPassAllEnd();
 
-		_splitpath(caller, NULL, NULL, file, ext);
-		sprintf(caller, "%s%s", file, ext);
-		_strlwr(caller);
-		strcpy (gsCaller, caller);
+		if( okay && *caller )
+		{
+			CHAR file[MAXPATH] = "", ext[MAXPATH] = "";
+			_splitpath(caller, NULL, NULL, file, ext);
+			sprintf(caller, "%s%s", file, ext);
+			_strlwr(caller);
+			strcpy((char *)gsCaller, caller);
+		}
 	}
 }
-#endif
+#endif // _MODBUILD
 
 #ifdef _LOGBUILD
 // ----------------------------------------------------------------------------
@@ -2652,10 +2649,10 @@ bool ByPassModule()
 	if( gModGetCaller )
 	{
 		char    caller[MAXPATH];
-		strcpy (caller, gsCaller);
+		strcpy (caller, (char *)gsCaller);
 		_strlwr(caller);
 	
-		bypass = ByPass(gModExcludes, gModIncludes, caller, false);
+		bypass = ByPass(gModExcludesA, gModIncludesA, caller, false);
 
 		if( bypass )
 		{
@@ -2807,7 +2804,7 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	sprintf(msg,  "   Discovery path:    %s",  gDiscoveryPathA.size() ? gDiscoveryPathA.c_str() : "<none given>");
 	log.push_back(msg);
 #endif
-	log.push_back("\n");
+	log.push_back("\r\n");
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
 	bool    incall, excall, incsome, excsome;
@@ -2828,7 +2825,9 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	InitLog(excttl+": ", excmsg, gHCSExcludesA, excall, excsome, log);
 	gHCSIncludesA.clear();
 	gHCSExcludesA.clear();
-	log.push_back("\n");
+	gHCSIncludesW.clear();
+	gHCSExcludesW.clear();
+	log.push_back("\r\n");
 //#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
@@ -2845,7 +2844,9 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	InitLog(excttl+": ", excmsg, gICSExcludesA, excall, excsome, log);
 	gICSIncludesA.clear();
 	gICSExcludesA.clear();
-	log.push_back("\n");
+	gICSIncludesW.clear();
+	gICSExcludesW.clear();
+	log.push_back("\r\n");
 //#endif
 
 #ifdef _MODBUILD
@@ -2863,7 +2864,9 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	InitLog(excttl+": ", excmsg, gMCSExcludesA, excall, excsome, log);
 	gMCSIncludesA.clear();
 	gMCSExcludesA.clear();
-	log.push_back("\n");
+	gMCSIncludesW.clear();
+	gMCSExcludesW.clear();
+	log.push_back("\r\n");
 #endif
 #endif
 
@@ -2924,7 +2927,7 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	swprintf(msg,  L"   Discovery path:    %s",  gDiscoveryPathW.size() ? gDiscoveryPathW.c_str() : L"<none given>");
 	log.push_back(msg);
 #endif
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
 	bool    incall, excall, incsome, excsome;
@@ -2943,9 +2946,11 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	log.push_back(L"-- API Hooks");
 	InitLog(incttl+L": ", incmsg, gHCSIncludesW, incall, incsome, log);
 	InitLog(excttl+L": ", excmsg, gHCSExcludesW, excall, excsome, log);
+	gHCSIncludesA.clear();
+	gHCSExcludesA.clear();
 	gHCSIncludesW.clear();
 	gHCSExcludesW.clear();
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 //#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
@@ -2960,9 +2965,11 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	log.push_back(L"-- API Init Hooks");
 	InitLog(incttl+L": ", incmsg, gICSIncludesW, incall, incsome, log);
 	InitLog(excttl+L": ", excmsg, gICSExcludesW, excall, excsome, log);
+	gICSIncludesA.clear();
+	gICSExcludesA.clear();
 	gICSIncludesW.clear();
 	gICSExcludesW.clear();
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 //#endif
 
 #ifdef _MODBUILD
@@ -2973,14 +2980,16 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	excsome = gModExcludesW.size() >  0;
 	incttl  = L"Codes redirected";
 	excttl  = L"Not redirected";
-	incmsg  = L"<everything except \"" + excttl + "\">";
-	excmsg  = L"<everything except \"" + incttl + "\">";
+	incmsg  = L"<everything except \"" + excttl + L"\">";
+	excmsg  = L"<everything except \"" + incttl + L"\">";
 	log.push_back(L"-- Modules");
 	InitLog(incttl+L": ", incmsg, gMCSIncludesW, incall, incsome, log);
 	InitLog(excttl+L": ", excmsg, gMCSExcludesW, excall, excsome, log);
+	gMCSIncludesA.clear();
+	gMCSExcludesA.clear();
 	gMCSIncludesW.clear();
 	gMCSExcludesW.clear();
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 #endif
 #endif
 
@@ -3180,15 +3189,13 @@ bool ChkPrfW(LPWSTR profile, LPCWSTR drv, LPCWSTR dir, LPCWSTR fnm, bool appReg=
 // ----------------------------------------------------------------------------
 bool ChkIniA(LPCSTR sect, LPSTR inf, LPSTR in1)
 {
-	CHAR drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
+	CHAR drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 
 	strcpy(in1, inf);
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 	int len = GetPrivateProfileStringA(sect, "Ini", "", inf, MAX_PATH, in1);
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	if( *inf )
 		len = GetFullPathA(in1, inf, inf);
@@ -3204,15 +3211,13 @@ bool ChkIniA(LPCSTR sect, LPSTR inf, LPSTR in1)
 // ----------------------------------------------------------------------------
 bool ChkIniW(LPCWSTR sect, LPWSTR inf, LPWSTR in1)
 {
-	WCHAR drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH], ext[_MAX_EXT];
+	WCHAR drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 
 	wcscpy(in1, inf);
 
-	ByPassDrvBeg();
-	ByPassWFSBeg();
+	ByPassAllBeg();
 	int len = GetPrivateProfileStringW(sect, L"Ini", L"", inf, MAX_PATH, in1);
-	ByPassWFSEnd();
-	ByPassDrvEnd();
+	ByPassAllEnd();
 
 	if( *inf )
 		len = GetFullPathW(in1, inf, inf);
@@ -3311,10 +3316,10 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 	LOGMIS("SetPrfA: ENTERING", (LPCSTR)NULL, true);
 
 	DWORD len;
-	CHAR  datIn[ MAX_PATH],  adir[ MAX_PATH];
-	CHAR  inf  [ MAX_PATH],  in1 [ MAX_PATH], pth [ MAX_PATH];
-	CHAR  edrv [_MAX_DRIVE], edir[_MAX_DIR],  efnm[_MAX_FNAME];
-	CHAR  ddrv [_MAX_DRIVE], ddir[_MAX_DIR],  dfnm[_MAX_FNAME];
+	CHAR  datIn[MAXPATH], adir[MAXPATH];
+	CHAR  inf  [MAXPATH], in1 [MAXPATH], pth [MAXPATH];
+	CHAR  edrv [MAXPATH], edir[MAXPATH], efnm[MAXPATH];
+	CHAR  ddrv [MAXPATH], ddir[MAXPATH], dfnm[MAXPATH];
 	bool  ini = false, set = false;
 
 	_splitpath(gaexePath, edrv, edir, efnm, NULL);
@@ -3352,9 +3357,9 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 		else
 		#endif
 		{
-			CHAR iniIn[ MAX_PATH];
-			CHAR idrv [_MAX_DRIVE], idir[_MAX_DIR], ifnm[_MAX_FNAME];
-			CHAR tdrv [_MAX_DRIVE], tdir[_MAX_DIR], tfnm[_MAX_FNAME];
+			CHAR iniIn[MAXPATH];
+			CHAR idrv [MAXPATH], idir[MAXPATH], ifnm[MAXPATH];
+			CHAR tdrv [MAXPATH], tdir[MAXPATH], tfnm[MAXPATH];
 
 			strcpy(iniIn, iniOut1);
 			strcpy(datIn, datOut);
@@ -3443,11 +3448,9 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 			}
 			else
 			{
-				ByPassDrvBeg();
-				ByPassWFSBeg();
+				ByPassAllBeg();
 				redirect = GetPrivateProfileIntA(sect, "Use", redirect ? 1 : 0, inf) == 1;
-				ByPassWFSEnd();
-				ByPassDrvEnd();
+				ByPassAllEnd();
 			}
 		}
 
@@ -3473,11 +3476,9 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 				}
 				else
 				{
-					ByPassDrvBeg();
-					ByPassWFSBeg();
+					ByPassAllBeg();
 					len = GetPrivateProfileStringA(sect, "Data", "", pth, SIZEOF(pth), inf);
-					ByPassWFSEnd();
-					ByPassDrvEnd();
+					ByPassAllEnd();
 				}
 			}
 
@@ -3592,7 +3593,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 					}
 
 					#if defined BASICLOG || defined DISCOVER
-					CHAR   path[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH];
+					CHAR   path[MAXPATH], drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH];
 					LPCSTR inip = skipIni ? (reg ? gPipeData.regIni : gPipeData.wfsIni) : inf;
 
 					#ifdef _LOGBUILD
@@ -3612,7 +3613,8 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 					#endif
 
 					#ifdef BASICLOG
-					gLogRunPathW = CharToWChar(gLogRunPathA);
+					gLogRunPathW    = CharToWChar(gLogRunPathA);
+					gDiscoveryPathW = CharToWChar(gDiscoveryPathA);
 
 					if( gLogRunPathA.size() )
 					{
@@ -3752,6 +3754,8 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 				InitMakeListLC (gHokIncludesA);
 				InitMakeListW  (gHokExcludesA, gHokExcludesW);
 				InitMakeListW  (gHokIncludesA, gHokIncludesW);
+				InitMakeListW  (gHCSExcludesA, gHCSExcludesW);
+				InitMakeListW  (gHCSIncludesA, gHCSIncludesW);
 				}
 //				#endif
 
@@ -3768,6 +3772,8 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 				InitMakeListLC (gIniIncludesA);
 				InitMakeListW  (gIniExcludesA, gIniExcludesW);
 				InitMakeListW  (gIniIncludesA, gIniIncludesW);
+				InitMakeListW  (gICSExcludesA, gICSExcludesW);
+				InitMakeListW  (gICSIncludesA, gICSIncludesW);
 				}
 //				#endif
 
@@ -3785,6 +3791,8 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 				InitMakeListLC (gModIncludesA);
 				InitMakeListW  (gModExcludesA, gModExcludesW);
 				InitMakeListW  (gModIncludesA, gModIncludesW);
+				InitMakeListW  (gMCSExcludesA, gMCSExcludesW);
+				InitMakeListW  (gMCSIncludesA, gMCSIncludesW);
 				}
 				#endif
 				#endif
@@ -3802,6 +3810,8 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 				InitMakeListLC(prc::gAppIncludesA);
 				InitMakeListW (prc::gAppExcludesA, prc::gAppExcludesW);
 				InitMakeListW (prc::gAppIncludesA, prc::gAppIncludesW);
+				InitMakeListW (prc::gACSExcludesA, prc::gACSExcludesW);
+				InitMakeListW (prc::gACSIncludesA, prc::gACSIncludesW);
 				}
 				#endif
 			}
@@ -3900,10 +3910,10 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 
 	DWORD len;
 	CHAR  asect[ 32];
-	WCHAR datIn[ MAX_PATH],  adir[ MAX_PATH];
-	WCHAR inf  [ MAX_PATH],  in1 [ MAX_PATH], pth [ MAX_PATH];
-	WCHAR edrv [_MAX_DRIVE], edir[_MAX_DIR],  efnm[_MAX_FNAME];
-	WCHAR ddrv [_MAX_DRIVE], ddir[_MAX_DIR],  dfnm[_MAX_FNAME];
+	WCHAR datIn[MAXPATH], adir[MAXPATH];
+	WCHAR inf  [MAXPATH], in1 [MAXPATH], pth [MAXPATH];
+	WCHAR edrv [MAXPATH], edir[MAXPATH], efnm[MAXPATH];
+	WCHAR ddrv [MAXPATH], ddir[MAXPATH], dfnm[MAXPATH];
 	bool  ini = false, set = false;
 
 	strcpy(asect, WCharToChar(wsect).c_str());
@@ -3943,9 +3953,9 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 		else
 		#endif
 		{
-			WCHAR iniIn[ MAX_PATH];
-			WCHAR idrv [_MAX_DRIVE], idir[_MAX_DIR], ifnm[_MAX_FNAME];
-			WCHAR tdrv [_MAX_DRIVE], tdir[_MAX_DIR], tfnm[_MAX_FNAME];
+			WCHAR iniIn[MAXPATH];
+			WCHAR idrv [MAXPATH], idir[MAXPATH], ifnm[MAXPATH];
+			WCHAR tdrv [MAXPATH], tdir[MAXPATH], tfnm[MAXPATH];
 
 			wcscpy(iniIn, iniOut1);
 			wcscpy(datIn, datOut);
@@ -4034,11 +4044,9 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 			}
 			else
 			{
-				ByPassDrvBeg();
-				ByPassWFSBeg();
+				ByPassAllBeg();
 				redirect = GetPrivateProfileIntW(wsect, L"Use", redirect ? 1 : 0, inf) == 1;
-				ByPassWFSEnd();
-				ByPassDrvEnd();
+				ByPassAllEnd();
 			}
 		}
 
@@ -4064,11 +4072,9 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 				}
 				else
 				{
-					ByPassDrvBeg();
-					ByPassWFSBeg();
+					ByPassAllBeg();
 					len = GetPrivateProfileStringW(wsect, L"Data", L"", pth, SIZEOF(pth), inf);
-					ByPassWFSEnd();
-					ByPassDrvEnd();
+					ByPassAllEnd();
 				}
 			}
 
@@ -4183,7 +4189,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					}
 
 					#if defined BASICLOG || defined DISCOVER
-					WCHAR   path[MAXPATH], drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[MAX_PATH];
+					WCHAR   path[MAXPATH], drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH];
 					LPCWSTR inip = skipIni ? (reg ? gPipeData.regIni : gPipeData.wfsIni) : inf;
 
 					gLogRunPathW    = CharToWChar(gLogRunPathA);
@@ -4344,6 +4350,8 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 				InitMakeListLC (gHokIncludesA);
 				InitMakeListW  (gHokExcludesA, gHokExcludesW);
 				InitMakeListW  (gHokIncludesA, gHokIncludesW);
+				InitMakeListW  (gHCSExcludesA, gHCSExcludesW);
+				InitMakeListW  (gHCSIncludesA, gHCSIncludesW);
 				}
 //				#endif
 
@@ -4360,6 +4368,8 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 				InitMakeListLC (gIniIncludesA);
 				InitMakeListW  (gIniExcludesA, gIniExcludesW);
 				InitMakeListW  (gIniIncludesA, gIniIncludesW);
+				InitMakeListW  (gICSExcludesA, gICSExcludesW);
+				InitMakeListW  (gICSIncludesA, gICSIncludesW);
 				}
 //				#endif
 
@@ -4377,6 +4387,8 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 				InitMakeListLC (gModIncludesA);
 				InitMakeListW  (gModExcludesA, gModExcludesW);
 				InitMakeListW  (gModIncludesA, gModIncludesW);
+				InitMakeListW  (gMCSExcludesA, gMCSExcludesW);
+				InitMakeListW  (gMCSIncludesA, gMCSIncludesW);
 				}
 				#endif
 				#endif
@@ -4394,6 +4406,8 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 				InitMakeListLC(prc::gAppIncludesA);
 				InitMakeListW (prc::gAppExcludesA, prc::gAppExcludesW);
 				InitMakeListW (prc::gAppIncludesA, prc::gAppIncludesW);
+				InitMakeListW (prc::gACSExcludesA, prc::gACSExcludesW);
+				InitMakeListW (prc::gACSIncludesA, prc::gACSIncludesW);
 				}
 				#endif
 			}

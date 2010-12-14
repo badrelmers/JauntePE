@@ -116,16 +116,10 @@ void AppLog::Init(BYTE _logRun, bool firstTime)
 {
 	if( firstTime )
 	{
-		ByPassNTDBeg();
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 		logSlot = CreateFileA("\\\\.\\mailslot\\JPELogger", GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
 		OutputDebugStringA(logSlot != NULL ? "AppLog::Init - successfully opened log mailslot\n" : "AppLog::Init - failed to open log mailslot\n");
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
-		ByPassNTDEnd();
+		ByPassAllEnd();
 	}
 
 	#ifdef _LOGBUILD
@@ -149,18 +143,12 @@ void AppLog::Init(BYTE _logRun, bool firstTime)
 {
 	if( firstTime )
 	{
-		ByPassNTDBeg();
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 		CHAR    skey[MAXPATH];
 		sprintf(skey, "Software\\JauntePE\\RunLog\\%lu", GetCurrentProcessId());
 		RegCreateKeyA(HKEY_CURRENT_USER, skey, &loghKey);
 //		OutputDebugStringA(loghKey != NULL ? "AppLog::Init - successfully opened log registry key\n" : "AppLog::Init - failed to open log registry key\n");
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
-		ByPassNTDEnd();
+		ByPassAllEnd();
 	}
 
 #ifdef _LOGBUILD
@@ -205,9 +193,9 @@ void AppLog::Start(LPCSTR path, bool _logToLog, bool logInit)
 
 	if( logToLog )
 	{
-		FILE* tmpFP =  fopen (logFile, "w");
+		FILE* tmpFP =  fopen (logFile, "wb");
 		if(   tmpFP )  fclose(tmpFP);
-		logFP       = _fsopen(logFile, "ac", _SH_DENYNO);
+		logFP       = _fsopen(logFile, "acb", _SH_DENYNO);
 	}
 
 	#ifdef _LOGBUILD
@@ -312,21 +300,12 @@ void AppLog::Log(LPCSTR line)
 #ifdef _LOGBUILD
 	if( logDebug )
 	{
-		ByPassNTDBeg();
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 		OutputDebugStringA(line);
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
-		ByPassNTDEnd();
+		ByPassAllEnd();
 
 /*		logLinesCS.Lock();
-		ByPassNTDBeg();
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();*/
+		ByPassAllBeg();*/
 
 /*		#ifdef _LOGMSLOT
 		if( logSlot )
@@ -349,10 +328,7 @@ void AppLog::Log(LPCSTR line)
 		}
 		#endif*/
 
-/*		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
-		ByPassNTDEnd();
+/*		ByPassAllEnd();
 		logLinesCS.Unlock();*/
 	}
 
@@ -401,21 +377,12 @@ void AppLog::Log(LPCWSTR line)
 #ifdef _LOGBUILD
 	if( logDebug )
 	{
-		ByPassNTDBeg();
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();
+		ByPassAllBeg();
 		OutputDebugStringW(line);
-		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
-		ByPassNTDEnd();
+		ByPassAllEnd();
 
 /*		logLinesCS.Lock();
-		ByPassNTDBeg();
-		ByPassDrvBeg();
-		ByPassWFSBeg();
-		ByPassRegBeg();*/
+		ByPassAllBeg();*/
 
 /*		#ifdef _LOGMSLOT
 		if( logSlot )
@@ -454,10 +421,7 @@ void AppLog::Log(LPCWSTR line)
 /*		}
 		#endif*/
 
-/*		ByPassRegEnd();
-		ByPassWFSEnd();
-		ByPassDrvEnd();
-		ByPassNTDEnd();
+/*		ByPassAllEnd();
 		logLinesCS.Unlock();*/
 	}
 

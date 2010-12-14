@@ -210,7 +210,7 @@ void Init(const pipeData& pipedata, astrings& log)
 	prt::InitLog(excttl+": ", excmsg, gACSExcludesA, excall, excsome, log);
 	gACSIncludesA.clear();
 	gACSExcludesA.clear();
-	log.push_back("\n");
+	log.push_back("\r\n");
 }
 
 #else // _JPEANSI
@@ -242,7 +242,7 @@ void Init(const pipeData& pipedata, wstrings& log)
 	prt::InitLog(excttl+L": ", excmsg, gACSExcludesW, excall, excsome, log);
 	gACSIncludesW.clear();
 	gACSExcludesW.clear();
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 }
 
 #endif // _JPEANSI
@@ -2043,7 +2043,7 @@ void CreateProcessInit(LPCWSTR appName, LPCWSTR cmdLine, LPCWSTR currDir, BOOL u
 // ----------------------------------------------------------------------------
 bool InjectApp(LPCSTR app)
 {
-	CHAR       exe[MAXPATH],         ext[_MAX_EXT];
+	CHAR       exe[MAXPATH],         ext[MAXPATH];
 	_splitpath(app, NULL, NULL, exe, ext);
 	strcat    (exe, ext);
 	_strlwr   (exe);

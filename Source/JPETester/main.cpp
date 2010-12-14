@@ -346,8 +346,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 						_T("           shell32::ShellExecuteW (was eventually hooked)"),
 						_T("           shell32::SHGetDataFromIDListA (was eventually hooked)"),
 						_T("           shell32::SHGetDataFromIDListW (was eventually hooked)"),
-						_T("           shell32::SHGetFileInfoA (was eventually hooked)"),
-						_T("           shell32::SHGetFileInfoW (was eventually hooked)"),
+//						_T("           shell32::SHGetFileInfoA (was eventually hooked)"),
+//						_T("           shell32::SHGetFileInfoW (was eventually hooked)"),
 						_T("           shell32::SHGetFolderLocation (was eventually hooked)"),
 						_T("           shell32::SHGetFolderPathA (was eventually hooked)"),
 						_T("           shell32::SHGetFolderPathAndSubDirA (was eventually hooked)"),
@@ -522,7 +522,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 						_T("wfsShellExecuteA"),
 						_T("wfsShellExecuteExA"),
 						_T("wfsSHGetDataFromIDListA"),
-						_T("wfsSHGetFileInfoA"),
+//						_T("wfsSHGetFileInfoA"),
 						_T("wfsSHGetFolderPathA"),
 						_T("wfsSHGetFolderPathAndSubDirA"),
 						_T("wfsSHGetPathFromIDListA"),
@@ -575,6 +575,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 						_T("wfsMoveFileExW"),
 						_T("wfsMoveFileW"),
 						_T("wfsMoveFileWithProgressW"),
+						_T("wfsReadDirectoryChangesW"),
 						_T("wfsRemoveDirectoryW"),
 						_T("wfsSearchPathW"),
 						_T("wfsSetCurrentDirectoryW"),
@@ -585,7 +586,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 						_T("wfsShellExecuteExW"),
 						_T("wfsShellExecuteW"),
 						_T("wfsSHGetDataFromIDListW"),
-						_T("wfsSHGetFileInfoW"),
+//						_T("wfsSHGetFileInfoW"),
 						_T("wfsSHGetFolderLocation"),
 						_T("wfsSHGetFolderPathAndSubDirW"),
 						_T("wfsSHGetFolderPathW"),
@@ -868,6 +869,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	RegDeleteKeyA(hKeyBG, rpathAC);
 	RegDeleteKeyW(hKeyBG, rpathWC);
 
+//	return 0;
+
 	// ------------------------------------------------------------------------
 	#pragma comment(lib,    "delayimp")
 	#pragma comment(lib,    "lz32")
@@ -876,77 +879,77 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	#pragma comment(linker, "/delayload:lz32.dll")
 	#pragma comment(linker, "/delayload:shell32.dll")
 
-	struct MSCRAP1
-	{
-		WORD msc1;
-		WORD msc2;
-	};
-
-	struct MSCRAP2
-	{
-		LPSTR lpEnvAddress;  // address of environment strings
-		LPSTR lpCmdLine;     // address of command line
-		LPSTR lpCmdShow;     // how to show new program
-		DWORD dwReserved;    // must be zero
-	};
+//	struct MSCRAP1
+//	{
+//		WORD msc1;
+//		WORD msc2;
+//	};
+//
+//	struct MSCRAP2
+//	{
+//		LPSTR lpEnvAddress;  // address of environment strings
+//		LPSTR lpCmdLine;     // address of command line
+//		LPSTR lpCmdShow;     // how to show new program
+//		DWORD dwReserved;    // must be zero
+//	};
 
 	DWORD                     dword;
 	HANDLE                    handle;
 	PROCESS_INFORMATION       pi;
 	WIN32_FILE_ATTRIBUTE_DATA wfad;
 	ULARGE_INTEGER            fb,  tb, tfb;
-	CHAR                      sfpA[4096], buffA[4096], *fileA;
+//	CHAR                      sfpA[4096], buffA[4096], *fileA;
 	WCHAR                     sfpW[4096], buffW[4096], *fileW;
-	MSCRAP1                   msc1   =  { 2, SW_HIDE };
-	MSCRAP2                   msc2   =  { 0, "", (LPSTR)&msc1, 0 };
+//	MSCRAP1                   msc1   =  { 2, SW_HIDE };
+//	MSCRAP2                   msc2   =  { 0, "", (LPSTR)&msc1, 0 };
 	OFSTRUCT                  ofs    =  { sizeof(ofs) };
 	LPITEMIDLIST              pIDLDT =    0;
 	BOOL                      stop   =    FALSE;
 
-	SHGetSpecialFolderPathA   (0, sfpA, CSIDL_DESKTOP,  FALSE);
+//	SHGetSpecialFolderPathA   (0, sfpA, CSIDL_DESKTOP,  FALSE);
 	SHGetSpecialFolderPathW   (0, sfpW, CSIDL_DESKTOP,  FALSE);
 	SHGetSpecialFolderLocation(0,       CSIDL_DESKTOP, &pIDLDT);
 	SHGetFolderLocation       (0,       CSIDL_DESKTOP,  0, 0, &pIDLDT);
 
-	UnhookWindowsHookEx(gHookFGI = SetWindowsHookExA(WH_FOREGROUNDIDLE, ForegroundIdleProc, 0, GetCurrentThreadId()));
+//	UnhookWindowsHookEx(gHookFGI = SetWindowsHookExA(WH_FOREGROUNDIDLE, ForegroundIdleProc, 0, GetCurrentThreadId()));
 	UnhookWindowsHookEx(gHookFGI = SetWindowsHookExW(WH_FOREGROUNDIDLE, ForegroundIdleProc, 0, GetCurrentThreadId()));
 
-	bool    doGFPAS =   GetProcAddress(GetModuleHandleA("shell32.dll"), "SHGetFolderPathAndSubDirA") != NULL;
+//	bool    doGFPAS =   GetProcAddress(GetModuleHandleA("shell32.dll"), "SHGetFolderPathAndSubDirA") != NULL;
 
-	astring dpathA  = sfpA + astring( "\\") + tpathA;
+//	astring dpathA  = sfpA + astring( "\\") + tpathA;
 	wstring dpathW  = sfpW + wstring(L"\\") + tpathW;
-	astring fpathA  = sfpA + astring( "\\") + tpathA +  "\\" + tpathA;
+//	astring fpathA  = sfpA + astring( "\\") + tpathA +  "\\" + tpathA;
 	wstring fpathW  = sfpW + wstring(L"\\") + tpathW + L"\\" + tpathW;
-	astring spathA  = sfpA + astring( "\\") + tpathA +  "\\*.*";
+//	astring spathA  = sfpA + astring( "\\") + tpathA +  "\\*.*";
 	wstring spathW  = sfpW + wstring(L"\\") + tpathW + L"\\*.*";
-	LPCSTR  dpathAC = dpathA.c_str();
+//	LPCSTR  dpathAC = dpathA.c_str();
 	LPCWSTR dpathWC = dpathW.c_str();
-	LPCSTR  fpathAC = fpathA.c_str();
+//	LPCSTR  fpathAC = fpathA.c_str();
 	LPCWSTR fpathWC = fpathW.c_str();
-	LPCSTR  spathAC = spathA.c_str();
+//	LPCSTR  spathAC = spathA.c_str();
 	LPCWSTR spathWC = spathW.c_str();
-	LPCSTR  sectA   = APPNAMEA  "Sect";
+//	LPCSTR  sectA   = APPNAMEA  "Sect";
 	LPCWSTR sectW   = APPNAMEW L"Sect";
-	LPCSTR  keyA    = APPNAMEA  "Key";
+//	LPCSTR  keyA    = APPNAMEA  "Key";
 	LPCWSTR keyW    = APPNAMEW L"Key";
 
-	HMODULE hGDI = LoadLibraryA("gdi32.dll");
+//	HMODULE hGDI = LoadLibraryA("gdi32.dll");
 //	HMODULE hDLG = LoadLibraryW(L"comdlg32.dll");
-	HMODULE hVER = LoadLibraryExA("version.dll", 0, 0);
+//	HMODULE hVER = LoadLibraryExA("version.dll", 0, 0);
 
-	typedef int (__stdcall *tdAddFontResourceA)(LPCSTR  filename);
-	typedef int (__stdcall *tdAddFontResourceW)(LPCWSTR filename);
+//	typedef int (__stdcall *tdAddFontResourceA)(LPCSTR  filename);
+//	typedef int (__stdcall *tdAddFontResourceW)(LPCWSTR filename);
 
-	tdAddFontResourceA pAddFontResourceA = (tdAddFontResourceA)GetProcAddress(hGDI, "AddFontResourceA");
-	tdAddFontResourceW pAddFontResourceW = (tdAddFontResourceW)GetProcAddress(hGDI, "AddFontResourceW");
+//	tdAddFontResourceA pAddFontResourceA = (tdAddFontResourceA)GetProcAddress(hGDI, "AddFontResourceA");
+//	tdAddFontResourceW pAddFontResourceW = (tdAddFontResourceW)GetProcAddress(hGDI, "AddFontResourceW");
 //	tdAddFontResourceA pAddFontResourceA = (tdAddFontResourceA)NULL;
 //	tdAddFontResourceW pAddFontResourceW = (tdAddFontResourceW)NULL;
 
-	typedef BOOL (__stdcall *tdGetFileVersionInfoA)(LPSTR  fileName, DWORD handle, DWORD len, VOID* data);
-	typedef BOOL (__stdcall *tdGetFileVersionInfoW)(LPWSTR fileName, DWORD handle, DWORD len, VOID* data);
+//	typedef BOOL (__stdcall *tdGetFileVersionInfoA)(LPSTR  fileName, DWORD handle, DWORD len, VOID* data);
+//	typedef BOOL (__stdcall *tdGetFileVersionInfoW)(LPWSTR fileName, DWORD handle, DWORD len, VOID* data);
 
-	tdGetFileVersionInfoA pGetFileVersionInfoA = (tdGetFileVersionInfoA)GetProcAddress(hVER, "GetFileVersionInfoA");
-	tdGetFileVersionInfoW pGetFileVersionInfoW = (tdGetFileVersionInfoW)GetProcAddress(hVER, "GetFileVersionInfoW");
+//	tdGetFileVersionInfoA pGetFileVersionInfoA = (tdGetFileVersionInfoA)GetProcAddress(hVER, "GetFileVersionInfoA");
+//	tdGetFileVersionInfoW pGetFileVersionInfoW = (tdGetFileVersionInfoW)GetProcAddress(hVER, "GetFileVersionInfoW");
 //	tdGetFileVersionInfoA pGetFileVersionInfoA = (tdGetFileVersionInfoA)NULL;
 //	tdGetFileVersionInfoW pGetFileVersionInfoW = (tdGetFileVersionInfoW)NULL;
 
@@ -1028,7 +1031,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	ShellExecuteExA(&seiA);
 //	SHFileOperationA(&sfoA);
 	SHGetDataFromIDListA(0, pIDLDT, SHGDFIL_FINDDATA, &wfdA, sizeof(wfdA));
-	SHGetFileInfoA(fpathAC, 0, &sfiA, sizeof(sfiA), 0);
+//	SHGetFileInfoA(fpathAC, 0, &sfiA, sizeof(sfiA), 0);
 	SHGetFolderPathA(0, CSIDL_DESKTOP, 0, SHGFP_TYPE_CURRENT, buffA);
 	if( doGFPAS )
 		SHGetFolderPathAndSubDirA(0, CSIDL_DESKTOP, 0, SHGFP_TYPE_CURRENT, tpathAC, buffA);
@@ -1062,9 +1065,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	GetCurrentDirectoryW(SIZEOF(buffW), buffW);
 	GetDiskFreeSpaceExW(dpathWC, &fb, &tb, &tfb);
 	CloseHandle(CreateFileW(fpathWC, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0));
-	if( pAddFontResourceW )
-		pAddFontResourceW(fpathWC);
-//		 AddFontResourceW(fpathWC);
+//	if( pAddFontResourceW )
+//		pAddFontResourceW(fpathWC);
+		 AddFontResourceW(fpathWC);
 	CopyFileW(fpathWC, tpathWC, FALSE);
 	CopyFileExW(fpathWC, tpathWC, 0, 0, &stop, 0);
 //	CreateHardLinkW(fpathWC, fpathWC, 0);
@@ -1076,6 +1079,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	MoveFileW(fpathWC, tpathWC);
 	MoveFileExW(fpathWC, tpathWC, MOVEFILE_REPLACE_EXISTING);
 	MoveFileWithProgressW(fpathWC, tpathWC, 0, 0, MOVEFILE_REPLACE_EXISTING);
+	ReadDirectoryChangesW(0, 0, 0, 0, 0, 0, 0, 0);
 	FreeLibrary(LoadLibraryW(fpathWC));
 	FreeLibrary(LoadLibraryExW(fpathWC, 0, 0));
 	FindNextFileW(handle = FindFirstFileW(spathWC, &wfdW), &wfdW);
@@ -1089,9 +1093,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	GetFileAttributesW(fpathWC);
 	GetFileAttributesExW(fpathWC, GetFileExInfoStandard, &wfad);
 	GetFileSecurityW(fpathWC, OWNER_SECURITY_INFORMATION, 0, 0, &dword);
-	if( pGetFileVersionInfoW )
-		pGetFileVersionInfoW((LPWSTR)fpathWC, 0, sizeof(buffW), buffW);
-//		 GetFileVersionInfoW((LPWSTR)fpathWC, 0, sizeof(buffW), buffW);
+//	if( pGetFileVersionInfoW )
+//		pGetFileVersionInfoW((LPWSTR)fpathWC, 0, sizeof(buffW), buffW);
+		 GetFileVersionInfoW((LPWSTR)fpathWC, 0, sizeof(buffW), buffW);
 	GetFullPathNameW(fpathWC, SIZEOF(buffW), buffW, &fileW);
 	GetModuleFileNameW(NULL, buffW, SIZEOF(buffW));
 	GetPrivateProfileIntW(sectW, keyW, 0, fpathWC);
@@ -1099,9 +1103,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	GetPrivateProfileSectionNamesW(0, 0, fpathWC);
 	GetPrivateProfileStringW(sectW, keyW, L"", 0, 0, fpathWC);
 	GetPrivateProfileStructW(sectW, keyW, 0, 0, fpathWC);
-	GetProfileIntW(sectW, keyW, 0);
+/*	GetProfileIntW(sectW, keyW, 0);
 	GetProfileSectionW(sectW, 0, 0);
-	GetProfileStringW(sectW, keyW, L"", 0, 0);
+	GetProfileStringW(sectW, keyW, L"", 0, 0);*/
 	GetShortPathNameW(fpathWC, buffW, SIZEOF(buffW));
 	GetLongPathNameW(fpathWC, buffW, SIZEOF(buffW));
 	LZClose(LZOpenFileW((LPWSTR)fpathWC, &ofs, OF_READ));
@@ -1113,16 +1117,22 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	ShellExecuteExW(&seiW);
 //	SHFileOperationW(&sfoW);
 	SHGetDataFromIDListW(0, pIDLDT, SHGDFIL_FINDDATA, &wfdW, sizeof(wfdW));
-	SHGetFileInfoW(fpathWC, 0, &sfiW, sizeof(sfiW), 0);
+
+/*	// TODO: THIS CALL CRASHES THE APP - WHAT'S WRONG AND CAN IT BE FIXED?
+	//       BTW, THIS IS THE API FUNC THAT CALLS CREATEFILE TO OPEN A win32 DIR-FLAGGED
+	//       FILE HANDLE FOR EACH OF THE DIRS IN THE GIVEN PATH (STARTING AT ROOT) AND PASSES
+	//       THAT HANDLE TO A ntdll FUNC (NtQueryDirectoryFile?) FOR INFO RETRIEVAL
+	SHGetFileInfoW(fpathWC, 0, &sfiW, sizeof(sfiW), 0);*/
+
 	SHGetFolderPathW(0, CSIDL_DESKTOP, 0, SHGFP_TYPE_CURRENT, buffW);
-	if( doGFPAS )
+//	if( doGFPAS )
 		SHGetFolderPathAndSubDirW(0, CSIDL_DESKTOP, 0, SHGFP_TYPE_CURRENT, tpathWC, buffW);
 	SHGetPathFromIDListW(pIDLDT, buffW);
-/*	WritePrivateProfileSectionW(sectW, L"Key=value\0", fpathWC);
+	WritePrivateProfileSectionW(sectW, L"Key=value\0", fpathWC);
 	WritePrivateProfileStringW(sectW, keyW, 0, fpathWC);
 	WritePrivateProfileStructW(sectW, keyW, L"Key=value\0", 10, fpathWC);
 
-	WriteProfileSectionW(sectW, L"Key=value\0");
+/*	WriteProfileSectionW(sectW, L"Key=value\0");
 	WriteProfileStringW(sectW, keyW, 0);*/
 
 	DeleteFileW(fpathWC);
@@ -1132,10 +1142,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 //		pGetSaveFileNameW(&ofnW);
 	SetCurrentDirectoryW(sfpW);
 	RemoveDirectoryW(dpathWC);
-/*	CreateDirectoryExW(sfpW, dpathWC, 0);
-*/	SetEnvironmentVariableW(L"PATH", dpathWC);
-/*	RemoveDirectoryW(dpathWC);
-*/
+	CreateDirectoryExW(sfpW, dpathWC, 0);
+	SetEnvironmentVariableW(L"PATH", dpathWC);
+	RemoveDirectoryW(dpathWC);
+
 	if( pIDLDT )
 	{
 		LPMALLOC     pMalloc = 0;

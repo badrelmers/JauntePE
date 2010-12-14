@@ -2596,7 +2596,7 @@ LONG iRegQueryMultipleValues(HKEY hKey, VALENT* valList, DWORD numVals, LPVOID v
 			CHAR exeName[MAXPATH];
 			GetModuleFileNameA(NULL, exeName,  SIZEOF(exeName));
 			astring msg = astring(exeName) + " is attempting a RegQueryMultipleValues call that " DLLNAMEA " is not yet equipped to properly redirect.";
-			MessageBoxA(NULL, msg.c_str(), DLLNAMEA " Runtime Warning", MB_OK);
+//			MessageBoxA(NULL, msg.c_str(), DLLNAMEA " Runtime Warning", MB_OK);
 
 			if( kIt->hKey )
 				hSys = kIt->hKey;

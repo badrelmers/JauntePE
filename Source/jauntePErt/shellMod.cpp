@@ -140,7 +140,7 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 		log.push_back(msg);
 	}
 
-	log.push_back("\n");
+	log.push_back("\r\n");
 }
 
 #else // _JPEANSI
@@ -176,7 +176,7 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 		log.push_back(msg);
 	}
 
-	log.push_back(L"\n");
+	log.push_back(L"\r\n");
 }
 
 #endif // _JPEANSI
@@ -207,8 +207,8 @@ void HookAPIs(bool winNT)
 #endif
 		};
 
-		CHAR      adir[ MAX_PATH],  path[ MAX_PATH], text[ MAX_PATH];
-		CHAR      edrv[_MAX_DRIVE], edir[_MAX_DIR],  efnm[_MAX_FNAME];
+		CHAR      adir[MAXPATH], path[MAXPATH], text[MAXPATH];
+		CHAR      edrv[MAXPATH], edir[MAXPATH], efnm[MAXPATH];
 		astringsA keys, vals;
 		astring   inif;
 
@@ -609,7 +609,7 @@ HINSTANCE __stdcall hookShellExecuteA(HWND hWnd, LPCSTR op, LPCSTR fileName, LPC
 	LOGWFS("parms",                     fileParms, true);
 	LOGWFS("dir",                       dir,       true);
 
-	CHAR   newpath[MAXPATH], newparms[MAXPATH], ext[_MAX_EXT];
+	CHAR   newpath[MAXPATH], newparms[MAXPATH], ext[MAXPATH];
 	LPCSTR path  = fileName;
 	LPCSTR parms = fileParms;
 
@@ -657,7 +657,7 @@ HINSTANCE __stdcall hookShellExecuteW(HWND hWnd, LPCWSTR op, LPCWSTR fileName, L
 	LOGWFS("parms",                     fileParms, true);
 	LOGWFS("dir",                       dir,       true);
 
-	WCHAR   newpath[MAXPATH], newparms[MAXPATH], ext[_MAX_EXT];
+	WCHAR   newpath[MAXPATH], newparms[MAXPATH], ext[MAXPATH];
 	LPCWSTR path  = fileName;
 	LPCWSTR parms = fileParms;
 
@@ -706,7 +706,7 @@ BOOL __stdcall hookShellExecuteExA(SHELLEXECUTEINFOA* sei)
 	LOGWFS("parms",                       sei->lpParameters, true);
 	LOGWFS("dir",                         sei->lpDirectory,  true);
 
-	CHAR   newpath[MAXPATH], newparms[MAXPATH], ext[_MAX_EXT];
+	CHAR   newpath[MAXPATH], newparms[MAXPATH], ext[MAXPATH];
 	LPCSTR path  = sei->lpFile;
 	LPCSTR parms = sei->lpParameters;
 	ULONG  fmask = sei->fMask;
@@ -763,7 +763,7 @@ BOOL __stdcall hookShellExecuteExW(SHELLEXECUTEINFOW* sei)
 	LOGWFS("parms",                       sei->lpParameters, true);
 	LOGWFS("dir",                         sei->lpDirectory,  true);
 
-	WCHAR   newpath[MAXPATH], newparms[MAXPATH], ext[_MAX_EXT];
+	WCHAR   newpath[MAXPATH], newparms[MAXPATH], ext[MAXPATH];
 	LPCWSTR path  = sei->lpFile;
 	LPCWSTR parms = sei->lpParameters;
 	ULONG   fmask = sei->fMask;

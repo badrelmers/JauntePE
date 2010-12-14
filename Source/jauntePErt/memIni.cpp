@@ -253,17 +253,20 @@ bool memIni::Get(LPCSTR memName, LPCSTR wfsPath)
 	{
 		len = strlen(dat);
 
-		while( len )
+		while( len > 0 )
 		{
 			if( dat[len-1] > ' ' ) break;
 			len--;
 		}
 
-		dat[len] = '\0';
+		if( len > 0 )
+		{
+			dat[len] = '\0';
 
-		lines.push_back(dat);
-//		OutputDebugStringA(dat);
-//		OutputDebugStringA("\n");
+			lines.push_back(dat);
+//			OutputDebugStringA(dat);
+//			OutputDebugStringA("\n");
+		}
 	}
 
 //	OutputDebugStringA("***** memIni::Get - lines end\n");
@@ -333,17 +336,20 @@ bool memIni::Get(LPCWSTR memName, LPCWSTR wfsPath)
 	{
 		len = strlen(dat);
 
-		while( len )
+		while( len > 0 )
 		{
 			if( dat[len-1] > ' ' ) break;
 			len--;
 		}
 
-		dat[len] = '\0';
+		if( len > 0 )
+		{
+			dat[len] = '\0';
 
-		lines.push_back(CharToWChar(dat));
-//		OutputDebugStringA(dat);
-//		OutputDebugStringA("\n");
+			lines.push_back(CharToWChar(dat));
+//			OutputDebugStringA(dat);
+//			OutputDebugStringA("\n");
+		}
 	}
 
 //	OutputDebugStringA("***** memIni::Get - lines end\n");
@@ -395,7 +401,9 @@ void memIni::Get(castringsA& lines)
 					miv.valuA = it->substr(eqsn+1);
 					miv.valuW = CharToWChar(miv.valuA);
 //					miv.valuW = CharToWChar(miv.valuA, miv.valuW);
-					misIt->second.vals.insert(memIniValuVT(mik, miv));
+					if( mik.getA().size() && miv.valuA.size() &&
+						mik.getW().size() && miv.valuW.size() )
+						misIt->second.vals.insert(memIniValuVT(mik, miv));
 				}
 			}
 		}
@@ -440,7 +448,9 @@ void memIni::Get(cwstringsA& lines)
 					miv.valuW = it->substr(eqsn+1);
 					miv.valuA = WCharToChar(miv.valuW);
 //					miv.valuA = WCharToChar(miv.valuW, miv.valuA);
-					misIt->second.vals.insert(memIniValuVT(mik, miv));
+					if( mik.getA().size() && miv.valuA.size() &&
+						mik.getW().size() && miv.valuW.size() )
+						misIt->second.vals.insert(memIniValuVT(mik, miv));
 				}
 			}
 		}
