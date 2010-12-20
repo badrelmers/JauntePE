@@ -651,6 +651,9 @@ void app::SetPipe(pipeData& pd,
 	wcscpy(pd.jobIni, system::CharToWChar(jobini).c_str());
 	#endif
 #endif
+#if PIPEVERS == PIPEVERS5
+	GetModuleFileNameW(NULL, pd.launch, MAX_PATH);
+#endif
 #endif
 }
 

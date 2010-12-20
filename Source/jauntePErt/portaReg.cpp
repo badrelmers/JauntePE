@@ -610,7 +610,7 @@ bool regWatchs::Create(HKEY hKey, DWORD flags, HANDLE& hEvent, bool async, bool 
 
 	if( okay && !async )
 	{
-		CHAR    name[MAX_PATH];
+		CHAR    name[MAXPATH];
 		sprintf(name, DLLNAMEA "regWatchs%lu", hKey);
 		it->hEvent = CreateEventA(NULL, TRUE, FALSE, name);
 		hEvent     = it->hEvent;

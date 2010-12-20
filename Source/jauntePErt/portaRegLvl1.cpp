@@ -178,6 +178,10 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 				if( sclss.size() )
 				MemRegAddVal(mkIt, REG_CLASSNMSZW, REG_SZ, (BYTE*)wclss, lclss*sizeof(WCHAR));
 				MemRegAddVal(mkIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"",         sizeof(WCHAR));
+
+				if( gPipeData.filReg )
+					MemRegCreateHierarchy(mkIt);
+
 				UnlockMemReg();
 
 				LOGREG("AddRegKey: created key section & default in in-memory ini", NULL, (LPCSTR)NULL, true);
@@ -1218,8 +1222,8 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 		}
 	}
 
-	if( snames.size() )
-		kIt->ekeys->reserve(snames.size());
+//	if( snames.size() )
+//		kIt->ekeys->reserve(snames.size());
 
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
@@ -1229,7 +1233,9 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 
 	wstring    subk;
 //	wstrings   tnames;
-//	wstringsS  tnames;
+//	wstringsA  tnames;
+	wstringsS  tnames;
+//	tnames.reserve(snames.size());
 //	cwstringIt neIt = snames.end();
 //	cwstringSIt neIt = snames.end();
 	cwstringAIt neIt = snames.end();
@@ -1258,9 +1264,10 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 			subk  = subk.substr(0, slsh);
 
 //		tnames.push_back(subk);
-//		tnames.insert(subk);
+		tnames.insert(subk);
 //		kIt->ekeys->insert(subk);
-		kIt->ekeys->push_back(subk);
+//		if( std::find(kIt->ekeys->begin(), kIt->ekeys->end(), subk) == kIt->ekeys->end() )
+//		kIt->ekeys->push_back(subk);
 	}
 
 	// add in any system registry subkeys (if not "to be ignored")
@@ -1283,9 +1290,9 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 				if( ansi ) wcscpy(wnam, CharToWChar(anam).c_str());
 				swprintf(sect, L"%s\\%s", kIt->pathW.c_str(), wnam);
 //				if( !IgnoreRegKey(sect) ) tnames.push_back(wnam);
-//				if( !IgnoreRegKey(sect) ) tnames.insert(wnam);
+				if( !IgnoreRegKey(sect) ) tnames.insert(wnam);
 //				if( !IgnoreRegKey(sect) ) kIt->ekeys->insert(wnam);
-				if( !IgnoreRegKey(sect) ) kIt->ekeys->push_back(wnam);
+//				if( !IgnoreRegKey(sect) ) kIt->ekeys->push_back(wnam);
 				size = osiz;
 				i++;
 			}
@@ -1297,10 +1304,27 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 
 //	tnames.sort  (str::wstringLess); // order and remove the dups
 //	tnames.unique(str::wstringEqual);
-	std::sort  (kIt->ekeys->begin(), kIt->ekeys->end(), str::wstringLess); // order and remove the dups
-	std::unique(kIt->ekeys->begin(), kIt->ekeys->end(), str::wstringEqual);
+//	std::sort  (tnames.begin(), tnames.end(), str::wstringLess); // order and remove the dups
+//	std::sort  (kIt->ekeys->begin(), kIt->ekeys->end(), str::wstringLess); // order and remove the dups
+//	wstringAIt  eIt =
+//	std::unique(kIt->ekeys->begin(), kIt->ekeys->end(), str::wstringEqual);
+//	std::unique(tnames.begin(), tnames.end(), str::wstringEqual);
 
 //	*kIt->ekeys = tnames;
+//	size_t i = 0;
+//	for( cwstringAIt it = kIt->ekeys->begin(); it != eIt; ++it )
+//		i++;
+//	kIt->ekeys->resize(i);
+//	wstringsA ekeys = *kIt->ekeys;
+//	*kIt->ekeys     = ekeys;
+//	wstringsA ekeys;
+//	ekeys.reserve(kIt->ekeys->size());
+//	for( cwstringAIt it = kIt->ekeys->begin(); it != eIt; ++it )
+//		ekeys.push_back(*it);
+//	*kIt->ekeys = ekeys;
+	kIt->ekeys->reserve(tnames.size());
+	for( cwstringSIt it = tnames.begin(); it != tnames.end(); ++it )
+		kIt->ekeys->push_back(*it);
 
 	#ifdef _LOGREG
 	swprintf(msg, L"EnmRegKey: have %lu subkeys in the storage", kIt->ekeys->size());
@@ -2378,7 +2402,7 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, 
 		while( true )
 		{
 //			LONG ret = RegEnumKeyExA(kIt->handle, idx, nam, &szn, NULL, cls, &szc, NULL);
-			LONG ret = RegEnumKeyExA((HKEY)kIt, idx, nam, &szn, NULL, cls, &szc, NULL);
+			LONG ret = RegEnumKeyExA(hKey, idx, nam, &szn, NULL, cls, &szc, NULL);
 
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{
@@ -2423,7 +2447,7 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, 
 		while( true )
 		{
 //			LONG ret = RegEnumValueA(kIt->handle, idx, nam, &szn, NULL, NULL, NULL, &szd);
-			LONG ret = RegEnumValueA((HKEY)kIt, idx, nam, &szn, NULL, NULL, NULL, &szd);
+			LONG ret = RegEnumValueA(hKey, idx, nam, &szn, NULL, NULL, NULL, &szd);
 
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{
@@ -2521,7 +2545,7 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPWSTR clss, DWORD* szcl, DWORD* subKeys,
 		while( true )
 		{
 //			LONG ret = RegEnumKeyExW(kIt->handle, idx, nam, &szn, NULL, cls, &szc, NULL);
-			LONG ret = RegEnumKeyExW((HKEY)kIt, idx, nam, &szn, NULL, cls, &szc, NULL);
+			LONG ret = RegEnumKeyExW(hKey, idx, nam, &szn, NULL, cls, &szc, NULL);
 
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{
@@ -2566,7 +2590,7 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPWSTR clss, DWORD* szcl, DWORD* subKeys,
 		while( true )
 		{
 //			LONG ret = RegEnumValueW(kIt->handle, idx, nam, &szn, NULL, NULL, NULL, &szd);
-			LONG ret = RegEnumValueW((HKEY)kIt, idx, nam, &szn, NULL, NULL, NULL, &szd);
+			LONG ret = RegEnumValueW(hKey, idx, nam, &szn, NULL, NULL, NULL, &szd);
 
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{
@@ -2673,7 +2697,8 @@ bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPVOID clss, DWORD* szcl
 
 		while( true )
 		{
-			LONG ret = RegEnumKeyExA(kIt->handle, idx, nam, &szn, NULL, cls, &szc, NULL);
+//			LONG ret = RegEnumKeyExA(kIt->handle, idx, nam, &szn, NULL, cls, &szc, NULL);
+			LONG ret = RegEnumKeyExA(hKey, idx, nam, &szn, NULL, cls, &szc, NULL);
 
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{
@@ -2715,7 +2740,8 @@ bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPVOID clss, DWORD* szcl
 
 		while( true )
 		{
-			LONG ret = RegEnumValueA(kIt->handle, idx, nam, &szn, NULL, NULL, NULL, &szd);
+//			LONG ret = RegEnumValueA(kIt->handle, idx, nam, &szn, NULL, NULL, NULL, &szd);
+			LONG ret = RegEnumValueA(hKey, idx, nam, &szn, NULL, NULL, NULL, &szd);
 
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{

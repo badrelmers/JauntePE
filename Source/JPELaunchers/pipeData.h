@@ -126,6 +126,7 @@ struct pipeData
 	bool       stopBin;
 	DWORD      jobPID;
 	WCHAR      jobIni[MAX_PATH];
+	WCHAR      launch[MAX_PATH];
 #endif
 #if PIPEVERS == PIPEVERS6
 	bool       suspended;

@@ -1706,7 +1706,7 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 
 	SetCurrentDirectoryA(home); // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
 
-	ret = GetFullPathNameA(pathIn, MAX_PATH, pathOut, &file);
+	ret = GetFullPathNameA(pathIn, MAXPATH, pathOut, &file);
 
 	SetCurrentDirectoryA(cur);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
 	ByPassAllEnd();
@@ -1718,7 +1718,7 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 // ----------------------------------------------------------------------------
 DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 {
-	CHAR  cur[MAX_PATH];
+	CHAR  cur[MAXPATH];
 	DWORD ret = strlen(pathIn);
 
 	ByPassAllBeg();
@@ -1748,7 +1748,7 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 
 		ByPassAllBeg();
 		SetCurrentDirectoryA(hom);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
-		ret = GetFullPathNameA(pathIn, MAX_PATH, pathOut, &tmp);
+		ret = GetFullPathNameA(pathIn, MAXPATH, pathOut, &tmp);
 		SetCurrentDirectoryA(cur);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
 		ByPassAllEnd();
 	}
@@ -1759,7 +1759,7 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 // ----------------------------------------------------------------------------
 DWORD GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
 {
-	WCHAR cur[MAX_PATH];
+	WCHAR cur[MAXPATH];
 	DWORD ret = wcslen(pathIn);
 
 	ByPassAllBeg();
@@ -1789,7 +1789,7 @@ DWORD GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
 
 		ByPassAllBeg();
 		SetCurrentDirectoryW(hom);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
-		ret = GetFullPathNameW(pathIn, MAX_PATH, pathOut, &tmp);
+		ret = GetFullPathNameW(pathIn, MAXPATH, pathOut, &tmp);
 		SetCurrentDirectoryW(cur);  // THIS MAY CAUSE PROBS IF DLL IS IN RUNNING PROCESS
 		ByPassAllEnd();
 	}
@@ -3194,7 +3194,7 @@ bool ChkIniA(LPCSTR sect, LPSTR inf, LPSTR in1)
 	strcpy(in1, inf);
 
 	ByPassAllBeg();
-	int len = GetPrivateProfileStringA(sect, "Ini", "", inf, MAX_PATH, in1);
+	int len = GetPrivateProfileStringA(sect, "Ini", "", inf, MAXPATH, in1);
 	ByPassAllEnd();
 
 	if( *inf )
@@ -3216,7 +3216,7 @@ bool ChkIniW(LPCWSTR sect, LPWSTR inf, LPWSTR in1)
 	wcscpy(in1, inf);
 
 	ByPassAllBeg();
-	int len = GetPrivateProfileStringW(sect, L"Ini", L"", inf, MAX_PATH, in1);
+	int len = GetPrivateProfileStringW(sect, L"Ini", L"", inf, MAXPATH, in1);
 	ByPassAllEnd();
 
 	if( *inf )

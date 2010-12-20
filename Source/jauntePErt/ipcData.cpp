@@ -231,6 +231,7 @@ void SetPipe(pipeData& pd, bool suspended)
 	wcscpy(pd.regDat, gportregW);
 	wcscpy(pd.wfsIni, gwfsprf1W);
 	wcscpy(pd.wfsDat, gportwfsW);
+	wcscpy(pd.launch, gwexePath);
 	#endif
 
 	#if PIPEVERS == PIPEVERS2

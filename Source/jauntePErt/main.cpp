@@ -21,6 +21,16 @@
 // building in order to build the dll. The rest of the source files are
 // #included where needed.
 
+// Set the following to the targeted release build.
+// You will also need to set the resource version info as appropriate.
+
+// These 2 build targets are for Win7 and older NT-based only (i.e., no 9x support.)
+// They are also for 32 bit apps only.
+
+//#define _JPEBUILD  0x000501 // 0.5.* are the latest builds using the MadCodeHook library
+  #define _JPEBUILD  0x000502 // 0.5.* are the latest builds using the MadCodeHook library
+//#define _JPEBUILD  0x000600 // 0.6.* are the latest builds not using the MadCodeHook library
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #define  APPNAMEA   "JauntePE"
@@ -33,7 +43,7 @@
 
 #undef  _USEDETOURS      // use the MS Detours  library
 #undef  _USEJPEMCH       // use the MadCodeHook library via a JPE runtime dll
-#define _USEMADCHOOK     // use the MadCodeHook library
+#undef  _USEMADCHOOK     // use the MadCodeHook library
 #undef  _USEMCHDLL       // use the MadCodeHook runtime dll
 #undef  _USEMCHPTRS      // use the MadCodeHook function pointers set via LoadLibrary
 #undef  _USENTHOOKENGINE // use the built-in functionality based on the NtHookEngine code
@@ -88,6 +98,37 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#if     _JPEBUILD == 0x000600
+#undef  _TGT9x                      // drop 9x support
+#undef  _JPEANSI                    // unicode internal primary lists and output logs
+#define _USENTDLL                   // hook some of the ntdll api functions
+#define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
+#define _USENTHOOKENGINE            // open sourced "replacement" for MadCodeHook functionality
+
+#elif   _JPEBUILD == 0x000502
+#undef  _TGT9x                      // drop 9x support
+#undef  _JPEANSI                    // unicode internal primary lists and output logs
+#define _USENTDLL                   // hook some of the ntdll api functions
+#define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
+#define _USEMADCHOOK                // MadCodeHook use
+
+#elif   _JPEBUILD == 0x000501
+#undef  _TGT9x                      // drop 9x support
+#define _JPEANSI                    // ansi internal primary lists and output logs
+#define _USENTDLL                   // hook some of the ntdll api functions
+#define  PIPEVERS         PIPEVERS4 // 0.3.0 based "pipe" data
+#define _USEMADCHOOK                // MadCodeHook use
+
+#elif
+#define _TGT9x                      // 9x support
+#define _JPEANSI                    // ansi internal primary lists and output logs
+#undef  _USENTDLL                   // no ntdll api function hooking
+#define  PIPEVERS         PIPEVERS4 // 0.3.0 based "pipe" data
+#define _USEMADCHOOK                // MadCodeHook use
+#endif
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 #include "frameWork.h"
 #include "resource.h"
 #include <time.h>
@@ -95,14 +136,14 @@
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 //#if defined(_DEFBUILD) || defined(_LOGBUILD)
-#define _USENTDLL
+//#define _USENTDLL
 //#define _USENTDLL2
 //#undef  _TGT9x
 //#undef  _TGTVista
 //#endif
 
 #ifdef  _USENTHOOKENGINE
-#undef  _MODBUILD  // all builds need this for now (but only for the embedded hook lib)
+#undef  _MODBUILD  // all the embedded hook lib build types need this for now
 #endif
 
 #ifndef  DRVPLUGIN
@@ -170,7 +211,7 @@
 
 #ifdef  _NTOBUILD
 #define _USENTDLL
-//#define _USENTDLL2
+#define _USENTDLL2
 #undef  _TGT9x
 #undef  _HOOK9x
 #undef  _HOOK9REGx
@@ -257,10 +298,10 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-BOOL  ProcessAttach(HMODULE hDLL);
-BOOL  ProcessDetach(HMODULE hDLL);
-BOOL  ThreadAttach (HMODULE hDLL);
-BOOL  ThreadDetach (HMODULE hDLL);
+BOOL ProcessAttach(HMODULE hDLL);
+BOOL ProcessDetach(HMODULE hDLL);
+BOOL ThreadAttach (HMODULE hDLL);
+BOOL ThreadDetach (HMODULE hDLL);
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -827,7 +868,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 
 #if defined(REGPLUGIN) && defined(INMEMREG)
 	if( gPipeData.filReg )
-		reg::MemRegFillInParents();
+		reg::MemRegCreateHierarchy();
 
 	#ifdef _LOGBUILD
 	if( gPipeData.redirReg && gPipeData.memReg )
@@ -1913,8 +1954,12 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 		GetVersionExW((OSVERSIONINFOW*)&osvi);
 		GetCurrentDirectoryW(SIZEOF(wrkdir), wrkdir);
 		GetLocaleInfoW(LOCALE_USER_DEFAULT, LOCALE_SENGLANGUAGE, lang, SIZEOF(lang));
+#if PIPEVERS == PIPEVERS5
+		bool gotPar = true;
+		wcscpy(me32.szExePath, gPipeData.launch);
+#else
 		bool gotPar = GetExeParent(GetCurrentProcessId(), NULL, me32) == TRUE;
-
+#endif
 		#if   defined(_DEFBUILD)
 		LPCWSTR bld = L"def";
 		#elif defined(_DRVBUILD)
@@ -2141,7 +2186,7 @@ astring DLLVersion(LPCSTR dllfile)
 BOOL GetExeParent(DWORD pid, LPCSTR module, MODULEENTRY32& me32)
 {
 	HANDLE hpSnap;
-	CHAR   pmod[MAX_PATH];
+	CHAR   pmod[MAXPATH];
 
 	PROCESSENTRY32 pe32   = { sizeof(pe32) };
 	bool           gotpid =   true;
@@ -2202,7 +2247,7 @@ BOOL GetExeParent(DWORD pid, LPCSTR module, MODULEENTRY32& me32)
 BOOL GetExeParent(DWORD pid, LPCWSTR module, MODULEENTRY32W& me32)
 {
 	HANDLE hpSnap;
-	WCHAR  pmod[MAX_PATH];
+	WCHAR  pmod[MAXPATH];
 
 	PROCESSENTRY32W pe32   = { sizeof(pe32) };
 	bool            gotpid =   true;

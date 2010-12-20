@@ -56,9 +56,9 @@ public:
 
 private:
 #ifdef _JPEANSI
-	static CHAR   logFile[MAX_PATH];
+	static CHAR   logFile[MAXPATH];
 #else
-	static WCHAR  logFile[MAX_PATH];
+	static WCHAR  logFile[MAXPATH];
 #endif
 	static bool   logToLog;
 	static FILE*  logFP;
@@ -83,24 +83,24 @@ private:
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #ifdef _JPEANSI
-CHAR   AppLog::logFile[MAX_PATH] =  "applog.log";
+CHAR   AppLog::logFile[MAXPATH] =  "applog.log";
 #else
-WCHAR  AppLog::logFile[MAX_PATH] = L"applog.log";
+WCHAR  AppLog::logFile[MAXPATH] = L"applog.log";
 #endif
-bool   AppLog::logToLog          = false;
-FILE*  AppLog::logFP             = NULL;
+bool   AppLog::logToLog         = false;
+FILE*  AppLog::logFP            = NULL;
 
 #ifdef _LOGMSLOT
-HANDLE AppLog::logSlot           = NULL;
+HANDLE AppLog::logSlot          = NULL;
 #endif
 
 #ifdef _LOGTOREG
-HKEY   AppLog::loghKey           = NULL;
-int    AppLog::logLine           = 0;
+HKEY   AppLog::loghKey          = NULL;
+int    AppLog::logLine          = 0;
 #endif
 
 #ifdef _LOGBUILD
-BYTE          AppLog::logRun     = 0;
+BYTE          AppLog::logRun    = 0;
 #ifdef _JPEANSI
 astringsA     AppLog::logLines;
 #else

@@ -726,7 +726,7 @@ void DumpLog()
 {
 	while( gUseHooks && gPipeData.discovery ) // while loop so we can easily break out when needed
 	{
-		CHAR nbr[16], profile[MAX_PATH];
+		CHAR nbr[16], profile[MAXPATH];
 
 		LOGMIS("*************************" DLLNAMEA "::ProcessDetach - before discovery output      *************************", (LPCSTR)NULL, false);
 
@@ -956,7 +956,7 @@ void DumpLog()
 {
 	while( gUseHooks && gPipeData.discovery ) // while loop so we can easily break out when needed
 	{
-		WCHAR nbr[16], profile[MAX_PATH];
+		WCHAR nbr[16], profile[MAXPATH];
 
 		LOGMIS("*************************" DLLNAMEA "::ProcessDetach - before discovery output      *************************", (LPCSTR)NULL, false);
 

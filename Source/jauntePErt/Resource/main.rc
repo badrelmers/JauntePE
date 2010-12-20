@@ -34,7 +34,7 @@ VS_VERSION_INFO$(_DEFBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -59,8 +59,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -77,7 +77,7 @@ VS_VERSION_INFO$(_LOGBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -102,8 +102,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -120,7 +120,7 @@ VS_VERSION_INFO$(_LRGBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -145,8 +145,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -163,7 +163,7 @@ VS_VERSION_INFO$(_MINBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -188,8 +188,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -206,7 +206,7 @@ VS_VERSION_INFO$(_REGBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -231,8 +231,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -249,7 +249,7 @@ VS_VERSION_INFO$(_WFSBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -274,8 +274,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -292,7 +292,7 @@ VS_VERSION_INFO$(_DRVBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -317,8 +317,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -335,7 +335,7 @@ VS_VERSION_INFO$(_SHLBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -360,8 +360,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -378,7 +378,7 @@ VS_VERSION_INFO$(_NTOBUILD) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,5,1,0
- PRODUCTVERSION 0,5,0,0
+ PRODUCTVERSION 0,5,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -403,8 +403,8 @@ BEGIN
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.0\0"
-            VALUE "SpecialBuild", "20101214-001\0"
+            VALUE "ProductVersion", "0.5.1\0"
+            VALUE "SpecialBuild", "20101215-001\0"
         END
     END
     BLOCK "VarFileInfo"

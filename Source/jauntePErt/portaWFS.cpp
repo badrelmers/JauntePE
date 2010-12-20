@@ -216,7 +216,7 @@ HOOKAPI(BOOL HOOKFNC(DeleteFileW)(LPCWSTR fileName), DeleteFileW, wfsnsp);
 #endif
 #ifndef WFSNOTIFY
 HOOKAPI(HNDL HOOKFNC(FindFirstChangeNotificationW)(LPCWSTR pathName, BOOL watchTree, DWORD filter), FindFirstChangeNotificationW, wfsnsp);
-HOOKAPI(BOOL HOOKFNC(ReadDirectoryChangesW)(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine), ReadDirectoryChangesW, wfsnsp);
+//HOOKAPI(BOOL HOOKFNC(ReadDirectoryChangesW)(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine), ReadDirectoryChangesW, wfsnsp);
 #endif
 #ifdef _HOOKWFS9x
 HOOKAPI(HNDL HOOKFNC(FindFirstFileExA)(LPCSTR  fileName, FINDEX_INFO_LEVELS fiil, VOID* findFileData, FINDEX_SEARCH_OPS fiso, VOID* searchFilter, DWORD addFlags), FindFirstFileExA, wfsnsp);
@@ -1085,7 +1085,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #endif
 #ifndef WFSNOTIFY
 	KERHKMD(FindFirstChangeNotificationW, NULL, true, init);
-	KERHKMD(ReadDirectoryChangesW, NULL, true, init);
+//	KERHKMD(ReadDirectoryChangesW, NULL, true, init);
 #endif
 #ifdef _HOOKWFS9x
 	KERHKMD(FindFirstFileExA, NULL, true, init);
@@ -1371,7 +1371,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #endif
 #ifndef WFSNOTIFY
 	ENDHOOK(FindFirstChangeNotificationW);
-	ENDHOOK(ReadDirectoryChangesW);
+//	ENDHOOK(ReadDirectoryChangesW);
 #endif
 #ifdef _HOOKWFS9x
 	ENDHOOK(FindFirstFileExA);
@@ -2247,7 +2247,7 @@ DWORD_PTR __stdcall hookSHGetFileInfoA(LPCSTR pathFolder, DWORD attrs, SHFILEINF
 #ifdef DISCOVER
 	if( gPipeData.discovery )
 	{
-		CHAR path[MAX_PATH] = "";
+		CHAR path[MAXPATH] = "";
 
 		if( (flags & SHGFI_PIDL) == SHGFI_PIDL )
 		{
@@ -2331,7 +2331,7 @@ DWORD_PTR __stdcall hookSHGetFileInfoW(LPCWSTR pathFolder, DWORD attrs, SHFILEIN
 #ifdef DISCOVER
 	if( gPipeData.discovery )
 	{
-		WCHAR path[MAX_PATH] = L"";
+		WCHAR path[MAXPATH] = L"";
 
 		if( (flags & SHGFI_PIDL) == SHGFI_PIDL )
 		{
@@ -2403,7 +2403,7 @@ HRESULT __stdcall hookSHGetFolderLocation(HWND hWnd, int folder, HANDLE hToken, 
 #ifdef DISCOVER
 	if( gPipeData.discovery && (ret == S_OK) && pPIDL && *pPIDL )
 	{
-		CHAR path[MAX_PATH] = "";
+		CHAR path[MAXPATH] = "";
 
 		ByPassWFSBeg();
 		HMODULE hShell = GetModuleHandleA("shell32.dll");
@@ -2725,7 +2725,7 @@ HRESULT __stdcall hookSHGetSpecialFolderLocation(HWND hWnd, int folder, LPITEMID
 #ifdef DISCOVER
 	if( gPipeData.discovery && (ret == S_OK) && pPIDL && *pPIDL )
 	{
-		CHAR path[MAX_PATH] = "";
+		CHAR path[MAXPATH] = "";
 
 		ByPassWFSBeg();
 		HMODULE hShell = GetModuleHandleA("shell32.dll");
@@ -4723,7 +4723,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTr
 	SetLastError(err);
 	return ret;
 }
-
+/*
 // ----------------------------------------------------------------------------
 BOOL __stdcall hookReadDirectoryChangesW(HANDLE hDir, LPVOID pBuffer, DWORD bufLen, BOOL watchTree, DWORD filter, LPDWORD pBytesRet, LPOVERLAPPED pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE pCompletionRoutine)
 {
@@ -4748,7 +4748,7 @@ BOOL __stdcall hookReadDirectoryChangesW(HANDLE hDir, LPVOID pBuffer, DWORD bufL
 	ENDSERIALIZE(szReadDirectoryChangesW);
 	SetLastError(err);
 	return ret;
-}
+}*/
 #endif // WFSNOTIFY
 
 // ----------------------------------------------------------------------------
@@ -10764,7 +10764,7 @@ inline wstring MakeShortPath(cwstring& lpth)
 void RectifyFolderList(astringsA& ielist)
 {
 	int        last;
-	CHAR       fpath[MAX_PATH];
+	CHAR       fpath[MAXPATH];
 	astring    shrt;
 	astringsA  adlist;
 	astringAIt lbIt = ielist.begin(),  leIt = ielist.end(),  lIt;
@@ -10798,7 +10798,7 @@ void RectifyFolderList(astringsA& ielist)
 void RectifyFolderList(wstringsA& ielist)
 {
 	int        last;
-	WCHAR      fpath[MAX_PATH];
+	WCHAR      fpath[MAXPATH];
 	wstring    shrt;
 	wstringsA  adlist;
 	wstringAIt lbIt = ielist.begin(),  leIt = ielist.end(),  lIt;
@@ -10836,7 +10836,7 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 	size_t       fnd;
 	astring      shrt,   rpath;
 	bool         chngd,  profl, userp;
-	CHAR         nbr[8], fpath[MAX_PATH];
+	CHAR         nbr[8], fpath[MAXPATH];
 	astringAIt   lbIt =  ielist.begin(),  leIt = ielist.end(),  lIt;
 	csysFolderIt fbIt =  folders.begin(), feIt = folders.end(), fIt;
 
@@ -10948,7 +10948,7 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
 	size_t       fnd;
 	wstring      shrt,   rpath;
 	bool         chngd,  profl, userp;
-	WCHAR        nbr[8], fpath[MAX_PATH];
+	WCHAR        nbr[8], fpath[MAXPATH];
 	wstringAIt   lbIt =  ielist.begin(),  leIt = ielist.end(),  lIt;
 	csysFolderIt fbIt =  folders.begin(), feIt = folders.end(), fIt;
 
@@ -11421,7 +11421,7 @@ void SetWFSFonts(bool add)
 
 	ByPassWFSBeg();
 
-	CHAR    path[MAX_PATH];
+	CHAR    path[MAXPATH];
 	sprintf(path, "%s%s\\*.*", gportwfsA, grelPathsLA[CSIDL_FONTS].c_str());
 
 	WIN32_FIND_DATAA wfd;
@@ -11457,7 +11457,7 @@ void SetWFSFonts(bool add)
 
 	ByPassWFSBeg();
 
-	WCHAR    path[MAX_PATH];
+	WCHAR    path[MAXPATH];
 	swprintf(path, L"%s%s\\*.*", gportwfsW, grelPathsLW[CSIDL_FONTS].c_str());
 
 	WIN32_FIND_DATAW wfd;

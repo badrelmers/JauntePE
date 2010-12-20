@@ -1247,7 +1247,7 @@ HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SEC
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szCreateFileA);
 
 #ifdef DRVVIRTS
@@ -1292,7 +1292,7 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szCreateFileW);
 
 #ifdef DRVVIRTS
@@ -1906,7 +1906,7 @@ HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 	HFILE   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szOpenFile);
 
 #ifdef DRVVIRTS
@@ -2203,8 +2203,8 @@ ULONG __stdcall hookSHChangeNotifyRegister(HWND hWnd, int sources, LONG events, 
 	{
 
 		ByPassWFSBeg();
-		char    path[MAX_PATH] = "";
-		HMODULE hShell         = GetModuleHandleA("shell32.dll");
+		char    path[MAXPATH] =  "";
+		HMODULE hShell        =  GetModuleHandleA("shell32.dll");
 		typedef HRES (__stdcall *tdSHGetPathFromIDListA)(const ITEMIDLIST* pIDL, LPSTR path);
 		tdSHGetPathFromIDListA    pSHGetPathFromIDListA = hShell ? (tdSHGetPathFromIDListA)GetProcAddress(hShell, "SHGetPathFromIDListA") : NULL;
 
@@ -2398,7 +2398,7 @@ INT __stdcall hookGetExpandedNameA(LPSTR source, LPSTR buffer)
 	INT     ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(source, fullPath, dIt, szGetExpandedNameA);
 
 #ifdef DRVVIRTS
@@ -2442,7 +2442,7 @@ INT __stdcall hookGetExpandedNameW(LPWSTR source, LPWSTR buffer)
 	INT     ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(source, fullPath, dIt, szGetExpandedNameW);
 
 #ifdef DRVVIRTS
@@ -2486,7 +2486,7 @@ INT __stdcall hookLZOpenFileA(LPSTR fileName, OFSTRUCT* OFStruct, WORD style)
 	INT     ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szLZOpenFileA);
 
 #ifdef DRVVIRTS
@@ -2530,7 +2530,7 @@ INT __stdcall hookLZOpenFileW(LPWSTR fileName, OFSTRUCT* OFStruct, WORD style)
 	INT     ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szLZOpenFileW);
 
 #ifdef DRVVIRTS
@@ -2575,7 +2575,7 @@ BOOL __stdcall hookGetFileVersionInfoA(LPSTR fileName, DWORD handle, DWORD len, 
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileVersionInfoA);
 
 #ifdef DRVVIRTS
@@ -2619,7 +2619,7 @@ BOOL __stdcall hookGetFileVersionInfoW(LPWSTR fileName, DWORD handle, DWORD len,
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileVersionInfoW);
 
 #ifdef DRVVIRTS
@@ -2662,7 +2662,7 @@ DWORD __stdcall hookGetFileVersionInfoSizeA(LPSTR fileName, DWORD* pHandle)
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileVersionInfoSizeA);
 
 #ifdef DRVVIRTS
@@ -2705,7 +2705,7 @@ DWORD __stdcall hookGetFileVersionInfoSizeW(LPWSTR fileName, DWORD* pHandle)
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileVersionInfoSizeW);
 
 #ifdef DRVVIRTS
@@ -2750,7 +2750,7 @@ BOOL __stdcall hookDecryptFileA(LPCSTR fileName, DWORD resv)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szDecryptFileA);
 
 #ifdef DRVVIRTS
@@ -2794,7 +2794,7 @@ BOOL __stdcall hookDecryptFileW(LPCWSTR fileName, DWORD resv)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szDecryptFileW);
 
 #ifdef DRVVIRTS
@@ -2838,7 +2838,7 @@ BOOL __stdcall hookEncryptFileA(LPCSTR fileName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szEncryptFileA);
 
 #ifdef DRVVIRTS
@@ -2882,7 +2882,7 @@ BOOL __stdcall hookEncryptFileW(LPCWSTR fileName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szEncryptFileW);
 
 #ifdef DRVVIRTS
@@ -2927,7 +2927,7 @@ BOOL __stdcall hookSetEnvironmentVariableA(LPCSTR name, LPCSTR value)
 	BOOL    ret;
 	DWORD   err;
 //	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 //	bool    fake = CheckMyDrive(name, fullPath, dIt, szSetEnvironmentVariableA);
 	bool    fake = false;
 	strcpy (fullPath, name);
@@ -2971,7 +2971,7 @@ BOOL __stdcall hookSetEnvironmentVariableW(LPCWSTR name, LPCWSTR value)
 	BOOL    ret;
 	DWORD   err;
 //	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 //	bool    fake = CheckMyDrive(name, fullPath, dIt, szSetEnvironmentVariableW);
 	bool    fake = false;
 	wcscpy (fullPath, name);
@@ -3016,7 +3016,7 @@ HFILE __stdcall hook_lcreat(LPCSTR fileName, int attr)
 	HFILE   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, sz_lcreat);
 
 #ifdef DRVVIRTS
@@ -3062,7 +3062,7 @@ HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
 	HFILE   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, sz_lopen);
 
 #ifdef DRVVIRTS
@@ -3109,7 +3109,7 @@ BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIf
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	char    oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	char    oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szCopyFileA);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szCopyFileA);
 
@@ -3165,7 +3165,7 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	WCHAR   oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	WCHAR   oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szCopyFileW);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szCopyFileW);
 
@@ -3259,7 +3259,7 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	char    oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	char    oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szCopyFileExA);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szCopyFileExA);
 
@@ -3327,7 +3327,7 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	WCHAR   oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	WCHAR   oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szCopyFileExW);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szCopyFileExW);
 
@@ -3456,7 +3456,7 @@ BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH], dir[MAX_PATH] = "";
+	char    fullPath[MAXPATH], dir[MAXPATH] = "";
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryA);
 
 /*	if( crypt && dIt->ennames )
@@ -3521,7 +3521,7 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH], dir[MAX_PATH] = L"";
+	WCHAR   fullPath[MAXPATH], dir[MAXPATH] = L"";
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryW);
 
 /*	if( crypt && dIt->ennames )
@@ -3586,7 +3586,7 @@ BOOL __stdcall hookCreateDirectoryExA(LPCSTR tmpltDir, LPCSTR pathName, SECURITY
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryExA);
 
 #ifdef DRVVIRTS
@@ -3630,7 +3630,7 @@ BOOL __stdcall hookCreateDirectoryExW(LPCWSTR tmpltDir, LPCWSTR pathName, SECURI
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryExW);
 
 #ifdef DRVVIRTS
@@ -3730,7 +3730,7 @@ BOOL __stdcall hookCreateProcessA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIB
 	BOOL    ret = TRUE;
 	DWORD   err = 0;
 	driveIt aIt, cIt, rIt;
-	char    appPath[MAX_PATH], cmdPath[MAX_PATH], curPath[MAX_PATH], tmpPath[MAX_PATH];
+	char    appPath[MAXPATH], cmdPath[MAXPATH], curPath[MAXPATH], tmpPath[MAXPATH];
 	astring tmpLine = ParseCmdLineA(cmdLine, tmpPath, true);
 	bool    appfake = CheckMyDrive (appName, appPath, aIt, szCreateProcessA);
 	bool    cmdfake = CheckMyDrive (tmpPath, cmdPath, cIt, szCreateProcessA);
@@ -3750,7 +3750,7 @@ BOOL __stdcall hookCreateProcessA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIB
 
 	if( curfake && rIt->virtdir )
 	{
-		char dir[MAX_PATH];
+		char dir[MAXPATH];
 		_splitpath(rIt->pathA.c_str(), curPath, dir, NULL, NULL);
 		strcat(curPath, dir);
 	}
@@ -3796,7 +3796,7 @@ BOOL __stdcall hookCreateProcessW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTR
 	BOOL    ret = TRUE;
 	DWORD   err = 0;
 	driveIt aIt, cIt, rIt;
-	WCHAR   appPath[MAX_PATH], cmdPath[MAX_PATH], curPath[MAX_PATH], tmpPath[MAX_PATH];
+	WCHAR   appPath[MAXPATH], cmdPath[MAXPATH], curPath[MAXPATH], tmpPath[MAXPATH];
 	wstring tmpLine = ParseCmdLineW(cmdLine, tmpPath, true);
 	bool    appfake = CheckMyDrive (appName, appPath, aIt, szCreateProcessW);
 	bool    cmdfake = CheckMyDrive (tmpPath, cmdPath, cIt, szCreateProcessW);
@@ -3816,7 +3816,7 @@ BOOL __stdcall hookCreateProcessW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTR
 
 	if( curfake && rIt->virtdir )
 	{
-		WCHAR dir[MAX_PATH];
+		WCHAR dir[MAXPATH];
 		_wsplitpath(rIt->pathW.c_str(), curPath, dir, NULL, NULL);
 		wcscat(curPath, dir);
 	}
@@ -3862,7 +3862,7 @@ BOOL __stdcall hookDeleteFileA(LPCSTR fileName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szDeleteFileA);
 
 #ifdef DRVVIRTS
@@ -3906,7 +3906,7 @@ BOOL __stdcall hookDeleteFileW(LPCWSTR fileName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szDeleteFileW);
 
 #ifdef DRVVIRTS
@@ -3950,7 +3950,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationA(LPCSTR pathName, BOOL watchTre
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szFindFirstChangeNotificationA);
 
 #ifdef DRVVIRTS
@@ -3994,7 +3994,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTr
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szFindFirstChangeNotificationW);
 
 #ifdef DRVVIRTS
@@ -4054,7 +4054,7 @@ HANDLE __stdcall hookFindFirstFileA(LPCSTR fileName, WIN32_FIND_DATAA* pWFD)
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szFindFirstFileA);
 
 #ifdef DRVVIRTS
@@ -4110,7 +4110,7 @@ HANDLE __stdcall hookFindFirstFileW(LPCWSTR fileName, WIN32_FIND_DATAW* pWFD)
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szFindFirstFileW);
 
 #ifdef DRVVIRTS
@@ -4162,7 +4162,7 @@ HANDLE __stdcall hookFindFirstFileExA(LPCSTR fileName, FINDEX_INFO_LEVELS infoLe
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szFindFirstFileExA);
 
 #ifdef DRVVIRTS
@@ -4218,7 +4218,7 @@ HANDLE __stdcall hookFindFirstFileExW(LPCWSTR fileName, FINDEX_INFO_LEVELS infoL
 	HANDLE  ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szFindFirstFileExW);
 
 #ifdef DRVVIRTS
@@ -4425,7 +4425,7 @@ BOOL __stdcall hookGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetBinaryTypeA);
 
 #ifdef DRVVIRTS
@@ -4469,7 +4469,7 @@ BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetBinaryTypeW);
 
 #ifdef DRVVIRTS
@@ -4513,7 +4513,7 @@ DWORD __stdcall hookGetCompressedFileSizeA(LPCSTR fileName, DWORD* fileSizeHigh)
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetCompressedFileSizeA);
 
 #ifdef DRVVIRTS
@@ -4564,7 +4564,7 @@ DWORD __stdcall hookGetCompressedFileSizeW(LPCWSTR fileName, DWORD* fileSizeHigh
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetCompressedFileSizeW);
 
 #ifdef DRVVIRTS
@@ -4725,7 +4725,7 @@ BOOL __stdcall hookGetDiskFreeSpaceA(LPCSTR rootPathName, DWORD* clusterSectors,
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szGetDiskFreeSpaceA);
 
 	fullPath[3]  = '\0';
@@ -4770,7 +4770,7 @@ BOOL __stdcall hookGetDiskFreeSpaceW(LPCWSTR rootPathName, DWORD* clusterSectors
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szGetDiskFreeSpaceW);
 
 	fullPath[3]  = L'\0';
@@ -4815,7 +4815,7 @@ BOOL __stdcall hookGetDiskFreeSpaceExA(LPCSTR dirName, ULARGE_INTEGER* pUserFree
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(dirName, fullPath, dIt, szGetDiskFreeSpaceExA);
 
 #ifdef DRVVIRTS
@@ -4866,7 +4866,7 @@ BOOL __stdcall hookGetDiskFreeSpaceExW(LPCWSTR dirName, ULARGE_INTEGER* pUserFre
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(dirName, fullPath, dIt, szGetDiskFreeSpaceExW);
 
 #ifdef DRVVIRTS
@@ -4917,7 +4917,7 @@ UINT __stdcall hookGetDriveTypeA(LPCSTR rootPathName)
 	UINT    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szGetDriveTypeA);
 
 	if( fake )
@@ -4959,7 +4959,7 @@ UINT __stdcall hookGetDriveTypeW(LPCWSTR rootPathName)
 	UINT    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szGetDriveTypeW);
 
 	if( fake )
@@ -5001,7 +5001,7 @@ DWORD __stdcall hookGetFileAttributesA(LPCSTR fileName)
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileAttributesA);
 
 #ifdef DRVVIRTS
@@ -5045,7 +5045,7 @@ DWORD __stdcall hookGetFileAttributesW(LPCWSTR fileName)
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileAttributesW);
 
 #ifdef DRVVIRTS
@@ -5097,7 +5097,7 @@ BOOL __stdcall hookGetFileAttributesExA(LPCSTR fileName, GET_FILEEX_INFO_LEVELS 
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileAttributesExA);
 
 #ifdef DRVVIRTS
@@ -5161,7 +5161,7 @@ BOOL __stdcall hookGetFileAttributesExW(LPCWSTR fileName, GET_FILEEX_INFO_LEVELS
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileAttributesExW);
 
 #ifdef DRVVIRTS
@@ -5225,7 +5225,7 @@ BOOL __stdcall hookGetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileSecurityA);
 
 #ifdef DRVVIRTS
@@ -5269,7 +5269,7 @@ BOOL __stdcall hookGetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFileSecurityW);
 
 #ifdef DRVVIRTS
@@ -5313,7 +5313,7 @@ DWORD __stdcall hookGetFullPathNameA(LPCSTR fileName, DWORD bufLen, LPSTR path, 
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFullPathNameA);
 
 #ifdef DRVVIRTS
@@ -5378,7 +5378,7 @@ DWORD __stdcall hookGetFullPathNameW(LPCWSTR fileName, DWORD bufLen, LPWSTR path
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szGetFullPathNameW);
 
 #ifdef DRVVIRTS
@@ -5589,7 +5589,7 @@ DWORD __stdcall hookGetLongPathNameA(LPCSTR shortPath, LPSTR longPath, DWORD buf
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(shortPath, fullPath, dIt, szGetLongPathNameA);
 
 #ifdef DRVVIRTS
@@ -5633,7 +5633,7 @@ DWORD __stdcall hookGetLongPathNameW(LPCWSTR shortPath, LPWSTR longPath, DWORD b
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(shortPath, fullPath, dIt, szGetLongPathNameW);
 
 #ifdef DRVVIRTS
@@ -5729,13 +5729,13 @@ DWORD __stdcall hookGetShortPathNameA(LPCSTR longPath, LPSTR shortPath, DWORD bu
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(longPath, fullPath, dIt, szGetShortPathNameA);
 
 #ifdef DRVVIRTS
 	if( fake && dIt->virtdir )
 	{
-		WCHAR spath[MAX_PATH] = L"";
+		WCHAR spath[MAXPATH] = L"";
 		ret = dIt->virtIt->FileSPath(CharToWChar(fullPath).c_str(), shortPath ? spath : NULL, buflen);
 		err = GetLastError();
 
@@ -5777,13 +5777,13 @@ DWORD __stdcall hookGetShortPathNameW(LPCWSTR longPath, LPWSTR shortPath, DWORD 
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(longPath, fullPath, dIt, szGetShortPathNameW);
 
 #ifdef DRVVIRTS
 	if( fake && dIt->virtdir )
 	{
-		WCHAR spath[MAX_PATH] = L"";
+		WCHAR spath[MAXPATH] = L"";
 		ret = dIt->virtIt->FileSPath(fullPath, shortPath ? spath : NULL, buflen);
 		err = GetLastError();
 
@@ -5825,7 +5825,7 @@ UINT __stdcall hookGetTempFileNameA(LPCSTR pathName, LPCSTR prefix, UINT unique,
 	UINT    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szGetTempFileNameA);
 
 #ifdef DRVVIRTS
@@ -5869,7 +5869,7 @@ UINT __stdcall hookGetTempFileNameW(LPCWSTR pathName, LPCWSTR prefix, UINT uniqu
 	UINT    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szGetTempFileNameW);
 
 #ifdef DRVVIRTS
@@ -5913,7 +5913,7 @@ BOOL __stdcall hookGetVolumeInformationA(LPCSTR rootPathName, LPSTR volNameBuffe
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szGetVolumeInformationA);
 
 	if( fake )
@@ -5984,7 +5984,7 @@ BOOL __stdcall hookGetVolumeInformationW(LPCWSTR rootPathName, LPWSTR volNameBuf
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szGetVolumeInformationW);
 
 	if( fake )
@@ -6054,7 +6054,7 @@ HINSTANCE __stdcall hookLoadLibraryA(LPCSTR fileName)
 	HINSTANCE ret;
 	DWORD     err;
 	driveIt   dIt;
-	char      fullPath[MAX_PATH];
+	char      fullPath[MAXPATH];
 	bool      fake = CheckMyDrive(fileName, fullPath, dIt, szLoadLibraryA);
 
 #ifdef DRVVIRTS
@@ -6098,7 +6098,7 @@ HINSTANCE __stdcall hookLoadLibraryW(LPCWSTR fileName)
 	HINSTANCE ret;
 	DWORD     err;
 	driveIt   dIt;
-	WCHAR     fullPath[MAX_PATH];
+	WCHAR     fullPath[MAXPATH];
 	bool      fake = CheckMyDrive(fileName, fullPath, dIt, szLoadLibraryW);
 
 #ifdef DRVVIRTS
@@ -6142,7 +6142,7 @@ HINSTANCE __stdcall hookLoadLibraryExA(LPCSTR fileName, HANDLE hFile, DWORD flag
 	HINSTANCE ret;
 	DWORD     err;
 	driveIt   dIt;
-	char      fullPath[MAX_PATH];
+	char      fullPath[MAXPATH];
 	bool      fake = CheckMyDrive(fileName, fullPath, dIt, szLoadLibraryExA);
 
 #ifdef DRVVIRTS
@@ -6186,7 +6186,7 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 	HINSTANCE ret;
 	DWORD     err;
 	driveIt   dIt;
-	WCHAR     fullPath[MAX_PATH];
+	WCHAR     fullPath[MAXPATH];
 	bool      fake = CheckMyDrive(fileName, fullPath, dIt, szLoadLibraryExW);
 
 #ifdef DRVVIRTS
@@ -6231,7 +6231,7 @@ BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	char    oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	char    oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szMoveFileA);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szMoveFileA);
 
@@ -6287,7 +6287,7 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	WCHAR   oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	WCHAR   oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szMoveFileW);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szMoveFileW);
 
@@ -6343,7 +6343,7 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	char    oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	char    oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szMoveFileExA);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szMoveFileExA);
 
@@ -6399,7 +6399,7 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	WCHAR   oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	WCHAR   oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szMoveFileExW);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szMoveFileExW);
 
@@ -6455,7 +6455,7 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	char    oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	char    oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szMoveFileWithProgressA);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szMoveFileWithProgressA);
 
@@ -6505,7 +6505,7 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 	BOOL    ret;
 	DWORD   err;
 	driveIt oIt, nIt;
-	WCHAR   oldfullPath[MAX_PATH], newfullPath[MAX_PATH];
+	WCHAR   oldfullPath[MAXPATH], newfullPath[MAXPATH];
 	bool    oldfake = CheckMyDrive(oldFileName, oldfullPath, oIt, szMoveFileWithProgressW);
 	bool    newfake = CheckMyDrive(newFileName, newfullPath, nIt, szMoveFileWithProgressW);
 
@@ -6554,7 +6554,7 @@ BOOL __stdcall hookRemoveDirectoryA(LPCSTR pathName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szRemoveDirectoryA);
 
 #ifdef DRVVIRTS
@@ -6598,7 +6598,7 @@ BOOL __stdcall hookRemoveDirectoryW(LPCWSTR pathName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szRemoveDirectoryW);
 
 #ifdef DRVVIRTS
@@ -6644,7 +6644,7 @@ BOOL __stdcall hookReplaceFileA(LPCSTR newFileName, LPCSTR oldFileName, LPCSTR b
 	BOOL    ret;
 	DWORD   err;
 	driveIt nIt, oIt, bIt;
-	char    newFullPath[MAX_PATH], oldFullPath[MAX_PATH], bakFullPath[MAX_PATH];
+	char    newFullPath[MAXPATH], oldFullPath[MAXPATH], bakFullPath[MAXPATH];
 	bool    nfake = CheckMyDrive(newFileName, newFullPath, nIt, szReplaceFileA);
 	bool    ofake = CheckMyDrive(oldFileName, oldFullPath, oIt, szReplaceFileA);
 	bool    bfake = CheckMyDrive(bakFileName, bakFullPath, bIt, szReplaceFileA);
@@ -6692,7 +6692,7 @@ BOOL __stdcall hookReplaceFileW(LPCWSTR newFileName, LPCWSTR oldFileName, LPCWST
 	BOOL    ret;
 	DWORD   err;
 	driveIt nIt, oIt, bIt;
-	WCHAR   newFullPath[MAX_PATH], oldFullPath[MAX_PATH], bakFullPath[MAX_PATH];
+	WCHAR   newFullPath[MAXPATH], oldFullPath[MAXPATH], bakFullPath[MAXPATH];
 	bool    nfake = CheckMyDrive(newFileName, newFullPath, nIt, szReplaceFileW);
 	bool    ofake = CheckMyDrive(oldFileName, oldFullPath, oIt, szReplaceFileW);
 	bool    bfake = CheckMyDrive(bakFileName, bakFullPath, bIt, szReplaceFileW);
@@ -6740,7 +6740,7 @@ DWORD __stdcall hookSearchPathA(LPCSTR path, LPCSTR fileName, LPCSTR ext, DWORD 
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szSearchPathA);
 
 #ifdef DRVVIRTS
@@ -6791,7 +6791,7 @@ DWORD __stdcall hookSearchPathW(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWO
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szSearchPathW);
 
 #ifdef DRVVIRTS
@@ -6842,7 +6842,7 @@ BOOL __stdcall hookSetCurrentDirectoryA(LPCSTR pathName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szSetCurrentDirectoryA);
 
 	if( fake )
@@ -6912,7 +6912,7 @@ BOOL __stdcall hookSetCurrentDirectoryW(LPCWSTR pathName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szSetCurrentDirectoryW);
 
 	if( fake )
@@ -6982,7 +6982,7 @@ BOOL __stdcall hookSetFileAttributesA(LPCSTR fileName, DWORD fileAttrs)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szSetFileAttributesA);
 
 #ifdef DRVVIRTS
@@ -7026,7 +7026,7 @@ BOOL __stdcall hookSetFileAttributesW(LPCWSTR fileName, DWORD fileAttrs)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szSetFileAttributesW);
 
 #ifdef DRVVIRTS
@@ -7070,7 +7070,7 @@ BOOL __stdcall hookSetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szSetFileSecurityA);
 
 #ifdef DRVVIRTS
@@ -7114,7 +7114,7 @@ BOOL __stdcall hookSetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(fileName, fullPath, dIt, szSetFileSecurityW);
 
 #ifdef DRVVIRTS
@@ -7158,7 +7158,7 @@ BOOL __stdcall hookSetVolumeLabelA(LPCSTR rootPathName, LPCSTR volName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szSetVolumeLabelA);
 
 	if( fake )
@@ -7203,7 +7203,7 @@ BOOL __stdcall hookSetVolumeLabelW(LPCWSTR rootPathName, LPCWSTR volName)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(rootPathName, fullPath, dIt, szSetVolumeLabelW);
 
 	if( fake )
@@ -7249,7 +7249,7 @@ UINT __stdcall hookGetPrivateProfileIntA(LPCSTR sect, LPCSTR key, INT def, LPCST
 	UINT    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileIntA);
 
 #ifdef DRVVIRTS
@@ -7293,7 +7293,7 @@ UINT __stdcall hookGetPrivateProfileIntW(LPCWSTR sect, LPCWSTR key, INT def, LPC
 	UINT    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileIntW);
 
 #ifdef DRVVIRTS
@@ -7337,7 +7337,7 @@ DWORD __stdcall hookGetPrivateProfileSectionA(LPCSTR sect, LPSTR str, DWORD size
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileSectionA);
 
 #ifdef DRVVIRTS
@@ -7381,7 +7381,7 @@ DWORD __stdcall hookGetPrivateProfileSectionW(LPCWSTR sect, LPWSTR str, DWORD si
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileSectionW);
 
 #ifdef DRVVIRTS
@@ -7425,7 +7425,7 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesA(LPSTR str, DWORD size, LPCSTR
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileSectionNamesA);
 
 #ifdef DRVVIRTS
@@ -7469,7 +7469,7 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesW(LPWSTR str, DWORD size, LPCWS
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileSectionNamesW);
 
 #ifdef DRVVIRTS
@@ -7513,7 +7513,7 @@ DWORD __stdcall hookGetPrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR def
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileStringA);
 
 #ifdef DRVVIRTS
@@ -7557,7 +7557,7 @@ DWORD __stdcall hookGetPrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR 
 	DWORD   ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileStringW);
 
 #ifdef DRVVIRTS
@@ -7601,7 +7601,7 @@ BOOL __stdcall hookGetPrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pStru
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileStructA);
 
 #ifdef DRVVIRTS
@@ -7645,7 +7645,7 @@ BOOL __stdcall hookGetPrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* pSt
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szGetPrivateProfileStructW);
 
 #ifdef DRVVIRTS
@@ -7689,7 +7689,7 @@ BOOL __stdcall hookWritePrivateProfileSectionA(LPCSTR sect, LPCSTR str, LPCSTR i
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szWritePrivateProfileSectionA);
 
 #ifdef DRVVIRTS
@@ -7733,7 +7733,7 @@ BOOL __stdcall hookWritePrivateProfileSectionW(LPCWSTR sect, LPCWSTR str, LPCWST
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szWritePrivateProfileSectionW);
 
 #ifdef DRVVIRTS
@@ -7777,7 +7777,7 @@ BOOL __stdcall hookWritePrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR st
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szWritePrivateProfileStringA);
 
 #ifdef DRVVIRTS
@@ -7821,7 +7821,7 @@ BOOL __stdcall hookWritePrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szWritePrivateProfileStringW);
 
 #ifdef DRVVIRTS
@@ -7865,7 +7865,7 @@ BOOL __stdcall hookWritePrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pSt
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szWritePrivateProfileStructA);
 
 #ifdef DRVVIRTS
@@ -7909,7 +7909,7 @@ BOOL __stdcall hookWritePrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* p
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(iniFile, fullPath, dIt, szWritePrivateProfileStructW);
 
 #ifdef DRVVIRTS
@@ -7950,7 +7950,7 @@ BOOL __stdcall hookCreateDirectoryTransactedA(LPCSTR tmpltDir, LPCSTR pathName, 
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryTransactedA);
 
 #ifdef DRVVIRTS
@@ -7988,7 +7988,7 @@ BOOL __stdcall hookCreateDirectoryTransactedW(LPCWSTR tmpltDir, LPCWSTR pathName
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryTransactedW);
 
 #ifdef DRVVIRTS
@@ -8026,7 +8026,7 @@ BOOL __stdcall hookRemoveDirectoryTransactedA(LPCSTR pathName, HANDLE hTransacti
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAX_PATH];
+	char    fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szRemoveDirectoryTransactedA);
 
 #ifdef DRVVIRTS
@@ -8064,7 +8064,7 @@ BOOL __stdcall hookRemoveDirectoryTransactedW(LPCWSTR pathName, HANDLE hTransact
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAX_PATH];
+	WCHAR   fullPath[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szRemoveDirectoryTransactedW);
 
 #ifdef DRVVIRTS
@@ -8102,10 +8102,10 @@ bool CheckMyDrive(LPCSTR fileName, LPSTR fullPath, driveIt& dIt, LPCSTR function
 	if( fileName )
 	{
 		LPSTR file;
-		GetFullPathNameA(fileName, MAX_PATH, fullPath, &file);
+		GetFullPathNameA(fileName, MAXPATH, fullPath, &file);
 	}
 	else
-		GetCurrentDirectoryA(MAX_PATH, fullPath);
+		GetCurrentDirectoryA(MAXPATH, fullPath);
 
 	ByPassDrvEnd();
 
@@ -8134,7 +8134,7 @@ bool CheckMyDrive(LPCSTR fileName, LPSTR fullPath, driveIt& dIt, LPCSTR function
 			if( !dIt->virtdir )
 #endif
 			{
-				char dir[MAX_PATH], fnm[MAX_PATH], ext[MAX_PATH];
+				char dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 				_splitpath(fullPath, NULL, dir, fnm, ext);
 				sprintf   (fullPath, "%s%s%s%s", dIt->pathA.c_str(), dir, fnm, ext);
 
@@ -8168,10 +8168,10 @@ bool CheckMyDrive(LPCWSTR fileName, LPWSTR fullPath, driveIt& dIt, LPCSTR functi
 	if( fileName )
 	{
 		LPWSTR file;
-		ntGetFullPathNameW(fileName, MAX_PATH, fullPath, &file);
+		ntGetFullPathNameW(fileName, MAXPATH, fullPath, &file);
 	}
 	else
-		ntGetCurrentDirectoryW(MAX_PATH, fullPath);
+		ntGetCurrentDirectoryW(MAXPATH, fullPath);
 
 	ByPassDrvEnd();
 
@@ -8200,7 +8200,7 @@ bool CheckMyDrive(LPCWSTR fileName, LPWSTR fullPath, driveIt& dIt, LPCSTR functi
 			if( !dIt->virtdir )
 #endif
 			{
-				WCHAR dir[MAX_PATH], fnm[MAX_PATH], ext[MAX_PATH];
+				WCHAR dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 				_wsplitpath(fullPath, NULL, dir, fnm, ext);
 				swprintf   (fullPath, L"%s%s%s%s", dIt->pathW.c_str(), dir, fnm, ext);
 
@@ -8238,8 +8238,8 @@ void CryptInit()
 	if( !gPipeData.justPipeDat )
 #endif
 	{
-		char    modPath[MAX_PATH],   modDrv[MAX_PATH], modDir[MAX_PATH];
-		char    curdir [MAX_PATH],   pth   [MAX_PATH], drv[] = "C";
+		char    modPath[MAXPATH],   modDrv[MAXPATH], modDir[MAXPATH];
+		char    curdir [MAXPATH],   pth   [MAXPATH], drv[] = "C";
 		astring base,   sect,   vol, pwd, path;
 		BYTE    type,   crypt;
 		bool    use,    names;

@@ -1364,9 +1364,34 @@ static HKEY hbase[] =
 };
 
 // ----------------------------------------------------------------------------
-void MemRegFillInParents()
+void MemRegCreateHierarchy(memRegKeyIt it)
 {
-	LOGTOINI("***** FillInParents: entry", true);
+	LOGTOINI("***** MemRegCreateHierarchy(path): entry", true);
+
+	wstring    s;
+	size_t     b    = 0, e;
+	cmemRegID& keys = it->first;
+
+	while( (e = keys.wname.find(L'\\', b)) != wstring::npos )
+	{
+		s = keys.wname.substr(0, e);
+
+		if( MemRegHasKey(s.c_str()) == false )
+		{
+			MemRegAddKey(s.c_str(), true, false);
+			MemRegAddVal(it, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"", sizeof(WCHAR));
+		}
+
+		b = e + 1;
+	}
+
+	LOGTOINI("***** MemRegCreateHierarchy(path): exit", true);
+}
+
+// ----------------------------------------------------------------------------
+void MemRegCreateHierarchy()
+{
+	LOGTOINI("***** MemRegCreateHierarchy: entry", true);
 
 	LockMemReg();
 
@@ -1389,12 +1414,13 @@ void MemRegFillInParents()
 		}
 	}
 
-	cmemRegKeyIt begs = gMemKeys.begin();
-	cmemRegKeyIt ends = gMemKeys.end();
+//	cmemRegKeyIt begs = gMemKeys.begin();
+//	cmemRegKeyIt ends = gMemKeys.end();
 
-	for( cmemRegKeyIt it = begs; it != ends; ++it )
+//	for( cmemRegKeyIt it = begs; it != ends; ++it )
+	for( memRegKeyIt it = gMemKeys.begin(); it != gMemKeys.end(); ++it )
 	{
-		wstring    s;
+/*		wstring    s;
 		int        b    = 0, e;
 		cmemRegID& keys = it->first;
 
@@ -1406,12 +1432,13 @@ void MemRegFillInParents()
 				MemRegAddKey(s.c_str(), true, false);
 
 			b = e + 1;
-		}
+		}*/
+		MemRegCreateHierarchy(it);
 	}
 
 	UnlockMemReg();
 
-	LOGTOINI("***** FillInParents: exit", true);
+	LOGTOINI("***** MemRegCreateHierarchy: exit", true);
 }
 
 // ----------------------------------------------------------------------------

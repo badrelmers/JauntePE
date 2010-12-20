@@ -34,11 +34,13 @@
 #define PIPEVERS5 (0x10120101) // use for the 0.6.0 JPE exe and dll version
 #define PIPEVERS6 (0xFFFFFFFF)
 
+// Following was moved to main.cpp
+/*
 #ifdef _JPEANSI
 #define PIPEVERS   PIPEVERS4
 #else
 #define PIPEVERS   PIPEVERS5
-#endif
+#endif*/
 
 #if PIPEVERS == PIPEVERS3 || PIPEVERS == PIPEVERS4 || PIPEVERS == PIPEVERS5
 struct pipeDrive
@@ -131,6 +133,7 @@ struct pipeData
 	bool       stopBin;
 	DWORD      jobPID;
 	WCHAR      jobIni[MAX_PATH];
+	WCHAR      launch[MAX_PATH];
 #endif
 #if PIPEVERS == PIPEVERS6
 	bool       suspended;

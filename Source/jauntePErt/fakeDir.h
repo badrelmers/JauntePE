@@ -141,7 +141,7 @@ private:
 		HANDLE  hSMem;
 		HANDLE  hEvent;
 		DWORD   retLen;
-		wchar_t path[MAX_PATH];
+		wchar_t path[MAXPATH];
 		chgcall call;
 	};
 

@@ -1397,7 +1397,7 @@ BOOL fakeDir::FileMove(LPCWSTR fpath, LPCWSTR npath)
 
 						if( (sep = wcsrchr(tname, L'\\')) || (sep = wcsrchr(tname, L'/')) )
 						{
-							wchar_t dpath[MAX_PATH];
+							wchar_t dpath[MAXPATH];
 							size_t  lpath  = sep - npath;
 							wcsncpy(dpath, npath,  lpath);
 							dpath  [lpath] = L'\0';
