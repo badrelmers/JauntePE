@@ -31,12 +31,14 @@ namespace prc
 {
 #define prcnsp "prc"
 
+#ifdef _USENTDLL
 //NTSTATUS APIENTRY NtLoadDriver  (IN PUNICODE_STRING DriverServiceName);
 //NTSTATUS APIENTRY NtUnloadDriver(IN PUNICODE_STRING DriverServiceName);
 //NTSTATUS APIENTRY ZwLoadDriver(IN PUNICODE_STRING DriverServiceName);
 
 //NTSTATUS APIENTRY NtRaiseException(IN PEXCEPTION_RECORD ExceptionRecord, IN PCONTEXT ThreadContext, IN BOOLEAN HandleException);
 //NTSTATUS APIENTRY LdrShutdownProcess();
+#endif
 
 #ifndef BLDFROMAW
 // ----------------------------------------------------------------------------
@@ -425,6 +427,7 @@ astring ValCmdLine(LPCSTR  cmdLine);
 wstring ValCmdLine(LPCWSTR cmdLine);
 #endif
 /*
+#ifdef _USENTDLL
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtLoadDriver(PUNICODE_STRING driverName)
@@ -670,7 +673,9 @@ NTSTATUS __stdcall hookLdrShutdownProcess()
 	LOGRET(ret);
 	ENDSERIALIZE(szLdrShutdownProcess);
 	return ret;
-}*/
+}
+
+#endif // _USENTDLL*/
 
 #ifdef _HOOK9x
 // ----------------------------------------------------------------------------

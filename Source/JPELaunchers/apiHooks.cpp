@@ -24,8 +24,12 @@
 #include "apiHooks.h"
 #include "system.h"
 
+//#define _JPEBUILD  0x00050200 // MCH runtime with Ansi paths "pipe" data
+//#define _JPEBUILD  0x00050201 // MCH runtime with Unicode paths "pipe" data
+  #define _JPEBUILD  0x00060000 // non-MCH runtime with Unicode paths "pipe" data
+
 //#define _USEDETOURS
-#define _USEJPENJCT // default - use the exported functions from the jauntePE lib
+  #define _USEJPENJCT // default - use the exported functions from the jauntePE lib
 //#define _USEJPEMCH
 //#define _USEOWNINJECT
 //#define _USEMADCHOOK
@@ -328,8 +332,8 @@ BOOL CALLBACK ListFileCB(PVOID pContext, PCHAR origFile, PCHAR pFile, PCHAR* pOu
 
 //#pragma comment(linker, "/DELAYLOAD:madCHook.dll") // delay loading causes
 													 // SystemWideHook uninject
-													 // of madCHook dll to kill
-													 // the app
+													 // of madCHook dll to kill the app
+
 #ifdef _USEHOOKDLL
 	#ifdef _USEJPEMCH
 		#define INJECTPROC "JPEInjectDLLs"   GPASUFFIX
@@ -340,8 +344,11 @@ BOOL CALLBACK ListFileCB(PVOID pContext, PCHAR origFile, PCHAR pFile, PCHAR* pOu
 		#ifdef _USEJPENJCT
 			#define INJECTPROC "JPEInject"
 			#define UNJECTPROC "JPEUnject"
-//			typedef int  (__stdcall *INJECTLIB)(HANDLE hProcess);
+			#if _JPEBUILD == 0x00060000
 			typedef int  (__stdcall *INJECTLIB)(HANDLE hProcess, HANDLE hThread);
+			#else
+			typedef int  (__stdcall *INJECTLIB)(HANDLE hProcess);
+			#endif
 			typedef int  (__stdcall *UNJECTLIB)(HANDLE hProcess);
 		#else
 			#define INJECTPROC "InjectLibrary"   GPASUFFIX
@@ -632,8 +639,11 @@ int apiHooks::InjectProcessWithDLL(LPCTSTR appName, DWORD pid, HANDLE hProcess, 
 //		if( injector == 0 )
 		{
 			#ifdef _USEJPENJCT
-//			if( pInjectLib(hProcess) )
+			#if _JPEBUILD == 0x00060000
 			if( pInjectLib(hProcess, hThread) )
+			#else
+			if( pInjectLib(hProcess) )
+			#endif
 				ret = 5; // can't inject library into process
 			break;
 			#endif

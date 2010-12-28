@@ -20,9 +20,11 @@
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #ifdef   _MSC_VER
+#ifndef  _USENTDDK
 #undef    WIN32_NO_STATUS // so ntstatus does define the nt status macros
 #include <winternl.h>
 #include <ntstatus.h>
+#endif
 #else
 typedef   LONG NTSTATUS;
 #endif

@@ -17,6 +17,8 @@
 
 // Code for the system registry portablization functionality of the dll
 
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 #ifndef HKEY_CURRENT_USER_LOCAL_SETTINGS
 #define HKEY_CURRENT_USER_LOCAL_SETTINGS ((HKEY)(ULONG_PTR)((LONG)0x80000007))
 #endif
@@ -27,51 +29,7 @@ namespace reg
 {
 #define regnsp "reg"
 
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-#ifdef _USENTDLL
-
-// ----------------------------------------------------------------------------
-typedef enum _KEY_INFORMATION_CLASS
-{
-	KeyBasicInformation          = 0,
-	KeyNodeInformation           = 1,
-	KeyFullInformation           = 2,
-	KeyNameInformation           = 3,
-	KeyCachedInformation         = 4,
-	KeyFlagsInformation          = 5,
-	KeyVirtualizationInformation = 6,
-	KeyHandleTagsInformation     = 7,
-	MaxKeyInfoClass              = 8 
-}
-	KEY_INFORMATION_CLASS, *PKEY_INFORMATION_CLASS;
-
-// ----------------------------------------------------------------------------
-NTSTATUS APIENTRY NtClose(IN HANDLE handle);
-HOOKAPI(NTST HOOKFNC(NtClose)(IN HANDLE handle), NtClose, regnsp);
-NTSTATUS __stdcall hookNtClose(IN HANDLE handle);
-
-NTSTATUS APIENTRY NtCreateKey(OUT PHANDLE phKey, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, IN ULONG ttlIndex, IN PUNICODE_STRING clss OPTIONAL, IN ULONG opts, OUT PULONG disp OPTIONAL);
-HOOKAPI(NTST HOOKFNC(NtCreateKey)(OUT PHANDLE phKey, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, IN ULONG ttlIndex, IN PUNICODE_STRING clss OPTIONAL, IN ULONG opts, OUT PULONG disp OPTIONAL), NtCreateKey, regnsp);
-NTSTATUS __stdcall hookNtCreateKey(OUT PHANDLE phKey, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, IN ULONG ttlIndex, IN PUNICODE_STRING clss OPTIONAL, IN ULONG opts, OUT PULONG disp OPTIONAL);
-
-NTSTATUS APIENTRY NtEnumerateKey(IN HANDLE hKey, IN ULONG index, IN KEY_INFORMATION_CLASS keyInfoClass, OUT PVOID keyInfo OPTIONAL, IN ULONG length, OUT PULONG resLength);
-HOOKAPI(NTST HOOKFNC(NtEnumerateKey)(IN HANDLE hKey, IN ULONG index, IN KEY_INFORMATION_CLASS keyInfoClass, OUT PVOID keyInfo OPTIONAL, IN ULONG length, OUT PULONG resLength), NtEnumerateKey, regnsp);
-NTSTATUS __stdcall hookNtEnumerateKey(IN HANDLE hKey, IN ULONG index, IN KEY_INFORMATION_CLASS keyInfoClass, OUT PVOID keyInfo OPTIONAL, IN ULONG length, OUT PULONG resLength);
-
-NTSTATUS APIENTRY NtNotifyChangeKey(IN HANDLE hKey, IN HANDLE Event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG compFilter, IN BOOLEAN watchTree, OUT PVOID buffer OPTIONAL, IN ULONG buffSize, IN BOOLEAN asynch);
-HOOKAPI(NTST HOOKFNC(NtNotifyChangeKey)(IN HANDLE hKey, IN HANDLE Event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG compFilter, IN BOOLEAN watchTree, OUT PVOID buffer OPTIONAL, IN ULONG buffSize, IN BOOLEAN asynch), NtNotifyChangeKey, regnsp);
-NTSTATUS __stdcall hookNtNotifyChangeKey(IN HANDLE hKey, IN HANDLE Event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG compFilter, IN BOOLEAN watchTree, OUT PVOID buffer OPTIONAL, IN ULONG buffSize, IN BOOLEAN asynch);
-
-NTSTATUS APIENTRY NtOpenKey(OUT PHANDLE phKey, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
-HOOKAPI(NTST HOOKFNC(NtOpenKey)(OUT PHANDLE phKey, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs), NtOpenKey, regnsp);
-NTSTATUS __stdcall hookNtOpenKey(OUT PHANDLE phKey, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
-
-NTSTATUS APIENTRY NtQueryKey(IN HANDLE hKey, IN KEY_INFORMATION_CLASS keyInfoClass, OUT PVOID keyInfo OPTIONAL, IN ULONG length, OUT PULONG resLength);
-HOOKAPI(NTST HOOKFNC(NtQueryKey)(IN HANDLE hKey, IN KEY_INFORMATION_CLASS keyInfoClass, OUT PVOID keyInfo OPTIONAL, IN ULONG length, OUT PULONG resLength), NtQueryKey, regnsp);
-NTSTATUS __stdcall hookNtQueryKey(IN HANDLE hKey, IN KEY_INFORMATION_CLASS keyInfoClass, OUT PVOID keyInfo OPTIONAL, IN ULONG length, OUT PULONG resLength);
-
-#endif // _USENTDLL
+#include "portaRegHookNt.h"
 
 /*
 // ----------------------------------------------------------------------------
@@ -549,12 +507,13 @@ size_t OpenRegKeyMaxIndex() { return gRegKeys.MaxIndex(); }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#include "portaRegLvl5.cpp" // in-memory portable registry functions
-#include "portaRegLvl4.cpp" // low-level portable registry<->private profile functions
-#include "portaRegLvl3.cpp" // mid-level portable registry<->private profile functions
-#include "portaRegLvl1.cpp" // system registry<->portable registry top-level functions
-#include "portaRegMisc.cpp" // miscellaneous portable registry support functions
-#include "portaRegHook.cpp" // system registry api hook functions
+#include "portaRegLvl5.cpp"   // in-memory portable registry functions
+#include "portaRegLvl4.cpp"   // low-level portable registry<->private profile functions
+#include "portaRegLvl3.cpp"   // mid-level portable registry<->private profile functions
+#include "portaRegLvl1.cpp"   // system registry<->portable registry top-level functions
+#include "portaRegMisc.cpp"   // miscellaneous portable registry support functions
+#include "portaRegHook.cpp"   // win32 system registry api hook functions
+#include "portaRegHookNt.cpp" // ntdll system registry api hook functions
 
 #ifdef REGNOTIFY
 // ----------------------------------------------------------------------------
@@ -1250,6 +1209,7 @@ void HookAPIs(bool winNT, HMODULE hAdvApi, bool init)
 	NTDHKMD(NtNotifyChangeKey, NULL, true, init);
 	NTDHKMD(NtOpenKey, NULL, true, init);
 	NTDHKMD(NtQueryKey, NULL, true, init);
+	NTDHKMD(NtSetValueKey, NULL, true, init);
 #endif
 
 //	NTDHOOK(NtSetValueKey);
@@ -1357,6 +1317,7 @@ void UnHookAPIs(bool winNT, HMODULE hAdvApi)
 	ENDHOOK(NtNotifyChangeKey);
 	ENDHOOK(NtOpenKey);
 	ENDHOOK(NtQueryKey);
+	ENDHOOK(NtSetValueKey);
 #endif
 
 //	ENDHOOK(NtSetValueKey);

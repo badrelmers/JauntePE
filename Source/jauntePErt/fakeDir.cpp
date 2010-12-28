@@ -34,13 +34,13 @@
 #define LOGWFS(a,b,c)
 
 // ----------------------------------------------------------------------------
-astring WCharToChar(cwstring& wstr)
+inline astring WCharToChar(cwstring& wstr)
 {
 	return string::WCharToChar(wstr);
 }
 
 // ----------------------------------------------------------------------------
-wstring CharToWChar(castring& astr)
+inline wstring CharToWChar(castring& astr)
 {
 	return string::CharToWChar(astr);
 }
@@ -48,31 +48,31 @@ wstring CharToWChar(castring& astr)
 namespace ext
 {
 // ----------------------------------------------------------------------------
-void CloseHandle(HANDLE hHandle)
+inline void CloseHandle(HANDLE hHandle)
 {
 	::CloseHandle(hHandle);
 }
 
 // ----------------------------------------------------------------------------
-HANDLE CreateFileMappingA(HANDLE hFile, LPSECURITY_ATTRIBUTES secAttrs, DWORD prot, DWORD maxSizeHigh, DWORD maxSizeLow, LPCSTR name)
+inline HANDLE CreateFileMappingA(HANDLE hFile, LPSECURITY_ATTRIBUTES secAttrs, DWORD prot, DWORD maxSizeHigh, DWORD maxSizeLow, LPCSTR name)
 {
 	return ::CreateFileMappingA(hFile, secAttrs, prot, maxSizeHigh, maxSizeLow, name);
 }
 
 // ----------------------------------------------------------------------------
-HANDLE CreateFileMappingW(HANDLE hFile, LPSECURITY_ATTRIBUTES secAttrs, DWORD prot, DWORD maxSizeHigh, DWORD maxSizeLow, LPCWSTR name)
+inline HANDLE CreateFileMappingW(HANDLE hFile, LPSECURITY_ATTRIBUTES secAttrs, DWORD prot, DWORD maxSizeHigh, DWORD maxSizeLow, LPCWSTR name)
 {
 	return ::CreateFileMappingW(hFile, secAttrs, prot, maxSizeHigh, maxSizeLow, name);
 }
 
 // ----------------------------------------------------------------------------
-BOOL UnmapViewOfFile(LPCVOID addr)
+inline BOOL UnmapViewOfFile(LPCVOID addr)
 {
 	return ::UnmapViewOfFile(addr);
 }
 
 // ----------------------------------------------------------------------------
-LPVOID MapViewOfFile(HANDLE hMap, DWORD access, DWORD offHigh, DWORD offLow, DWORD size)
+inline LPVOID MapViewOfFile(HANDLE hMap, DWORD access, DWORD offHigh, DWORD offLow, DWORD size)
 {
 	return ::MapViewOfFile(hMap, access, offHigh, offLow, size);
 }
@@ -83,7 +83,7 @@ LPVOID MapViewOfFile(HANDLE hMap, DWORD access, DWORD offHigh, DWORD offLow, DWO
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-static wstring FwdToBwd(cwstring& str)
+inline static wstring FwdToBwd(cwstring& str)
 {
 	wstring ret = str;
 

@@ -1364,13 +1364,14 @@ static HKEY hbase[] =
 };
 
 // ----------------------------------------------------------------------------
-void MemRegCreateHierarchy(memRegKeyIt it)
+void MemRegCreateHierarchy(memRegKeyIt& it)
 {
 	LOGTOINI("***** MemRegCreateHierarchy(path): entry", true);
 
-	wstring    s;
-	size_t     b    = 0, e;
-	cmemRegID& keys = it->first;
+	wstring     s;
+	size_t      b    = 0, e;
+	cmemRegID&  keys = it->first;
+	memRegKeyIt nIt;
 
 	while( (e = keys.wname.find(L'\\', b)) != wstring::npos )
 	{
@@ -1378,8 +1379,8 @@ void MemRegCreateHierarchy(memRegKeyIt it)
 
 		if( MemRegHasKey(s.c_str()) == false )
 		{
-			MemRegAddKey(s.c_str(), true, false);
-			MemRegAddVal(it, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"", sizeof(WCHAR));
+			nIt = MemRegAddKey(s.c_str(), true, false);
+			MemRegAddVal(nIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"", sizeof(WCHAR));
 		}
 
 		b = e + 1;

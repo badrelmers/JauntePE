@@ -886,6 +886,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegHook.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\jauntePErt\portaRegHookNt.cpp
+# PROP Exclude_From_Build 1
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\jauntePErt\portaRegLvl1.cpp
 
 !IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"
@@ -1189,6 +1194,16 @@ SOURCE=..\..\..\Source\jauntePErt\portaWFS.cpp
 
 !ENDIF 
 
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\jauntePErt\portaWFSHook.cpp
+# PROP Exclude_From_Build 1
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\jauntePErt\portaWFSHookNt.cpp
+# PROP Exclude_From_Build 1
 # End Source File
 # Begin Source File
 
@@ -1958,6 +1973,16 @@ SOURCE=..\..\..\Source\jauntePErt\pipeData.h
 
 !ENDIF 
 
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\jauntePErt\portaRegHookNt.h
+# PROP Exclude_From_Build 1
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\jauntePErt\portaWFSHookNt.h
+# PROP Exclude_From_Build 1
 # End Source File
 # Begin Source File
 

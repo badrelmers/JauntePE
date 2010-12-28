@@ -95,9 +95,13 @@
 #define _CRT_SECURE_NO_WARNINGS       //
 #define _CRT_NON_CONFORMING_SWPRINTFS //
 
+#ifdef  _USENTDDK
+#define _X86_
+#include <ntddk.h>
+#endif
+
 #define  WIN32_NO_STATUS        // so winnt.h doesn't define nt status macros
 #include <windows.h>
-#include <tlhelp32.h>
 
 // workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
 

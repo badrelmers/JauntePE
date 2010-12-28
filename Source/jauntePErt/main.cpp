@@ -24,12 +24,12 @@
 // Set the following to the targeted release build.
 // You will also need to set the resource version info as appropriate.
 
-// These 2 build targets are for Win7 and older NT-based only (i.e., no 9x support.)
+// These build targets are for Win7 and older NT-based only (i.e., no 9x support.)
 // They are also for 32 bit apps only.
 
-//#define _JPEBUILD  0x000501 // 0.5.* are the latest builds using the MadCodeHook library
-  #define _JPEBUILD  0x000502 // 0.5.* are the latest builds using the MadCodeHook library
-//#define _JPEBUILD  0x000600 // 0.6.* are the latest builds not using the MadCodeHook library
+//#define _JPEBUILD  0x00050200 // 0.5.* are the latest builds using the MadCodeHook library
+//#define _JPEBUILD  0x00050201 // 0.5.* are the latest builds using the MadCodeHook library
+  #define _JPEBUILD  0x00060000 // 0.6.* are the latest builds not using the MadCodeHook library
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -98,28 +98,28 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if     _JPEBUILD == 0x000600
+#if     _JPEBUILD == 0x00060000
 #undef  _TGT9x                      // drop 9x support
 #undef  _JPEANSI                    // unicode internal primary lists and output logs
 #define _USENTDLL                   // hook some of the ntdll api functions
 #define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
 #define _USENTHOOKENGINE            // open sourced "replacement" for MadCodeHook functionality
 
-#elif   _JPEBUILD == 0x000502
+#elif   _JPEBUILD == 0x00050201
 #undef  _TGT9x                      // drop 9x support
 #undef  _JPEANSI                    // unicode internal primary lists and output logs
 #define _USENTDLL                   // hook some of the ntdll api functions
 #define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
 #define _USEMADCHOOK                // MadCodeHook use
 
-#elif   _JPEBUILD == 0x000501
+#elif   _JPEBUILD == 0x00050200
 #undef  _TGT9x                      // drop 9x support
 #define _JPEANSI                    // ansi internal primary lists and output logs
 #define _USENTDLL                   // hook some of the ntdll api functions
 #define  PIPEVERS         PIPEVERS4 // 0.3.0 based "pipe" data
 #define _USEMADCHOOK                // MadCodeHook use
 
-#elif
+#elif   _JPEBUILD <  0x00050200
 #define _TGT9x                      // 9x support
 #define _JPEANSI                    // ansi internal primary lists and output logs
 #undef  _USENTDLL                   // no ntdll api function hooking
@@ -132,6 +132,7 @@
 #include "frameWork.h"
 #include "resource.h"
 #include <time.h>
+#include <tlhelp32.h>
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

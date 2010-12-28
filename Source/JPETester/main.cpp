@@ -110,19 +110,10 @@ typedef  array<tstring>::citerator ctstringIt;
 #include <winternl.h> // for Nt...Key use testing
 
 #ifndef KEY_INFORMATION_CLASS
-typedef enum _KEY_INFORMATION_CLASS
+enum KEY_INFORMATION_CLASS
 {
-	KeyBasicInformation          = 0,
-	KeyNodeInformation           = 1,
-	KeyFullInformation           = 2,
-	KeyNameInformation           = 3,
-	KeyCachedInformation         = 4,
-	KeyFlagsInformation          = 5,
-	KeyVirtualizationInformation = 6,
-	KeyHandleTagsInformation     = 7,
-	MaxKeyInfoClass              = 8 
-}
-	KEY_INFORMATION_CLASS, *PKEY_INFORMATION_CLASS;
+	KeyInfoClass0
+};
 #endif
 
 HHOOK gHookFGI = 0;
@@ -781,7 +772,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 		pNtCreateKey(0, 0, 0, 0, 0, 0, 0);
 
 	if( pNtEnumerateKey )
-		pNtEnumerateKey(0, 0, KeyBasicInformation, 0, 0, 0);
+		pNtEnumerateKey(0, 0, KeyInfoClass0, 0, 0, 0);
 
 	if( pNtNotifyChangeKey )
 		pNtNotifyChangeKey(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -790,7 +781,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 		pNtOpenKey(0, 0, 0);
 
 	if( pNtQueryKey )
-		pNtQueryKey(0, KeyBasicInformation, 0, 0, 0);
+		pNtQueryKey(0, KeyInfoClass0, 0, 0, 0);
 
 	RegConnectRegistryA(0, HKEY_LOCAL_MACHINE, &(hKey=0));
 	RegLoadKeyA(HKEY_LOCAL_MACHINE, 0, 0);
@@ -1053,7 +1044,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 	SetEnvironmentVariableA( "PATH", dpathAC);
 	RemoveDirectoryA(dpathAC);*/
 
-	SHFILEINFOW       sfiW;
+//	SHFILEINFOW       sfiW;
 	WIN32_FIND_DATAW  wfdW;
 	SHELLEXECUTEINFOW seiW = { sizeof(seiW), SEE_MASK_FLAG_NO_UI, 0, L"pickleIt", fpathWC, 0, dpathWC, SW_HIDE };
 	STARTUPINFOW      siW  = { sizeof(siW), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

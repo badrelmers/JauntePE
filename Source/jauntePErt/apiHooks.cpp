@@ -19,7 +19,6 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#include <windows.h>
 
 typedef BOOL (__stdcall *CPROCA)(LPCSTR  appName, LPSTR  cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCSTR  currDir, STARTUPINFOA* si, PROCESS_INFORMATION* pi);
 typedef BOOL (__stdcall *CPROCW)(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES* proc_sa, SECURITY_ATTRIBUTES* thrd_sa, BOOL useHandles, DWORD flags, VOID* env, LPCWSTR currDir, STARTUPINFOW* si, PROCESS_INFORMATION* pi);
@@ -1148,9 +1147,9 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 extern "C" __declspec(dllexport)
 int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
 {
-//	bool   ok = InjectDLLIntoProcess2(hProcess, hThread, gadllPath);
-	bool   ok = InjectDLLIntoProcess2(hProcess, hThread, gwdllPath);
-	if(    ok ) return 0;
+//	bool ok = InjectDLLIntoProcess2(hProcess, hThread, gadllPath);
+	bool ok = InjectDLLIntoProcess2(hProcess, hThread, gwdllPath);
+	if(  ok ) return 0;
 
 	TerminateProcess(hProcess, 0);
 	return 3;
@@ -1277,8 +1276,8 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 extern "C" __declspec(dllexport)
-//int __stdcall WINAPI JPEInject(HANDLE hProcess)
-int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
+int __stdcall WINAPI JPEInject(HANDLE hProcess)
+//int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
 {
 	TerminateProcess(hProcess, 0);
 	return 3;
@@ -2058,10 +2057,11 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 extern "C" __declspec(dllexport)
-//int __stdcall WINAPI JPEInject(HANDLE hProcess)
-int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
+int __stdcall WINAPI JPEInject(HANDLE hProcess)
+//int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
 {
-	return InjectDLLsA(gadllPath, hProcess, NULL, false);
+//	return InjectDLLsA(gadllPath, hProcess, NULL, false);
+	return InjectDLLsW(gwdllPath, hProcess, NULL, false);
 }
 
 // ----------------------------------------------------------------------------
