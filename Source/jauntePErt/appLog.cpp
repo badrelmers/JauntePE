@@ -294,7 +294,6 @@ void AppLog::Log(LPCSTR line, bool logDebug, bool logFile)
 void AppLog::Log(LPCSTR line)
 #endif
 {
-//	astring aline = line ? line : "<empty>";
 	LPCSTR  aline = line ? line : "<empty>";
 
 #ifdef _LOGBUILD
@@ -303,33 +302,6 @@ void AppLog::Log(LPCSTR line)
 		ByPassAllBeg();
 		OutputDebugStringA(line);
 		ByPassAllEnd();
-
-/*		logLinesCS.Lock();
-		ByPassAllBeg();*/
-
-/*		#ifdef _LOGMSLOT
-		if( logSlot )
-		{
-			DWORD     write;
-			WriteFile(logSlot, line, strlen(line)+1, &write, NULL);
-		}
-		#endif*/
-
-/*		#ifdef _LOGTOREG
-		if( loghKey )
-		{
-//			logLinesCS.Lock();
-			static CHAR nbr[16];
-//			static CHAR nbr[16] = "Line0000A";
-			sprintf(nbr, "Line%5.5d", ++logLine);
-//			RegSetValueExA(loghKey, nbr, 0, REG_SZ, (BYTE*) line, (strlen( line)+1)*sizeof(CHAR));
-			RegSetValueExA(loghKey, nbr, 0, REG_SZ, (BYTE*)aline, (strlen(aline)+1)*sizeof(CHAR));
-//			logLinesCS.Unlock();
-		}
-		#endif*/
-
-/*		ByPassAllEnd();
-		logLinesCS.Unlock();*/
 	}
 
 	if( logFile && logFP )
@@ -337,23 +309,22 @@ void AppLog::Log(LPCSTR line)
 	if( logFP )
 #endif
 	{
-//		fputs ( line, logFP);
 		fputs (aline, logFP);
-//		fflush(logFP);
 	}
 #ifdef _LOGBUILD
 	else if( logRun > 1 )
 	{
 #ifdef _JPEANSI
 		logLinesCS.Lock();
-//		logLines.push_back( line);
 		logLines.push_back(aline);
 		logLinesCS.Unlock();
 #else
-		int      size   = strlen(aline);
-		wchar_t* wline  = new wchar_t[size+2];
+		int    size  = strlen(aline);
+		WCHAR* wline = new WCHAR[size+2];
 		for( int c   = 0; c < size; c++ )
-			wline[c] = (wchar_t)aline[c];
+		{
+			wline[c] = (WCHAR)(UCHAR)aline[c];
+		}
 		wline[size]  = L'\0';
 		logLinesCS.Lock();
 		logLines.push_back(wline);
@@ -371,7 +342,6 @@ void AppLog::Log(LPCWSTR line, bool logDebug, bool logFile)
 void AppLog::Log(LPCWSTR line)
 #endif
 {
-//	wstring wline = line ? line : L"<empty>";
 	LPCWSTR wline = line ? line : L"<empty>";
 
 #ifdef _LOGBUILD
@@ -380,49 +350,6 @@ void AppLog::Log(LPCWSTR line)
 		ByPassAllBeg();
 		OutputDebugStringW(line);
 		ByPassAllEnd();
-
-/*		logLinesCS.Lock();
-		ByPassAllBeg();*/
-
-/*		#ifdef _LOGMSLOT
-		if( logSlot )
-		{
-			DWORD     write;
-			int       size  = wcslen(line);
-			char*     aline = new char[size+2];
-			for( int c = 0; c < size+1; c++ )
-				aline[c] = (char)line[c];
-			WriteFile(logSlot, aline, size+1, &write, NULL);
-			delete [] aline;
-		}
-		#endif*/
-
-/*		#ifdef _LOGTOREG
-		if( loghKey )
-		{
-//			logLinesCS.Lock();
-			static WCHAR nbr[16];
-//			static WCHAR nbr[16] = L"Line0000W";
-			swprintf(nbr, L"Line%5.5d", ++logLine);
-//			RegSetValueExW(loghKey, nbr, 0, REG_SZ, (BYTE*) line, (wcslen( line)+1)*sizeof(WCHAR));
-			RegSetValueExW(loghKey, nbr, 0, REG_SZ, (BYTE*)wline, (wcslen(wline)+1)*sizeof(WCHAR));
-//			logLinesCS.Unlock();
-/*			int   size   = wcslen(wline);
-			char* aline  = new char[size+2];
-			for( int c   = 0; c < size; c++ )
-			{
-//				aline[c] = (char) line[c];
-				aline[c] = (char)wline[c];
-			}
-			aline[size]  = '\0';
-			static CHAR nbr[16] = "Line0000W";
-			RegSetValueExA(loghKey, nbr, 0, REG_SZ, (BYTE*)aline, (size+1)*sizeof(CHAR));
-			delete [] aline;*/
-/*		}
-		#endif*/
-
-/*		ByPassAllEnd();
-		logLinesCS.Unlock();*/
 	}
 
 	if( logFile && logFP )
@@ -430,21 +357,17 @@ void AppLog::Log(LPCWSTR line)
 	if( logFP )
 #endif
 	{
-//		fputws( line, logFP);
 		fputws(wline, logFP);
-//		fflush(logFP);
 	}
 #ifdef _LOGBUILD
 	else if( logRun > 1 )
 	{
 #ifdef _JPEANSI
-//		int   size   = wcslen( line);
 		int   size   = wcslen(wline);
-		char* aline  = new char[size+2];
+		CHAR* aline  = new CHAR[size+2];
 		for( int c   = 0; c < size; c++ )
 		{
-//			aline[c] = (char) line[c];
-			aline[c] = (char)wline[c];
+			aline[c] = (UCHAR)wline[c];
 		}
 		aline[size]  = '\0';
 		logLinesCS.Lock();

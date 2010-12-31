@@ -2825,6 +2825,32 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 
 		if( ret == INVALID_HANDLE_VALUE )
 			VerifyPathNF(path, newpath, err);
+
+#ifdef _USENTDLL
+		if(	(path   == newpath) &&
+			(disp   == OPEN_EXISTING) &&
+			(ret    != INVALID_HANDLE_VALUE) && (ret != 0) &&
+		   ((access &  FILE_LIST_DIRECTORY)  == FILE_LIST_DIRECTORY) &&
+			 gPipeData.wfsMerge )
+		{
+			DWORD oattrs  = PathAttrs(fileName);
+			bool  oexists = oattrs  !=   0xFFFFFFFF;
+			bool  oisdir  = oexists && ((oattrs & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY);
+
+			if( oisdir )
+			{
+				ByPassWFSBeg();
+				HANDLE hSysFile = apifCreateFileW(fileName, access, share, sa, disp, attrs, hTemplate);
+				ByPassWFSEnd();
+
+				if( hSysFile != 0 && hSysFile != INVALID_HANDLE_VALUE )
+				{
+					LOGWFS(szCreateFileW, "existing port & sys dirs opened for merged dir listing", true);
+					gQueryDirs.Add(ret, hSysFile, fileName);
+				}
+			}
+		}
+#endif
 	}
 
 	LOGRET(ret);
@@ -8382,3 +8408,39 @@ HHOOK __stdcall hookSetWindowsHookExW(int type, HOOKPROC hookProc, HINSTANCE hMo
 	SetLastError(err);
 	return ret;
 }
+
+#ifdef _USENTDLL
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL __stdcall hookCloseHandle(HANDLE hObject)
+{
+	wstring path;
+
+	if( !gCallSyst && !gByPassWFS && gQueryDirs.Delete(hObject, path) )
+	{
+		// NOTE: not redirecting anything, just logging and processing if in my list
+
+		GetCaller();
+		BEGSERIALIZE(szCloseHandle, hookCloseHandle);
+		LOGWFS(szCloseHandle, path.c_str(), false);
+		LogCaller();
+
+#ifdef DISCOVER
+		if( gPipeData.discovery )
+			DiscoverIt(0, path.c_str(), szCloseHandle, WFSACCESS);
+#endif
+
+		ByPassWFSBeg();
+		BOOL   ret = apifCloseHandle(hObject);
+		DWORD  err = GetLastError();
+		ByPassWFSEnd();
+
+		LOGRET(ret);
+		ENDSERIALIZE(szCloseHandle);
+		SetLastError(err);
+		return ret;
+	}
+
+	return apifCloseHandle(hObject);
+}
+#endif // _USENTDLL

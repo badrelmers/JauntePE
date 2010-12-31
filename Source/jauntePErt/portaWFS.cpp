@@ -253,6 +253,10 @@ HOOKAPI(HHOOK HOOKFNC(SetWindowsHookExA)(int type, HOOKPROC hookProc, HINSTANCE 
 #endif
 HOOKAPI(HHOOK HOOKFNC(SetWindowsHookExW)(int type, HOOKPROC hookProc, HINSTANCE hModule, DWORD tid), SetWindowsHookExW, wfsnsp);
 
+#ifdef _USENTDLL
+HOOKAPI(BOOL HOOKFNC(CloseHandle)(HANDLE hObject), CloseHandle, wfsnsp);
+#endif
+
 // ----------------------------------------------------------------------------
 bool IgnorePath  (LPCSTR  fulpath);
 bool IgnorePath  (LPCWSTR fulpath);
@@ -447,6 +451,8 @@ HNDL __stdcall hookFindFirstFileNameW(LPCWSTR fileName, DWORD flags, DWORD* strL
 #endif
 HHOOK __stdcall hookSetWindowsHookExA(int type, HOOKPROC hookProc, HINSTANCE hModule, DWORD tid);
 HHOOK __stdcall hookSetWindowsHookExW(int type, HOOKPROC hookProc, HINSTANCE hModule, DWORD tid);
+
+BOOL __stdcall hookCloseHandle(HANDLE hObject);
 
 #ifdef _USEJPEMCH
 // ----------------------------------------------------------------------------
@@ -1130,14 +1136,16 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #ifdef _USENTDLL
 //	if( hookNT )
 	{
-/*	NTDHKMD(NtQueryAttributesFile, NULL, true, init);
-	NTDHKMD(NtQueryFullAttributesFile, NULL, true, init);
-	NTDHKMD(NtOpenFile, NULL, true, init);
-	NTDHKMD(NtCreateFile, NULL, true, init);
-	NTDHKMD(NtDeleteFile, NULL, true, init);
-*/	NTDHKMD(NtQueryDirectoryFile, NULL, true, init);
-/*	NTDHKMD(NtOpenDirectoryObject, NULL, true, init);
-	NTDHKMD(NtCreateDirectoryObject, NULL, true, init);*/
+	KERHKMD(CloseHandle, NULL, true, init);
+//	NTDHKMD(NtClose, NULL, true, init);
+//	NTDHKMD(NtQueryAttributesFile, NULL, true, init);
+//	NTDHKMD(NtQueryFullAttributesFile, NULL, true, init);
+//	NTDHKMD(NtOpenFile, NULL, true, init);
+//	NTDHKMD(NtCreateFile, NULL, true, init);
+//	NTDHKMD(NtDeleteFile, NULL, true, init);
+	NTDHKMD(NtQueryDirectoryFile, NULL, true, init);
+//	NTDHKMD(NtOpenDirectoryObject, NULL, true, init);
+//	NTDHKMD(NtCreateDirectoryObject, NULL, true, init);
 	}
 #endif
 	}
@@ -1416,14 +1424,16 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #ifdef _USENTDLL
 //	if( hookNT )
 	{
-/*	ENDHOOK(NtQueryAttributesFile);
-	ENDHOOK(NtQueryFullAttributesFile);
-	ENDHOOK(NtOpenFile);
-	ENDHOOK(NtCreateFile);
-	ENDHOOK(NtDeleteFile);
-*/	ENDHOOK(NtQueryDirectoryFile);
-/*	ENDHOOK(NtOpenDirectoryObject);
-	ENDHOOK(NtCreateDirectoryObject);*/
+	ENDHOOK(CloseHandle);
+//	ENDHOOK(NtClose);
+//	ENDHOOK(NtQueryAttributesFile);
+//	ENDHOOK(NtQueryFullAttributesFile);
+//	ENDHOOK(NtOpenFile);
+//	ENDHOOK(NtCreateFile);
+//	ENDHOOK(NtDeleteFile);
+	ENDHOOK(NtQueryDirectoryFile);
+//	ENDHOOK(NtOpenDirectoryObject);
+//	ENDHOOK(NtCreateDirectoryObject);
 	}
 #endif
 	}
@@ -1911,6 +1921,167 @@ HANDLE FindFilePrepList(LPCWSTR fileName, LPCWSTR pathRedir, WIN32_FIND_DATAW* f
 	return ret;
 }
 
+#ifdef _USENTDLL
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+class queryDirEntry
+{
+public:
+	queryDirEntry() {}
+	queryDirEntry(cwstring& _entry) { entry = _entry; }
+
+	bool operator==(const queryDirEntry& p) const
+	{
+		return str::wstringEqual(entry, p.entry);
+	}
+
+	bool operator< (const queryDirEntry& p) const
+	{
+		return str::wstringLess(entry, p.entry);
+	}
+
+private:
+	wstring entry;
+};
+
+// ----------------------------------------------------------------------------
+class queryDirEntries : public std::set<queryDirEntry>
+{
+public:
+	bool Add(cwstring& entry)
+	{
+		queryDirEntry qde(entry);
+		return insert(qde).second; // true if added, false if already existed
+	}
+};
+
+// ----------------------------------------------------------------------------
+class queryDir
+{
+public:
+	HANDLE          phandle; // the handle to the portable dir
+	HANDLE          shandle; // the handle to the portable dir's equivalent system dir
+	wstring         spath;   // the system dir path to be queried after the portable dir
+	bool            port;    // currently querying the portable dir
+	queryDirEntries entries; // current list of returned merged dir entries
+
+	bool AddEntry(cwstring& entry)
+	{
+		return entries.Add(entry);
+	}
+
+	bool operator==(const queryDir& p) const
+	{
+		return phandle == p.phandle;
+	}
+
+	bool operator< (const queryDir& p) const
+	{
+		return phandle <  p.phandle;
+	}
+};
+
+// ----------------------------------------------------------------------------
+class queryDirs : public std::list<queryDir>
+{
+public:
+	void Add(HANDLE _phandle, HANDLE _shandle, LPCWSTR _spath)
+	{
+		Lock();
+
+		if( Find(_phandle) == end() )
+		{
+			queryDir qf;
+			qf.phandle = _phandle;
+			qf.shandle = _shandle;
+			qf.spath   = _spath;
+			qf.port    =  true;
+			push_back(qf);
+		}
+
+		Unlock();
+	}
+
+	bool Delete(HANDLE _phandle)
+	{
+		bool deleted = false;
+
+		Lock();
+
+		iterator it = Find(_phandle);
+
+		if( it != end() )
+		{
+			erase(it);
+			deleted = true;
+		}
+
+		Unlock();
+
+		return deleted;
+	}
+
+	bool Delete(HANDLE _phandle, wstring& path)
+	{
+		bool deleted = false;
+
+		Lock();
+
+		iterator it = Find(_phandle);
+
+		if( it != end() )
+		{
+			if( it->shandle )
+			{
+				ByPassWFSBeg();
+				CloseHandle(it->shandle);
+				ByPassWFSEnd();
+			}
+
+			path = it->spath;
+			erase(it);
+			deleted = true;
+		}
+
+		Unlock();
+
+		return deleted;
+	}
+
+	iterator Find(HANDLE _phandle)
+	{
+		Lock();
+
+		queryDir qf;
+		qf.phandle   = _phandle;
+		iterator ret = std::find(begin(), end(), qf);
+
+		Unlock();
+
+		return ret;
+	}
+
+private:
+#ifdef USELOCK
+	inline void Lock  () { lock.Lock();   }
+	inline void Unlock() { lock.Unlock(); }
+
+	CritSect lock;
+#else
+	inline void Lock  () {};
+	inline void Unlock() {};
+#endif
+};
+
+typedef queryDirs::iterator        queryDirsIt;
+typedef queryDirs::const_iterator cqueryDirsIt;
+
+queryDirs gQueryDirs;
+
+#endif // _USENTDLL
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 #ifndef _USENTDLL2
 #ifdef   REDIRPRF
 #ifdef  _HOOKWFS9x

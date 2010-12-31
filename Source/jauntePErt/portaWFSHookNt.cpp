@@ -169,7 +169,35 @@ NTSTATUS NtRedirectRet(LPCSTR apiName, NTSTATUS ret)
 	ByPassNTDEnd();
 	return ret;
 }
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+NTSTATUS __stdcall hookNtClose(IN HANDLE handle)
+{
+	if( !gCallSyst && gQueryDirs.Delete(handle) )
+	{
+		ByPassNTDBeg();
+		GetCaller();
+		BEGSERIALIZE(szNtClose, hookNtClose);
+		LOGWFS(szNtClose, (LPCSTR)NULL, false);
+		LogCaller();
+		ByPassNTDEnd();
 
+#ifdef DISCOVER
+		if( gPipeData.discovery )
+			DiscoverIt(0, (LPCSTR)NULL, szNtClose, WFSACCESS);
+#endif
+
+		ByPassNTDBeg();
+		NTSTATUS ret = apifNtClose(handle);
+		ByPassNTDEnd();
+
+		return NtRedirectRet(szNtClose, ret);
+	}
+
+	return apifNtClose(handle);
+}*/
+/*
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtQueryAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo)
 {
@@ -186,8 +214,8 @@ NTSTATUS __stdcall hookNtQueryAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT
 		ret = apifNtQueryAttributesFile(pthAttrs, fileInfo);
 
 	return NtRedirectRet(szNtQueryAttributesFile, ret);
-}
-
+}*/
+/*
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtQueryFullAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs)
 {
@@ -204,8 +232,8 @@ NTSTATUS __stdcall hookNtQueryFullAttributesFile(IN POBJECT_ATTRIBUTES objAttrs,
 		ret = apifNtQueryFullAttributesFile(pthAttrs, fileAttrs);
 
 	return NtRedirectRet(szNtQueryFullAttributesFile, ret);
-}
-
+}*/
+/*
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtOpenFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options)
 {
@@ -222,8 +250,8 @@ NTSTATUS __stdcall hookNtOpenFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access,
 		ret = apifNtOpenFile(fileHandle, access, pthAttrs, ioStatusBlock, shareAccess, options);
 
 	return NtRedirectRet(szNtOpenFile, ret);
-}
-
+}*/
+/*
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtCreateFile(OUT PHANDLE  fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen)
 {
@@ -250,8 +278,8 @@ NTSTATUS __stdcall hookNtCreateFile(OUT PHANDLE  fileHandle, IN ACCESS_MASK acce
 		ret = apifNtCreateFile(fileHandle, access, pthAttrs, ioStatusBlock, allocSize, fileAttrs, shareAccess, disp, options, eaBuf, eaLen);
 
 	return NtRedirectRet(szNtCreateFile, ret);
-}
-
+}*/
+/*
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtDeleteFile(IN POBJECT_ATTRIBUTES objAttrs)
 {
@@ -268,7 +296,7 @@ NTSTATUS __stdcall hookNtDeleteFile(IN POBJECT_ATTRIBUTES objAttrs)
 		ret = apifNtDeleteFile(pthAttrs);
 
 	return NtRedirectRet(szNtDeleteFile, ret);
-}
+}*/
 
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, OUT PVOID fileInfo, IN ULONG fileInfoLen, IN FILE_INFORMATION_CLASS fileInfoClass, IN BOOLEAN retSingleEntry, IN PUNICODE_STRING fileMask OPTIONAL, IN BOOLEAN restartScan)
@@ -277,8 +305,30 @@ NTSTATUS __stdcall hookNtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE even
 	if( gCallSyst || gByPassNTD )
 		return apifNtQueryDirectoryFile(fileHandle, event, apcRoutine, apcContext, ioStatusBlock, fileInfo, fileInfoLen, fileInfoClass, retSingleEntry, fileMask, restartScan);
 
+	bool        qdUse   = false;
+	queryDirsIt qdIt    = gQueryDirs.end();
+	bool        hasMask = fileMask && fileMask->Length && fileMask->Buffer;
+
+	if( gPipeData.wfsMerge && fileHandle && !hasMask && fileInfoClass == FileIdBothDirectoryInformation )
+	{
+		qdIt  = gQueryDirs.Find(fileHandle);
+		qdUse = qdIt != gQueryDirs.end();
+	}
+
+	if( !qdUse )
+		return apifNtQueryDirectoryFile(fileHandle, event, apcRoutine, apcContext, ioStatusBlock, fileInfo, fileInfoLen, fileInfoClass, retSingleEntry, fileMask, restartScan);
+
+	ByPassNTDBeg();
+
+	GetCaller();
+	BEGSERIALIZE(szNtQueryDirectoryFile, hookNtQueryDirectoryFile);
+
+	if( qdIt->port == false )
+		fileHandle =  qdIt->shandle; // switch to system directory if done with portable
+
 	NTSTATUS ret = apifNtQueryDirectoryFile(fileHandle, event, apcRoutine, apcContext, ioStatusBlock, fileInfo, fileInfoLen, fileInfoClass, retSingleEntry, fileMask, restartScan);
 
+#ifdef _LOGWFS
 	if( fileHandle )
 	{
 		OBJECT_ATTRIBUTES  objAttrs;
@@ -289,61 +339,160 @@ NTSTATUS __stdcall hookNtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE even
 		LPWSTR             objName            = NtRedirectGetPath(p, objPath);
 
 		if( objName && *objName )
-		{
-			ByPassNTDBeg();
-
-			GetCaller();
-			BEGSERIALIZE(szNtQueryDirectoryFile, hookNtQueryDirectoryFile);
-			bool hasMask = fileMask && fileMask->Length && fileMask->Buffer;
-#ifdef _LOGWFS
-			char   fileInfoMsg[1024];
-			LPCSTR fileInfoClassStr = "<unknown>";
-
-//			switch( fileInfoClass )
-//			{
-//			case FileBothDirectoryInformation:   fileInfoClassStr = "FileBothDirectoryInformation";   break;
-//			case FileDirectoryInformation:       fileInfoClassStr = "FileDirectoryInformation";       break;
-//			case FileFullDirectoryInformation:   fileInfoClassStr = "FileFullDirectoryInformation";   break;
-//			case FileIdBothDirectoryInformation: fileInfoClassStr = "FileIdBothDirectoryInformation"; break;
-//			case FileIdFullDirectoryInformation: fileInfoClassStr = "FileIdFullDirectoryInformation"; break;
-//			case FileNamesInformation:           fileInfoClassStr = "FileNamesInformation";           break;
-//			case FileObjectIdInformation:        fileInfoClassStr = "FileObjectIdInformation";        break;
-//			case FileReparsePointInformation:    fileInfoClassStr = "FileReparsePointInformation";    break;
-//			}
-
 			LOGWFS(szNtQueryDirectoryFile, objName, false);
-			LOGWFS(szNtQueryDirectoryFile, hasMask        ? fileMask->Buffer        : L"<no file mask>",         false);
-			LOGWFS(szNtQueryDirectoryFile, retSingleEntry ? "Single entry:   true"  :  "Single entry:   false",  false);
-			LOGWFS(szNtQueryDirectoryFile, restartScan    ? "Restart scan:   true"  :  "Restart scan:   false",  false);
-			LOGWFS(szNtQueryDirectoryFile, event          ? "Event:          given" :  "Event:          <null>", false);
-			LOGWFS(szNtQueryDirectoryFile, apcRoutine     ? "APC Routine:    given" :  "APC Routine:    <null>", false);
-			LOGWFS(szNtQueryDirectoryFile, apcContext     ? "APC Context:    given" :  "APC Context:    <null>", false);
-			LOGWFS(szNtQueryDirectoryFile, ioStatusBlock  ? "IOStatBlock:    given" :  "IOStatBlock:    <null>", false);
-			LOGWFS(szNtQueryDirectoryFile, fileInfo       ? "FileInfo:       given" :  "FileInfo:       <null>", false);
+		else
+			LOGWFS(szNtQueryDirectoryFile, (LPCSTR)NULL, false);
+	}
+	else
+		LOGWFS(szNtQueryDirectoryFile, (LPCSTR)NULL, false);
 
-			sprintf(fileInfoMsg, "FileInfo Len:   %d",       fileInfoLen);
-			LOGWFS(szNtQueryDirectoryFile, fileInfoMsg,      false);
+	char    msg[1024];
+	LPCSTR  fileInfoClassStr = "<unknown>";
+	LPCWSTR maskBuffer       = hasMask ? fileMask->Buffer : L"<null>";
+	LPCSTR  szNextInfo       = "                       ";
 
-			sprintf(fileInfoMsg, "FileInfo Class: %d - %s",  fileInfoClass, fileInfoClassStr);
-			LOGWFS(szNtQueryDirectoryFile, fileInfoMsg,      false);
+	switch( fileInfoClass )
+	{
+	case FileBothDirectoryInformation:   fileInfoClassStr = "FileBothDirectoryInformation";   break;
+//	case FileDirectoryInformation:       fileInfoClassStr = "FileDirectoryInformation";       break;
+//	case FileFullDirectoryInformation:   fileInfoClassStr = "FileFullDirectoryInformation";   break;
+	case FileIdBothDirectoryInformation: fileInfoClassStr = "FileIdBothDirectoryInformation"; break;
+//	case FileIdFullDirectoryInformation: fileInfoClassStr = "FileIdFullDirectoryInformation"; break;
+//	case FileNamesInformation:           fileInfoClassStr = "FileNamesInformation";           break;
+//	case FileObjectIdInformation:        fileInfoClassStr = "FileObjectIdInformation";        break;
+//	case FileReparsePointInformation:    fileInfoClassStr = "FileReparsePointInformation";    break;
+	}
+
+	sprintf(msg, "Event:          %s",       event          ? "given" : "<null>");
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "APC Routine:    %s",       apcRoutine     ? "given" : "<null>");
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "APC Context:    %s",       apcContext     ? "given" : "<null>");
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "IOStatusBlock:  %s",       ioStatusBlock  ? "given" : "<null>");
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "FileInfo:       %s",       fileInfo       ? "given" : "<null>");
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "FileInfo Len:   %d",       fileInfoLen);
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "FileInfo Class: %d - %s",  fileInfoClass, fileInfoClassStr);
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "RetSingleEntry: %s",       retSingleEntry ? "true"  : "false");
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "FileName:       %S",       maskBuffer);
+	LOGWFS (szNextInfo,             msg,     false);
+	sprintf(msg, "RestartScan:    %s",       restartScan    ? "true"  : "false");
+	LOGWFS (szNextInfo,             msg,     false);
 #endif
-			LogCaller();
 
-			#ifdef DISCOVER
-			if( gPipeData.discovery )
-				DiscoverIt(0, objName, szNtQueryDirectoryFile, WFSACCESS);
-			#endif
+	LogCaller();
 
-			LOGRET(ret);
-			ENDSERIALIZE(szNtQueryDirectoryFile);
+/*	#ifdef DISCOVER
+	if( gPipeData.discovery )
+		DiscoverIt(0, objName, szNtQueryDirectoryFile, WFSACCESS);
+	#endif*/
 
-			ByPassNTDEnd();
+	if( ret == STATUS_SUCCESS || ret == STATUS_NO_MORE_FILES )
+	{
+		LOGWFS("", "existing port & sys dirs queried for merged dir listing", true);
+
+		if( ret == STATUS_NO_MORE_FILES && qdIt->port == true )
+		{
+			// if done with the portable directory, switch to the system directory
+			// and reissue the request
+
+			qdIt->port = false;         
+			fileHandle = qdIt->shandle;
+			ret        = apifNtQueryDirectoryFile(fileHandle, event, apcRoutine, apcContext, ioStatusBlock, fileInfo, fileInfoLen, fileInfoClass, retSingleEntry, fileMask, restartScan);
+		}
+
+		if( ret == STATUS_SUCCESS && fileInfo && fileInfoLen > sizeof(FILE_ID_BOTH_DIR_INFORMATION) )
+		{
+			bool                          added;
+			wstring                       entry;
+			size_t                        nlen, c;
+			FILE_ID_BOTH_DIR_INFORMATION* pDI     = (FILE_ID_BOTH_DIR_INFORMATION*)fileInfo;
+			FILE_ID_BOTH_DIR_INFORMATION* pDIPrev =  0;
+
+			while( pDI )
+			{
+				if( nlen  = pDI->FileNameLength )
+				{
+					c     = 0;
+					nlen /= sizeof(WCHAR); // it's in bytes and isn't 0-terminated
+
+					entry.clear();
+					entry.reserve(nlen+1);
+
+					while( nlen-- )
+						entry += pDI->FileName[c++];
+
+					LOGWFS("fileName", entry.c_str(), true);
+
+					added = qdIt->AddEntry(entry); // this isn't locked - does it need to be?
+
+					if( !added && qdIt->port == false )
+					{
+						// remove this system entry since it's a dup of a portable entry
+
+						if( ioStatusBlock && ioStatusBlock->Information )
+						{
+							ULONG entrySize = 0;
+
+							if( pDI->NextEntryOffset )
+							{
+								entrySize = pDI->NextEntryOffset;
+
+								// copy all of the buffer's following entry's bytes upward
+
+								ULONG startOffset = (ULONG)((BYTE*)pDI - (BYTE*)fileInfo);
+								ULONG copySize    = (ULONG)ioStatusBlock->Information - startOffset;
+
+								memcpy((BYTE*)pDI, (BYTE*)pDI + entrySize, copySize);
+							}
+							else
+							{
+								// last entry in the buffer
+
+								if( pDIPrev  != 0 )
+								{
+									entrySize = sizeof(FILE_ID_BOTH_DIR_INFORMATION) + pDI->FileNameLength - 1;
+
+									// zero out the previous entry's NextEntryOffset
+									pDIPrev->NextEntryOffset = 0;
+								}
+								else
+								{
+									// this is the only entry in the buffer
+									entrySize = ioStatusBlock->Information;
+								}
+							}
+
+							// adjust the "returned bytes" size downward to account for the
+							// removal of this entry from the buffer
+
+							ioStatusBlock->Information -= entrySize;
+						}
+					}
+				}
+
+				pDIPrev =  pDI;
+
+				if( pDI->NextEntryOffset )
+					pDI = (FILE_ID_BOTH_DIR_INFORMATION*)((BYTE*)pDI + pDI->NextEntryOffset);
+				else
+					pDI =  0; // quit the loop
+			}
 		}
 	}
 
+	LOGRET(ret);
+	ENDSERIALIZE(szNtQueryDirectoryFile);
+	ByPassNTDEnd();
+
 	return ret;
 }
-
+/*
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtOpenDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs)
 {
@@ -360,8 +509,8 @@ NTSTATUS __stdcall hookNtOpenDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MA
 		ret = apifNtOpenDirectoryObject(dirHandle, access, pthAttrs);
 
 	return NtRedirectRet(szNtOpenDirectoryObject, ret);
-}
-
+}*/
+/*
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs)
 {
@@ -378,6 +527,6 @@ NTSTATUS __stdcall hookNtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_
 		ret = apifNtCreateDirectoryObject(dirHandle, access, pthAttrs);
 
 	return NtRedirectRet(szNtCreateDirectoryObject, ret);
-}
+}*/
 
 #endif // _USENTDLL
