@@ -29,6 +29,11 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 IDI_MAIN                ICON    DISCARDABLE     "main.ico"
+IDI_NEW                 ICON    DISCARDABLE     "new.ico"
+IDI_OPEN                ICON    DISCARDABLE     "open.ico"
+IDI_INSTALL             ICON    DISCARDABLE     "install.ico"
+IDI_RUN                 ICON    DISCARDABLE     "run.ico"
+IDI_SAVE                ICON    DISCARDABLE     "save.ico"
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -1342,461 +1347,101 @@ BEGIN
 END
 #endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER050)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW$(VER050) DIALOGEX 0, 0, 414, 300
-#else
-IDD_MAIN_NEW DIALOGEX 0, 0, 414, 300
-#endif
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_MINIMIZEBOX | 
-    WS_MAXIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
-EXSTYLE WS_EX_CONTROLPARENT
-CAPTION "JauntePE 0.5.0 Beta"
-MENU IDR_MENU_NEW
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    CONTROL         "List1",IDC_PACKAGES,"SysListView32",LVS_REPORT | 
-                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
-                    LVS_AUTOARRANGE | LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER | 
-                    WS_BORDER | WS_TABSTOP,9,52,138,239
-    CONTROL         "Tab1",IDC_SETTINGS,"SysTabControl32",0x0,151,8,253,284
-    CONTROL         "List2",IDC_ACTIONS,"SysListView32",LVS_SINGLESEL | 
-                    WS_BORDER | WS_TABSTOP,9,9,138,39
-END
-#endif
-
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_ABOUT$(VER060) DIALOGEX 0, 0, 280, 240
+IDD_MAIN_NEW$(VER060) DIALOGEX 0, 0, 435, 300
 #else
-IDD_ABOUT DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg"
-BEGIN
-    GROUPBOX        "About",-1,0,0,280,240
-    CTEXT           "JauntePE v Beta 0.6.0 (build 20101111-001)",-1,13,16,
-                    251,8
-    CTEXT           "Copyright Redllar's Software © 2006 - 2010",-1,13,24,
-                    251,8
-    CTEXT           "Original 0.1.0 testing by redllar and The Portable Freeware Collection (TPFC - http://www.portablefreeware.com) users Andrew, Darkbee, elephantmaster, Firewrath, Fluffy, nycjv321, and portable-freak ",
-                    -1,13,40,251,32
-    CTEXT           "Additional 0.1.* testing by TPFC users chezduong, Chris, crownixx, grannyGeek, sgp, and thibeaz ",
-                    -1,13,72,251,24
-    CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003 Jean-loup Gailly and Mark Adler (http://www.zlib.net)",
-                    -1,13,96,251,24
-    CTEXT           "Main JauntePE, jauntePE dll, and JPE tools executable's icons provided by and copyright © 2007 Lance Lueloff (aka Kundalini)",
-                    -1,13,120,251,24
-    CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
-                    -1,13,144,251,24
-    CTEXT           "Style sheet for the readme html by plastic of Virtual Plastic (http://virtualplastic.net)",
-                    -1,13,168,251,24
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_BUILDER$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_BUILDER DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Building portable launchers",IDC_STATIC,0,0,280,240
-    LTEXT           "JPE Builder is the tool you use to create and modify application launchers that portablize non-portable applications through the use of the jauntePE runtime library.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "If you have an existing, pre-0.3.0 portable launcher, that you wish to update for use with the 0.3.0 runtime, simply drag-n-drop the launcher, or browse to and select it, and then select Build Portable.",
-                    IDC_STATIC,13,48,251,32
-    LTEXT           "If you have a new application that you wish to run portably through a standalone portable launcher, simply drag-n-drop the application's main executable, or browse to and select it, and then select Build Portable.",
-                    IDC_STATIC,13,80,251,32
-    LTEXT           "Launcher and build settings are available for applying the launched application's icon to the launcher, to store the JauntePE config ini file in the launcher, etc.",
-                    IDC_STATIC,13,112,251,24
-    PUSHBUTTON      "&Launch JPE Builder",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_CMDLINE$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_CMDLINE DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_ACCEPTFILES | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Using the command line version of JauntePE",IDC_STATIC,
-                    0,0,280,240
-    LTEXT           "JauntePE comes in several versions, one of which is JPE Cmdline. With JPE Cmdline you can easily portably launch application executables or build application executable portable launchers.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "The easiest way to use JPE Cmdline is via the drag-n-drop buttons below.",
-                    IDC_STATIC,13,48,251,16
-    LTEXT           "The second easiest way to use JPE Cmdline is via the example .cmd files included in the distribution. With these you simply drag-n-drop an application executable onto one of the .cmd files to perform the associated action.",
-                    IDC_STATIC,13,64,251,32
-    LTEXT           "You also may create shell shortcut link files to the tool with your most commonly used switches. Placing these shortcuts into your SendTo directory makes them easily accessible for use on any application executable via a simple right-click.",
-                    IDC_STATIC,13,96,251,32
-    CTEXT           "Please see the documentation for additional info on using this tool.",
-                    IDC_STATIC,13,128,251,16
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,13,144,251,1
-    CTEXT           "Drag-n-drop an application executable onto one of the following buttons (or select the button to browse) to perform the associated action:",
-                    IDC_STATIC,13,151,251,24
-    PUSHBUTTON      "Portably &launch using the JPE Quickie default JauntePE configuration",
-                    IDC_LAUNCH,13,175,251,22,BS_MULTILINE
-    PUSHBUTTON      "&Build a launcher using the JPE Quickie default JauntePE configuration",
-                    IDC_LAUNCH2,13,203,251,22,BS_MULTILINE
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_CONFIGURE$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_CONFIGURE DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Configuring settings",IDC_STATIC,0,0,280,240
-    LTEXT           "JPE Configure is the tool you use to specify the generic settings of the JauntePE tool suite. Use it once to setup your initial copy of JauntePE and then once again for each additional copy you make thereafter.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "The configuration settings are divided into two main categories, General and Personal Preferences.",
-                    IDC_STATIC,13,48,251,24
-    LTEXT           "The General settings are those which pertain to the use of any of the tools in the suite, such as what HTML viewer application to use when launching the HTML-based help system, what language to use, etc.",
-                    IDC_STATIC,13,72,251,32
-    LTEXT           "The Personal Preferences settings are those which you define for use for each portable application launcher you build, such as whether you always want the creation of a fake J: drive for portable storage use, etc.",
-                    IDC_STATIC,13,104,251,32
-    PUSHBUTTON      "&Launch JPE Configure",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_DESKTOP$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_DESKTOP DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Building portable desktops",IDC_STATIC,0,0,280,240
-    LTEXT           "JPE Desktop is the tool you use to create and modify Explorer and/or WinLogon launchers to portablize your shell desktop through the use of the jauntePE runtime library.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "By portablizing Explorer on its own, you don't have complete portable control of the desktop, due to the large amount of in-memory caching that Explorer does.",
-                    IDC_STATIC,13,48,251,24
-    LTEXT           "But, you do have the ability to make use of portable SendTo shortcuts. And most of the non-stealthy registry entries made by Explorer are kept out of the system registry.",
-                    IDC_STATIC,13,72,251,32
-    LTEXT           "Ideally, however, you want to portablize WinLogon. Doing so gives you a large amount of portable desktop features to choose from, such as portable desktop icons, portable SendTo shortcuts, and a portable Start Menu.",
-                    IDC_STATIC,13,104,251,32
-    PUSHBUTTON      "&Launch JPE Desktop",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_DISCOVER$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_DISCOVER DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Discovering registry and file system usage",IDC_STATIC,
-                    0,0,280,240
-    LTEXT           "JPE Discover is the tool you use to process an application's discovery log results in order to modify its JauntePE runtime configuration ini file's settings to optimize the application's portable usage.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "First, you portably run the application on each targeted Windows version, using a generic JauntePE runtime configuration ini file. Each run should be set up to create a discovery log file and should exercise all of the application's features.",
-                    IDC_STATIC,13,48,251,32
-    LTEXT           "Afterwards, you run JPE Discover against this set of discovery log files. JPE Discovery will process all of the registry and file system uses and then create a new optimized JauntePE runtime configuration ini file for the application.",
-                    IDC_STATIC,13,80,251,32
-    LTEXT           "The new settings allow for faster application startup time and minimal registry and file system api hooking and redirection, among others.",
-                    IDC_STATIC,13,112,251,24
-    PUSHBUTTON      "&Launch JPE Discover",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_DRIVE$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_DRIVE DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Configuring portable fake drives",IDC_STATIC,0,0,280,
-                    240
-    LTEXT           "JPE Drive is the tool you use to ?",IDC_STATIC,13,16,
-                    251,32
-    LTEXT           "?",IDC_STATIC,13,48,251,24
-    LTEXT           "?",IDC_STATIC,13,72,251,32
-    LTEXT           "?",IDC_STATIC,13,104,251,32
-    PUSHBUTTON      "&Launch JPE Drive",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_HELPDOCS$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_HELPDOCS DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "HTML-based help documenation",IDC_STATIC,0,0,280,240
-    LTEXT           "All of the tools of the suite have context sensitive help available, as well as a simple ""getting started"" help page, which hopefully provides adequate enough help so that external documenation will not be needed.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "However, there is some additional help information slowing being added to an external html-based help document that you might find useful.",
-                    IDC_STATIC,13,48,251,24
-    LTEXT           "Also, for those of you who wish to manually modify the configuration ini files that are used to control the behavior of the JauntePE portable launchers and runtime, there is help documentation available for all of the possible configuration settings.",
-                    IDC_STATIC,13,72,251,40
-    LTEXT           "The button below will open up that documentation using either the .html viewer you specified via JPE Configure or the system default .html file viewer.",
-                    IDC_STATIC,13,112,251,24
-    PUSHBUTTON      "&Launch the Help Docs",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_HOME$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_HOME DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Introduction",IDC_STATIC,0,0,280,240
-    LTEXT           "Welcome to JauntePE, a suite of tools and runtime library that attempts to help you portablize otherwise non-portable applications.",
-                    IDC_STATIC,13,16,251,24
-    LTEXT           "This is an alpha release for the new 0.3.0 version. It is intended primarily for use by those who are already familiar with, and have used, previous versions, as only a minimal set of tools have been included for use.",
-                    IDC_STATIC,13,40,251,32
-    LTEXT           "If you're new to JauntePE, it is strongly suggested that you make use of the JPE Quickie tool in order to automate most of the mundane aspects of portablizing an application. Some of its features are incomplete, but it's a good starting point.",
-                    IDC_STATIC,13,72,251,32
-    LTEXT           "0.3.0 was only tested by JauntePE's creator, but it was found to be usable on 98 SE and Me, 2000 SP4, XP Home and Pro SP2, all U.S. English editions. 9x usage was only lightly tested, mainly via virtual machines.",
-                    IDC_STATIC,13,104,251,32
-    LTEXT           "Use the buttons on the left to navigate through the descriptions for the various tools of the suite and then launch the associated utility application as needed.",
-                    IDC_STATIC,13,136,251,24
-    LTEXT           "Use the up and down arrows to scroll through the list of tool buttons, since there are more tools than just those shown. A mouse wheel will scroll the list as well.",
-                    IDC_STATIC,13,160,251,16
-    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,117,185,45,42
-    RTEXT           "",IDC_EGG,259,230,19,8,NOT WS_VISIBLE | WS_DISABLED
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_LAUNCHER$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_LAUNCHER DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Using the launcher version of JauntePE",-1,0,0,280,240
-    LTEXT           "JauntePE comes in several versions, one of which is JPE Launcher. JPE Launcher has equivalent command line capabilities as JPE Cmdline, but also has an icon list-based user interface for portably launching applications.",
-                    -1,13,16,251,32
-    LTEXT           "JPE Launcher should be used with caution however, as it is an ""old"" tool created back in the 0.1.* days of JauntePE, and has not been kept up to date.",
-                    -1,13,48,251,24
-    LTEXT           "In particular, the Build Portable and Discovery features should probably not be used without the realization that they will most likely not work as expected and may end up crashing or freezing JPE Launcher.",
-                    -1,13,72,251,32
-    LTEXT           "Also, the generic Settings and launch item Properties dialog boxes will most likely not work as expected and may end up trashing one or more of your hard-won manually edited configuration ini files.",
-                    -1,13,104,251,32
-    PUSHBUTTON      "&Launch JPE Launcher",IDC_LAUNCH,77,144,125,14,
-                    BS_MULTILINE
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_LOGGER$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_LOGGER DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Documenting and reporting problems",IDC_STATIC,0,0,280,
-                    240
-    LTEXT           "JPE Logger is the tool you use when you've run into a problem that needs to be diagnosed by someone with some technical knowledge into how an application makes use of the system registry and non-portable file system directories.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "To use this tool, you first need to make sure that the application(s) you want to log the activity of will make use of the log version of the jauntePE runtime dll.",
-                    IDC_STATIC,13,48,251,24
-    LTEXT           "The safest way to do this is to locate the JauntePE launch config ini the application(s) will use, and add or modify the [Launch] JPERuntime path to point to the log version.",
-                    IDC_STATIC,13,72,251,32
-    LTEXT           "You might also want to add a Logging setting of 1, along with an optional LogPath setting, to verify that the log version of the runtime dll gets used.",
-                    IDC_STATIC,13,104,251,24
-    PUSHBUTTON      "&Launch JPE Logger",IDC_LAUNCH,77,136,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN$(VER060) DIALOGEX 0, 0, 351, 251
-#else
-IDD_MAIN DIALOGEX 0, 0, 351, 251
+IDD_MAIN_NEW DIALOGEX 0, 0, 435, 300
 #endif
 STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | 
-    DS_CONTEXTHELP | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
-EXSTYLE WS_EX_CLIENTEDGE
-CAPTION "JauntePE v Alpha 0.3.0"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+    WS_MINIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTROLPARENT
+CAPTION "Untitled - JauntePE"
+MENU IDR_MENU_NEW
+FONT 8, "MS Shell Dlg"
 BEGIN
-    DEFPUSHBUTTON   "OK",IDOK,245,236,50,14,NOT WS_VISIBLE | WS_GROUP | NOT 
-                    WS_TABSTOP
-    PUSHBUTTON      "Cancel",IDCANCEL,300,236,50,14,NOT WS_VISIBLE | NOT 
-                    WS_TABSTOP
-    PUSHBUTTON      "Home",IDC_HOME,75,22,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED | WS_GROUP
-    PUSHBUTTON      "Configure",IDC_CONFIGURE,75,75,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Quickie",IDC_QUICKIE,75,128,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Builder",IDC_BUILDER,75,181,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Drive",IDC_DRIVE,135,22,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Discover",IDC_DISCOVER,135,75,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Desktop",IDC_DESKTOP,135,128,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Tokenizer",IDC_TOKENIZER,135,181,48,48,BS_ICON | 
-                    BS_FLAT | NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Regger",IDC_REGGER,195,22,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Snapshot",IDC_SNAPSHOT,195,75,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Logger",IDC_LOGGER,195,128,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Cmdline",IDC_CMDLINE,195,181,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Launcher",IDC_LAUNCHER,255,22,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Helpdocs",IDC_HELPDOCS,255,75,48,48,BS_ICON | BS_FLAT | 
-                    NOT WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "About",IDC_ABOUT,255,128,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "&Up",IDC_UP,7,9,48,10,BS_FLAT | WS_GROUP
-    PUSHBUTTON      "&Down",IDC_DOWN,7,234,48,10,BS_FLAT
-    GROUPBOX        "Child",IDC_CHILD,64,4,280,240,NOT WS_VISIBLE | 
-                    WS_DISABLED
-    PUSHBUTTON      "Tool 1",IDC_TOOL1,7,22,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED | WS_GROUP
-    PUSHBUTTON      "Tool 2",IDC_TOOL2,7,75,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Tool 3",IDC_TOOL3,7,128,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED
-    PUSHBUTTON      "Tool 4",IDC_TOOL4,7,181,48,48,BS_ICON | BS_FLAT | NOT 
-                    WS_VISIBLE | WS_DISABLED
-    CONTROL         "Tab1",IDC_TAB,"SysTabControl32",WS_DISABLED,0,0,351,250
+    CONTROL         "List1",IDC_APPS,"SysListView32",LVS_SMALLICON | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    LVS_SHAREIMAGELISTS | LVS_AUTOARRANGE | 
+                    LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER | WS_BORDER | 
+                    WS_TABSTOP,7,52,138,240
+    CONTROL         "Tab1",IDC_SETTINGS,"SysTabControl32",0x0,149,7,279,286
+    PUSHBUTTON      "&New",IDC_FILE_NEW,7,7,32,32,BS_ICON
+    CTEXT           "&New",IDC_STATIC,6,40,34,8,SS_CENTERIMAGE
+    PUSHBUTTON      "&Open",IDC_FILE_OPEN,41,7,32,32,BS_ICON
+    CTEXT           "&Open",IDC_STATIC,40,40,34,8,SS_CENTERIMAGE
+    PUSHBUTTON      "&Open",IDC_FILE_ADD_APP,75,7,32,32,BS_ICON
+    CTEXT           "&Add App",IDC_STATIC,74,40,34,8,SS_CENTERIMAGE
+    PUSHBUTTON      "&Open",IDC_FILE_RUN_APP,109,7,32,32,BS_ICON
+    CTEXT           "&Run App",IDC_STATIC,108,40,34,8,SS_CENTERIMAGE
 END
 #endif
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_QUICKIE$(VER060) DIALOGEX 0, 0, 280, 240
+IDD_ABOUT_NEW$(VER060) DIALOG DISCARDABLE  0, 0, 260, 160
 #else
-IDD_QUICKIE DIALOGEX 0, 0, 280, 240
+IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 260, 160
 #endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About JauntePE"
+FONT 8, "MS Shell Dlg"
 BEGIN
-    GROUPBOX        "Quickly running a portablized application",IDC_STATIC,0,
-                    0,280,240
-    LTEXT           "JPE Quickie is the tool you use to quickly portably run, and optionally package, non-portable applications, through the use of the jauntePE runtime library.",
-                    IDC_STATIC,13,16,251,24
-    LTEXT           "You simply tell it which application you want to run, try to answer a few easy questions, and you're off and running. After running an installer it will even try to auto-find the portably installed application's executable so you can portablize it.",
-                    IDC_STATIC,13,40,251,32
-    LTEXT           "If all you need to do is run the application, then you're done. But the features don't end there. You also have the opportunity to continue working with the tool to easily create the necessary infrastructure for continued portable use.",
-                    IDC_STATIC,13,72,251,32
-    LTEXT           "If needed, portablizing multiple applications allows you to quickly build up a portable package of applications that all share the same portable registry and file system, thus allowing them to work together as a unit.",
-                    IDC_STATIC,13,104,251,32
-    LTEXT           "You can then have portable launchers for each application auto-built for you.",
-                    IDC_STATIC,13,136,251,16
-    LTEXT           "And as a final step, you can have the entire portable package copied off to whatever locations you need for actually using the now-portable applications on a routine basis.",
-                    IDC_STATIC,13,152,251,32
-    PUSHBUTTON      "&Launch JPE Quickie",IDC_LAUNCH,77,184,125,14
+    ICON            "",IDC_ABOUT_ICON,7,7,21,20
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110104-001)",IDC_STATIC,57,
+                    7,145,8
+    CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
+                    57,16,145,8
+    CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
+                    IDC_STATIC,7,52,246,8
+    CTEXT           "Main JauntePE icon provided by and copyright © 2007 Lance Lueloff aka Kundalini",
+                    IDC_STATIC,34,74,190,16
+    CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
+                    IDC_STATIC,7,118,190,24
+    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,208,111,45,42
 END
 #endif
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_REGGER$(VER060) DIALOGEX 0, 0, 280, 240
+IDD_MAIN_ADD_APP$(VER060) DIALOGEX 0, 0, 284, 182
 #else
-IDD_REGGER DIALOGEX 0, 0, 280, 240
+IDD_MAIN_ADD_APP DIALOGEX 0, 0, 284, 182
 #endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
+    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+CAPTION "Add an App Wizard"
+FONT 8, "MS Shell Dlg"
 BEGIN
-    GROUPBOX        "Modifying portable registrys",IDC_STATIC,0,0,280,240
-    LTEXT           "JPE Regger is the tool you use to make manual changes to a JauntePE portable registry, similar to using a text editor against a RegEdit created .reg file. Additional features hopefully make the editing process a little bit easier.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "When opening or saving a JauntePE-created .reg file, JPE Regger automatically converts the JPE-specific .reg hex data as needed.",
-                    IDC_STATIC,13,48,251,24
-    LTEXT           "JPE Regger may also be used to edit a normal .reg file, such as what RegEdit produces, without any additional or special consideration on your part as to what type of .reg file it is that you're editing.",
-                    IDC_STATIC,13,72,251,32
-    LTEXT           "And you can also use JPE Regger as a normal text editor, as it has most of the features of the Microsoft Notepad application, including the ability to automatically handle and edit Unicode text files, even on 9x.",
-                    IDC_STATIC,13,104,251,32
-    PUSHBUTTON      "&Launch JPE Regger",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_SNAPSHOT$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_SNAPSHOT DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Taking registry and special folder snapshots",
-                    IDC_STATIC,0,0,280,240
-    LTEXT           "JPE SnapShot is the tool you use to take system registry and file system special folder contents snapshots before and after running a portablized application in order to verify that the JauntePE runtime is redirecting everything it needs to.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "JPE SnapShot is run external to the portablized application. So it is able to capture non-portable changes that JauntePE might miss.",
-                    IDC_STATIC,13,48,251,24
-    LTEXT           "JPE SnapShot operates similarly to RegShot, if you're familiar to that venerable tool of those that frequently test applications for portability. You can think of JPE SnapShot as a JauntePE-specific version of RegShot.",
-                    IDC_STATIC,13,72,251,32
-    LTEXT           "One nice feature of JPE SnapShot is that you don't need to specify the file system directories to watch - it will figure out what they are and add them to its watch list automatically.",
-                    IDC_STATIC,13,104,251,32
-    PUSHBUTTON      "&Launch JPE SnapShot",IDC_LAUNCH,77,144,125,14
-END
-#endif
-
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_TOKENIZER$(VER060) DIALOGEX 0, 0, 280, 240
-#else
-IDD_TOKENIZER DIALOGEX 0, 0, 280, 240
-#endif
-STYLE DS_CONTROL | WS_CHILD
-EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    GROUPBOX        "Tokenizing portable registrys",IDC_STATIC,0,0,280,240
-    LTEXT           "JPE Tokenizer is the tool you use to make manual changes to a JauntePE portable registry in order to ""portablize"" that registry's stored special folder paths through the use of specially-formed JauntePE substitution tokens.",
-                    IDC_STATIC,13,16,251,32
-    LTEXT           "JPE Tokenizer also places the necessary runtime config changes onto the clipboard for you so that they may be pasted into the necessary JauntePE configuration ini files.",
-                    IDC_STATIC,13,48,251,32
-    LTEXT           "Given the recent changes to the JauntePE runtime to allow for on-the-fly tokenization and detokenization of such portable registry stored special folder paths, JPE Tokenizer is no longer strictly necessary.",
-                    IDC_STATIC,13,80,251,32
-    LTEXT           "Even so, it is still useful for reviewing such paths within a portable registry prior to turning on the automatic tokenizing feature.",
-                    IDC_STATIC,13,112,251,24
-    PUSHBUTTON      "&Launch JPE Tokenizer",IDC_LAUNCH,77,144,125,14
+    CONTROL         200,IDC_STATIC,"Static",SS_BITMAP,0,0,213,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Add Method",IDC_HEAD_TXT1,7,7,60,8,0,WS_EX_TRANSPARENT
+    LTEXT           "Choose the method for adding an app to the package, then select Next.",
+                    IDC_HEAD_TXT2,17,17,227,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,40,285,1
+    CONTROL         "&Install",IDC_INSTALL,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP | WS_TABSTOP,54,50,34,10
+    CONTROL         "&Package App Launch",IDC_LAUNCHPKG,"Button",
+                    BS_AUTORADIOBUTTON,54,74,85,10
+    CONTROL         "&Non-package App Launch",IDC_LAUNCHSYS,"Button",
+                    BS_AUTORADIOBUTTON,54,98,100,10
+    CONTROL         "Non-package App Import",IDC_IMPORT,"Button",
+                    BS_AUTORADIOBUTTON | NOT WS_VISIBLE | WS_DISABLED,54,122,
+                    95,10
+    LTEXT           "I have an installer I want to use.",IDC_STATIC,66,60,
+                    101,8
+    LTEXT           "I want to create a launcher for a package app.",
+                    IDC_STATIC,66,84,148,8
+    LTEXT           "I want to create a launcher for a non-package app.",
+                    IDC_STATIC,66,108,162,8
+    LTEXT           "I want to import a non-package app.",IDC_STATIC,66,132,
+                    115,8,NOT WS_VISIBLE | WS_DISABLED
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,151,270,1
+    PUSHBUTTON      "< Back",IDC_BACK,117,161,50,14,WS_GROUP
+    DEFPUSHBUTTON   "Next >",IDOK,172,161,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,227,161,50,14
 END
 #endif
 
@@ -1928,6 +1573,30 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 151
     END
+
+    "IDD_MAIN_NEW$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 428
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 293
+    END
+
+    "IDD_ABOUT_NEW$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 253
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 153
+    END
+
+    "IDD_MAIN_ADD_APP$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 277
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 175
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -2053,18 +1722,18 @@ BEGIN
     BEGIN
         BLOCK "000004b0"
         BEGIN
-            VALUE "Comments", "A suite of tools for portablizing non-portable applications\0"
+            VALUE "Comments", "Your portable app maker\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePE.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20101111-001\0"
+            VALUE "SpecialBuild", "20110104-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -2082,39 +1751,238 @@ END
 // Bitmap
 //
 
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_HOMEALF$(VER030)    BITMAP  DISCARDABLE     "home64alf.bmp"
+#else
 IDB_HOMEALF             BITMAP  DISCARDABLE     "home64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_HOMERGB$(VER030)    BITMAP  DISCARDABLE     "home64rgb.bmp"
+#else
 IDB_HOMERGB             BITMAP  DISCARDABLE     "home64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_CONFIGURERGB$(VER030) BITMAP  DISCARDABLE     "configure64rgb.bmp"
+#else
 IDB_CONFIGURERGB        BITMAP  DISCARDABLE     "configure64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_CONFIGUREALF$(VER030) BITMAP  DISCARDABLE     "configure64alf.bmp"
+#else
 IDB_CONFIGUREALF        BITMAP  DISCARDABLE     "configure64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_BUILDERALF$(VER030) BITMAP  DISCARDABLE     "builder64alf.bmp"
+#else
 IDB_BUILDERALF          BITMAP  DISCARDABLE     "builder64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_BUILDERRGB$(VER030) BITMAP  DISCARDABLE     "builder64rgb.bmp"
+#else
 IDB_BUILDERRGB          BITMAP  DISCARDABLE     "builder64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_LOGGERRGB$(VER030)  BITMAP  DISCARDABLE     "logger64rgb.bmp"
+#else
 IDB_LOGGERRGB           BITMAP  DISCARDABLE     "logger64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_LOGGERALF$(VER030)  BITMAP  DISCARDABLE     "logger64alf.bmp"
+#else
 IDB_LOGGERALF           BITMAP  DISCARDABLE     "logger64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_REGGERRGB$(VER030)  BITMAP  DISCARDABLE     "regger64rgb.bmp"
+#else
 IDB_REGGERRGB           BITMAP  DISCARDABLE     "regger64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_REGGERALF$(VER030)  BITMAP  DISCARDABLE     "regger64alf.bmp"
+#else
 IDB_REGGERALF           BITMAP  DISCARDABLE     "regger64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_HELPDOCSRGB$(VER030) BITMAP  DISCARDABLE     "helpdocs64rgb.bmp"
+#else
 IDB_HELPDOCSRGB         BITMAP  DISCARDABLE     "helpdocs64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_HELPDOCSALF$(VER030) BITMAP  DISCARDABLE     "helpdocs64alf.bmp"
+#else
 IDB_HELPDOCSALF         BITMAP  DISCARDABLE     "helpdocs64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_DISCOVERRGB$(VER030) BITMAP  DISCARDABLE     "discover64rgb.bmp"
+#else
 IDB_DISCOVERRGB         BITMAP  DISCARDABLE     "discover64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_ABOUTRGB$(VER030)   BITMAP  DISCARDABLE     "about64rgb.bmp"
+#else
 IDB_ABOUTRGB            BITMAP  DISCARDABLE     "about64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_DISCOVERALF$(VER030) BITMAP  DISCARDABLE     "discover64alf.bmp"
+#else
 IDB_DISCOVERALF         BITMAP  DISCARDABLE     "discover64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_ABOUTALF$(VER030)   BITMAP  DISCARDABLE     "about64alf.bmp"
+#else
 IDB_ABOUTALF            BITMAP  DISCARDABLE     "about64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_QUICKIERGB$(VER030) BITMAP  DISCARDABLE     "quickie64rgb.bmp"
+#else
 IDB_QUICKIERGB          BITMAP  DISCARDABLE     "quickie64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_QUICKIEALF$(VER030) BITMAP  DISCARDABLE     "quickie64alf.bmp"
+#else
 IDB_QUICKIEALF          BITMAP  DISCARDABLE     "quickie64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_DESKTOPALF$(VER030) BITMAP  DISCARDABLE     "desktop64alf.bmp"
+#else
 IDB_DESKTOPALF          BITMAP  DISCARDABLE     "desktop64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_DESKTOPRGB$(VER030) BITMAP  DISCARDABLE     "desktop64rgb.bmp"
+#else
 IDB_DESKTOPRGB          BITMAP  DISCARDABLE     "desktop64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_TOKENIZERRGB$(VER030) BITMAP  DISCARDABLE     "tokenizer64rgb.bmp"
+#else
 IDB_TOKENIZERRGB        BITMAP  DISCARDABLE     "tokenizer64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_TOKENIZERALF$(VER030) BITMAP  DISCARDABLE     "tokenizer64alf.bmp"
+#else
 IDB_TOKENIZERALF        BITMAP  DISCARDABLE     "tokenizer64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_SNAPSHOTRGB$(VER030) BITMAP  DISCARDABLE     "snapshot64rgb.bmp"
+#else
 IDB_SNAPSHOTRGB         BITMAP  DISCARDABLE     "snapshot64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_SNAPSHOTALF$(VER030) BITMAP  DISCARDABLE     "snapshot64alf.bmp"
+#else
 IDB_SNAPSHOTALF         BITMAP  DISCARDABLE     "snapshot64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_CMDLINERGB$(VER030) BITMAP  DISCARDABLE     "cmdline64rgb.bmp"
+#else
 IDB_CMDLINERGB          BITMAP  DISCARDABLE     "cmdline64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_CMDLINEALF$(VER030) BITMAP  DISCARDABLE     "cmdline64alf.bmp"
+#else
 IDB_CMDLINEALF          BITMAP  DISCARDABLE     "cmdline64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_LAUNCHERRGB$(VER030) BITMAP  DISCARDABLE     "launcher64rgb.bmp"
+#else
 IDB_LAUNCHERRGB         BITMAP  DISCARDABLE     "launcher64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_LAUNCHERALF$(VER030) BITMAP  DISCARDABLE     "launcher64alf.bmp"
+#else
 IDB_LAUNCHERALF         BITMAP  DISCARDABLE     "launcher64alf.bmp"
+#endif
+#endif
 IDB_STLPORT             BITMAP  DISCARDABLE     "stlport_powered_red.bmp"
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_CNTXTHLPRGB$(VER030) BITMAP  DISCARDABLE     "cntxthlp32rgb.bmp"
+#else
 IDB_CNTXTHLPRGB         BITMAP  DISCARDABLE     "cntxthlp32rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_CNTXTHLPALF$(VER030) BITMAP  DISCARDABLE     "cntxthlp32alf.bmp"
+#else
 IDB_CNTXTHLPALF         BITMAP  DISCARDABLE     "cntxthlp32alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_DRIVERGB$(VER030)   BITMAP  DISCARDABLE     "drive64rgb.bmp"
+#else
 IDB_DRIVERGB            BITMAP  DISCARDABLE     "drive64rgb.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER030)
+#if defined(APSTUDIO_INVOKED)
+IDB_DRIVEALF$(VER030)   BITMAP  DISCARDABLE     "drive64alf.bmp"
+#else
 IDB_DRIVEALF            BITMAP  DISCARDABLE     "drive64alf.bmp"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDB_WIZHEAD$(VER060)    BITMAP  DISCARDABLE     "wizhead.bmp"
+#else
+IDB_WIZHEAD             BITMAP  DISCARDABLE     "wizhead.bmp"
+#endif
+#endif
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -2187,30 +2055,28 @@ BEGIN
 END
 #endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER050)
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDR_MENU_NEW$(VER050) MENU DISCARDABLE 
+IDR_MENU_NEW$(VER060) MENU DISCARDABLE 
 #else
 IDR_MENU_NEW MENU DISCARDABLE 
 #endif
 BEGIN
     POPUP "&File"
     BEGIN
-        MENUITEM "&New...\tCtrl+N",             ID_FILE_NEW
-        MENUITEM "&Copy...\tCtrl+C",            ID_FILE_SAVE_COPY_AS
-        MENUITEM "&Delete\tDel",                ID_FILE_CLOSE
+        MENUITEM "&New\tCtrl+N",                ID_FILE_NEW
+        MENUITEM "&Open...\tCtrl+O",            ID_FILE_OPEN
         MENUITEM SEPARATOR
-        MENUITEM "&Settings...",                ID_FILE_IMPORT
+        MENUITEM "&Add an App...",              ID_FILE_ADD_APP
+        MENUITEM "&Run an App",                 ID_FILE_RUN_APP
+        MENUITEM SEPARATOR
+        MENUITEM "&Save\tCtrl+S",               ID_FILE_SAVE
+        MENUITEM "Save As...",                  ID_FILE_SAVE_AS
         MENUITEM SEPARATOR
         MENUITEM "E&xit\tAlt+F4",               ID_APP_EXIT
     END
     POPUP "&Help"
     BEGIN
-        MENUITEM "&Contents",                   ID_HELP_CONTENT
-        MENUITEM "&Index",                      ID_HELP_INDEX
-        MENUITEM SEPARATOR
-        MENUITEM "Context-&sensitive",          ID_HELP_CNTXTHLP
-        MENUITEM SEPARATOR
         MENUITEM "&About JauntePE",             ID_APP_ABOUT
     END
 END

@@ -1937,6 +1937,23 @@ void InitMakeListLC(wstringsA& lst)
 }
 
 // ----------------------------------------------------------------------------
+void InitMakeListA(cwstringsA& lstW, astringsA& lstA)
+{
+	lstA.clear();
+
+	if( lstW.size() )
+	{
+//		lstA.resize(lstW.size());
+		lstA.reserve(lstW.size());
+
+		cwstringAIt beg = lstW.begin(), end = lstW.end(), wIt;
+
+		for( wIt = beg; wIt != end; ++wIt )
+			lstA.push_back(WCharToChar(*wIt));
+	}
+}
+
+// ----------------------------------------------------------------------------
 void InitMakeListW(castringsA& lstA, wstringsA& lstW)
 {
 	lstW.clear();
@@ -2708,8 +2725,11 @@ bool MakeHook(LPCSTR apiFunc, HMODULE hModule, bool useAnsi, bool init)
 			strcpy (lwrFunc, apiFunc);
 			_strlwr(lwrFunc);
 			hook = !ByPass(gHokExcludesA, gHokIncludesA, lwrFunc, false);
+#ifdef DEFERHKS
 			hkin = !ByPass(gIniExcludesA, gIniIncludesA, lwrFunc, false);
-
+#else
+			hkin =  true;
+#endif
 			if( hook )
 			{
 				if( init ) hook =  hkin; // only hook hookables that are in the init list

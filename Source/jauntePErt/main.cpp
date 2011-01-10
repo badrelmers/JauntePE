@@ -27,9 +27,9 @@
 // These build targets are for Win7 and older NT-based only (i.e., no 9x support.)
 // They are also for 32 bit apps only.
 
-  #define _JPEBUILD  0x00050200 // 0.5.* are the latest builds using the MadCodeHook library
+//#define _JPEBUILD  0x00050200 // 0.5.* are the latest builds using the MadCodeHook library
 //#define _JPEBUILD  0x00050201 // 0.5.* are the latest builds using the MadCodeHook library
-//#define _JPEBUILD  0x00060000 // 0.6.* are the latest builds not using the MadCodeHook library
+  #define _JPEBUILD  0x00060000 // 0.6.* are the latest builds not using the MadCodeHook library
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -95,6 +95,7 @@
 #undef   REGCLIENT   // client-side for the client/server approach to portable registry - barely started coding
 #undef   REGSERVER   // server-side for the client/server approach to portable registry - barely started coding
 #define  DRVVIRTS    // virtual fake drives - not finished
+#define  DEFERHKS    // allow deferred api hooking
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -145,15 +146,7 @@
 
 #ifdef  _USENTHOOKENGINE
 #undef  _MODBUILD  // all the embedded hook lib build types need this for now
-#endif
-
-#ifndef  DRVPLUGIN
-#undef   INMEMWFS
-#undef   DRVVIRTS
-#endif
-
-#ifndef  SHLPLUGIN
-#undef  _SHELLEXTRAS
+#undef   DEFERHKS  // can't support this 100% yet (need to research delayed loading)
 #endif
 
 // Build switches that define what log-build log output gets included/excluded
@@ -293,6 +286,15 @@
 #undef   REDIRPRF
 #endif
 #undef   MERGEDRV
+#endif
+
+#ifndef  DRVPLUGIN
+#undef   INMEMWFS
+#undef   DRVVIRTS
+#endif
+
+#ifndef  SHLPLUGIN
+#undef  _SHELLEXTRAS
 #endif
 
 #pragma comment(lib, "advapi32.lib")
@@ -767,11 +769,21 @@ BOOL ProcessAttach(HMODULE hDLL)
 //	if( gPipeData.excAppDir && !gWFSExcludeAll && gWFSExcludes.size() != 1 )
 	if( gPipeData.excAppDir && !gWFSExcludeAll )
 	{
+#ifdef _JPEANSI
 		CHAR ddir[MAXPATH],  sdir[MAXPATH];
 		_splitpath(gaexePath, ddir, sdir, NULL, NULL);
 		sdir[strlen(sdir)-1] = '\0'; // get rid of trailing slash
 		strcat(ddir, sdir);
 		wfs::gWFSExcludesA.push_back(ddir);
+		wfs::gWFSExcludesW.push_back(CharToWChar(ddir));
+#else
+		WCHAR ddir[MAXPATH],  sdir[MAXPATH];
+		_wsplitpath(gwexePath, ddir, sdir, NULL, NULL);
+		sdir[wcslen(sdir)-1] = L'\0'; // get rid of trailing slash
+		wcscat(ddir, sdir);
+		wfs::gWFSExcludesW.push_back(ddir);
+		wfs::gWFSExcludesA.push_back(WCharToChar(ddir));
+#endif
 		gWFSCheckSkip = true;
 
 		#ifdef _LOGBUILD

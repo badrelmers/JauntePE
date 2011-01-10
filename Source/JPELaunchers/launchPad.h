@@ -34,7 +34,8 @@ class launchPad : public app
 {
 public:
 	static bool Init(HINSTANCE hInstance);
-	static void DoCmdLine(LPSTR cmdLine);
+//	static void DoCmdLine(LPSTR cmdLine);
+	static void DoCmdLine(LPCTSTR cmdLine);
 	static void Run();
 
 private:

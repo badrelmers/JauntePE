@@ -69,7 +69,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 
 	if( gApp.Init(hInstance) )
 	{
-		gApp.DoCmdLine(cmdLine);
+//		gApp.DoCmdLine(cmdLine);
+		gApp.DoCmdLine(GetCommandLine());
 		gApp.Run();
 	}
 

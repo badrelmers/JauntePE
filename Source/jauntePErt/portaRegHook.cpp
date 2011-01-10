@@ -95,7 +95,8 @@ LONG __stdcall hookRegCloseKey(HKEY hKey)
 	RegHookBeg(szRegCloseKey, hookRegCloseKey, hKey, (LPCSTR)NULL);
 
 	HKEY  hSys = INVALID_HKEY;
-	LONG  ret  = ERROR_FILE_NOT_FOUND;
+//	LONG  ret  = ERROR_FILE_NOT_FOUND;
+	LONG  ret  = ERROR_SUCCESS;
 	DWORD hash = REGDISCVOPN(0, hKey, "", szRegCloseKey);
 
 	if( CALLSYSREG(hKey, "") )

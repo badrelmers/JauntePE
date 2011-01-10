@@ -134,8 +134,9 @@ public:
 protected:
 	static bool Init(HINSTANCE hInstance);
 
-	static void DoCmdLine(LPSTR cmdLine) {}
-	static void Run()                    {}
+//	static void DoCmdLine(LPSTR cmdLine) {}
+	static void DoCmdLine(LPCTSTR cmdLine) {}
+	static void Run() {}
 
 	static void ErrorMsg(int ret, HWND hWnd);
 

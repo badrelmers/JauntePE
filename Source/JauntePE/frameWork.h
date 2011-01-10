@@ -119,6 +119,16 @@ typedef  array<uchar>               bytes;
 #define  cwstring             const wstring
 #define  ctstring             const tstring
 
+typedef  array<astring>             astrings;
+typedef  array<astring>::iterator   astringIt;
+typedef  array<astring>::citerator castringIt;
+#define  castrings            const astrings
+
+typedef  array<wstring>             wstrings;
+typedef  array<wstring>::iterator   wstringIt;
+typedef  array<wstring>::citerator cwstringIt;
+#define  cwstrings            const wstrings
+
 typedef  array<tstring>             tstrings;
 typedef  array<tstring>::iterator   tstringIt;
 typedef  array<tstring>::citerator ctstringIt;

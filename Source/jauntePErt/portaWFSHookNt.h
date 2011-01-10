@@ -119,36 +119,36 @@ struct FILE_ID_BOTH_DIR_INFORMATION
 //HOOKAPI(NTST HOOKFNC(NtClose)(IN HANDLE handle), NtClose, wfsnsp);
 //NTSTATUS __stdcall hookNtClose(IN HANDLE handle);
 
-//NTSTATUS APIENTRY NtQueryAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo);
-//HOOKAPI(NTST HOOKFNC(NtQueryAttributesFile)(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo), NtQueryAttributesFile, wfsnsp);
-//NTSTATUS __stdcall hookNtQueryAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo);
+NTSTATUS APIENTRY NtQueryAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo);
+HOOKAPI(NTST HOOKFNC(NtQueryAttributesFile)(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo), NtQueryAttributesFile, wfsnsp);
+NTSTATUS __stdcall hookNtQueryAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo);
 
-//NTSTATUS APIENTRY NtQueryFullAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs);
-//HOOKAPI(NTST HOOKFNC(NtQueryFullAttributesFile)(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs), NtQueryFullAttributesFile, wfsnsp);
-//NTSTATUS __stdcall hookNtQueryFullAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs);
+NTSTATUS APIENTRY NtQueryFullAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs);
+HOOKAPI(NTST HOOKFNC(NtQueryFullAttributesFile)(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs), NtQueryFullAttributesFile, wfsnsp);
+NTSTATUS __stdcall hookNtQueryFullAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs);
 
-//NTSTATUS APIENTRY NtOpenFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options);
-//HOOKAPI(NTST HOOKFNC(NtOpenFile)(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options), NtOpenFile, wfsnsp);
-//NTSTATUS __stdcall hookNtOpenFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options);
+NTSTATUS APIENTRY NtOpenFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options);
+HOOKAPI(NTST HOOKFNC(NtOpenFile)(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options), NtOpenFile, wfsnsp);
+NTSTATUS __stdcall hookNtOpenFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options);
 
-//NTSTATUS APIENTRY NtCreateFile(OUT PHANDLE  fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen);
-//HOOKAPI(NTST HOOKFNC(NtCreateFile)(OUT PHANDLE  fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen), NtCreateFile, wfsnsp);
-//NTSTATUS __stdcall hookNtCreateFile(OUT PHANDLE  fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen);
+NTSTATUS APIENTRY NtCreateFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen);
+HOOKAPI(NTST HOOKFNC(NtCreateFile)(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen), NtCreateFile, wfsnsp);
+NTSTATUS __stdcall hookNtCreateFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen);
 
-//NTSTATUS APIENTRY NtDeleteFile(IN POBJECT_ATTRIBUTES objAttrs);
-//HOOKAPI(NTST HOOKFNC(NtDeleteFile)(IN POBJECT_ATTRIBUTES objAttrs), NtDeleteFile, wfsnsp);
-//NTSTATUS __stdcall hookNtDeleteFile(IN POBJECT_ATTRIBUTES objAttrs);
+NTSTATUS APIENTRY NtDeleteFile(IN POBJECT_ATTRIBUTES objAttrs);
+HOOKAPI(NTST HOOKFNC(NtDeleteFile)(IN POBJECT_ATTRIBUTES objAttrs), NtDeleteFile, wfsnsp);
+NTSTATUS __stdcall hookNtDeleteFile(IN POBJECT_ATTRIBUTES objAttrs);
 
 NTSTATUS APIENTRY NtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, OUT PVOID fileInfo, IN ULONG fileInfoLen, IN FILE_INFORMATION_CLASS fileInfoClass, IN BOOLEAN retSingleEntry, IN PUNICODE_STRING fileMask OPTIONAL, IN BOOLEAN restartScan);
 HOOKAPI(NTST HOOKFNC(NtQueryDirectoryFile)(IN HANDLE fileHandle, IN HANDLE event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, OUT PVOID fileInfo, IN ULONG fileInfoLen, IN FILE_INFORMATION_CLASS fileInfoClass, IN BOOLEAN retSingleEntry, IN PUNICODE_STRING fileMask OPTIONAL, IN BOOLEAN restartScan), NtQueryDirectoryFile, wfsnsp);
 NTSTATUS __stdcall hookNtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, OUT PVOID fileInfo, IN ULONG fileInfoLen, IN FILE_INFORMATION_CLASS fileInfoClass, IN BOOLEAN retSingleEntry, IN PUNICODE_STRING fileMask OPTIONAL, IN BOOLEAN restartScan);
 
-//NTSTATUS APIENTRY NtOpenDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
-//HOOKAPI(NTST HOOKFNC(NtOpenDirectoryObject)(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs), NtOpenDirectoryObject, wfsnsp);
-//NTSTATUS __stdcall hookNtOpenDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
+NTSTATUS APIENTRY NtOpenDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
+HOOKAPI(NTST HOOKFNC(NtOpenDirectoryObject)(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs), NtOpenDirectoryObject, wfsnsp);
+NTSTATUS __stdcall hookNtOpenDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
 
-//NTSTATUS APIENTRY NtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
-//HOOKAPI(NTST HOOKFNC(NtCreateDirectoryObject)(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs), NtCreateDirectoryObject, wfsnsp);
-//NTSTATUS __stdcall hookNtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
+NTSTATUS APIENTRY NtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
+HOOKAPI(NTST HOOKFNC(NtCreateDirectoryObject)(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs), NtCreateDirectoryObject, wfsnsp);
+NTSTATUS __stdcall hookNtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs);
 
 #endif // _USENTDLL

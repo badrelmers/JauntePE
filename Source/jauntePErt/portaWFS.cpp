@@ -685,11 +685,15 @@ void Init(bool skipIni, pipeData& pipedata)
 	SetPrfA(skipIni, L"Filesystem", false, gregprf2W, gPipeData.redirWFS, gwfsprf1W, gwfsprf2W, gportwfsW, gWFSExcludesA, gWFSIncludesA, gWFSIgnoresA);
 	#endif
 
-	SetWFSA();
-
 	InitMakeListW(gWFSExcludesA, gWFSExcludesW);
 	InitMakeListW(gWFSIncludesA, gWFSIncludesW);
 	InitMakeListW(gWFSIgnoresA,  gWFSIgnoresW);
+
+	SetWFSA();
+
+	InitMakeListA(gWFSExcludesW, gWFSExcludesA);
+	InitMakeListA(gWFSIncludesW, gWFSIncludesA);
+	InitMakeListA(gWFSIgnoresW,  gWFSIgnoresA);
 }
 
 #endif // _JPEANSI
@@ -1138,14 +1142,14 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 	{
 	KERHKMD(CloseHandle, NULL, true, init);
 //	NTDHKMD(NtClose, NULL, true, init);
-//	NTDHKMD(NtQueryAttributesFile, NULL, true, init);
-//	NTDHKMD(NtQueryFullAttributesFile, NULL, true, init);
-//	NTDHKMD(NtOpenFile, NULL, true, init);
-//	NTDHKMD(NtCreateFile, NULL, true, init);
-//	NTDHKMD(NtDeleteFile, NULL, true, init);
+	NTDHKMD(NtQueryAttributesFile, NULL, true, init);
+	NTDHKMD(NtQueryFullAttributesFile, NULL, true, init);
+	NTDHKMD(NtOpenFile, NULL, true, init);
+	NTDHKMD(NtCreateFile, NULL, true, init);
+	NTDHKMD(NtDeleteFile, NULL, true, init);
 	NTDHKMD(NtQueryDirectoryFile, NULL, true, init);
-//	NTDHKMD(NtOpenDirectoryObject, NULL, true, init);
-//	NTDHKMD(NtCreateDirectoryObject, NULL, true, init);
+	NTDHKMD(NtOpenDirectoryObject, NULL, true, init);
+	NTDHKMD(NtCreateDirectoryObject, NULL, true, init);
 	}
 #endif
 	}
@@ -1426,14 +1430,14 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 	{
 	ENDHOOK(CloseHandle);
 //	ENDHOOK(NtClose);
-//	ENDHOOK(NtQueryAttributesFile);
-//	ENDHOOK(NtQueryFullAttributesFile);
-//	ENDHOOK(NtOpenFile);
-//	ENDHOOK(NtCreateFile);
-//	ENDHOOK(NtDeleteFile);
+	ENDHOOK(NtQueryAttributesFile);
+	ENDHOOK(NtQueryFullAttributesFile);
+	ENDHOOK(NtOpenFile);
+	ENDHOOK(NtCreateFile);
+	ENDHOOK(NtDeleteFile);
 	ENDHOOK(NtQueryDirectoryFile);
-//	ENDHOOK(NtOpenDirectoryObject);
-//	ENDHOOK(NtCreateDirectoryObject);
+	ENDHOOK(NtOpenDirectoryObject);
+	ENDHOOK(NtCreateDirectoryObject);
 	}
 #endif
 	}
@@ -2356,7 +2360,7 @@ LPWSTR GetWinIniPath(LPWSTR iniPath)
 #define PROFCHANGE 65534 // special folder # for user-added profiles special folder paths
 #define UNKNCHANGE 65535 // special folder # for user-added "unknown" special folders
 
-#define USENEWSFSEARCH   // new algo using binary search to find the best match special folder
+#undef  USENEWSFSEARCH   // new algo using binary search to find the best match special folder
 
 struct sysFolder
 {

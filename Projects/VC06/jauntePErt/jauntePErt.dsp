@@ -887,7 +887,53 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegHook.cpp
 # Begin Source File
 
 SOURCE=..\..\..\Source\jauntePErt\portaRegHookNt.cpp
+
+!IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"
+
 # PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLog"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLrg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseMin"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseReg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseWFS"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseShl"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDrv"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -1198,12 +1244,104 @@ SOURCE=..\..\..\Source\jauntePErt\portaWFS.cpp
 # Begin Source File
 
 SOURCE=..\..\..\Source\jauntePErt\portaWFSHook.cpp
+
+!IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"
+
 # PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLog"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLrg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseMin"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseReg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseWFS"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseShl"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDrv"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\Source\jauntePErt\portaWFSHookNt.cpp
+
+!IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"
+
 # PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLog"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLrg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseMin"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseReg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseWFS"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseShl"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDrv"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -1977,12 +2115,104 @@ SOURCE=..\..\..\Source\jauntePErt\pipeData.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\jauntePErt\portaRegHookNt.h
+
+!IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"
+
 # PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLog"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLrg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseMin"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseReg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseWFS"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseShl"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDrv"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\Source\jauntePErt\portaWFSHookNt.h
+
+!IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"
+
 # PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLog"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLrg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseMin"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseReg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseWFS"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseShl"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDrv"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 

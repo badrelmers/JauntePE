@@ -75,6 +75,35 @@ tstring totstr(int nbr)
 	return str;
 }
 
+#ifdef _UNICODE
+// ----------------------------------------------------------------------------
+tstring totstr(castring& str)
+{
+	return CharToWChar(str);
+}
+
+// ----------------------------------------------------------------------------
+tstring totstr(cwstring& str)
+{
+	return str;
+}
+
+#else // _UNICODE
+
+// ----------------------------------------------------------------------------
+tstring totstr(castring& str)
+{
+	return str;
+}
+
+// ----------------------------------------------------------------------------
+tstring totstr(cwstring& str)
+{
+	return WCharToChar(str);
+}
+
+#endif // _UNICODE
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 astring astrlwr(castring& str)

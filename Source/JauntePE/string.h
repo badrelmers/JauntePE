@@ -34,7 +34,9 @@ bool    ciLessThan(ctstring& s1, ctstring& s2);
 unsigned int tcshash(ctstring& str);
 unsigned int tcshash(LPCTSTR   str);
 
-tstring totstr (int nbr);
+tstring totstr (int       nbr);
+tstring totstr (castring& str);
+tstring totstr (cwstring& str);
 
 astring astrlwr(castring& str);
 wstring wstrlwr(cwstring& str);

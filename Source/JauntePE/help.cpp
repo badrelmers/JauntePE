@@ -168,7 +168,7 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 						}
 						else
 						{
-							msg           =  main::GetWindowText(hCtl);
+							msg           =  main::GetWndText(hCtl);
 							tstring sProp =  gRuntime.appname + _T("WndTxt");
 							int     index = (int)GetProp(hCtl, sProp.c_str());
 

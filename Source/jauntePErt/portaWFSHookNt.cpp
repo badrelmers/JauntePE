@@ -131,10 +131,11 @@ LPWSTR NtRedirectGetPath(POBJECT_ATTRIBUTES& objAttrs, BYTE* objName)
 }
 
 // ----------------------------------------------------------------------------
-bool NtRedirect(LPCSTR apiName, void* apiHook, POBJECT_ATTRIBUTES& objAttrs, int action, OBJECT_ATTRIBUTES& newAttrs, UNICODE_STRING& newUCStr, LPWSTR newName, NTSTATUS& ret)
+bool NtRedirect(LPCSTR apiName, void* apiHook, POBJECT_ATTRIBUTES& objAttrs, int action, OBJECT_ATTRIBUTES& newAttrs, UNICODE_STRING& newUCStr, LPWSTR newName, bool& redir, NTSTATUS& ret)
 {
 	BYTE   objPath[UCSMAXLEN] = { '\0' };
 	bool   ignoreIt           = false;
+	redir                     = false;
 	ret                       = STATUS_OBJECT_NAME_NOT_FOUND;
 	LPWSTR objName            = NtRedirectGetPath(objAttrs, objPath);
 
@@ -151,8 +152,8 @@ bool NtRedirect(LPCSTR apiName, void* apiHook, POBJECT_ATTRIBUTES& objAttrs, int
 		DiscoverIt(0, objName, apiName, action);
 #endif
 
-//	if( objName  && RedirectPath(apiName, objName, newName, ignoreIt, false, action) )
-//		objAttrs =  NtRedirectNewObject(newName, newAttrs, newUCStr);
+	if( objName  && (redir = RedirectPath(apiName, objName, newName, ignoreIt, false, action)) )
+		objAttrs =   NtRedirectNewObject(newName, newAttrs, newUCStr);
 
 	ByPassNTDEnd();
 
@@ -197,66 +198,69 @@ NTSTATUS __stdcall hookNtClose(IN HANDLE handle)
 
 	return apifNtClose(handle);
 }*/
-/*
+
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtQueryAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT FILE_BASIC_INFORMATION* fileInfo)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtQueryAttributesFile(objAttrs, fileInfo);
 
 	NTSTATUS          ret;
 	UNICODE_STRING    newUCStr;
 	OBJECT_ATTRIBUTES newAttrs, *pthAttrs = objAttrs;
 	WCHAR             newName[MAXPATH];
+	bool              redir;
 
-	if( NtRedirect(szNtQueryAttributesFile, (void*)hookNtQueryAttributesFile, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, ret) )
+	if( NtRedirect(szNtQueryAttributesFile, (void*)hookNtQueryAttributesFile, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, redir, ret) )
 		ret = apifNtQueryAttributesFile(pthAttrs, fileInfo);
 
 	return NtRedirectRet(szNtQueryAttributesFile, ret);
-}*/
-/*
+}
+
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtQueryFullAttributesFile(IN POBJECT_ATTRIBUTES objAttrs, OUT PVOID fileAttrs)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtQueryFullAttributesFile(objAttrs, fileAttrs);
 
 	NTSTATUS          ret;
 	UNICODE_STRING    newUCStr;
 	OBJECT_ATTRIBUTES newAttrs, *pthAttrs = objAttrs;
 	WCHAR             newName[MAXPATH];
+	bool              redir;
 
-	if( NtRedirect(szNtQueryFullAttributesFile, (void*)hookNtQueryFullAttributesFile, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, ret) )
+	if( NtRedirect(szNtQueryFullAttributesFile, (void*)hookNtQueryFullAttributesFile, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, redir, ret) )
 		ret = apifNtQueryFullAttributesFile(pthAttrs, fileAttrs);
 
 	return NtRedirectRet(szNtQueryFullAttributesFile, ret);
-}*/
-/*
+}
+
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtOpenFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN ULONG shareAccess, IN ULONG options)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtOpenFile(fileHandle, access, objAttrs, ioStatusBlock, shareAccess, options);
 
 	NTSTATUS          ret;
 	UNICODE_STRING    newUCStr;
 	OBJECT_ATTRIBUTES newAttrs, *pthAttrs = objAttrs;
 	WCHAR             newName[MAXPATH];
+	bool              redir;
 
-	if( NtRedirect(szNtOpenFile, (void*)hookNtOpenFile, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, ret) )
+	if( NtRedirect(szNtOpenFile, (void*)hookNtOpenFile, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, redir, ret) )
 		ret = apifNtOpenFile(fileHandle, access, pthAttrs, ioStatusBlock, shareAccess, options);
 
 	return NtRedirectRet(szNtOpenFile, ret);
-}*/
-/*
+}
+
 // ----------------------------------------------------------------------------
-NTSTATUS __stdcall hookNtCreateFile(OUT PHANDLE  fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen)
+NTSTATUS __stdcall hookNtCreateFile(OUT PHANDLE fileHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs, OUT PIO_STATUS_BLOCK ioStatusBlock, IN PLARGE_INTEGER allocSize OPTIONAL, IN ULONG fileAttrs, IN ULONG shareAccess, IN ULONG disp, IN ULONG options, IN PVOID eaBuf OPTIONAL, IN ULONG eaLen)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtCreateFile(fileHandle, access, objAttrs, ioStatusBlock, allocSize, fileAttrs, shareAccess, disp, options, eaBuf, eaLen);
 
 	bool create = (disp                     == FILE_CREATE)    ||
@@ -273,36 +277,62 @@ NTSTATUS __stdcall hookNtCreateFile(OUT PHANDLE  fileHandle, IN ACCESS_MASK acce
 	UNICODE_STRING    newUCStr;
 	OBJECT_ATTRIBUTES newAttrs, *pthAttrs = objAttrs;
 	WCHAR             newName[MAXPATH];
+	bool              redir;
 
-	if( NtRedirect(szNtCreateFile, (void*)hookNtCreateFile, pthAttrs, action, newAttrs, newUCStr, newName, ret) )
+	if( NtRedirect(szNtCreateFile, (void*)hookNtCreateFile, pthAttrs, action, newAttrs, newUCStr, newName, redir, ret) )
+	{
+		if( redir && modify && !PathExists(newName) )
+		{
+			BYTE   objPath[UCSMAXLEN] = { '\0' };
+			LPWSTR objName            = NtRedirectGetPath(objAttrs, objPath);
+			DWORD  oattrs  = PathAttrs(objName);
+			bool   oexists = oattrs  !=   0xFFFFFFFF;
+			bool   oisdir  = oexists && ((oattrs & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY);
+
+			if( !oisdir ) // ignore directory access attempts
+			{
+				CreateDirHierarchy(newName, NULL); // redirected directory doesn't exist - do its ancestors exist?
+
+//				if( oexists && !IgnorePath(fileName) )
+//				{
+//					LOGWFS("copying system file to redirected file", (LPCSTR)NULL, true);
+//					ByPassWFSBeg();
+//					ntCopyFileW(fileName, path, FALSE);
+//					ByPassWFSEnd();
+//				}
+			}
+		}
+
 		ret = apifNtCreateFile(fileHandle, access, pthAttrs, ioStatusBlock, allocSize, fileAttrs, shareAccess, disp, options, eaBuf, eaLen);
+	}
 
 	return NtRedirectRet(szNtCreateFile, ret);
-}*/
-/*
+}
+
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtDeleteFile(IN POBJECT_ATTRIBUTES objAttrs)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtDeleteFile(objAttrs);
 
 	NTSTATUS          ret;
 	UNICODE_STRING    newUCStr;
 	OBJECT_ATTRIBUTES newAttrs, *pthAttrs = objAttrs;
 	WCHAR             newName[MAXPATH];
+	bool              redir;
 
-	if( NtRedirect(szNtDeleteFile, (void*)hookNtDeleteFile, pthAttrs, WFSDELETE, newAttrs, newUCStr, newName, ret) )
+	if( NtRedirect(szNtDeleteFile, (void*)hookNtDeleteFile, pthAttrs, WFSDELETE, newAttrs, newUCStr, newName, redir, ret) )
 		ret = apifNtDeleteFile(pthAttrs);
 
 	return NtRedirectRet(szNtDeleteFile, ret);
-}*/
+}
 
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE event OPTIONAL, IN PIO_APC_ROUTINE apcRoutine OPTIONAL, IN PVOID apcContext OPTIONAL, OUT PIO_STATUS_BLOCK ioStatusBlock, OUT PVOID fileInfo, IN ULONG fileInfoLen, IN FILE_INFORMATION_CLASS fileInfoClass, IN BOOLEAN retSingleEntry, IN PUNICODE_STRING fileMask OPTIONAL, IN BOOLEAN restartScan)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtQueryDirectoryFile(fileHandle, event, apcRoutine, apcContext, ioStatusBlock, fileInfo, fileInfoLen, fileInfoClass, retSingleEntry, fileMask, restartScan);
 
 	bool        qdUse   = false;
@@ -492,41 +522,48 @@ NTSTATUS __stdcall hookNtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE even
 
 	return ret;
 }
-/*
+
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtOpenDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtOpenDirectoryObject(dirHandle, access, objAttrs);
 
 	NTSTATUS          ret;
 	UNICODE_STRING    newUCStr;
 	OBJECT_ATTRIBUTES newAttrs, *pthAttrs = objAttrs;
 	WCHAR             newName[MAXPATH];
+	bool              redir;
 
-	if( NtRedirect(szNtOpenDirectoryObject, (void*)hookNtOpenDirectoryObject, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, ret) )
+	if( NtRedirect(szNtOpenDirectoryObject, (void*)hookNtOpenDirectoryObject, pthAttrs, WFSACCESS, newAttrs, newUCStr, newName, redir, ret) )
 		ret = apifNtOpenDirectoryObject(dirHandle, access, pthAttrs);
 
 	return NtRedirectRet(szNtOpenDirectoryObject, ret);
-}*/
-/*
+}
+
 // ----------------------------------------------------------------------------
 NTSTATUS __stdcall hookNtCreateDirectoryObject(OUT PHANDLE dirHandle, IN ACCESS_MASK access, IN POBJECT_ATTRIBUTES objAttrs)
 {
-//	if( gCallSyst || gByPassWFS || gByPassNTD )
-	if( gCallSyst || gByPassNTD )
+	if( gCallSyst || gByPassWFS || gByPassNTD )
+//	if( gCallSyst || gByPassNTD )
 		return apifNtCreateDirectoryObject(dirHandle, access, objAttrs);
 
 	NTSTATUS          ret;
 	UNICODE_STRING    newUCStr;
 	OBJECT_ATTRIBUTES newAttrs, *pthAttrs = objAttrs;
 	WCHAR             newName[MAXPATH];
+	bool              redir;
 
-	if( NtRedirect(szNtCreateDirectoryObject, (void*)hookNtCreateDirectoryObject, pthAttrs, WFSCREATE, newAttrs, newUCStr, newName, ret) )
+	if( NtRedirect(szNtCreateDirectoryObject, (void*)hookNtCreateDirectoryObject, pthAttrs, WFSCREATE, newAttrs, newUCStr, newName, redir, ret) )
+	{
+		if( redir && !PathExists(newName) )
+			CreateDirHierarchy(newName, NULL); // redirected directory doesn't exist - do its ancestors exist?
+
 		ret = apifNtCreateDirectoryObject(dirHandle, access, pthAttrs);
+	}
 
 	return NtRedirectRet(szNtCreateDirectoryObject, ret);
-}*/
+}
 
 #endif // _USENTDLL

@@ -162,6 +162,10 @@ SOURCE=..\..\..\Source\JauntePE\discovery.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\eresource.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\help.cpp
 # End Source File
 # Begin Source File
@@ -188,6 +192,10 @@ SOURCE=..\..\..\Source\JauntePE\shell.cpp
 
 SOURCE=..\..\..\Source\JauntePE\string.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\version.cpp
+# End Source File
 # End Group
 # Begin Group "Header Files"
 
@@ -199,6 +207,10 @@ SOURCE=..\..\..\Source\JauntePE\config.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\discovery.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\eresource.h
 # End Source File
 # Begin Source File
 
@@ -231,6 +243,10 @@ SOURCE=..\..\..\Source\JauntePE\shell.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\string.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\version.h
 # End Source File
 # End Group
 # Begin Group "Resource Files"
@@ -318,6 +334,10 @@ SOURCE=..\..\..\Source\JauntePE\Resource\home64rgb.bmp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\Resource\install.ico
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\Resource\launcher64alf.bmp
 # End Source File
 # Begin Source File
@@ -342,6 +362,14 @@ SOURCE=..\..\..\Source\JauntePE\Resource\manifest.bin
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\Resource\new.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\open.ico
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\Resource\quickie64alf.bmp
 # End Source File
 # Begin Source File
@@ -355,6 +383,14 @@ SOURCE=..\..\..\Source\JauntePE\Resource\regger64alf.bmp
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\Resource\regger64rgb.bmp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\run.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\save.ico
 # End Source File
 # Begin Source File
 
@@ -375,6 +411,10 @@ SOURCE=..\..\..\Source\JauntePE\Resource\tokenizer64alf.bmp
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\Resource\tokenizer64rgb.bmp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\wizhead.bmp
 # End Source File
 # End Group
 # End Target

@@ -75,10 +75,15 @@
 #define IDD_NEW_DISCV_WARNINGS          170
 #define IDD_MAIN_NEW                    171
 #define IDD_NEW_OPCFG_GENERAL           172
+#define IDI_NEW                         172
 #define IDD_NEW_OPCFG_LOGGING           173
+#define IDI_OPEN                        173
 #define IDD_NEW_OPCFG_DISCOVER          174
+#define IDI_INSTALL                     174
 #define IDD_NEW_OPCFG_PROCESS           175
+#define IDI_RUN                         175
 #define IDD_NEW_OPCFG_MODULES           176
+#define IDI_SAVE                        176
 #define IDD_NEW_OPCFG_APIHOOKS          177
 #define IDD_NEW_OPCFG_FAKEDRV           178
 #define IDD_NEW_OPCFG_SHUSAGE           179
@@ -101,6 +106,8 @@
 #define IDD_NEW_PACKAGE                 196
 #define IDD_NEW_DISCV_STOPATHS          197
 #define IDD_DRIVE                       198
+#define IDD_MAIN_ADD_APP                199
+#define IDB_WIZHEAD                     200
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -160,6 +167,20 @@
 #define IDC_SNAPSHOTS                   1056
 #define IDC_DONTSHOW                    1057
 #define IDC_TAB                         1058
+#define IDC_ABOUT_ICON                  1062
+#define IDC_APPS                        1063
+#define IDC_FILE_NEW                    1064
+#define IDC_FILE_OPEN                   1065
+#define IDC_INSTALL                     1065
+#define IDC_FILE_ADD_APP                1066
+#define IDC_FILE_RUN_APP                1067
+#define IDC_LAUNCHSYS                   1067
+#define IDC_LAUNCHPKG                   1068
+#define IDC_IMPORT                      1069
+#define IDC_BACK                        1070
+#define IDC_INSTALL_ICON                1072
+#define IDC_HEAD_TXT1                   1073
+#define IDC_HEAD_TXT2                   1074
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -181,14 +202,16 @@
 #define ID_VIEW_EXPERT                  40019
 #define ID_TOOLS_DRIVE                  40020
 #define ID_FILE_IMPORT                  40021
+#define ID_FILE_ADD_APP                 40022
+#define ID_FILE_RUN_APP                 40023
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        172
-#define _APS_NEXT_COMMAND_VALUE         40022
-#define _APS_NEXT_CONTROL_VALUE         1062
+#define _APS_NEXT_RESOURCE_VALUE        201
+#define _APS_NEXT_COMMAND_VALUE         40024
+#define _APS_NEXT_CONTROL_VALUE         1075
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

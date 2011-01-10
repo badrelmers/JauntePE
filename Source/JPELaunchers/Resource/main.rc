@@ -130,8 +130,8 @@ VS_VERSION_INFO$(LPAD_MBCS) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,0,0
- PRODUCTVERSION 0,6,0,0
+ FILEVERSION 0,5,2,0
+ PRODUCTVERSION 0,5,2,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -149,15 +149,15 @@ BEGIN
             VALUE "Comments", "A launcher for api-hooking plugins that are injected into the launched processes.\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE application (ANSI)\0"
-            VALUE "FileVersion", "0.6.0\0"
+            VALUE "FileVersion", "0.5.2.0\0"
             VALUE "InternalName", "JauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePE.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20101111-001\0"
+            VALUE "ProductVersion", "0.5.2.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -173,8 +173,8 @@ VS_VERSION_INFO$(MINB_MBCS) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,0,0
- PRODUCTVERSION 0,6,0,0
+ FILEVERSION 0,5,2,0
+ PRODUCTVERSION 0,5,2,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -192,15 +192,15 @@ BEGIN
             VALUE "Comments", "An application-specific JauntePE portable launcher\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE portable launcher (ANSI)\0"
-            VALUE "FileVersion", "0.6.0\0"
+            VALUE "FileVersion", "0.5.2.0\0"
             VALUE "InternalName", "JauntePE Portable\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePE_portable.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "????????????????????????????????????????????????????????????????\0"
-            VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20101111-001\0"
+            VALUE "ProductVersion", "0.5.2.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -216,8 +216,8 @@ VS_VERSION_INFO$(CMDL_MBCS) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,0,0
- PRODUCTVERSION 0,6,0,0
+ FILEVERSION 0,5,2,0
+ PRODUCTVERSION 0,5,2,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -235,15 +235,15 @@ BEGIN
             VALUE "Comments", "A command line launcher for api-hooking plugins that are injected into the launched processes.\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE application (ANSI)\0"
-            VALUE "FileVersion", "0.6.0\0"
+            VALUE "FileVersion", "0.5.2.0\0"
             VALUE "InternalName", "JauntePE CLI\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePE_cmdline.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20101111-001\0"
+            VALUE "ProductVersion", "0.5.2.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -280,13 +280,13 @@ BEGIN
             VALUE "FileDescription", "JauntePE application (Unicode)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePEUC.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20101111-001\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -323,13 +323,13 @@ BEGIN
             VALUE "FileDescription", "JauntePE application (Unicode)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JauntePE CLI\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePEUC_cmdline.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20101111-001\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -366,13 +366,13 @@ BEGIN
             VALUE "FileDescription", "JauntePE portable launcher (Unicode)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JauntePE Portable\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePEUC_portable.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "????????????????????????????????????????????????????????????????\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20101111-001\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"

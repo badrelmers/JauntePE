@@ -150,7 +150,8 @@ bool launchPad::Init(HINSTANCE hInstance)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void launchPad::DoCmdLine(LPSTR cmdLine)
+//void launchPad::DoCmdLine(LPSTR cmdLine)
+void launchPad::DoCmdLine(LPCTSTR cmdLine)
 {
 //	version::UpdateRegIni(APPFILE, true);
 //	ProcessCmdLine(apps, cmds, gBld, gIcoChg, gPakExe, gPakIni, gCpyApp, gRenApp, gCpyJPE, gCwd, settings::gRunScr, sysWide, settings::gUseReg, settings::gUseFS, settings::gAppReg, settings::gAppFS, settings::gMemReg);

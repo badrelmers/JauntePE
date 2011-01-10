@@ -104,18 +104,42 @@ bool standAlone::Init(HINSTANCE hInstance)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void standAlone::DoCmdLine(LPSTR cmdLine)
+//void standAlone::DoCmdLine(LPSTR cmdLine)
+void standAlone::DoCmdLine(LPCTSTR cmdLine)
 {
 	apps.push_back(exe);
 	prms.push_back(_T(""));
 
-#ifdef _UNICODE
-	cmds.push_back(system::CharToWChar(cmdLine));
-	app::DoCmdLine(cmdLine);
-#else
+//#ifdef _UNICODE
+//	cmds.push_back(system::CharToWChar(cmdLine));
+//	app::DoCmdLine(cmdLine);
+//#else
+
+	if( cmdLine )
+	{
+		while( *cmdLine && (*cmdLine == _T(' ') || *cmdLine == _T('\t')) )
+			cmdLine++;
+
+		if( *cmdLine == _T('"') )
+		{
+			cmdLine++;
+
+			while( *cmdLine && *cmdLine != _T('"') )
+				cmdLine++;
+
+			if( *cmdLine == _T('"') )
+			{
+				cmdLine++;
+
+				while( *cmdLine && (*cmdLine == _T(' ') || *cmdLine == _T('\t')) )
+					cmdLine++;
+			}
+		}
+	}
+
 	cmds.push_back(cmdLine);
 	app::DoCmdLine(cmdLine);
-#endif
+//#endif
 }
 
 // ----------------------------------------------------------------------------

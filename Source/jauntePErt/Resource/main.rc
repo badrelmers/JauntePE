@@ -33,8 +33,8 @@ VS_VERSION_INFO$(_DEFBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -52,15 +52,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (def)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -76,8 +76,8 @@ VS_VERSION_INFO$(_LOGBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -95,15 +95,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (log)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -119,8 +119,8 @@ VS_VERSION_INFO$(_LRGBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -138,15 +138,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (lrg)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -162,8 +162,8 @@ VS_VERSION_INFO$(_MINBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -181,15 +181,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (min)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -205,8 +205,8 @@ VS_VERSION_INFO$(_REGBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -224,15 +224,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (reg)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -248,8 +248,8 @@ VS_VERSION_INFO$(_WFSBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -267,15 +267,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (wfs)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -291,8 +291,8 @@ VS_VERSION_INFO$(_DRVBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -310,15 +310,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (drv)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -334,8 +334,8 @@ VS_VERSION_INFO$(_SHLBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -353,15 +353,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (shl)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -377,8 +377,8 @@ VS_VERSION_INFO$(_NTOBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,5,2,0
- PRODUCTVERSION 0,5,2,0
+ FILEVERSION 0,6,0,0
+ PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -396,15 +396,15 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (nto)\0"
-            VALUE "FileVersion", "0.5.2\0"
+            VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
-            VALUE "LegalCopyright", "Copyright © 2006 - 2010\0"
+            VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "jauntePE.dll\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.5.2\0"
-            VALUE "SpecialBuild", "20101228-001\0"
+            VALUE "ProductVersion", "0.6.0\0"
+            VALUE "SpecialBuild", "20110106-001\0"
         END
     END
     BLOCK "VarFileInfo"
