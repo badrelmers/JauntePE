@@ -43,22 +43,29 @@ struct props
 		config   = _T("");
 	};
 
-	tstring textMode; // mode for displaying text
-	tstring htmPath;  // app relative path to html viewer app
-	tstring config;   // default jpe launch/runtime config
+	tstring  textMode; // mode for displaying text
+	tstring  htmPath;  // app relative path to html viewer app
+	tstring  config;   // default jpe launch/runtime config
+#ifdef VER060
+	tstring  pkgpath;  // last package worked with
+	tstrings recents;  // previously opened packages list
+#endif
 };
 
 struct runtime
 {
-	HMODULE hModule;
-	tstring appname;
-	tstring apptitl;
-	tstring profIni;
-	tstring profile;
-	tstring dir;
+	HMODULE  hModule;
+	tstring  appname;
+	tstring  apptitl;
+	tstring  profIni;
+	tstring  profile;
+	tstring  dir;
 #ifdef VER060
-	tstring pkgpath;
-	tstring pkgname;
+	bool     pkgchgd;  // current package's edited indicator
+	int      pkgtype;  // current package's type (standard, storage, sandbox, ...)
+	tstring  pkgpath;  // current package being worked on
+	tstring  pkgname;  // current package's folder name
+	tstrings launchs;  // current package's launchers list
 #endif
 };
 
@@ -67,10 +74,11 @@ struct runtime
 namespace main
 {
 
-bool    BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, LPTSTR folder);
-tstring Detokenize(tstring& str, LPCTSTR app=NULL);
-tstring Tokenize  (tstring& str, LPCTSTR app=NULL, bool tokenize=true);
-tstring Tokenize  (tstring& str, LPCTSTR fnd, LPCTSTR rep);
+bool    BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool jpepkg, tstring& folder);
+tstring Detokenize   (ctstring& str, LPCTSTR app=NULL);
+tstring Tokenize     (ctstring& str, LPCTSTR app=NULL);
+tstring TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize);
+tstring Tokenize     (ctstring& str, LPCTSTR fnd, LPCTSTR rep);
 int     ErrorMsg(HWND hWnd, LPCTSTR app, int     errID,  bool error, UINT type);
 int     ErrorMsg(HWND hWnd, LPCTSTR app, LPCTSTR errMsg, bool error, UINT type);
 tstring GetDlgCtlText(HWND hDlg, int ctlID);
@@ -80,7 +88,8 @@ void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, k
 void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, jpeKeyVal* jkvs, int       njkvs);
 void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, tstrings&  keys, tstrings& vals);
 void    GetIniSectsVals(              BYTE* pIni, int nIni, iniData&  data);
-tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
+tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly);
+tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
 tstring GetWndText(HWND hWnd);
 void    SetWndText(HWND hWnd);
 bool    IsNTBased();

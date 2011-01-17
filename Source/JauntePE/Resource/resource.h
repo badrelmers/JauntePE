@@ -108,6 +108,9 @@
 #define IDD_DRIVE                       198
 #define IDD_MAIN_ADD_APP                199
 #define IDB_WIZHEAD                     200
+#define IDD_MAIN_NEW_PKG2               200
+#define IDR_POPUP                       201
+#define IDD_MAIN_NEW_PKG1               201
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -181,6 +184,8 @@
 #define IDC_INSTALL_ICON                1072
 #define IDC_HEAD_TXT1                   1073
 #define IDC_HEAD_TXT2                   1074
+#define IDC_TABS                        1077
+#define IDC_NAME                        1078
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -204,14 +209,17 @@
 #define ID_FILE_IMPORT                  40021
 #define ID_FILE_ADD_APP                 40022
 #define ID_FILE_RUN_APP                 40023
+#define IDC_STANDARD                    40024
+#define IDC_PACKAGE_1                   40025
+#define IDC_STORAGE                     40026
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        201
-#define _APS_NEXT_COMMAND_VALUE         40024
-#define _APS_NEXT_CONTROL_VALUE         1075
+#define _APS_NEXT_RESOURCE_VALUE        202
+#define _APS_NEXT_COMMAND_VALUE         40027
+#define _APS_NEXT_CONTROL_VALUE         1079
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

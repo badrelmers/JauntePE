@@ -47,16 +47,6 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-struct tool
-{
-	UINT irgbID;
-	UINT ialfID;
-	UINT ctrlID;
-	UINT chldID;
-	UINT toolID;
-};
-
-// ----------------------------------------------------------------------------
 namespace dlg
 {
 	void BtnCheck(HWND hDlg, UINT ctrl, bool* check);
@@ -109,390 +99,17 @@ BOOL    CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 #define PAGECTRLID      _T("PageCtrlID")
 #define SCROLLBTNPUSHED _T("ScrollBtnPushed")
 
-tool gTools[] =
-{
-	IDB_HOMERGB,      IDB_HOMEALF,      IDC_HOME,      IDD_HOME,      IDC_TOOL1,
-	IDB_CONFIGURERGB, IDB_CONFIGUREALF, IDC_CONFIGURE, IDD_CONFIGURE, IDC_TOOL2,
-	IDB_QUICKIERGB,   IDB_QUICKIEALF,   IDC_QUICKIE,   IDD_QUICKIE,   IDC_TOOL3,
-	IDB_BUILDERRGB,   IDB_BUILDERALF,   IDC_BUILDER,   IDD_BUILDER,   IDC_TOOL4,
-	IDB_DISCOVERRGB,  IDB_DISCOVERALF,  IDC_DISCOVER,  IDD_DISCOVER,  0,
-	IDB_DESKTOPRGB,   IDB_DESKTOPALF,   IDC_DESKTOP,   IDD_DESKTOP,   0,
-	IDB_DRIVERGB,     IDB_DRIVEALF,     IDC_DRIVE,     IDD_DRIVE,     0,
-	IDB_TOKENIZERRGB, IDB_TOKENIZERALF, IDC_TOKENIZER, IDD_TOKENIZER, 0,
-	IDB_REGGERRGB,    IDB_REGGERALF,    IDC_REGGER,    IDD_REGGER,    0,
-	IDB_SNAPSHOTRGB,  IDB_SNAPSHOTALF,  IDC_SNAPSHOT,  IDD_SNAPSHOT,  0,
-	IDB_LOGGERRGB,    IDB_LOGGERALF,    IDC_LOGGER,    IDD_LOGGER,    0,
-	IDB_CMDLINERGB,   IDB_CMDLINEALF,   IDC_CMDLINE,   IDD_CMDLINE,   0,
-	IDB_LAUNCHERRGB,  IDB_LAUNCHERALF,  IDC_LAUNCHER,  IDD_LAUNCHER,  0,
-	IDB_HELPDOCSRGB,  IDB_HELPDOCSALF,  IDC_HELPDOCS,  IDD_HELPDOCS,  0,
-	IDB_ABOUTRGB,     IDB_ABOUTALF,     IDC_ABOUT,     IDD_ABOUT,     0
-};
-
 props    gProps;
 runtime  gRuntime;
 tstrings gWndTxts;
 keyvals  gStrings;
 keyvals  gLocales;
 keyvals  gHelpers;
-HWND     ghEgg = NULL;
 
+#ifndef VER060
 std::list<HWND> gDlgs;
-
-#ifdef VER040
-void EasterEggHunt(HWND hWnd, tchar key);
 #endif
 
-/*
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-#define TSTERR
-#ifdef  TSTERR
-
-// ----------------------------------------------------------------------------
-#pragma comment(lib, "advapi32")
-#pragma comment(lib, "lz32")
-
-// ----------------------------------------------------------------------------
-void CheckError(LPCTSTR pth, LPCTSTR ttl)
-{
-	SetLastError(0);
-//	int     ret = AddFontResource(pth);
-//	BOOL    ret = CopyFile(pth, _T("C:\\temp.tmp"), TRUE);
-//	BOOL    can = FALSE;
-//	BOOL    ret = CopyFileEx(pth, _T("C:\\temp.tmp"), NULL, 0, &can, COPY_FILE_FAIL_IF_EXISTS);
-//	HANDLE  ret = CreateFile(pth, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-//	BOOL    ret = DeleteFile(pth);
-//	WIN32_FIND_DATA ffd;
-//	HANDLE  ret = FindFirstFile(pth, &ffd);
-//	WIN32_FIND_DATA ffd;
-//	HANDLE  ret = FindFirstFileEx(pth, FindExInfoStandard, &ffd, FindExSearchNameMatch, NULL, 0);
-//	DWORD   typ;
-//	BOOL    ret = GetBinaryType(pth, &typ);
-//	DWORD   ret = GetCompressedFileSize(pth, NULL);
-//	tchar   tmp[MAX_PATH];
-//	int     ret = GetExpandedName((LPTSTR)pth, tmp);
-//	DWORD   ret = GetFileAttributes(pth);
-//	WIN32_FILE_ATTRIBUTE_DATA fi;
-//	BOOL    ret = GetFileAttributesEx(pth, GetFileExInfoStandard, &fi);
-//	DWORD   sds;
-//	BYTE    sec[1024];
-//	BOOL    ret = GetFileSecurity(pth, OWNER_SECURITY_INFORMATION, &sec, SIZEOF(sec), &sds);
-//	tchar   tmp[MAX_PATH];
-//	DWORD   ret = GetLongPathName(pth, tmp, SIZEOF(tmp));
-//	HMODULE ret = GetModuleHandle(_T("C:\\Program Files\\kernel32.dll"));
-//	UINT    ret = GetPrivateProfileInt(_T("App"), _T("Key"), 0, pth);
-//	tchar   tmp[1024];
-//	DWORD   ret = GetPrivateProfileSection(_T("App"), tmp, SIZEOF(tmp), pth);
-//	tchar   tmp[MAX_PATH];
-//	DWORD   ret = GetShortPathName(pth, tmp, SIZEOF(tmp));
-//	HMODULE ret = LoadLibrary(pth);
-//	HMODULE ret = LoadLibraryEx(pth, NULL, LOAD_LIBRARY_AS_DATAFILE);
-//	BOOL    ret = MoveFile(pth, _T("C:\\temp.tmp"));
-//	BOOL    ret = MoveFileEx(pth, _T("C:\\temp.tmp"), MOVEFILE_WRITE_THROUGH);
-//	BOOL    ret = MoveFileWithProgress(pth, _T("C:\\temp.tmp"), NULL, NULL, MOVEFILE_WRITE_THROUGH);
-//	OFSTRUCT rob;
-//	HFILE   ret = OpenFile(pth, &rob, OF_EXIST);
-//	ReplaceFile(
-//	BOOL    ret = SetFileAttributes(pth, FILE_ATTRIBUTE_NORMAL);
-//	BYTE    sec[1024];
-//	BOOL    ret = SetFileSecurity(pth, OWNER_SECURITY_INFORMATION, &sec);
-//	HFILE   ret = _lcreat(pth, 0);
-//	HFILE   ret = _lopen(pth, OF_READ);
-//	BOOL    ret = SetCurrentDirectory(pth);
-	BOOL    ret = CreateDirectory(pth, NULL);
-	DWORD   err = GetLastError();
-	LPVOID  msg;
-	FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-				  NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&msg, 0, NULL);
-	MessageBox(NULL, (LPCTSTR)msg, ttl, MB_OK | MB_ICONINFORMATION);
-	LocalFree(msg);
-}
-
-#endif
-*/
-/*
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-#define TSTMAIL
-#ifdef  TSTMAIL
-
-// ----------------------------------------------------------------------------
-void TestMailslot()
-{
-	tchar  clntMail[MAX_PATH];
-	tchar  srvrMail[MAX_PATH] = _T("\\\\.\\mailslot\\");
-	HANDLE hSrvMail           =  NULL;
-	HANDLE hCltMail           =  NULL;
-
-	GetModuleFileName(NULL, srvrMail+_tcslen(srvrMail), SIZEOF(srvrMail)-_tcslen(srvrMail));
-//	_tcscpy(clntMail, srvrMail);
-	_stprintf(clntMail, _T("%s\\*"), srvrMail);
-
-	_stprintf(srvrMail+_tcslen(srvrMail), _T("\\%ld"), GetCurrentProcessId());
-
-	if( (hSrvMail = CreateMailslot(srvrMail, 0, MAILSLOT_WAIT_FOREVER, NULL)) != INVALID_HANDLE_VALUE )
-	{
-		if( (hCltMail = CreateFile(clntMail, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL)) != INVALID_HANDLE_VALUE )
-		{
-			DWORD   wrt;
-			LPCTSTR msg = _T("This is a test message");
-
-			WriteFile  (hCltMail, msg, _tcslen(msg)+1, &wrt, NULL);
-			CloseHandle(hCltMail);
-		}
-
-		while( true )
-		{
-			DWORD siz = 0, num = 0;
-			GetMailslotInfo(hSrvMail, NULL, &siz, &num, NULL);
-
-			if( siz == MAILSLOT_NO_MESSAGE || !num ) break;
-
-			DWORD  red = 0;
-			tchar* msg = (tchar*)new BYTE[siz];
-			ReadFile(hSrvMail, msg, siz, &red, NULL);
-			delete [] msg;
-		}
-
-		CloseHandle(hSrvMail);
-	}
-}
-
-#endif
-*/
-/*
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-#define TSTSPINLOCK
-#ifdef  TSTSPINLOCK
-
-#define TSTSHARED
-#ifdef  TSTSHARED
-// ----------------------------------------------------------------------------
-bool InitShared(HANDLE& hShared, LONG*& pShared, size_t mapSize, LPCTSTR name)
-{
-	hShared =  CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, 0, 1024*1024, name);
-	if( !hShared ) return false;
-	pShared = (LONG*)MapViewOfFile(hShared, FILE_MAP_ALL_ACCESS, 0, 0, mapSize);
-	if( !pShared ) return false;
-	return true;
-}
-#endif
-
-// ----------------------------------------------------------------------------
-tstring MakeObjName(LPCTSTR suffix)
-{
-	tchar   module[MAX_PATH];
-	GetModuleFileName(NULL, module, SIZEOF(module));
-	tstring name = tstring(JPEAPPNM) + suffix + _T(".{") + module + _T("}");
-	size_t  p    = tstring::npos;
-	while( (p    = name.find(_T('\\'))) != tstring::npos ) name[p] = _T('/');
-	return  name;
-}
-
-// ----------------------------------------------------------------------------
-void TestSpinLock()
-{
-	SYSTEMTIME st;
-	tstring    msg;
-	DWORD      tm [4];
-	LONG       lb [4];
-	LONG*      plb[4] = { &lb[0], &lb[1], &lb[2], &lb[3] };
-//	size_t     nt     =    20000000;
-	size_t     nt     =    1000;
-	bool       okay   =    true;
-
-#ifdef TSTSHARED
-	msg             = _T("Multi-process test");
-	size_t  np      =  4;
-	size_t  mapSize =  sizeof(LONG)*3;
-	tstring mapName =  MakeObjName(_T(" shared_fsmap"));
-	tstring mtxName =  MakeObjName(_T(" shared_mutex"));
-	tstring synName =  MakeObjName(_T(" shared_syncr"));
-	HANDLE  hMutex  =  CreateMutex(NULL, TRUE, mtxName.c_str());
-	if(    !hMutex )   return;
-
-	DWORD  lastErr  =  GetLastError();
-	HANDLE hShared  =  NULL;
-	LONG*  pShared  =  NULL;
-
-	if( lastErr    !=  ERROR_ALREADY_EXISTS )
-	{
-		msg        += _T(" - parent:\n\n");
-
-		if( okay    =  InitShared(hShared, pShared, mapSize, mapName.c_str()) )
-		{
-			pShared[0] = pShared[1] = pShared[2] = 0;
-
-			LPTSTR cmdLine = GetCommandLine();
-			HANDLE hSyncr  = CreateEvent(NULL, TRUE, FALSE, synName.c_str());
-			if(   !hSyncr )  okay = false;
-
-			if( okay )
-			{
-				for( size_t p = 0; p < np - 1; p++ )
-				{
-					STARTUPINFO         si;
-					PROCESS_INFORMATION pi;
-					ZeroMemory(&si, sizeof(si));
-					ZeroMemory(&pi, sizeof(pi));
-					okay = CreateProcess(NULL, cmdLine, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi) == TRUE;
-					if( !okay )     break;
-					CloseHandle(pi.hProcess);
-					CloseHandle(pi.hThread);
-					WaitForSingleObject(hSyncr, INFINITE);
-				}
-
-				CloseHandle(hSyncr);
-			}
-		}
-	}
-	else
-	{
-		msg          += _T(" - child:\n\n");
-		HANDLE hSyncr = OpenEvent(EVENT_MODIFY_STATE, FALSE, synName.c_str());
-		if(   !hSyncr ) okay = false;
-		if( okay )
-		{
-			PulseEvent (hSyncr);
-			CloseHandle(hSyncr);
-			WaitForSingleObject(hMutex, INFINITE);
-			if( !InitShared(hShared, pShared, mapSize, mapName.c_str()) ) okay = false;
-		}
-	}
-
-	ReleaseMutex(hMutex);
-	CloseHandle (hMutex);
-
-	if( okay )
-	{
-		// ----------------------------
-		LONG* pLock = &pShared[0];
-		plb[2]      = &pShared[1];
-		plb[3]      = &pShared[2];
-
-		// ----------------------------
-		size_t i2 = 0;
-		tm[2]     = GetTickCount();
-		while( i2++ < nt/np )
-		{
-			while( InterlockedExchange(pLock, 1) != 0 ) SwitchToThread();
-			(*plb[2])++;
-			InterlockedExchange(pLock, 0);
-			GetSystemTime(&st);
-		}
-		tm[2] = GetTickCount() - tm[2];
-
-		// ----------------------------
-		size_t i3 = 0;
-		tm[3]     = GetTickCount();
-		while( i3++ < nt/np )
-		{
-			while( InterlockedExchange(pLock, 1) != 0 ) Sleep(0);
-			(*plb[3])++;
-			InterlockedExchange(pLock, 0);
-			GetSystemTime(&st);
-		}
-		tm[3] = GetTickCount() - tm[3];
-	}
-
-#else // TSTSHARED
-
-	msg = _T("Single process test:\n\n");
-
-	if( okay )
-	{
-		// ----------------------------
-		size_t np        =   1;
-		LONG   shared[3] = { 0, 0, 0 };
-		LONG*  pShared   =  &shared[0];
-		pShared[0]       = 0;
-		pShared[1]       = 0;
-
-		// ----------------------------
-		(*plb[0]) = 0;
-		size_t i0 = 0;
-		tm[0]     = GetTickCount();
-		while( i0++ < nt/np )
-		{
-			GetSystemTime(&st);
-			(*plb[0])++;
-		}
-		tm[0] = GetTickCount() - tm[0];
-
-		// ----------------------------
-		CRITICAL_SECTION           cs;
-		InitializeCriticalSection(&cs);
-
-		(*plb[1]) = 0;
-		size_t i1 = 0;
-		tm[1]     = GetTickCount();
-		while( i1++ < nt/np )
-		{
-			EnterCriticalSection(&cs);
-			GetSystemTime(&st);
-			(*plb[1])++;
-			LeaveCriticalSection(&cs);
-		}
-		tm[1] = GetTickCount() - tm[1];
-
-		DeleteCriticalSection(&cs);
-
-		// ----------------------------
-		LONG* pLock = &pShared[0];
-		plb[2]      = &pShared[1];
-		plb[3]      = &pShared[2];
-
-		// ----------------------------
-		size_t i2 = 0;
-		tm[2]     = GetTickCount();
-		while( i2++ < nt/np )
-		{
-			while( InterlockedExchange(pLock, 1) != 0 ) SwitchToThread();
-			(*plb[2])++;
-			InterlockedExchange(pLock, 0);
-			GetSystemTime(&st);
-		}
-		tm[2] = GetTickCount() - tm[2];
-
-		// ----------------------------
-		size_t i3 = 0;
-		tm[3]     = GetTickCount();
-		while( i3++ < nt/np )
-		{
-			while( InterlockedExchange(pLock, 1) != 0 ) Sleep(0);
-			(*plb[3])++;
-			InterlockedExchange(pLock, 0);
-			GetSystemTime(&st);
-		}
-		tm[3] = GetTickCount() - tm[3];
-	}
-
-#endif // TSTSHARED
-
-	if( okay )
-	{
-#ifndef TSTSHARED
-		msg += _T("Using Nothing:\t(")   + string::totstr((int)tm[0]) + _T(",") + string::totstr((int)(*plb[0])) + _T(")\n");
-		msg += _T("Using CS:\t\t(")      + string::totstr((int)tm[1]) + _T(",") + string::totstr((int)(*plb[1])) + _T(")\n");
-#endif
-		msg += _T("Using Spinlock1:\t(") + string::totstr((int)tm[2]) + _T(",") + string::totstr((int)(*plb[2])) + _T(")\n");
-		msg += _T("Using Spinlock2:\t(") + string::totstr((int)tm[3]) + _T(",") + string::totstr((int)(*plb[3])) + _T(")\n");
-	}
-	else
-		msg = _T("Error.");
-
-	InitCommonControls();
-	MessageBox(NULL, msg.c_str(), _T("Test"), MB_OK);
-
-#ifdef TSTSHARED
-	UnmapViewOfFile(pShared);
-	CloseHandle(hShared);
-#endif
-}
-
-#endif
-*/
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine, int showCmd)
@@ -591,7 +208,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 	LoadProps(gProps, true);
 
 #if   defined(VER030)
-	DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN), NULL, MainDlgProc, NULL);
+	DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN),     NULL, MainDlgProc,    NULL);
 #elif defined(VER040)
 	DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW), NULL, MainNewDlgProc, NULL);
 #elif defined(VER060)
@@ -644,13 +261,1498 @@ void LoadProps(props& _props, bool all)
 	}
 }
 
-#if defined(VER030)
+#ifdef VER060
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static int top = 0;
+#include <afxres.h>
 
+void MainInit(HWND hDlg);
+BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
+BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
+void AddApp(HWND hDlg, int ans);
+void AddAppsList(HWND hDlg, ctstring& path, int group);
+bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeNewPath);
+void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name);
+bool ClearTemp(HWND hDlg, bool save, int isoLevelCmd=0);
+void NewPkg(HWND hDlg, int isoLevelCmd, bool addapp, LPCTSTR name);
+void SelApp(HWND hDlg, ctstring& path);
+void SelApp(HWND hDlg, int item);
+void SetAppsList(HWND hDlg, LPCTSTR path=NULL, LPCTSTR name=NULL);
+void SetCfgsList(HWND hDlg, bool package);
+void SetRecentsMenu(HMENU hPopup);
+
+BOOL CALLBACK AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK AddAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK NewPkgDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK WizardDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+#define IDC_TOOLBAR 65535
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	BOOL ret =  FALSE;
+
+	if( uMsg == WM_INITDIALOG )
+	{
+		MainInit(hDlg);
+		dlg::SetIcon(hDlg, IDI_MAIN);
+		ret = TRUE;
+//		ret = FALSE;
+
+		if( !main::IsNTBased() )
+		{
+			ErrorMsg (hDlg, JPEAPPNM _T(" 0.6.0 only supports NT-based MS Windows versions."), _T(""));
+			EndDialog(hDlg, IDCANCEL);
+		}
+	}
+	else
+	if( uMsg == WM_COMMAND )
+	{
+		ret = MainCommand(hDlg, HIWORD(wParam), LOWORD(wParam), (HWND)lParam);
+	}
+	else
+	if( uMsg == WM_NOTIFY )
+	{
+		LPNMHDR pNMH = (LPNMHDR)lParam;
+		ret = MainNotify(hDlg, pNMH->code, pNMH->idFrom, pNMH->hwndFrom, pNMH);
+	}
+	else
+	if( uMsg == WM_INITMENU )
+	{
+		if( (HMENU)wParam == GetMenu(hDlg) )
+		{
+			HMENU        hMenu  =  (HMENU)wParam;
+			HMENU        hFile  =   GetSubMenu(hMenu, 0);
+			MENUITEMINFO mii    = { sizeof(mii), MIIM_SUBMENU };
+
+			if( GetMenuItemInfo(hFile, 9, TRUE, &mii) && mii.hSubMenu )
+			{
+				SetRecentsMenu(mii.hSubMenu);
+			}
+		}
+	}
+	else
+	if( uMsg == WM_APP ) // miscellaneous sub-commands
+	{
+		UINT cmdID1 = wParam;
+		UINT cmdID2 = lParam;
+
+		switch( cmdID1 )
+		{
+		case IDC_FILE_NEW:
+			{
+				NewPkg(hDlg, cmdID2, false, _T(""));
+			}
+			break;
+
+		case IDC_FILE_OPEN:
+			{
+				cmdID2 -= IDC_PACKAGE_1;
+
+				if( cmdID2 >= 0 && cmdID2 < gProps.recents.size() )
+				{
+					if( !ClearTemp(hDlg, true) ) break;
+
+					tstring path    = gProps.recents[cmdID2];
+					tstring opnpath = path         + _T("\\JPE");
+					tstring qwkpath = gRuntime.dir + _T("\\Toolbox\\Quickie\\JPE");
+
+					if( !main::CopyDir(opnpath.c_str(), qwkpath.c_str()) )
+					{
+						ErrorMsg(hDlg, _T("Failed to copy the package folder's contents into the work folder."), path);
+						break;
+					}
+
+					SetAppsList(hDlg, path.c_str());
+					SetCfgsList(hDlg, true);
+				}
+			}
+			break;
+
+		case IDC_FILE_ADD_APP:
+			{
+				AddApp(hDlg, cmdID2);
+			}
+			break;
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+void MainInit(HWND hDlg)
+{
+	HWND       hApps = GetDlgItem(hDlg, IDC_APPS);
+	HWND       hTabs = GetDlgItem(hDlg, IDC_TABS);
+	HWND       hCfgs = GetDlgItem(hDlg, IDC_SETTINGS);
+	UINT       color = main::IsXPPlus() ? ILC_COLOR32 : ILC_COLOR24;
+	HIMAGELIST hILLV = ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
+	HIMAGELIST hILTB = ImageList_Create(24, 24, color | ILC_MASK, 0, 1);
+	HWND       hTBar = CreateWindowEx(0, TOOLBARCLASSNAME, NULL, CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE | TBSTYLE_FLAT | WS_CHILD | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 54, hDlg, (HMENU)IDC_TOOLBAR, gRuntime.hModule, NULL);
+
+	static TCITEM         tci1     = { TCIF_TEXT, 0,  0, _T("Package"),     0, 0, 0 };
+	static TCITEM         tci2     = { TCIF_TEXT, 0,  0, _T("Application"), 0, 0, 0 };
+	static LVCOLUMN       lvc      = { LVCF_SUBITEM,  0, 0, 0, 0, 0, 0, 0 };
+	static LVGROUP        lvg1     = { sizeof(lvg1),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Packaged Apps",   13, NULL, 0, 0, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
+	static LVGROUP        lvg2     = { sizeof(lvg2),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Unpackaged Apps", 15, NULL, 0, 1, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
+	static LVTILEVIEWINFO lvtvi    = { sizeof(lvtvi), LVTVIM_TILESIZE | LVTVIM_COLUMNS | LVTVIM_LABELMARGIN, LVTVIF_AUTOSIZE, 100, 1, 0, 0, 100, 100 };
+	static int            tbIcos[] = { IDI_NEW,          IDI_OPEN,         IDI_INSTALL,      IDI_RUN };
+	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_FILE_ADD_APP, IDC_FILE_RUN_APP };
+	static LPCTSTR        tbStrs[] = { _T("&New"),       _T("&Open"),      _T("&Add"),       _T("&Run") };
+	static BYTE           tbTyps[] = { TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, 0 };
+	static TBBUTTON       tbBtns[3]; // only new, open, and add for now
+
+	for( int i = 0; i < SIZEOF(tbBtns); i++ )
+	{
+		HICON hIcon = gfx::LoadIcon(tbIcos[i]);
+		ImageList_AddIcon(hILTB, hIcon);
+		DestroyIcon(hIcon);
+
+		tbBtns[i].iBitmap   =  i;
+		tbBtns[i].idCommand =  tbCmds[i];
+		tbBtns[i].fsState   =  TBSTATE_ENABLED;
+		tbBtns[i].fsStyle   =  TBSTYLE_BUTTON | tbTyps[i];
+		tbBtns[i].dwData    =  0;
+		tbBtns[i].iString   = (int)tbStrs[i];
+	}
+
+	UINT tbExStyle = TBSTYLE_EX_MIXEDBUTTONS | TBSTYLE_EX_DRAWDDARROWS;
+	if( main::IsXPPlus() ) tbExStyle |= TBSTYLE_EX_DOUBLEBUFFER;
+
+	SendMessage(hTBar, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
+	SendMessage(hTBar, TB_SETEXTENDEDSTYLE, 0,                tbExStyle);
+	SendMessage(hTBar, TB_SETBITMAPSIZE,    0,                MAKELPARAM(24, 24));
+	SendMessage(hTBar, TB_SETBUTTONSIZE,    0,                MAKELPARAM(48, 48));
+	SendMessage(hTBar, TB_SETBUTTONWIDTH,   0,                MAKELPARAM(48, 48));
+	SendMessage(hTBar, TB_SETIMAGELIST,     0,               (LPARAM)hILTB);
+	SendMessage(hTBar, TB_ADDBUTTONS,       SIZEOF(tbBtns),  (LPARAM)tbBtns);
+	SendMessage(hTBar, TB_SETPARENT,       (WPARAM)hDlg,      0);
+	SendMessage(hTBar, TB_AUTOSIZE,         0,                0);
+
+	ListView_InsertColumn(hCfgs, 0, &lvc);
+	ListView_InsertColumn(hCfgs, 1, &lvc);
+	ListView_SetColumnWidth(hCfgs, 0, 80);
+	ListView_SetColumnWidth(hCfgs, 1, 314);
+//	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_ONECLICKACTIVATE | LVS_EX_FULLROWSELECT);
+
+	ListView_SetImageList(hApps, hILLV, LVSIL_SMALL);
+	ListView_SetExtendedListViewStyle(hApps, LVS_EX_FULLROWSELECT);
+
+	if( main::IsXPPlus() )
+	{
+		ListView_EnableGroupView(hApps, TRUE);
+		ListView_InsertGroup    (hApps, 0,     &lvg1);
+		ListView_InsertGroup    (hApps, 1,     &lvg2);
+//		ListView_SetView        (hApps, LV_VIEW_TILE);
+//		ListView_SetTileViewInfo(hApps, &lvtvi);
+	}
+
+	TabCtrl_InsertItem(hTabs, 0, &tci1);
+	TabCtrl_InsertItem(hTabs, 1, &tci2);
+
+	gRuntime.pkgchgd =  false;
+	gRuntime.pkgtype = -1;
+
+	ClearTemp(hDlg, false);
+
+#ifdef _DEBUG
+	tstring path1 = gRuntime.dir + _T("\\Toolbox\\Quickies\\Utility");
+
+	gProps.recents.push_back(path1);
+
+	tstring opnpath = path1        + _T("\\JPE");
+	tstring qwkpath = gRuntime.dir + _T("\\Toolbox\\Quickie\\JPE");
+
+	main::CopyDir(opnpath.c_str(), qwkpath.c_str());
+
+	SetAppsList(hDlg,  path1.c_str());
+#else
+	SetAppsList(hDlg, _T(""));
+#endif
+
+	SelApp(hDlg, 0);
+
+	SetCfgsList(hDlg, true);
+}
+
+// ----------------------------------------------------------------------------
+BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
+{
+	BOOL ret = FALSE;
+
+	if( cmdID != BN_CLICKED ) return ret;
+
+	switch( ctrlID )
+	{
+	case  ID_APP_ABOUT:
+//	case IDC_APP_ABOUT:
+		{
+			DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_ABOUT_NEW), hDlg, AboutDlgProc);
+		}
+		break;
+
+	case  ID_FILE_NEW:
+	case IDC_FILE_NEW:
+		{
+//			tstring pkgname     = gRuntime.pkgname;
+			int     isoLevelCmd = 0;
+
+//			if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG1),
+//							   hDlg, NewPkgDlgProc, NULL) == IDOK )
+//			{
+				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG2),
+								   hDlg, NewPkgDlgProc, (LPARAM)&isoLevelCmd) == IDOK )
+				{
+					if( isoLevelCmd )
+					{
+//						NewPkg(hDlg, isoLevelCmd, true, gRuntime.pkgname.c_str());
+						NewPkg(hDlg, isoLevelCmd, true, _T(""));
+					}
+				}
+//			}
+//			else
+//			{
+//				gRuntime.pkgname = pkgname;
+//			}
+		}
+		break;
+
+	case  ID_FILE_OPEN:
+	case IDC_FILE_OPEN:
+		{
+			if( !ClearTemp(hDlg, true) ) break;
+
+			tstring path;
+			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath + _T("\\..") : _T("");
+			tstring titl = _T("Select the ") JPEAPPNM _T(" 0.6.0 or newer package folder to open:");
+			bool    ok   =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), true, path);
+			if(    !ok ) break;
+
+			tstring opnpath = path         + _T("\\JPE");
+			tstring qwkpath = gRuntime.dir + _T("\\Toolbox\\Quickie\\JPE");
+
+			if( !main::CopyDir(opnpath.c_str(), qwkpath.c_str()) )
+			{
+				ErrorMsg(hDlg, _T("Failed to copy the package folder's contents into the work folder."), path);
+				break;
+			}
+
+			tstringIt it = std::find(gProps.recents.begin(), gProps.recents.end(), path);
+
+			if( it == gProps.recents.end() )
+			{
+				gProps.recents.push_back(path);
+				std::sort(gProps.recents.begin(), gProps.recents.end());
+			}
+
+			SetAppsList(hDlg, path.c_str());
+			SetCfgsList(hDlg, true);
+			SelApp(hDlg, 0);
+		}
+		break;
+
+	case  ID_FILE_ADD_APP:
+	case IDC_FILE_ADD_APP:
+		{
+			int ans = 0;
+			if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP),
+							   hDlg, AddAppDlgProc, (LPARAM)&ans) == IDOK )
+			{
+				if( ans )
+					AddApp(hDlg, ans);
+			}
+		}
+		break;
+
+	case  ID_FILE_RUN_APP:
+	case IDC_FILE_RUN_APP:
+		{
+			UINT cmdID  =  LVN_ITEMACTIVATE;
+			UINT ctrlID =  IDC_APPS;
+			HWND hCtrl  =  GetDlgItem(hDlg, ctrlID);
+			int  item   =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+			if(  item   != -1 )
+			{
+				NMITEMACTIVATE nmia = { hCtrl, ctrlID, cmdID, item, 0, 0, 0, 0, 0, 0, 0 };
+
+				ret = MainNotify(hDlg, cmdID, ctrlID, hCtrl, (LPNMHDR)&nmia);
+			}
+		}
+		break;
+
+	case ID_FILE_SAVE:
+		{
+			if( gRuntime.pkgpath.empty() )
+			{
+				SendMessage(hDlg, WM_COMMAND, ID_FILE_SAVE_AS, 0);
+				break;
+			}
+
+			tstring qwkpath = gRuntime.dir + _T("\\Toolbox\\Quickie");
+
+			if( !main::CopyDir(qwkpath.c_str(), gRuntime.pkgpath.c_str()) )
+			{
+				ErrorMsg(hDlg, _T("Failed to copy the work folder's contents into the package folder."), gRuntime.pkgpath);
+				break;
+			}
+
+/*			if( !ClearTemp(hDlg, false) )
+			{
+				ErrorMsg(hDlg, _T("Failed to clear the work folder."), gRuntime.pkgpath);
+				break;
+			}*/
+
+			SetAppsList(hDlg, gRuntime.pkgpath.c_str());
+			SetCfgsList(hDlg, true);
+		}
+		break;
+
+	case ID_FILE_SAVE_AS:
+		{
+/*			tstring pkgname = gRuntime.pkgname;
+
+			if( pkgname.empty() )
+			{
+				ErrorMsg(hDlg, _T("You must first give the new package folder a name."), _T(""));
+				break;
+			}
+
+			tstring path;
+			bool    ok = main::BrowseToFolder(hDlg, _T("Select where to save the package folder:"), _T(""), false, path);
+			if(    !ok ) break;
+
+			if( path.empty() )
+			{
+				ErrorMsg(hDlg, _T("You have not selected a valid file system folder."), path);
+				break;
+			}*/
+
+			tstring name;
+			tstring init =  gRuntime.pkgpath + _T("\\..");
+			tstring titl = _T("Browse to the folder to save the package folder into");
+			tstring path =  main::GetSaveFile(hDlg, NULL, NULL, 0, titl.c_str(), false, init, name, false);
+			if(     path.empty() ) break;
+
+/*			if( !path::Exists(path) )
+			{
+				ErrorMsg(hDlg, _T("The selected folder does not exist in the file system."), path);
+				break;
+			}*/
+
+//			tstring pkgpath = tstring(path) + _T("\\") + pkgname;
+			tstring pkgpath = path;
+			tstring qwkpath = gRuntime.dir  + _T("\\Toolbox\\Quickie");
+
+			if( path::Exists(pkgpath) )
+			{
+				ErrorMsg(hDlg, _T("A file system entry with the same name as the new package folder already exists."), pkgpath);
+				break;
+			}
+
+			if( !CreateDirectory(pkgpath.c_str(), NULL) )
+			{
+				ErrorMsg(hDlg, _T("Failed to create the new package folder."), pkgpath);
+				break;
+			}
+
+			if( gRuntime.pkgpath.size() )
+			{
+				if( !main::CopyDir(gRuntime.pkgpath.c_str(), pkgpath.c_str()) )
+				{
+					ErrorMsg(hDlg, _T("Failed to copy the existing package's contents into the new package folder."), pkgpath);
+					break;
+				}
+			}
+
+			if( !main::CopyDir(qwkpath.c_str(), pkgpath.c_str()) )
+			{
+				ErrorMsg(hDlg, _T("Failed to copy the work folder's contents into the new package folder."), pkgpath);
+				break;
+			}
+
+			if( !ClearTemp(hDlg, false) )
+			{
+				ErrorMsg(hDlg, _T("Failed to clear the work folder."), pkgpath);
+				break;
+			}
+
+			SetAppsList(hDlg, pkgpath.c_str());
+			SetCfgsList(hDlg, true);
+		}
+		break;
+
+	case IDCANCEL:
+	case ID_APP_EXIT:
+		{
+			if( !ClearTemp(hDlg, true) ) break;
+
+			EndDialog(hDlg, IDOK);
+		}
+		break;
+
+	default:
+		{
+			if( ctrlID >= IDC_PACKAGE_1 )
+			{
+				if( ctrlID - IDC_PACKAGE_1 < gProps.recents.size() )
+					PostMessage(hDlg, WM_APP, IDC_FILE_OPEN, ctrlID);
+			}
+		}
+		break;
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+LRESULT CALLBACK EditLabelProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static RECT lr = { 0, 0, 0, 0 };
+
+	if( uMsg == WM_APP )
+	{
+		lr         = *(RECT*)lParam;
+		lr.right  -= lr.left;
+		lr.bottom -= lr.top;
+
+		SetWindowPos(hWnd, NULL, lr.left, lr.top, lr.right, lr.bottom, SWP_NOZORDER);
+		return 0;
+	}
+	else
+	if( uMsg == WM_WINDOWPOSCHANGING )
+	{
+		WINDOWPOS* pWP = (WINDOWPOS*)lParam;
+
+		if( pWP->x  != lr.left  || pWP->y  != lr.top ||
+			pWP->cx != lr.right || pWP->cy != lr.bottom )
+		{
+			SetWindowPos(hWnd, NULL, lr.left, lr.top, lr.right, lr.bottom, SWP_NOZORDER);
+			return 0;
+		}
+	}
+
+	return CallWindowProc((WNDPROC)GetProp(hWnd, JPEAPPNM), hWnd, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
+{
+	BOOL ret = FALSE;
+
+	if( ctrlID == IDC_APPS )
+	{
+		if( cmdID == LVN_ITEMACTIVATE )
+		{
+			SetCfgsList(hDlg, false);
+
+			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
+
+			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+			if( item != -1 )
+			{
+				LVITEM lvi = { LVIF_PARAM, item, 0 };
+
+				if( ListView_GetItem(hCtrl, &lvi) )
+				{
+					if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
+					{
+#ifdef _DEBUG
+						tchar                                text[1024];
+						ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
+
+						tstring dir =  string::split(gRuntime.launchs[lvi.lParam], true, true, false, false);
+						tstring exe =  string::split(gRuntime.launchs[lvi.lParam], false, false, true, true);
+						tstring msg = _T("Run ") + tstring(text) + _T("?\n\nDir:\t") + dir + _T("\nApp:\t") + exe;
+						int     cmd =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
+						if(     cmd == IDYES )
+						{
+#endif
+							ShellExecute(hDlg, NULL, gRuntime.launchs[lvi.lParam].c_str(), NULL, NULL, SW_SHOW);
+#ifdef _DEBUG
+						}
+#endif
+					}
+				}
+			}
+		}
+		else
+		if( cmdID == LVN_ITEMCHANGED )
+		{
+			SetCfgsList(hDlg, false);
+		}
+
+		return ret;
+	}
+
+	if( ctrlID == IDC_SETTINGS )
+	{
+/*		if( cmdID == LVN_ITEMACTIVATE )
+		{
+			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
+
+			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+			if( item != -1 )
+			{
+				HWND hTabs = GetDlgItem(hDlg, IDC_TABS);
+
+				if( TabCtrl_GetCurSel(hTabs) == 0 && item == 1 ) // Package name
+					ListView_EditLabel(hCtrl, item);
+			}
+		}
+		else
+		if( cmdID == LVN_BEGINLABELEDIT )
+		{
+			NMLVDISPINFO* pNMDI = (NMLVDISPINFO*)pNMH;
+			HWND          hEdit =  ListView_GetEditControl(hCtrl);
+
+			if( hEdit )
+			{
+				RECT   lr;
+				tchar  text[1024] =  _T("");
+				int    item       =   pNMDI->item.iItem;
+				LVITEM lvi        = { LVIF_TEXT, item, 1, 0, 0, text, SIZEOF(text) };
+
+				if( ListView_GetItem(hCtrl, &lvi) )
+				{
+					if( ListView_GetSubItemRect(hCtrl, item, 1, LVIR_LABEL, &lr) )
+					{
+						SetWindowText(hEdit, text);
+						SetProp(hEdit, JPEAPPNM, (HANDLE)GetWindowLong(hEdit, GWL_WNDPROC));
+						SetWindowLong(hEdit, GWL_WNDPROC, (LONG)EditLabelProc);
+						SendMessage(hEdit, WM_APP, 0, (LPARAM)&lr);
+					}
+				}
+			}
+		}
+		else*/
+#define _FANCYDRAW
+#ifdef  _FANCYDRAW
+		if( cmdID == NM_CUSTOMDRAW )
+		{
+			NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
+
+			HWND     hList  = pNMH->hwndFrom;
+			HDC      hDC    = pNMCD->nmcd.hdc;
+			int      item   = pNMCD->nmcd.dwItemSpec;
+			COLORREF bgclr  = GetSysColor(COLOR_WINDOW);
+			COLORREF fgclr  = GetSysColor(COLOR_WINDOWTEXT);
+			COLORREF bgprev = SetBkColor  (hDC, bgclr);
+			COLORREF fgprev = SetTextColor(hDC, fgclr);
+
+			switch( pNMCD->nmcd.dwDrawStage )
+			{
+			case CDDS_PREPAINT:
+				{
+					SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYITEMDRAW);
+				}
+				break;
+
+			case CDDS_ITEMPREPAINT:
+				{
+					HBRUSH hBrush = CreateSolidBrush(bgclr);
+					FillRect(hDC, &pNMCD->nmcd.rc, hBrush);
+					DeleteObject(hBrush);
+
+					SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYSUBITEMDRAW);
+				}
+				break;
+
+			case CDDS_SUBITEM | CDDS_ITEMPREPAINT:
+				{
+					RECT  r;
+					tchar text[128];
+
+					ListView_GetItemText(hList, item, pNMCD->iSubItem, text, SIZEOF(text));
+					ListView_GetSubItemRect(hList, item, pNMCD->iSubItem, LVIR_LABEL, &r);
+
+					if( (BOOL)pNMCD->nmcd.lItemlParam )
+					{
+						LOGFONT lf;
+						HFONT   hFont = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
+						int     osize =  GetObject(hFont, sizeof(lf), &lf);
+						lf.lfWeight   =  FW_BOLD;
+						HFONT   hFNew =  CreateFontIndirect(&lf);
+
+						SelectObject(hDC, hFNew);
+						DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+						SelectObject(hDC, hFont);
+						DeleteObject(hFNew);
+					}
+					else
+					{
+						DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+					}
+
+					SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_SKIPDEFAULT);
+				}
+				break;
+			}
+
+			SetTextColor(hDC, fgprev);
+			SetBkColor(hDC, bgprev);
+		}
+#endif // _FANCYDRAW
+
+		return ret;
+	}
+
+	if( ctrlID == IDC_TABS )
+	{
+		if( cmdID == TCN_SELCHANGE )
+		{
+			SetCfgsList(hDlg, TabCtrl_GetCurSel(hCtrl) == 0);
+		}
+
+		return ret;
+	}
+
+	if( ctrlID == IDC_TOOLBAR )
+	{
+		LPNMTOOLBAR pNMTB = (LPNMTOOLBAR)pNMH;
+
+		if( cmdID == TBN_DROPDOWN )
+		{
+			RECT                                                  br;
+			SendMessage(hCtrl, TB_GETRECT, pNMTB->iItem, (LPARAM)&br);
+			MapWindowPoints(hCtrl, NULL, (POINT*)&br, 2);
+
+			HMENU hMenu   =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
+			int   subMenu = -1;
+
+			switch( pNMTB->iItem )
+			{
+			case IDC_FILE_NEW:
+				{
+					subMenu = 0;
+				}
+				break;
+
+			case IDC_FILE_OPEN:
+				{
+					subMenu = 1;
+
+					HMENU hSubMenu = GetSubMenu(hMenu, subMenu);
+
+					if( hSubMenu )
+						SetRecentsMenu(hSubMenu);
+				}
+				break;
+
+			case IDC_FILE_ADD_APP:
+				{
+					subMenu = 2;
+				}
+				break;
+			}
+
+			if( subMenu > -1 )
+			{
+				HMENU hPopup = GetSubMenu(hMenu, subMenu);
+
+				if( hPopup )
+				{
+					int cmd = (UINT)TrackPopupMenu(hPopup, TPM_NONOTIFY | TPM_RETURNCMD, br.left, br.bottom, 0, hDlg, 0);
+					if( cmd )
+						PostMessage(hDlg, WM_APP, pNMTB->iItem, cmd);
+				}
+			}
+
+			DestroyMenu(hMenu);
+		}
+
+		return ret;
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+void AddApp(HWND hDlg, int ans)
+{
+	if( ans == IDC_INSTALL )
+	{
+		static LPCTSTR typs[] = { _T("Installers (*.exe)") };
+		static LPCTSTR exts[] = { _T("*.exe") };
+
+		tstring ttl  = _T("Browse to and select the installer");
+		tstring dir  = _T("");
+		tstring fnm  = _T("");
+		tstring path = main::GetOpenFile(hDlg, typs, exts, SIZEOF(exts), ttl.c_str(), false, dir, fnm, true, false);
+		if(     path.empty() ) return;
+
+		tstring                                   exeNewPath;
+		if( !AddLauncher(hDlg, path, true, false, exeNewPath) ) return;
+
+		SelApp(hDlg, exeNewPath);
+
+		tstring msg = _T("JauntePE is ready to run the installer.\n\n")
+					  _T("Make sure to install to Program Files.\n")
+					  _T("And make sure to NOT run any installed apps.\n\n")
+					  _T("Proceed with the installation?");
+		int     cmd =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
+		if(     cmd == IDNO ) return;
+
+		ShellExecute(NULL, NULL, exeNewPath.c_str(), NULL, NULL, SW_NORMAL);
+
+		return;
+	}
+
+	if( ans == IDC_LAUNCHPKG )
+	{
+		static LPCTSTR typs[] = { _T("Apps (*.exe)") };
+		static LPCTSTR exts[] = { _T("*.exe") };
+
+		tstring ttl  = _T("Browse to and select the package app");
+//		tstring dir  = gRuntime.dir + _T("\\Toolbox\\Quickie\\JPE\\ProgramFiles");
+		tstring dir  = gRuntime.dir + _T("\\Toolbox\\Quickie\\JPE");
+		tstring fnm  = _T("");
+		tstring path = main::GetOpenFile(hDlg, typs, exts, SIZEOF(exts), ttl.c_str(), false, dir, fnm, true, true);
+		if(     path.empty() ) return;
+
+		tstring                                   exeNewPath;
+		if( !AddLauncher(hDlg, path, false, true, exeNewPath) ) return;
+
+		SelApp(hDlg, exeNewPath);
+
+		return;
+	}
+
+	if( ans == IDC_LAUNCHSYS )
+	{
+		static LPCTSTR typs[] = { _T("Apps (*.exe)") };
+		static LPCTSTR exts[] = { _T("*.exe") };
+
+		tstring ttl  = _T("Browse to and select the non-package app");
+		tstring dir  = _T("");
+		tstring fnm  = _T("");
+		tstring path = main::GetOpenFile(hDlg, typs, exts, SIZEOF(exts), ttl.c_str(), false, dir, fnm, true, false);
+		if(     path.empty() ) return;
+
+		tstring                                    exeNewPath;
+		if( !AddLauncher(hDlg, path, false, false, exeNewPath) ) return;
+
+		SelApp(hDlg, exeNewPath);
+
+		return;
+	}
+}
+
+// ----------------------------------------------------------------------------
+class appsListItem
+{
+public:
+	bool operator < (const appsListItem& p) const
+	{
+		return _tcsicmp(name.c_str(), p.name.c_str()) < 0;
+	}
+
+	tstring name;
+	int     launch;
+	int     icon;
+};
+
+class appsListItems : public std::vector<appsListItem>
+{
+public:
+	void sort()
+	{
+		std::sort(begin(), end());
+	}
+};
+
+// ----------------------------------------------------------------------------
+void AddAppsList(HWND hDlg, ctstring& path, int group)
+{
+	HICON         hIco;
+	tstrings      exes;
+	tstring       inam, pnam, ename, iname;
+	appsListItem  eitem;
+	appsListItems alist;
+
+	tstring       jpeTag =   JPEAPPNM _T(" Portable");
+	HWND          hApps  =   GetDlgItem(hDlg, IDC_APPS);
+	HIMAGELIST    hIL    =   ListView_GetImageList(hApps, LVSIL_SMALL);
+	LVITEM        lvi    = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_GROUPID | LVIF_COLUMNS, 0, 0, 0, 0, 0 };
+	UINT          lvc[]  = { 0, 100 };
+
+	main::FindFiles(path.c_str(), _T("*.exe"), exes);
+
+	for( tstringIt it = exes.begin(); it != exes.end(); ++it )
+	{
+		version ver(*it);
+		inam =  string::totstr(ver.GetInternalName());
+
+		if( inam.compare(0, jpeTag.size(), jpeTag) == 0 )
+		{
+			hIco         = NULL;
+			pnam         = string::totstr(ver.GetProductName());
+			ename        = string::split(it->c_str(), false, false, true, false);
+			iname        = pnam.size() && pnam[0] != L'?' ? pnam : ename;
+			eitem.name   = iname;
+			eitem.launch = gRuntime.launchs.size();
+			eitem.icon   = ImageList_GetImageCount(hIL);
+
+			if( !ExtractIconEx(it->c_str(), 0, &hIco, NULL, 1) )
+				hIco = LoadIcon(NULL, IDI_APPLICATION);
+
+			alist.push_back(eitem);
+			gRuntime.launchs.push_back(*it);
+			ImageList_AddIcon(hIL, hIco);
+			DestroyIcon(hIco);
+		}
+	}
+
+	alist.sort();
+
+	for( appsListItems::const_iterator it = alist.begin(); it != alist.end(); ++it )
+	{
+		lvi.pszText   = (LPTSTR)it->name.c_str();
+		lvi.iItem     =  ListView_GetItemCount(hApps);
+		lvi.iImage    =  it->icon;
+		lvi.lParam    =  it->launch;
+		lvi.iGroupId  =  group;
+		lvi.cColumns  =  1;
+		lvi.puColumns =  lvc;
+
+		ListView_InsertItem(hApps, &lvi);
+	}
+}
+
+// ----------------------------------------------------------------------------
+bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeRetPath)
+{
+
+	tstring name   = string::split(path, false, false, true, false);
+	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
+	tstring cfgDir = boxDir       + _T("\\Configs");
+	tstring qwkDir = boxDir       + main::QuickDir(true, false);
+
+	if( !path::IsApp (path)   ) return false;
+	if( !path::Exists(boxDir) ) return false;
+	if( !path::Exists(cfgDir) ) return false;
+	if( !path::Exists(qwkDir) ) return false;
+
+	tstring exeCurPath = boxDir + _T("\\JPEPortable.exe");
+	tstring exeNewPath = qwkDir + _T("\\") + name + _T(".exe");
+	tstring cfgCurPath = cfgDir + _T("\\_AppLaunch_jauntePE.ini");
+	tstring cfgNewPath = qwkDir + _T("\\") + name + _T("_jauntePE.ini");
+
+	CopyFile(exeCurPath.c_str(), exeNewPath.c_str(), FALSE);
+	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
+
+	ChgLauncher(exeCurPath, exeNewPath, path, name);
+
+	tstring ppath = path;
+
+	if( packaged )
+		ppath = path::AbsToRelFile(cfgNewPath, path);
+
+//	ppath = main::Tokenize(ppath, path.c_str());
+	ppath = main::Tokenize(ppath, NULL);
+
+		WritePrivateProfileString(_T("Launch"), _T("Path"), ppath.c_str(), cfgNewPath.c_str());
+
+	if( installer )
+		WritePrivateProfileString(_T("Launch"), _T("Type"), _T("0"),       cfgNewPath.c_str());
+	else
+	if( packaged )
+		WritePrivateProfileString(_T("Launch"), _T("Type"), _T("1"),       cfgNewPath.c_str());
+	else
+		WritePrivateProfileString(_T("Launch"), _T("Type"), _T("2"),       cfgNewPath.c_str());
+
+	SetAppsList(hDlg);
+
+	exeRetPath = exeNewPath;
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name)
+{
+	HMODULE hModJPL = LoadLibraryEx(jplfrpath.c_str(), NULL, LOAD_LIBRARY_AS_DATAFILE);
+	HMODULE hModApp = LoadLibraryEx(appexpath.c_str(), NULL, LOAD_LIBRARY_AS_DATAFILE);
+
+	if( hModJPL && hModApp )
+	{
+		eresource jplres;
+		bool      discard = false;
+		bool      began   = jplres.Begin(jpltopath, false);
+
+		if( began )
+		{
+			version appver(appexpath);
+			wstring wnm = TCHARTOWCHAR(name);
+			wstring apn = appver.GetProductName();
+			wstring dsc = appver.GetFileDescription();         // added since MS apps have app name in FD
+			wstring nnm = apn.size() < dsc.size() ? apn : dsc; // and a PN of "MS Windows OS" rather than
+			wstring pnm = nnm.size() ? nnm : wnm;              // than of app name
+			wstring pno = jplres.GetProductName();
+			wstring pnn = pnm + L" Portable";
+
+			if( !discard && pnn != pno )
+			{
+				bool okay = jplres.ChgBeg();
+				if(  okay )
+				{
+					bool updOk1 = jplres.ChgProductName(pnn);
+					bool updOk2 = jplres.ChgDescription(pnn); // added since XP Explorer displays
+					discard     = !updOk1 || !updOk2;
+					jplres.ChgEnd();
+				}
+			}
+
+			if( !discard )
+			{
+				bool updOk1 = jplres.DelIcons(hModJPL);
+				bool updOk2 = jplres.ChgIcon (hModApp, 113);
+				discard     = !updOk1 || !updOk2;
+			}
+
+			jplres.End(discard);
+		}
+	}
+
+	if( hModJPL )
+		FreeLibrary(hModJPL);
+	if( hModApp )
+		FreeLibrary(hModApp);
+}
+
+// ----------------------------------------------------------------------------
+bool ClearTemp(HWND hDlg, bool save, int isoLevelCmd)
+{
+	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
+	tstring cfgDir = boxDir       + _T("\\Configs");
+	tstring qwkDir = boxDir       + main::QuickDir(true, false);
+	tstring jpeDir = qwkDir       + _T("\\JPE");
+
+	if( path::Exists(boxDir) == false ) return false;
+	if( path::Exists(cfgDir) == false ) return false;
+
+	if( path::Exists(qwkDir) )
+	{
+		tstrings                                   objs;
+		main::FindFiles(qwkDir.c_str(), _T("*.*"), objs);
+
+		if( objs.size() == 1 && objs[0] == jpeDir )
+		{
+			objs.clear();
+			main::CleanDir(qwkDir.c_str(), JPESHORT);
+		}
+
+		if( objs.size() )
+		{
+			if( save )
+			{
+				tstring pkg = gRuntime.pkgname.size() ? gRuntime.pkgname : _T("Untitled");
+				tstring msg = _T("Save changes to ")  + pkg + _T("?");
+#ifdef _DEBUGNEW
+				msg += _T("\n\n");
+				for( size_t o = 0; o < objs.size(); o++ )
+					msg += objs[o] + _T("\n");
+#endif
+				int cmd =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNOCANCEL | MB_ICONQUESTION | MB_SETFOREGROUND);
+				if( cmd == IDCANCEL ) return false;
+				if( cmd == IDYES )
+				{
+					SendMessage(hDlg, WM_COMMAND, ID_FILE_SAVE, 0);
+				}
+			}
+
+			main::CleanDir(qwkDir.c_str(), _T("*.exe"));
+			main::CleanDir(qwkDir.c_str(), _T("*.ini"));
+			main::CleanDir(qwkDir.c_str(), JPESHORT);
+		}
+	}
+	else
+	{
+		CreateDirectory(qwkDir.c_str(), NULL);
+	}
+
+	CreateDirectory(jpeDir.c_str(), NULL);
+
+	tstring dllCurPath = gRuntime.dir + _T("\\Runtime\\jauntePE\\min\\jauntePE.dll");
+	tstring dllNewPath = jpeDir       + _T("\\jauntePE.dll");
+
+	CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE);
+
+	tstring cfgCurPath = cfgDir;
+	tstring cfgNewPath = jpeDir + _T("\\JauntePE_jauntePE.ini");
+
+	if( isoLevelCmd <= 0 )
+	{
+		switch( gRuntime.pkgtype )
+		{
+		case 0: isoLevelCmd = IDC_STANDARD; break;
+		case 1: isoLevelCmd = IDC_STORAGE;  break;
+		case 2: isoLevelCmd = IDC_SANDBOX;  break;
+		}
+	}
+
+	switch( isoLevelCmd )
+	{
+	case IDC_STANDARD: cfgCurPath += _T("\\_Standard_JauntePE_jauntePE.ini"); break;
+	case IDC_STORAGE:  cfgCurPath += _T("\\_Storage_JauntePE_jauntePE.ini");  break;
+	case IDC_SANDBOX:  cfgCurPath += _T("\\_Sandbox_JauntePE_jauntePE.ini");  break;
+	default:           cfgCurPath += _T("\\_Default_JauntePE_jauntePE.ini");  break;
+	}
+
+	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+void NewPkg(HWND hDlg, int isoLevelCmd, bool addapp, LPCTSTR name)
+{
+	if( !ClearTemp(hDlg, true, isoLevelCmd) ) return;
+
+	switch( isoLevelCmd )
+	{
+	case IDC_STANDARD: gRuntime.pkgtype =  0; break;
+	case IDC_STORAGE:  gRuntime.pkgtype =  1; break;
+	case IDC_SANDBOX:  gRuntime.pkgtype =  2; break;
+	default:           gRuntime.pkgtype = -1; break;
+	}
+
+	SetAppsList(hDlg, _T(""), name);
+	SetCfgsList(hDlg, true);
+
+	if( addapp )
+		SendMessage(hDlg, WM_COMMAND, ID_FILE_ADD_APP, 0);
+}
+
+// ----------------------------------------------------------------------------
+void SelApp(HWND hDlg, ctstring& path)
+{
+	HWND hApps = GetDlgItem(hDlg, IDC_APPS);
+
+	for( size_t i = 0; i < gRuntime.launchs.size(); i++ )
+	{
+		if( _tcsicmp(gRuntime.launchs[i].c_str(), path.c_str()) == 0 )
+		{
+			LVFINDINFO lvfi = { LVFI_PARAM, NULL, i, 0, 0, 0 };
+			int        item =   ListView_FindItem(hApps, -1, &lvfi);
+			if(        item != -1 )
+			{
+				SelApp(hDlg, item);
+			}
+			break;
+		}
+	}
+}
+
+// ----------------------------------------------------------------------------
+void SelApp(HWND hDlg, int item)
+{
+	HWND hApps = GetDlgItem(hDlg, IDC_APPS);
+	int  n     = ListView_GetItemCount(hApps);
+
+	if( n >  0 && item < n )
+	{
+		UINT state = LVIS_FOCUSED | LVIS_SELECTED;
+
+		ListView_SetItemState (hApps, -1,   0,     state);
+		ListView_SetItemState (hApps, item, state, state);
+		ListView_EnsureVisible(hApps, item, FALSE);
+	}
+}
+/*
+// ----------------------------------------------------------------------------
+int CALLBACK SetAppsListLVSortCompare(LPARAM p1, LPARAM p2, LPARAM param)
+{
+	return _tcsicmp(gRuntime.launchs[p1].c_str(), gRuntime.launchs[p2].c_str());
+}*/
+
+// ----------------------------------------------------------------------------
+void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
+{
+	HWND       hApps = GetDlgItem(hDlg, IDC_APPS);
+	HIMAGELIST hIL   = ListView_GetImageList(hApps, LVSIL_SMALL);
+
+	gRuntime.launchs.clear();
+	ImageList_RemoveAll(hIL);
+	ListView_DeleteAllItems(hApps);
+	SetCurrentDirectory(gRuntime.dir.c_str());
+
+	if( path ) // caller wants to "open" the "path" package folder
+	{
+		bool     newPkg  =  path[0] == _T('\0');
+		tstring  wndname =  newPkg ? _T("Untitled") : string::split(path, false, false, true, true);
+//		gRuntime.pkgtype = -1;
+		gRuntime.pkgpath =  path;
+		gRuntime.pkgname =  newPkg  ? (name ? name : _T("")) : wndname;
+		tstring  title   =  wndname + _T(" - ") + gRuntime.apptitl;
+		SetWindowText(hDlg, title.c_str());
+
+		if( !newPkg )
+		{
+			tstring cfg      = tstring(path) + _T("\\JPE\\JauntePE_jauntePE.ini");
+			gRuntime.pkgtype = GetPrivateProfileInt(_T("Package"), _T("Type"), -1, cfg.c_str()); 
+		}
+	}
+
+	if( gRuntime.pkgpath.size() )
+		AddAppsList(hDlg, gRuntime.pkgpath, 0);
+
+	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
+	tstring qwkDir = boxDir       + main::QuickDir(true, false);
+
+	AddAppsList(hDlg, qwkDir, 1);
+
+//	ListView_SortItems(hApps, SetAppsListLVSortCompare, 0);
+}
+
+// ----------------------------------------------------------------------------
+void SetCfgsList(HWND hDlg, bool package)
+{
+	LVITEM lvi   = { LVIF_TEXT | LVIF_PARAM, -1, 0 };
+	HWND   hApps =   GetDlgItem(hDlg, IDC_APPS);
+	HWND   hTabs =   GetDlgItem(hDlg, IDC_TABS);
+	HWND   hCfgs =   GetDlgItem(hDlg, IDC_SETTINGS);
+
+	if(  package && TabCtrl_GetCurSel(hTabs) != 0 ) return;
+	if( !package && TabCtrl_GetCurSel(hTabs) == 0 ) return;
+
+	ListView_DeleteAllItems(hCfgs);
+
+	if( package )
+	{
+		LPTSTR pkgtype;
+		switch( gRuntime.pkgtype )
+		{
+		case 0:  pkgtype = _T("Standard");          break;
+		case 1:  pkgtype = _T("Storage");           break;
+		case 2:  pkgtype = _T("Sandbox");           break;
+		default: pkgtype = _T("< not specified >"); break;
+		}
+
+		LPTSTR pkgname = (LPTSTR)(gRuntime.pkgname.size() ? gRuntime.pkgname.c_str() : _T("< not specified >"));
+		LPTSTR pkgpath = (LPTSTR)(gRuntime.pkgpath.size() ? gRuntime.pkgpath.c_str() : _T("< not specified >"));
+
+		lvi.iItem++;
+		lvi.pszText = _T("General");
+		lvi.lParam  = TRUE;
+		ListView_InsertItem (hCfgs, &lvi);
+
+		lvi.iItem++;
+		lvi.pszText = _T("  Name:");
+		lvi.lParam  = FALSE;
+		ListView_InsertItem (hCfgs, &lvi);
+		ListView_SetItemText(hCfgs, lvi.iItem, 1, pkgname);
+
+		lvi.iItem++;
+		lvi.pszText = _T("  Location:");
+		ListView_InsertItem (hCfgs, &lvi);
+		ListView_SetItemText(hCfgs, lvi.iItem, 1, pkgpath);
+
+		lvi.iItem++;
+		lvi.pszText = _T("");
+		ListView_InsertItem(hCfgs, &lvi);
+
+		lvi.iItem++;
+		lvi.pszText = _T("Isolation");
+		lvi.lParam  = TRUE;
+		ListView_InsertItem(hCfgs, &lvi);
+
+		lvi.iItem++;
+		lvi.pszText = _T("  Level:");
+		lvi.lParam  = FALSE;
+		ListView_InsertItem (hCfgs, &lvi);
+		ListView_SetItemText(hCfgs, lvi.iItem, 1, pkgtype);
+	}
+	else
+	{
+		int item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+		if( item == -1 )
+		{
+			lvi.iItem++;
+			lvi.pszText = _T("");
+			lvi.lParam  = FALSE;
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs, lvi.iItem, 1, _T("< no application launcher selected >"));
+		}
+		else
+		{
+			tchar  name[64], path[MAX_PATH];
+			LVITEM lvip  = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, name, SIZEOF(name) };
+			ListView_GetItem(hApps, &lvip);
+
+			tstring lpth = gRuntime.launchs[lvip.lParam];
+			tstring ldir = string::split(lpth, true,  true,  false, false);
+			tstring lexe = string::split(lpth, false, false, true,  true);
+			tstring lcfg = string::split(lpth, true,  true,  true,  false) + _T("_jauntePE.ini");
+			bool    temp = ldir == gRuntime.dir + _T("\\Toolbox\\Quickie\\");
+			tstring lloc = temp ?  _T("Unpackaged") : _T("Packaged");
+
+			LPCTSTR ltyp;
+			switch( GetPrivateProfileInt(_T("Launch"), _T("Type"), -1, lcfg.c_str()) )
+			{
+			case 0:  ltyp = _T("Installer");          break;
+			case 1:  ltyp = _T("In-package App");     break;
+			case 2:  ltyp = _T("Out-of-package App"); break;
+			default: ltyp = _T("Unknown");            break;
+			}
+
+			GetPrivateProfileString(_T("Launch"), _T("Path"), _T(""), path, SIZEOF(path), lcfg.c_str());
+
+			tstring apth = path;
+			tstring adir = string::split(apth, true,  true,  false, false);
+			tstring aexe = string::split(apth, false, false, true,  true);
+
+			lvi.iItem++;
+			lvi.pszText = _T("Launcher");
+			lvi.lParam  = TRUE;
+			ListView_InsertItem (hCfgs, &lvi);
+
+			lvi.iItem++;
+			lvi.pszText = _T("  Name:");
+			lvi.lParam  = FALSE;
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs, lvi.iItem, 1, (LPTSTR)name);
+
+//			lvi.iItem++;
+//			lvi.pszText = _T("");
+//			ListView_InsertItem(hCfgs, &lvi);
+
+			lvi.iItem++;
+			lvi.pszText = _T("  Executable:");
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs, lvi.iItem, 1, (LPTSTR)lexe.c_str());
+
+			lvi.iItem++;
+			lvi.pszText = _T("  Location:");
+			ListView_InsertItem (hCfgs, &lvi);
+//			ListView_SetItemText(hCfgs, lvi.iItem, 1, (LPTSTR)ldir.c_str());
+			ListView_SetItemText(hCfgs, lvi.iItem, 1, (LPTSTR)lloc.c_str());
+
+			lvi.iItem++;
+			lvi.pszText = _T("  Type:");
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs, lvi.iItem, 1, (LPTSTR)ltyp);
+
+			lvi.iItem++;
+			lvi.pszText = _T("");
+			ListView_InsertItem(hCfgs, &lvi);
+
+			lvi.iItem++;
+			lvi.pszText = _T("Application");
+			lvi.lParam  = TRUE;
+			ListView_InsertItem (hCfgs, &lvi);
+
+			lvi.iItem++;
+			lvi.pszText = _T("  Executable:");
+			lvi.lParam  = FALSE;
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs, lvi.iItem, 1, (LPTSTR)aexe.c_str());
+
+			lvi.iItem++;
+			lvi.pszText = _T("  Location:");
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs, lvi.iItem, 1, (LPTSTR)adir.c_str());
+		}
+	}
+}
+
+// ----------------------------------------------------------------------------
+void SetRecentsMenu(HMENU hPopup)
+{
+	if( !hPopup ) return;
+
+	while( DeleteMenu(hPopup, 0, MF_BYPOSITION) );
+
+	if( gProps.recents.empty() )
+		AppendMenu(hPopup, MF_STRING | MF_GRAYED, IDC_PACKAGE_1, _T("< empty >"));
+	else
+	{
+		int  r = 0;
+		for( tstringIt it = gProps.recents.begin(); it != gProps.recents.end(); ++it )
+		{
+			AppendMenu(hPopup, MF_STRING | MF_ENABLED, IDC_PACKAGE_1+r++, it->c_str());
+		}
+	}
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			HICON hIcon = gfx::LoadIcon(IDI_MAIN);
+			SendDlgItemMessage(hDlg, IDC_ABOUT_ICON, STM_SETICON, (WPARAM)hIcon, 0);
+		}
+		break;
+	}
+
+	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK AddAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static int* pAns = NULL;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			pAns   = (int*)lParam;
+			lParam =  IDI_INSTALL;
+			CheckDlgButton(hDlg, IDC_INSTALL, BST_CHECKED);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED )
+			{
+				if( LOWORD(wParam) == IDOK )
+				{
+					if( pAns )
+					{
+						if( IsDlgButtonChecked(hDlg, IDC_INSTALL)   == BST_CHECKED )
+							*pAns = IDC_INSTALL;
+						else
+						if( IsDlgButtonChecked(hDlg, IDC_LAUNCHPKG) == BST_CHECKED )
+							*pAns = IDC_LAUNCHPKG;
+						else
+						if( IsDlgButtonChecked(hDlg, IDC_LAUNCHSYS) == BST_CHECKED )
+							*pAns = IDC_LAUNCHSYS;
+					}
+				}
+			}
+		}
+		break;
+	}
+
+	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK NewPkgDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static int* pAns = NULL;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			pAns   = (int*)lParam;
+			lParam =  IDI_NEW;
+
+			CheckDlgButton(hDlg, IDC_STANDARD, BST_CHECKED);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED )
+			{
+				if( LOWORD(wParam) == IDOK )
+				{
+					if( pAns )
+					{
+						if( IsDlgButtonChecked(hDlg, IDC_STANDARD) == BST_CHECKED )
+							*pAns = IDC_STANDARD;
+						else
+						if( IsDlgButtonChecked(hDlg, IDC_STORAGE)  == BST_CHECKED )
+							*pAns = IDC_STORAGE;
+						else
+						if( IsDlgButtonChecked(hDlg, IDC_SANDBOX)  == BST_CHECKED )
+							*pAns = IDC_SANDBOX;
+					}
+					else
+					{
+						HWND hName = GetDlgItem(hDlg, IDC_NAME);
+						if( !hName ) break;
+						
+						gRuntime.pkgname = main::GetWndText(hName);
+					}
+				}
+			}
+		}
+		break;
+	}
+
+	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK WizardDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static HFONT  hHeadFont  = NULL;
+	static HBRUSH hIconBrush = NULL;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			LOGFONT lf;
+
+			GetObject((HFONT)SendDlgItemMessage(hDlg, IDC_HEAD_TXT1, WM_GETFONT, 0, 0), sizeof(lf), &lf);
+
+			lf.lfWeight = FW_BOLD;
+			hHeadFont   = CreateFontIndirect(&lf);
+			hIconBrush  = CreateSolidBrush(RGB(166, 202, 240));
+			HICON hIcon = gfx::LoadIcon(lParam);
+			SendDlgItemMessage(hDlg, IDC_INSTALL_ICON, STM_SETICON, (WPARAM)hIcon, 0);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED )
+			{
+				if( LOWORD(wParam) == IDOK )
+				{
+					DeleteObject(hHeadFont);
+					DeleteObject(hIconBrush);
+				}
+				else
+				if( LOWORD(wParam) == IDCANCEL )
+				{
+					DeleteObject(hIconBrush);
+					DeleteObject(hHeadFont);
+				}
+			}
+		}
+		break;
+
+	case WM_CTLCOLORSTATIC:
+		{
+			int ctrlID =  GetDlgCtrlID((HWND)lParam);
+
+			if( ctrlID == IDC_INSTALL_ICON )
+			{
+				return (BOOL)hIconBrush;
+			}
+			else
+			if( ctrlID == IDC_HEAD_TXT1 )
+			{
+				SelectObject((HDC)wParam, hHeadFont);
+			}
+
+			SetBkMode((HDC)wParam, TRANSPARENT);
+			SetTextColor((HDC)wParam, RGB(0, 0, 0));
+			return (BOOL)GetStockObject(NULL_BRUSH);
+		}
+		break;
+	}
+
+	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
 	BOOL ret = FALSE;
 
 	switch( uMsg )
@@ -658,105 +1760,7 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_INITDIALOG:
 		{
 			dlg::SetIcon(hDlg, IDI_MAIN);
-
-			RECT    wr;
-			HWND    hPar = GetParent(hDlg);
-			HMODULE hMod = gRuntime.hModule;
-
-			wr.left  = 0;
-			wr.right = 375;
-			int maxW = (wr.right - wr.left)*4/5;
-
-			help::Init(hPar, hMod, maxW, gWndTxts, gHelpers);
-
-			for( int i = 0; i < SIZEOF(gTools); i++ )
-			{
-				HWND  hCtrl = GetDlgItem(hDlg, gTools[i].ctrlID);
-				HICON hIcon = gfx::LoadIcon(gTools[i].irgbID, gTools[i].ialfID, COLOR_BTNFACE);
-
-				SetWndProc (hCtrl, ButtonProc);
-				SetProp    (hCtrl, PAGECTRLID, (HANDLE)gTools[i].chldID);
-				SendMessage(hCtrl, BM_SETIMAGE, IMAGE_ICON, (LPARAM)hIcon);
-
-				if( gTools[i].toolID )
-				{
-					RECT rTool = dlg::CtlPos(hDlg, gTools[i].toolID);
-					SetWindowPos(hCtrl, NULL, rTool.left, rTool.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
-					ShowWindow  (hCtrl, SW_SHOW);
-					EnableWindow(hCtrl, TRUE);
-				}
-
-				if( gTools[i].chldID )
-				{
-					hCtrl = CreateDialog(hMod, MAKEINTRESOURCE(gTools[i].chldID), hDlg, ChldDlgProc);
-					SetWindowLong(hCtrl, GWL_ID, gTools[i].chldID);
-					if( gTools[i].chldID == IDD_HOME )
-						ghEgg = GetDlgItem(hCtrl, IDC_EGG);
-				}
-			}
-
-			SetWndProc(GetDlgItem(hDlg, IDC_UP),   ArrowProc);
-			SetWndProc(GetDlgItem(hDlg, IDC_DOWN), ArrowProc);
-
-			PagesChg(hDlg, gTools[0].ctrlID);
-
-#if defined(VER040) && defined(_DEBUG)
-			EasterEggHunt(hDlg, _T('j'));
-			EasterEggHunt(hDlg, _T('p'));
-			EasterEggHunt(hDlg, _T('e'));
-#endif
-			PostMessage(hDlg, WM_APP+256, 0, 0);
-		}
-		break;
-
-	case WM_APP+256:
-		{
-			tchar   path[MAX_PATH];
-			LPCTSTR home = gRuntime.dir.c_str();
-
-			{
-				typedef BOOL (__stdcall *tdIsWow64Process)(HANDLE hProcess, PBOOL Wow64Process);
-				tdIsWow64Process pIsWow64Process = (tdIsWow64Process)GetProcAddress(GetModuleHandle(_T("kernel32.dll")), "IsWow64Process");
-				BOOL             isWow64 = FALSE;
-
-				if( pIsWow64Process && pIsWow64Process(GetCurrentProcess(), &isWow64) && isWow64 )
-				{
-					tstring ttl =  JPEAPPNM;
-					tstring msg = _T("For technical reasons, any application run via JauntePE or any of its tools, or from a JauntePE-\n")
-								  _T("built application launcher, will not be portablized when run on 64-bit versions of Windows.\n\n")
-								  _T("The changelog gives more detail regarding the problem if you're interested.");
-					MessageBox(hDlg, msg.c_str(), ttl.c_str(), MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
-				}
-			}
-
-			for( int f = 0; f < 256; f++ )
-			{
-				*path = _T('\0');
-
-				if( SHGetSpecialFolderPath(NULL, path, f, FALSE) && *path )
-				{
-					if( _tcsnicmp(home, path, _tcslen(path)) == 0 )
-					{
-						tstring ttl =  JPEAPPNM;
-						tstring msg = _T("For technical reasons, any application portably run via JauntePE or any of its tools, or from a\n")
-									  _T("portablized application launcher, should not be run with a portable file system that is rooted\n")
-									  _T("within a non-portable special folder such as the one JauntePE is currently running from.\n\n")
-									  _T("In other words, please move the JauntePE home directory to a non-special folder directory.\n")
-									  _T("One that is not on your Desktop or in your My Documents folder or in the Program Files folder\n")
-									  _T("or in your User Profile (Documents and Settings\\%user%) folder, etc.\n\n")
-									  _T("Please see the Known Limitations section of the documentation for a more detailed reason why.");
-						MessageBox(hDlg, msg.c_str(), ttl.c_str(), MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
-						break;
-					}
-				}
-			}
-		}
-		break;
-
-	case WM_CLOSE:
-	case WM_DESTROY:
-		{
-			PostQuitMessage(0);
+			ret = TRUE;
 		}
 		break;
 
@@ -766,75 +1770,17 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		}
 		break;
 
-	case WM_APP:
-		{
-			if( wParam )
-				gDlgs.push_back((HWND)lParam);
-			else
-				gDlgs.remove((HWND)lParam);
-		}
-		break;
-
 	case WM_COMMAND:
 		{
-			UINT ctrl  = LOWORD(wParam);
-			UINT msgID = HIWORD(wParam);
-			HWND hCtl  = (HWND) lParam;
-
-			switch( msgID )
+			switch( HIWORD(wParam) )
 			{
 			case BN_CLICKED:
 				{
-					switch( ctrl )
+					switch( LOWORD(wParam) )
 					{
-					case IDC_UP:
-					case IDC_DOWN:
-						{
-							int inc = ctrl == IDC_UP ? -1 : 1;
-							int beg = top  +  inc; // the new top, if valid
-							int num = 4;           // # of visible tools
-							int end = beg  +  num;
-
-							if( beg < 0 ) break;
-							if( beg > (int)(SIZEOF(gTools) - num) ) break;
-
-							for( int i = 0; i < SIZEOF(gTools); i++ )
-							{
-								HWND hCtrl = GetDlgItem(hDlg, gTools[i].ctrlID);
-								bool show  = i >= beg && i < end;
-
-								if( show && gTools[i-beg].toolID )
-								{
-									RECT rTool = dlg::CtlPos(hDlg, gTools[i-beg].toolID);
-									SetWindowPos(hCtrl, NULL, rTool.left, rTool.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
-								}
-
-								ShowWindow  (hCtrl, show ? SW_SHOW : SW_HIDE);
-								EnableWindow(hCtrl, show ? TRUE    : FALSE);
-							}
-
-							top = beg;
-						}
-						break;
-
 					case IDOK:
 					case IDCANCEL:
-						{
-							EndDialog(hDlg, IDCANCEL);
-						}
-						break;
-
-					default:
-						{
-							for( int i = 0; i < SIZEOF(gTools); i++ )
-							{
-								if( ctrl == gTools[i].ctrlID )
-								{
-									PagesChg(hDlg, ctrl);
-									break;
-								}
-							}
-						}
+						EndDialog (hDlg, LOWORD(wParam));
 						break;
 					}
 				}
@@ -842,22 +1788,12 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			}
 		}
 		break;
-
-	case WM_MOUSEWHEEL:
-		{
-			short n = ((short)HIWORD(wParam))/WHEEL_DELTA;
-			UINT  ctrl = n > 0 ? IDC_UP : IDC_DOWN;
-			HWND  hCtl = GetDlgItem(hDlg, ctrl);
-			PostMessage(hDlg, WM_COMMAND, MAKEWPARAM(ctrl, BN_CLICKED), (LPARAM)hCtl);
-			return 1;
-		}
-		break;
 	}
 
 	return ret;
 }
 
-#endif // VER030
+#endif // VER060
 
 #ifdef VER040
 // ----------------------------------------------------------------------------
@@ -880,6 +1816,15 @@ struct tab
 	UINT    iDlg;
 	HWND    hWnd;
 	DLGPROC proc;
+};
+
+struct tool
+{
+	UINT irgbID;
+	UINT ialfID;
+	UINT ctrlID;
+	UINT chldID;
+	UINT toolID;
 };
 
 LRESULT CALLBACK FrameWndProc  (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -908,7 +1853,6 @@ void MainNewDlgPkgsNotify(HWND hDlg, NMHDR* pNMH);
 void MainNewDlgActsNotify(HWND hDlg, NMHDR* pNMH);
 void MainNewDlgSetsNotify(HWND hDlg, NMHDR* pNMH);
 
-bool IsXPPlus();
 HDWP SetWindowPos(HDWP& hDWP, HWND hWnd, HWND hAft, int x, int y, int w, int h, UINT flags);
 
 #define  IDC_CONTAINER   32765
@@ -995,6 +1939,25 @@ tab gSets6[] = // Package Up
 
 tab* gSets[] = {        gSets0,         gSets1,         gSets2,         gSets3,         gSets4,         gSets5,         gSets6  };
 int  gSizs[] = { SIZEOF(gSets0), SIZEOF(gSets1), SIZEOF(gSets2), SIZEOF(gSets3), SIZEOF(gSets4), SIZEOF(gSets5), SIZEOF(gSets6) };
+
+tool gTools[] =
+{
+	IDB_HOMERGB,      IDB_HOMEALF,      IDC_HOME,      IDD_HOME,      IDC_TOOL1,
+	IDB_CONFIGURERGB, IDB_CONFIGUREALF, IDC_CONFIGURE, IDD_CONFIGURE, IDC_TOOL2,
+	IDB_QUICKIERGB,   IDB_QUICKIEALF,   IDC_QUICKIE,   IDD_QUICKIE,   IDC_TOOL3,
+	IDB_BUILDERRGB,   IDB_BUILDERALF,   IDC_BUILDER,   IDD_BUILDER,   IDC_TOOL4,
+	IDB_DISCOVERRGB,  IDB_DISCOVERALF,  IDC_DISCOVER,  IDD_DISCOVER,  0,
+	IDB_DESKTOPRGB,   IDB_DESKTOPALF,   IDC_DESKTOP,   IDD_DESKTOP,   0,
+	IDB_DRIVERGB,     IDB_DRIVEALF,     IDC_DRIVE,     IDD_DRIVE,     0,
+	IDB_TOKENIZERRGB, IDB_TOKENIZERALF, IDC_TOKENIZER, IDD_TOKENIZER, 0,
+	IDB_REGGERRGB,    IDB_REGGERALF,    IDC_REGGER,    IDD_REGGER,    0,
+	IDB_SNAPSHOTRGB,  IDB_SNAPSHOTALF,  IDC_SNAPSHOT,  IDD_SNAPSHOT,  0,
+	IDB_LOGGERRGB,    IDB_LOGGERALF,    IDC_LOGGER,    IDD_LOGGER,    0,
+	IDB_CMDLINERGB,   IDB_CMDLINEALF,   IDC_CMDLINE,   IDD_CMDLINE,   0,
+	IDB_LAUNCHERRGB,  IDB_LAUNCHERALF,  IDC_LAUNCHER,  IDD_LAUNCHER,  0,
+	IDB_HELPDOCSRGB,  IDB_HELPDOCSALF,  IDC_HELPDOCS,  IDD_HELPDOCS,  0,
+	IDB_ABOUTRGB,     IDB_ABOUTALF,     IDC_ABOUT,     IDD_ABOUT,     0
+};
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1930,7 +2893,7 @@ void MainNewDlgInit(HWND hDlg, HMODULE hModule)
 
 	TBBUTTON   tbbs[SIZEOF(gTools)+1];
 	LPCTSTR    lbls[] = { _T("Introduction"), _T("Configure"), _T("Quickie"), _T("Builder"), _T("Discover"), _T("Desktop"), _T("Drive"), _T("Tokenizer"), _T("Regger"), _T("Snapshot"), _T("Logger"), _T("Cmdline"), _T("Launcher"), _T("Help"), _T("About"), _T("Context Sensitive Help"), _T("") };
-	HTHEME     hTheme =    IsXPPlus() && IsAppThemed() ? OpenThemeData(ghTBar, L"TOOLBAR") : NULL;
+	HTHEME     hTheme =    main::IsXPPlus() && IsAppThemed() ? OpenThemeData(ghTBar, L"TOOLBAR") : NULL;
 	HIMAGELIST hIL    =    ImageList_Create(28, 28, ILC_COLOR32, 0,  0);
 	HICON      hIcon  =    NULL;
 	COLORREF   btnFace;
@@ -1962,7 +2925,7 @@ void MainNewDlgInit(HWND hDlg, HMODULE hModule)
 
 	if( hTheme ) CloseThemeData(hTheme);
 
-	DWORD tbexStyle = TBSTYLE_EX_MIXEDBUTTONS | (IsXPPlus() ? TBSTYLE_EX_DOUBLEBUFFER : 0);
+	DWORD tbexStyle = TBSTYLE_EX_MIXEDBUTTONS | (main::IsXPPlus() ? TBSTYLE_EX_DOUBLEBUFFER : 0);
 
 	SendMessage(ghTBar, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON),  0);
 	SendMessage(ghTBar, TB_SETMAXTEXTROWS,   1,                 0);
@@ -2010,7 +2973,7 @@ void MainNewMakeTabs(HMODULE hModule, HWND hPar1, HWND hPar2, tab* pTabs, int nT
 // ----------------------------------------------------------------------------
 void MainNewSetTabVS(HWND hDlg)
 {
-	if( IsXPPlus() && IsAppThemed() )
+	if( main::IsXPPlus() && IsAppThemed() )
 		EnableThemeDialogTexture(hDlg, ETDT_ENABLETAB);
 }
 
@@ -2184,496 +3147,18 @@ void MainNewDlgSetsNotify(HWND hDlg, NMHDR* pNMH)
 
 #endif // VER040
 
-#ifdef VER060
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-#include <afxres.h>
-
-void InitMain(HWND hDlg);
-void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name);
-bool ClearTemp(HWND hDlg);
-void SetAppsList(HWND hDlg, LPCTSTR path);
-
-BOOL CALLBACK AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL CALLBACK AddAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	BOOL ret =  FALSE;
-
-	if( uMsg == WM_INITDIALOG )
-	{
-		InitMain(hDlg);
-		dlg::SetIcon(hDlg, IDI_MAIN);
-		ret = TRUE;
-	}
-	else
-	if( uMsg == WM_COMMAND )
-	{
-		UINT code = HIWORD(wParam);
-		UINT ctrl = LOWORD(wParam);
-
-		if( code == BN_CLICKED )
-		{
-			switch( ctrl )
-			{
-			case IDCANCEL:
-			case ID_APP_EXIT:
-				{
-					EndDialog(hDlg, IDOK);
-				}
-				break;
-
-			case ID_APP_ABOUT:
-			case IDC_ABOUT:
-				{
-					DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_ABOUT_NEW), hDlg, AboutDlgProc);
-				}
-				break;
-
-			case ID_FILE_NEW:
-			case IDC_FILE_NEW:
-				{
-					if( !ClearTemp(hDlg) ) break;
-
-					HWND       hList =  GetDlgItem(hDlg, IDC_APPS);
-					HIMAGELIST hIL   =  ListView_GetImageList(hList, LVSIL_SMALL);
-					tstring    title = _T("Untitled - ") + gRuntime.apptitl;
-
-					gRuntime.pkgpath = _T("");
-					gRuntime.pkgname = _T("");
-
-					ImageList_RemoveAll(hIL);
-					ListView_DeleteAllItems(hList);
-					SetCurrentDirectory(gRuntime.dir.c_str());
-					SetWindowText(hDlg, title.c_str());
-
-					SendMessage(hDlg, WM_COMMAND, ID_FILE_ADD_APP, 0);
-
-//					ErrorMsg(hDlg, _T("File->New"), _T(""));
-				}
-				break;
-
-			case ID_FILE_OPEN:
-			case IDC_FILE_OPEN:
-				{
-					tchar path[MAX_PATH] = _T("");
-					bool  ok = main::BrowseToFolder(hDlg, _T("Select the ") JPEAPPNM _T(" package folder to open:"), path, path);
-					if(  !ok ) break;
-
-					if( !ClearTemp(hDlg) ) break;
-
-					SetAppsList(hDlg, path);
-
-//					ErrorMsg(hDlg, _T("File->Open"), _T(""));
-				}
-				break;
-
-			case ID_FILE_ADD_APP:
-			case IDC_FILE_ADD_APP:
-				{
-					int ans =  0;
-					if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP),
-									   hDlg, AddAppDlgProc, (LPARAM)&ans) != IDOK )
-						break;
-
-					if( ans == IDC_INSTALL )
-					{
-						static LPCTSTR typs[] = { _T("Installers (*.exe)") };
-						static LPCTSTR exts[] = { _T("*.exe") };
-
-						tstring ttl  = _T("Browse to and select the installer");
-						tstring dir  = _T("");
-						tstring fnm  = _T("");
-						tstring path = main::GetOpenFile(hDlg, typs, exts, SIZEOF(exts), ttl.c_str(), false, dir, fnm, true);
-						if(     path.empty() ) break;
-
-						tstring name   = string::split(path, false, false, true, false);
-						tstring boxDir = gRuntime.dir + _T("\\Toolbox");
-						tstring cfgDir = boxDir       + _T("\\Configs");
-						tstring qwkDir = boxDir       + main::QuickDir(true, false);
-
-						if( !path::Exists(boxDir) ) break;
-						if( !path::Exists(cfgDir) ) break;
-						if( !path::Exists(qwkDir) ) break;
-
-						tstring exeCurPath = boxDir + _T("\\JPEPortable.exe");
-						tstring exeNewPath = qwkDir + _T("\\") + name + _T(".exe");
-						tstring cfgCurPath = cfgDir + _T("\\_AppLaunch_jauntePE.ini");
-						tstring cfgNewPath = qwkDir + _T("\\") + name + _T("_jauntePE.ini");
-
-						CopyFile(exeCurPath.c_str(), exeNewPath.c_str(), FALSE);
-						CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
-
-						ChgLauncher(exeCurPath, exeNewPath, path, name);
-
-						WritePrivateProfileString(_T("Launch"), _T("Path"), path.c_str(), cfgNewPath.c_str());
-						WritePrivateProfileString(_T("Launch"), _T("Installer"), _T("1"), cfgNewPath.c_str());
-
-						SetAppsList(hDlg, qwkDir.c_str());
-
-						tstring msg = _T("JauntePE is ready to run the installer.\n\n")
-									  _T("Make sure to install to Program Files.\n")
-									  _T("And make sure to NOT run any installed apps.\n\n")
-									  _T("Proceed with the installation?");
-						int     cmd =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
-						if(     cmd == IDNO ) break;
-
-						ShellExecute(NULL, NULL, exeNewPath.c_str(), NULL, NULL, SW_NORMAL);
-						break;
-					}
-
-					if( ans == IDC_LAUNCHPKG )
-					{
-						static LPCTSTR typs[] = { _T("Apps (*.exe)") };
-						static LPCTSTR exts[] = { _T("*.exe") };
-
-						tstring ttl  = _T("Browse to and select the package app");
-//						tstring dir  = gRuntime.dir + _T("\\Toolbox\\Quickie\\JPE\\ProgramFiles");
-						tstring dir  = gRuntime.dir + _T("\\Toolbox\\Quickie\\JPE");
-						tstring fnm  = _T("");
-						tstring path = main::GetOpenFile(hDlg, typs, exts, SIZEOF(exts), ttl.c_str(), false, dir, fnm, true);
-						if(     path.empty() ) break;
-
-						ErrorMsg(hDlg, _T("Package app launcher creation"), _T(""));
-						break;
-					}
-
-					if( ans == IDC_LAUNCHSYS )
-					{
-						ErrorMsg(hDlg, _T("Non-package app launcher creation"), _T(""));
-						break;
-					}
-				}
-				break;
-
-			case ID_FILE_RUN_APP:
-			case IDC_FILE_RUN_APP:
-				{
-					ErrorMsg(hDlg, _T("File->Run"), _T(""));
-				}
-				break;
-
-			case ID_FILE_SAVE:
-				{
-					if( gRuntime.pkgpath.empty() )
-					{
-						SendMessage(hDlg, WM_COMMAND, ID_FILE_SAVE_AS, 0);
-						break;
-					}
-
-					ErrorMsg(hDlg, _T("File->Save"), _T(""));
-				}
-				break;
-
-			case ID_FILE_SAVE_AS:
-				{
-//					main::GetSaveFile();
-					ErrorMsg(hDlg, _T("File->Save As"), _T(""));
-				}
-				break;
-			}
-		}
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-void InitMain(HWND hDlg)
-{
-	HWND       hList  =   GetDlgItem(hDlg, IDC_APPS);
-	HWND       hTab   =   GetDlgItem(hDlg, IDC_SETTINGS);
-	HIMAGELIST hIL    =   ImageList_Create(32, 32, ILC_COLOR32 | ILC_MASK, 0, 1);
-
-	TCITEM     tci1   = { TCIF_TEXT, 0, 0, _T("Package"),     0, 0, 0 };
-	TCITEM     tci2   = { TCIF_TEXT, 0, 0, _T("Application"), 0, 0, 0 };
-	LVCOLUMN   lvc    = { LVCF_SUBITEM, 0, 0, 0, 0, 0, 0, 0 };
-
-	static int icon[] = { IDI_NEW,      IDI_OPEN,      IDI_INSTALL,      IDI_RUN };
-	static int ctrl[] = { IDC_FILE_NEW, IDC_FILE_OPEN, IDC_FILE_ADD_APP, IDC_FILE_RUN_APP };
-
-	for( int i = 0; i < SIZEOF(icon); i++ )
-	{
-		HICON hIcon = gfx::LoadIcon(icon[i]);
-		SendDlgItemMessage(hDlg, ctrl[i], BM_SETIMAGE, IMAGE_ICON, (LPARAM)hIcon);
-	}
-
-	ListView_InsertColumn  (hList, 0,   &lvc);
-	ListView_SetColumnWidth(hList, 0,   LVSCW_AUTOSIZE);
-	ListView_SetImageList  (hList, hIL, LVSIL_SMALL);
-
-	TabCtrl_InsertItem(hTab, 0, &tci1);
-	TabCtrl_InsertItem(hTab, 1, &tci2);
-
-	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
-	tstring qwkDir = boxDir       + main::QuickDir(true, false);
-
-	SetAppsList(hDlg, qwkDir.c_str());
-}
-
-// ----------------------------------------------------------------------------
-void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name)
-{
-	HMODULE hModJPL = LoadLibraryEx(jplfrpath.c_str(), NULL, LOAD_LIBRARY_AS_DATAFILE);
-	HMODULE hModApp = LoadLibraryEx(appexpath.c_str(), NULL, LOAD_LIBRARY_AS_DATAFILE);
-
-	if( hModJPL && hModApp )
-	{
-		eresource jplres;
-		bool      discard = false;
-		bool      began   = jplres.Begin(jpltopath, false);
-
-		if( began )
-		{
-			version appver(appexpath);
-			wstring wnm = TCHARTOWCHAR(name);
-			wstring apn = appver.GetProductName();
-			wstring dsc = appver.GetFileDescription();         // added since MS apps have app name in FD
-			wstring nnm = apn.size() < dsc.size() ? apn : dsc; // and a PN of "MS Windows OS" rather than
-			wstring pnm = nnm.size() ? nnm : wnm;              // than of app name
-			wstring pno = jplres.GetProductName();
-			wstring pnn = pnm + L" Portable";
-
-			if( !discard && pnn != pno )
-			{
-				bool okay = jplres.ChgBeg();
-				if(  okay )
-				{
-					bool updOk1 = jplres.ChgProductName(pnn);
-					bool updOk2 = jplres.ChgDescription(pnn); // added since XP Explorer displays
-					discard     = !updOk1 || !updOk2;
-					jplres.ChgEnd();
-				}
-			}
-
-			if( !discard )
-			{
-				bool updOk1 = jplres.DelIcons(hModJPL);
-				bool updOk2 = jplres.ChgIcon (hModApp, 113);
-				discard     = !updOk1 || !updOk2;
-			}
-
-			jplres.End(discard);
-		}
-	}
-
-	if( hModJPL )
-		FreeLibrary(hModJPL);
-	if( hModApp )
-		FreeLibrary(hModApp);
-}
-
-// ----------------------------------------------------------------------------
-bool ClearTemp(HWND hDlg)
-{
-	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
-	tstring cfgDir = boxDir       + _T("\\Configs");
-	tstring qwkDir = boxDir       + main::QuickDir(true, false);
-	tstring jpeDir = qwkDir       + _T("\\JPE");
-
-	if( path::Exists(boxDir) == false ) return false;
-	if( path::Exists(cfgDir) == false ) return false;
-
-	if( path::Exists(qwkDir) )
-	{
-		tstrings                                   objs;
-		main::FindFiles(qwkDir.c_str(), _T("*.*"), objs);
-
-		if( objs.size() == 1 && objs[0] == jpeDir )
-		{
-			objs.clear();
-			main::CleanDir(qwkDir.c_str(), JPESHORT);
-		}
-
-		if( objs.size() )
-		{
-			tstring pkg = gRuntime.pkgname.size() ? gRuntime.pkgname : _T("Untitled");
-			tstring msg = _T("Save changes to ")  + pkg + _T("?");
-#ifdef _DEBUGNEW
-			msg += _T("\n\n");
-			for( size_t o = 0; o < objs.size(); o++ )
-				msg += objs[o] + _T("\n");
+#if defined(VER030) || defined(VER040)
+void EasterEggHunt(HWND hWnd, tchar key);
+HWND ghEgg = NULL;
 #endif
-			int cmd =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNOCANCEL | MB_ICONQUESTION | MB_SETFOREGROUND);
-			if( cmd == IDCANCEL ) return false;
-			if( cmd == IDYES )
-			{
-				SendMessage(hDlg, WM_COMMAND, ID_FILE_SAVE, 0);
-			}
 
-			main::CleanDir(qwkDir.c_str(), _T("*.exe"));
-			main::CleanDir(qwkDir.c_str(), _T("*.ini"));
-			main::CleanDir(qwkDir.c_str(), JPESHORT);
-		}
-	}
-	else
-	{
-		CreateDirectory(qwkDir.c_str(), NULL);
-	}
-
-	tstring dllCurPath = gRuntime.dir + _T("\\Runtime\\jauntePE\\min\\jauntePE.dll");
-	tstring dllNewPath = jpeDir       + _T("\\jauntePE.dll");
-	tstring cfgCurPath = cfgDir       + _T("\\_JauntePE_jauntePE.ini");
-	tstring cfgNewPath = jpeDir       + _T("\\JauntePE_jauntePE.ini");
-
-	CreateDirectory(jpeDir.c_str(), NULL);
-	CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE);
-	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
-
-	return true;
-}
-
+#ifdef VER030
 // ----------------------------------------------------------------------------
-void SetAppsList(HWND hDlg, LPCTSTR path)
-{
-	tstrings   exes;
-	tstring    inam;
-	tstring    jpeTag = JPEAPPNM _T(" Portable");
-	HWND       hList  = GetDlgItem(hDlg, IDC_APPS);
-	HIMAGELIST hIL    = ListView_GetImageList(hList, LVSIL_SMALL);
-	tstring    name   = string::split(path, false, false, true, true);
-	bool       temp   = name == main::QuickDir(false, false);
-	name              = temp ?  _T("Untitled") : name;
-	tstring    title  = name +  _T(" - ")      + gRuntime.apptitl;
-
-	gRuntime.pkgpath  = temp ?  _T("")         : path;
-	gRuntime.pkgname  = temp ?  _T("")         : name;
-
-	ImageList_RemoveAll(hIL);
-	ListView_DeleteAllItems(hList);
-	SetCurrentDirectory(gRuntime.dir.c_str());
-	SetWindowText(hDlg, title.c_str());
-
-	main::FindFiles(path, _T("*.exe"), exes);
-
-	for( tstringIt it = exes.begin(); it != exes.end(); ++it )
-	{
-		version ver(*it);
-		inam =  string::totstr(ver.GetInternalName());
-
-		if( inam.compare(0, jpeTag.size(), jpeTag) == 0 )
-		{
-			HICON   hIcon =   NULL;
-			tstring pnam  =   string::totstr(ver.GetProductName());
-			tstring ename =   string::split(it->c_str(), false, false, true, false);
-			tstring iname =   pnam.size() && pnam[0] != L'?' ? pnam : ename;
-			LVITEM  lvi   = { LVIF_TEXT | LVIF_IMAGE, 0, 0, 0, 0, (LPTSTR)iname.c_str() };
-
-			lvi.iItem     =   ListView_GetItemCount(hList);
-			lvi.iImage    =   lvi.iItem;
-
-			ExtractIconEx(it->c_str(), 0, &hIcon, NULL, 1);
-			ImageList_AddIcon(hIL, hIcon);
-			ListView_InsertItem(hList, &lvi);
-			DestroyIcon(hIcon);
-		}
-	}
-}
-
 // ----------------------------------------------------------------------------
-BOOL CALLBACK AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			HICON hIcon = gfx::LoadIcon(IDI_MAIN);
-			SendDlgItemMessage(hDlg, IDC_ABOUT_ICON, STM_SETICON, (WPARAM)hIcon, 0);
-		}
-		break;
-	}
+	static int top = 0;
 
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static int*   pAns       = NULL;
-	static HFONT  hHeadFont  = NULL;
-	static HBRUSH hIconBrush = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			LOGFONT lf;
-
-			GetObject((HFONT)SendDlgItemMessage(hDlg, IDC_HEAD_TXT1, WM_GETFONT, 0, 0), sizeof(lf), &lf);
-
-			pAns        = (int*)lParam;
-			lf.lfWeight = FW_BOLD;
-			hHeadFont   = CreateFontIndirect(&lf);
-			hIconBrush  = CreateSolidBrush(RGB(166, 202, 240));
-			HICON hIcon = gfx::LoadIcon(IDI_INSTALL);
-			SendDlgItemMessage(hDlg, IDC_INSTALL_ICON, STM_SETICON, (WPARAM)hIcon, 0);
-			CheckDlgButton(hDlg, IDC_INSTALL, BST_CHECKED);
-
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED )
-			{
-				if( LOWORD(wParam) == IDOK )
-				{
-					DeleteObject(hHeadFont);
-					DeleteObject(hIconBrush);
-
-					if( pAns )
-					{
-						if( IsDlgButtonChecked(hDlg, IDC_INSTALL)   == BST_CHECKED )
-							*pAns = IDC_INSTALL;
-						else
-						if( IsDlgButtonChecked(hDlg, IDC_LAUNCHPKG) == BST_CHECKED )
-							*pAns = IDC_LAUNCHPKG;
-						else
-						if( IsDlgButtonChecked(hDlg, IDC_LAUNCHSYS) == BST_CHECKED )
-							*pAns = IDC_LAUNCHSYS;
-					}
-				}
-				else
-				if( LOWORD(wParam) == IDOK )
-				{
-					DeleteObject(hIconBrush);
-					DeleteObject(hHeadFont);
-				}
-			}
-		}
-		break;
-
-	case WM_CTLCOLORSTATIC:
-		{
-			int ctrlID =  GetDlgCtrlID((HWND)lParam);
-
-			if( ctrlID == IDC_INSTALL_ICON )
-			{
-				return (BOOL)hIconBrush;
-			}
-			else
-			if( ctrlID == IDC_HEAD_TXT1 )
-			{
-				SelectObject((HDC)wParam, hHeadFont);
-			}
-
-			SetBkMode((HDC)wParam, TRANSPARENT);
-			SetTextColor((HDC)wParam, RGB(0, 0, 0));
-			return (BOOL)GetStockObject(NULL_BRUSH);
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
 	BOOL ret = FALSE;
 
 	switch( uMsg )
@@ -2681,7 +3166,105 @@ BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_INITDIALOG:
 		{
 			dlg::SetIcon(hDlg, IDI_MAIN);
-			ret = TRUE;
+
+			RECT    wr;
+			HWND    hPar = GetParent(hDlg);
+			HMODULE hMod = gRuntime.hModule;
+
+			wr.left  = 0;
+			wr.right = 375;
+			int maxW = (wr.right - wr.left)*4/5;
+
+			help::Init(hPar, hMod, maxW, gWndTxts, gHelpers);
+
+			for( int i = 0; i < SIZEOF(gTools); i++ )
+			{
+				HWND  hCtrl = GetDlgItem(hDlg, gTools[i].ctrlID);
+				HICON hIcon = gfx::LoadIcon(gTools[i].irgbID, gTools[i].ialfID, COLOR_BTNFACE);
+
+				SetWndProc (hCtrl, ButtonProc);
+				SetProp    (hCtrl, PAGECTRLID, (HANDLE)gTools[i].chldID);
+				SendMessage(hCtrl, BM_SETIMAGE, IMAGE_ICON, (LPARAM)hIcon);
+
+				if( gTools[i].toolID )
+				{
+					RECT rTool = dlg::CtlPos(hDlg, gTools[i].toolID);
+					SetWindowPos(hCtrl, NULL, rTool.left, rTool.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+					ShowWindow  (hCtrl, SW_SHOW);
+					EnableWindow(hCtrl, TRUE);
+				}
+
+				if( gTools[i].chldID )
+				{
+					hCtrl = CreateDialog(hMod, MAKEINTRESOURCE(gTools[i].chldID), hDlg, ChldDlgProc);
+					SetWindowLong(hCtrl, GWL_ID, gTools[i].chldID);
+					if( gTools[i].chldID == IDD_HOME )
+						ghEgg = GetDlgItem(hCtrl, IDC_EGG);
+				}
+			}
+
+			SetWndProc(GetDlgItem(hDlg, IDC_UP),   ArrowProc);
+			SetWndProc(GetDlgItem(hDlg, IDC_DOWN), ArrowProc);
+
+			PagesChg(hDlg, gTools[0].ctrlID);
+
+#if defined(VER040) && defined(_DEBUG)
+			EasterEggHunt(hDlg, _T('j'));
+			EasterEggHunt(hDlg, _T('p'));
+			EasterEggHunt(hDlg, _T('e'));
+#endif
+			PostMessage(hDlg, WM_APP+256, 0, 0);
+		}
+		break;
+
+	case WM_APP+256:
+		{
+			tchar   path[MAX_PATH];
+			LPCTSTR home = gRuntime.dir.c_str();
+
+			{
+				typedef BOOL (__stdcall *tdIsWow64Process)(HANDLE hProcess, PBOOL Wow64Process);
+				tdIsWow64Process pIsWow64Process = (tdIsWow64Process)GetProcAddress(GetModuleHandle(_T("kernel32.dll")), "IsWow64Process");
+				BOOL             isWow64 = FALSE;
+
+				if( pIsWow64Process && pIsWow64Process(GetCurrentProcess(), &isWow64) && isWow64 )
+				{
+					tstring ttl =  JPEAPPNM;
+					tstring msg = _T("For technical reasons, any application run via JauntePE or any of its tools, or from a JauntePE-\n")
+								  _T("built application launcher, will not be portablized when run on 64-bit versions of Windows.\n\n")
+								  _T("The changelog gives more detail regarding the problem if you're interested.");
+					MessageBox(hDlg, msg.c_str(), ttl.c_str(), MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
+				}
+			}
+
+			for( int f = 0; f < 256; f++ )
+			{
+				*path = _T('\0');
+
+				if( SHGetSpecialFolderPath(NULL, path, f, FALSE) && *path )
+				{
+					if( _tcsnicmp(home, path, _tcslen(path)) == 0 )
+					{
+						tstring ttl =  JPEAPPNM;
+						tstring msg = _T("For technical reasons, any application portably run via JauntePE or any of its tools, or from a\n")
+									  _T("portablized application launcher, should not be run with a portable file system that is rooted\n")
+									  _T("within a non-portable special folder such as the one JauntePE is currently running from.\n\n")
+									  _T("In other words, please move the JauntePE home directory to a non-special folder directory.\n")
+									  _T("One that is not on your Desktop or in your My Documents folder or in the Program Files folder\n")
+									  _T("or in your User Profile (Documents and Settings\\%user%) folder, etc.\n\n")
+									  _T("Please see the Known Limitations section of the documentation for a more detailed reason why.");
+						MessageBox(hDlg, msg.c_str(), ttl.c_str(), MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
+						break;
+					}
+				}
+			}
+		}
+		break;
+
+	case WM_CLOSE:
+	case WM_DESTROY:
+		{
+			PostQuitMessage(0);
 		}
 		break;
 
@@ -2691,17 +3274,75 @@ BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		}
 		break;
 
+	case WM_APP:
+		{
+			if( wParam )
+				gDlgs.push_back((HWND)lParam);
+			else
+				gDlgs.remove((HWND)lParam);
+		}
+		break;
+
 	case WM_COMMAND:
 		{
-			switch( HIWORD(wParam) )
+			UINT ctrl  = LOWORD(wParam);
+			UINT msgID = HIWORD(wParam);
+			HWND hCtl  = (HWND) lParam;
+
+			switch( msgID )
 			{
 			case BN_CLICKED:
 				{
-					switch( LOWORD(wParam) )
+					switch( ctrl )
 					{
+					case IDC_UP:
+					case IDC_DOWN:
+						{
+							int inc = ctrl == IDC_UP ? -1 : 1;
+							int beg = top  +  inc; // the new top, if valid
+							int num = 4;           // # of visible tools
+							int end = beg  +  num;
+
+							if( beg < 0 ) break;
+							if( beg > (int)(SIZEOF(gTools) - num) ) break;
+
+							for( int i = 0; i < SIZEOF(gTools); i++ )
+							{
+								HWND hCtrl = GetDlgItem(hDlg, gTools[i].ctrlID);
+								bool show  = i >= beg && i < end;
+
+								if( show && gTools[i-beg].toolID )
+								{
+									RECT rTool = dlg::CtlPos(hDlg, gTools[i-beg].toolID);
+									SetWindowPos(hCtrl, NULL, rTool.left, rTool.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+								}
+
+								ShowWindow  (hCtrl, show ? SW_SHOW : SW_HIDE);
+								EnableWindow(hCtrl, show ? TRUE    : FALSE);
+							}
+
+							top = beg;
+						}
+						break;
+
 					case IDOK:
 					case IDCANCEL:
-						EndDialog (hDlg, LOWORD(wParam));
+						{
+							EndDialog(hDlg, IDCANCEL);
+						}
+						break;
+
+					default:
+						{
+							for( int i = 0; i < SIZEOF(gTools); i++ )
+							{
+								if( ctrl == gTools[i].ctrlID )
+								{
+									PagesChg(hDlg, ctrl);
+									break;
+								}
+							}
+						}
 						break;
 					}
 				}
@@ -2709,22 +3350,24 @@ BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			}
 		}
 		break;
+
+	case WM_MOUSEWHEEL:
+		{
+			short n = ((short)HIWORD(wParam))/WHEEL_DELTA;
+			UINT  ctrl = n > 0 ? IDC_UP : IDC_DOWN;
+			HWND  hCtl = GetDlgItem(hDlg, ctrl);
+			PostMessage(hDlg, WM_COMMAND, MAKEWPARAM(ctrl, BN_CLICKED), (LPARAM)hCtl);
+			return 1;
+		}
+		break;
 	}
 
 	return ret;
 }
-#endif // VER060
+
+#endif // VER030
 
 // ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-bool IsXPPlus()
-{
-	OSVERSIONINFO vi = { sizeof(vi) };
-	GetVersionEx(&vi);
-	return (vi.dwMajorVersion >  5) ||
-		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion > 0);
-}
-
 // ----------------------------------------------------------------------------
 HDWP SetWindowPos(HDWP& hDWP, HWND hWnd, HWND hAft, int x, int y, int w, int h, UINT flags)
 {
@@ -2929,7 +3572,7 @@ BOOL CALLBACK ChldDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			RECT r    =  dlg::CtlPos(hPar, ctrl);
 			SetWindowPos(hDlg, NULL, r.left, r.top, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
 
-			if( IsXPPlus() && IsAppThemed() )
+			if( main::IsXPPlus() && IsAppThemed() )
 				EnableThemeDialogTexture(hDlg, ETDT_ENABLETAB);
 
 			ret = TRUE;
@@ -3102,7 +3745,7 @@ void PagesChg(HWND hDlg, UINT btnID)
 void ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add)
 {
 #ifdef VER060
-	tstring msg  = txt + _T(" is not fully implemented yet.");
+	tstring msg  = txt;
 	msg         += add.size() ? (_T("\n\n") + add) : _T("");
 	tstring ttl  = gRuntime.apptitl;
 #else
@@ -3161,47 +3804,90 @@ void SetTextModeText(ctstring& textMode, bool apply)
 // ----------------------------------------------------------------------------
 namespace main
 {
+
+struct BTFData
+{
+	tstring start;
+	bool    jpepkg;
+};
+
+// ----------------------------------------------------------------------------
 static int CALLBACK BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, LPARAM pData)
 {
+	BTFData* pBTFData = (BTFData*)pData;
+
 	switch( uMsg )
 	{
 	case BFFM_INITIALIZED:
 	case BFFM_SELCHANGED:
 		{
-			if( uMsg == BFFM_INITIALIZED && pData )
-				SendMessage(hWnd, BFFM_SETSELECTION, *((LPCTSTR)pData) > _T(' ') ? TRUE : FALSE, pData);
-#ifdef VER060
-			tstrings     jpes;
-			tchar        path[MAX_PATH];
-			bool         okay =  false;
-			LPITEMIDLIST pIDL = (LPITEMIDLIST)lParam;
-
-			SHGetPathFromIDList(pIDL, path);
-
-			okay = main::FindFiles(path, JPESHORT, jpes) && jpes.size() == 1 &&
-				   (GetFileAttributes(jpes.front().c_str()) & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-
-			if( okay )
+			if( uMsg == BFFM_INITIALIZED && pBTFData )
 			{
-				okay = false;
+				bool okpath = pBTFData->start.size() && pBTFData->start[0] > _T(' ');
 
-				 tstring inam;
-				ctstring jpeTag = JPEAPPNM _T(" Portable");
+				// form own path - shell is too stupid to handle embedded relative paths
 
-				if( main::FindFiles(path, _T("*.exe"), jpes) )
+				if( okpath )
 				{
-					for( tstringIt it = jpes.begin(); it != jpes.end(); ++it )
-					{
-						version ver(*it);
-						inam =  string::totstr(ver.GetInternalName());
+					tchar curr[4096], path[4096];
 
-						if( inam.compare(0, jpeTag.size(), jpeTag) == 0 )
+					GetCurrentDirectory(SIZEOF(curr), curr);
+					SetCurrentDirectory(pBTFData->start.c_str());
+					GetCurrentDirectory(SIZEOF(path), path);
+					SetCurrentDirectory(curr);
+
+					SendMessage(hWnd, BFFM_SETSELECTION, TRUE,  (LPARAM)path);
+				}
+				else
+					SendMessage(hWnd, BFFM_SETSELECTION, FALSE, (LPARAM)pBTFData->start.c_str());
+			}
+
+#ifdef VER060
+			bool okay = true;
+
+			if( pBTFData && pBTFData->jpepkg )
+			{
+				tstrings     jpes;
+				tchar        path[MAX_PATH];
+				LPITEMIDLIST pIDL = (LPITEMIDLIST)lParam;
+
+				SHGetPathFromIDList(pIDL, path);
+
+				okay = main::FindFiles(path, JPESHORT, jpes) && jpes.size() == 1 &&
+					   (GetFileAttributes(jpes.front().c_str()) & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+
+				if( okay )
+				{
+					jpes.clear();
+
+					_tcscat(path, CHILDDIR JPESHORT);
+
+					okay = main::FindFiles(path, _T("JauntePE_jauntePE.ini"), jpes) && jpes.size() == 1 &&
+						   GetPrivateProfileInt(_T("Package"), _T("Type"), -2, jpes.front().c_str()) != -2;
+				}
+
+/*				if( okay )
+				{
+					okay = false;
+
+					 tstring inam;
+					ctstring jpeTag = JPEAPPNM _T(" Portable");
+
+					if( main::FindFiles(path, _T("*.exe"), jpes) )
+					{
+						for( tstringIt it = jpes.begin(); it != jpes.end(); ++it )
 						{
-							okay = true;
-							break;
+							version ver(*it);
+							inam =  string::totstr(ver.GetInternalName());
+
+							if( inam.compare(0, jpeTag.size(), jpeTag) == 0 )
+							{
+								okay = true;
+								break;
+							}
 						}
 					}
-				}
+				}*/
 			}
 
 			SendMessage(hWnd, BFFM_ENABLEOK, 0, okay ? TRUE : FALSE);
@@ -3215,18 +3901,26 @@ static int CALLBACK BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, LPARAM
 } // main namespace
 
 // ----------------------------------------------------------------------------
-bool main::BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, LPTSTR folder)
+bool main::BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool jpepkg, tstring& path)
 {
-	tchar        displayName[MAX_PATH];
+	BTFData dataCB;
+	tchar   displayName[MAX_PATH];
 
-	UINT         flags =   BIF_NEWDIALOGSTYLE | BIF_NONEWFOLDERBUTTON | BIF_RETURNONLYFSDIRS;
-	BROWSEINFO   bi    = { hWnd, NULL, displayName, prompt, flags, BrowseToFolderCB, (LPARAM)start, 0 };
-	bool         ret   =   false;
-	LPITEMIDLIST pIDL  =   SHBrowseForFolder(&bi);
+	dataCB.start        =   start;
+	dataCB.jpepkg       =   jpepkg;
+
+	UINT         flags  =   BIF_NEWDIALOGSTYLE | BIF_RETURNFSANCESTORS | BIF_RETURNONLYFSDIRS;
+	if( jpepkg ) flags |=   BIF_NONEWFOLDERBUTTON;
+//	else         flags |=   BIF_EDITBOX;
+	BROWSEINFO   bi     = { hWnd, NULL, displayName, prompt, flags, BrowseToFolderCB, (LPARAM)&dataCB, 0 };
+	bool         ret    =   false;
+	LPITEMIDLIST pIDL   =   SHBrowseForFolder(&bi);
 
 	if( pIDL )
 	{
+		tchar                     folder[4096] = _T("");
 		SHGetPathFromIDList(pIDL, folder);
+		path = folder;
 
 		IMalloc*     pMalloc;
 		SHGetMalloc(&pMalloc);
@@ -3241,16 +3935,51 @@ bool main::BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, LPTSTR folde
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring main::Detokenize(tstring& str, LPCTSTR app)
+bool main::IsNTBased()
 {
-	return Tokenize(str, app, false);
+	OSVERSIONINFO vi = { sizeof(vi) };
+	GetVersionEx(&vi);
+	return vi.dwPlatformId == VER_PLATFORM_WIN32_NT;
 }
 
 // ----------------------------------------------------------------------------
-tstring main::Tokenize(tstring& str, LPCTSTR app, bool tokenize)
+bool main::Is2KPlus()
+{
+	OSVERSIONINFO vi = { sizeof(vi) };
+	GetVersionEx(&vi);
+	return (vi.dwMajorVersion >  5) ||
+		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion >= 0);
+}
+
+// ----------------------------------------------------------------------------
+bool main::IsXPPlus()
+{
+	OSVERSIONINFO vi = { sizeof(vi) };
+	GetVersionEx(&vi);
+	return (vi.dwMajorVersion >  5) ||
+		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion > 0);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring main::Detokenize(ctstring& str, LPCTSTR app)
+{
+	return TokDetokEnize(str, app, false);
+}
+
+// ----------------------------------------------------------------------------
+tstring main::Tokenize(ctstring& str, LPCTSTR app)
+{
+	return TokDetokEnize(str, app, true);
+}
+
+// ----------------------------------------------------------------------------
+tstring main::TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize)
 {
 	tchar prg[ MAX_PATH],  sys[ MAX_PATH], win[ MAX_PATH];
 	tchar drv[_MAX_DRIVE], dir[_MAX_DIR],  fnm[_MAX_FNAME], adir[MAX_PATH];
+
+	tstring ret = str;
 
 	if( app )
 	{
@@ -3270,23 +3999,25 @@ tstring main::Tokenize(tstring& str, LPCTSTR app, bool tokenize)
 	LPCTSTR* reps     =   tokenize ? tokens : values;
 
 	for( int t = 0; t < SIZEOF(tokens); t++ )
-		Tokenize(str, fnds[t], reps[t]);
+		ret = Tokenize(ret, fnds[t], reps[t]);
 
-	return str;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
-tstring main::Tokenize(tstring& str, LPCTSTR fnd, LPCTSTR rep)
+tstring main::Tokenize(ctstring& str, LPCTSTR fnd, LPCTSTR rep)
 {
-	if( str.size() && fnd && *fnd && rep )
+	tstring ret = str;
+
+	if( ret.size() && fnd && *fnd && rep )
 	{
 		int l = tstring::npos;
 		int n = _tcslen (fnd);
-		while( (l = str.find(fnd)) != tstring::npos )
-			str.replace(l, n, rep);
+		while( (l = ret.find(fnd)) != tstring::npos )
+			ret.replace(l, n, rep);
 	}
 
-	return str;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -3437,7 +4168,8 @@ void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, t
 			}
 			else
 			{
-				for( int b = 0; b < size; b++ )
+				int  b;
+				for( b = 0; b < size; b++ )
 				{
 					if( text[b] < ' ' )
 						text[b] = '\0';
@@ -3530,7 +4262,8 @@ void main::GetIniSects(BYTE* pIni, int nIni, tstrings& keys)
 	LPSTR  text = (LPSTR)(new BYTE[nIni]);
 	memcpy(text, pIni, nIni);
 
-	for( int b = 0; b < nIni; b++ )
+	int  b;
+	for( b = 0; b < nIni; b++ )
 	{
 		if( text[b] < ' ' )
 			text[b] = '\0';
@@ -3576,7 +4309,8 @@ void main::GetIniSectsVals(BYTE* pIni, int nIni, iniData& data)
 	LPTSTR text = (LPTSTR)(new tchar[nIni]);
 	memcpy(text, pIni, nIni*sizeof(tchar));
 
-	for( int p = 0; p < nIni; p++ )
+	int  p;
+	for( p = 0; p < nIni; p++ )
 	{
 		if( text[p] < _T(' ') )
 			text[p] = _T('\0');
@@ -3634,7 +4368,27 @@ void main::GetIniSectsVals(BYTE* pIni, int nIni, iniData& data)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly)
+#ifdef VER060
+UINT CALLBACK GOFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	if( uMsg == WM_INITDIALOG )
+	{
+		HWND hCtrl;
+
+		if(  hCtrl = GetDlgItem(GetParent(hDlg), cmb2) ) // dropdown combobox for path hierarchy
+			 EnableWindow(hCtrl, FALSE);
+
+		hCtrl = NULL;
+		while( hCtrl = FindWindowEx(GetParent(hDlg), hCtrl, _T("ToolbarWindow32"), NULL) )
+			 EnableWindow(hCtrl, FALSE);
+	}
+
+	return 1;
+}
+#endif
+
+// ----------------------------------------------------------------------------
+tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly)
 {
 	OPENFILENAME ofn;
 	#define      FSIZE          MAX_PATH*16
@@ -3692,6 +4446,14 @@ tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 //	ofn.lpfnHook        = GetFNHookProc;
 	ofn.lpfnHook        = NULL;
 
+#ifdef VER060
+	if( jpeOnly )
+	{
+		ofn.Flags      |= OFN_ENABLEHOOK;
+		ofn.lpfnHook    = GOFNHookProc;
+	}
+#endif
+
 	if( readOnly )
 		ofn.Flags |= OFN_HIDEREADONLY;
 
@@ -3705,6 +4467,141 @@ tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 	}
 
 	if( GetOpenFileName(&ofn) )
+	{
+		tchar curDir[MAX_PATH];
+		GetCurrentDirectory(SIZEOF(curDir), curDir);
+
+		if( multiple )
+		{
+			path     = _T("");
+			tchar* p =  file + _tcslen(file) + 1;
+
+			if( !(*p) )
+			{
+				path =  file;
+			}
+			else
+			{
+				while( *p )
+				{
+					if( path.size() ) path += _T(" ");
+
+					path +=  tstring(_T("\"")) + file + CHILDDIR + p + _T("\"");
+					p    += _tcslen(p) + 1;
+				}
+			}
+		}
+		else
+			path = file;
+
+		initialDir  = curDir;
+		fileNameStr = fileName;
+	}
+
+	delete [] file;
+	delete [] fileName;
+
+	return tstring(path);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#ifdef VER060
+UINT CALLBACK GSFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	if( uMsg == WM_INITDIALOG )
+	{
+		HWND hCtrl;
+
+		if(  hCtrl = GetDlgItem(GetParent(hDlg), cmb1) ) // "Save as type:" combo box
+			 EnableWindow(hCtrl, FALSE);
+
+		if(  hCtrl = GetDlgItem(GetParent(hDlg), stc3) ) // "File name:" static control
+			 SetWindowText(hCtrl, _T("Folder name:"));
+	}
+
+	return 1;
+}
+#endif
+
+// ----------------------------------------------------------------------------
+tstring main::GetSaveFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly)
+{
+	OPENFILENAME ofn;
+	#define      FSIZE          MAX_PATH*16
+	tchar*       file         = new tchar[FSIZE];
+	tchar*       fileName     = new tchar[FSIZE];
+	LPCTSTR      filterToken  = _T("@");
+	tchar        filter[1024] = _T("");
+	tstring      path         = _T("");
+
+	*file       = _T('\0');
+	*fileName   = _T('\0');
+	fileNameStr = _T("");
+
+	for( int e = 0; e < numExt; e++ )
+	{
+		_stprintf(filter+_tcslen(filter), _T("%s%s%s%s%s"),
+				  typs[e], filterToken, exts[e], filterToken,
+				  e == numExt-1 ? filterToken : _T(""));
+	}
+
+	LPTSTR  f  =  filter;
+
+	while( *f )
+	{
+		if( *f == filterToken[0] )
+			*f = _T('\0');
+		f++;
+	}
+
+	ZeroMemory(&ofn, sizeof(ofn));
+
+//#ifdef _WIN2K
+//	ofn.lStructSize     = OSVersion() >= osWin2K ? sizeof(ofn) : OPENFILENAME_SIZE_VERSION_400;
+//	ofn.lStructSize     = OPENFILENAME_SIZE_VERSION_400;
+//#else
+	ofn.lStructSize     = sizeof(ofn);
+//#endif
+
+	ofn.hwndOwner       = hWnd;
+	ofn.lpstrFilter     = filter;
+	ofn.lpstrFile       = file;
+	ofn.nMaxFile        = FSIZE;
+	ofn.lpstrFileTitle  = fileName;
+	ofn.nMaxFileTitle   = FSIZE;
+	ofn.lpstrInitialDir = initialDir.size() ? initialDir.c_str()   : NULL;
+	ofn.lpstrTitle      = titleID;
+
+//	ofn.Flags           = OFN_ENABLEHOOK    | OFN_ENABLESIZING     | OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST;
+//	ofn.Flags           = OFN_ENABLESIZING  | OFN_EXPLORER         | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST;
+	ofn.Flags           = OFN_ENABLESIZING  | OFN_EXPLORER         | OFN_NOCHANGEDIR;
+	ofn.Flags          |= multiple          ? OFN_ALLOWMULTISELECT : 0;
+#ifdef _WIN2K
+	ofn.Flags          |= OFN_DONTADDTORECENT;
+#endif
+
+//	ofn.lpfnHook        = GetFNHookProc;
+	ofn.lpfnHook        = NULL;
+
+#ifdef VER060
+	ofn.Flags          |= OFN_ENABLEHOOK;
+	ofn.lpfnHook        = GSFNHookProc;
+#endif
+
+	if( readOnly )
+		ofn.Flags |= OFN_HIDEREADONLY;
+
+	if( ofn.lpstrInitialDir == NULL )
+	{
+		tchar                        dtopPath[MAX_PATH];
+		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOP, FALSE);
+
+		initialDir          = dtopPath;
+		ofn.lpstrInitialDir = initialDir.c_str();
+	}
+
+	if( GetSaveFileName(&ofn) )
 	{
 		tchar curDir[MAX_PATH];
 		GetCurrentDirectory(SIZEOF(curDir), curDir);
@@ -4420,3 +5317,355 @@ tstring DiscGetRegPath(ctstring& _path)
 
 	return path;
 }
+
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define TSTERR
+#ifdef  TSTERR
+
+// ----------------------------------------------------------------------------
+#pragma comment(lib, "advapi32")
+#pragma comment(lib, "lz32")
+
+// ----------------------------------------------------------------------------
+void CheckError(LPCTSTR pth, LPCTSTR ttl)
+{
+	SetLastError(0);
+//	int     ret = AddFontResource(pth);
+//	BOOL    ret = CopyFile(pth, _T("C:\\temp.tmp"), TRUE);
+//	BOOL    can = FALSE;
+//	BOOL    ret = CopyFileEx(pth, _T("C:\\temp.tmp"), NULL, 0, &can, COPY_FILE_FAIL_IF_EXISTS);
+//	HANDLE  ret = CreateFile(pth, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+//	BOOL    ret = DeleteFile(pth);
+//	WIN32_FIND_DATA ffd;
+//	HANDLE  ret = FindFirstFile(pth, &ffd);
+//	WIN32_FIND_DATA ffd;
+//	HANDLE  ret = FindFirstFileEx(pth, FindExInfoStandard, &ffd, FindExSearchNameMatch, NULL, 0);
+//	DWORD   typ;
+//	BOOL    ret = GetBinaryType(pth, &typ);
+//	DWORD   ret = GetCompressedFileSize(pth, NULL);
+//	tchar   tmp[MAX_PATH];
+//	int     ret = GetExpandedName((LPTSTR)pth, tmp);
+//	DWORD   ret = GetFileAttributes(pth);
+//	WIN32_FILE_ATTRIBUTE_DATA fi;
+//	BOOL    ret = GetFileAttributesEx(pth, GetFileExInfoStandard, &fi);
+//	DWORD   sds;
+//	BYTE    sec[1024];
+//	BOOL    ret = GetFileSecurity(pth, OWNER_SECURITY_INFORMATION, &sec, SIZEOF(sec), &sds);
+//	tchar   tmp[MAX_PATH];
+//	DWORD   ret = GetLongPathName(pth, tmp, SIZEOF(tmp));
+//	HMODULE ret = GetModuleHandle(_T("C:\\Program Files\\kernel32.dll"));
+//	UINT    ret = GetPrivateProfileInt(_T("App"), _T("Key"), 0, pth);
+//	tchar   tmp[1024];
+//	DWORD   ret = GetPrivateProfileSection(_T("App"), tmp, SIZEOF(tmp), pth);
+//	tchar   tmp[MAX_PATH];
+//	DWORD   ret = GetShortPathName(pth, tmp, SIZEOF(tmp));
+//	HMODULE ret = LoadLibrary(pth);
+//	HMODULE ret = LoadLibraryEx(pth, NULL, LOAD_LIBRARY_AS_DATAFILE);
+//	BOOL    ret = MoveFile(pth, _T("C:\\temp.tmp"));
+//	BOOL    ret = MoveFileEx(pth, _T("C:\\temp.tmp"), MOVEFILE_WRITE_THROUGH);
+//	BOOL    ret = MoveFileWithProgress(pth, _T("C:\\temp.tmp"), NULL, NULL, MOVEFILE_WRITE_THROUGH);
+//	OFSTRUCT rob;
+//	HFILE   ret = OpenFile(pth, &rob, OF_EXIST);
+//	ReplaceFile(
+//	BOOL    ret = SetFileAttributes(pth, FILE_ATTRIBUTE_NORMAL);
+//	BYTE    sec[1024];
+//	BOOL    ret = SetFileSecurity(pth, OWNER_SECURITY_INFORMATION, &sec);
+//	HFILE   ret = _lcreat(pth, 0);
+//	HFILE   ret = _lopen(pth, OF_READ);
+//	BOOL    ret = SetCurrentDirectory(pth);
+	BOOL    ret = CreateDirectory(pth, NULL);
+	DWORD   err = GetLastError();
+	LPVOID  msg;
+	FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+				  NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&msg, 0, NULL);
+	MessageBox(NULL, (LPCTSTR)msg, ttl, MB_OK | MB_ICONINFORMATION);
+	LocalFree(msg);
+}
+
+#endif
+*/
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define TSTMAIL
+#ifdef  TSTMAIL
+
+// ----------------------------------------------------------------------------
+void TestMailslot()
+{
+	tchar  clntMail[MAX_PATH];
+	tchar  srvrMail[MAX_PATH] = _T("\\\\.\\mailslot\\");
+	HANDLE hSrvMail           =  NULL;
+	HANDLE hCltMail           =  NULL;
+
+	GetModuleFileName(NULL, srvrMail+_tcslen(srvrMail), SIZEOF(srvrMail)-_tcslen(srvrMail));
+//	_tcscpy(clntMail, srvrMail);
+	_stprintf(clntMail, _T("%s\\*"), srvrMail);
+
+	_stprintf(srvrMail+_tcslen(srvrMail), _T("\\%ld"), GetCurrentProcessId());
+
+	if( (hSrvMail = CreateMailslot(srvrMail, 0, MAILSLOT_WAIT_FOREVER, NULL)) != INVALID_HANDLE_VALUE )
+	{
+		if( (hCltMail = CreateFile(clntMail, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL)) != INVALID_HANDLE_VALUE )
+		{
+			DWORD   wrt;
+			LPCTSTR msg = _T("This is a test message");
+
+			WriteFile  (hCltMail, msg, _tcslen(msg)+1, &wrt, NULL);
+			CloseHandle(hCltMail);
+		}
+
+		while( true )
+		{
+			DWORD siz = 0, num = 0;
+			GetMailslotInfo(hSrvMail, NULL, &siz, &num, NULL);
+
+			if( siz == MAILSLOT_NO_MESSAGE || !num ) break;
+
+			DWORD  red = 0;
+			tchar* msg = (tchar*)new BYTE[siz];
+			ReadFile(hSrvMail, msg, siz, &red, NULL);
+			delete [] msg;
+		}
+
+		CloseHandle(hSrvMail);
+	}
+}
+
+#endif
+*/
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define TSTSPINLOCK
+#ifdef  TSTSPINLOCK
+
+#define TSTSHARED
+#ifdef  TSTSHARED
+// ----------------------------------------------------------------------------
+bool InitShared(HANDLE& hShared, LONG*& pShared, size_t mapSize, LPCTSTR name)
+{
+	hShared =  CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, 0, 1024*1024, name);
+	if( !hShared ) return false;
+	pShared = (LONG*)MapViewOfFile(hShared, FILE_MAP_ALL_ACCESS, 0, 0, mapSize);
+	if( !pShared ) return false;
+	return true;
+}
+#endif
+
+// ----------------------------------------------------------------------------
+tstring MakeObjName(LPCTSTR suffix)
+{
+	tchar   module[MAX_PATH];
+	GetModuleFileName(NULL, module, SIZEOF(module));
+	tstring name = tstring(JPEAPPNM) + suffix + _T(".{") + module + _T("}");
+	size_t  p    = tstring::npos;
+	while( (p    = name.find(_T('\\'))) != tstring::npos ) name[p] = _T('/');
+	return  name;
+}
+
+// ----------------------------------------------------------------------------
+void TestSpinLock()
+{
+	SYSTEMTIME st;
+	tstring    msg;
+	DWORD      tm [4];
+	LONG       lb [4];
+	LONG*      plb[4] = { &lb[0], &lb[1], &lb[2], &lb[3] };
+//	size_t     nt     =    20000000;
+	size_t     nt     =    1000;
+	bool       okay   =    true;
+
+#ifdef TSTSHARED
+	msg             = _T("Multi-process test");
+	size_t  np      =  4;
+	size_t  mapSize =  sizeof(LONG)*3;
+	tstring mapName =  MakeObjName(_T(" shared_fsmap"));
+	tstring mtxName =  MakeObjName(_T(" shared_mutex"));
+	tstring synName =  MakeObjName(_T(" shared_syncr"));
+	HANDLE  hMutex  =  CreateMutex(NULL, TRUE, mtxName.c_str());
+	if(    !hMutex )   return;
+
+	DWORD  lastErr  =  GetLastError();
+	HANDLE hShared  =  NULL;
+	LONG*  pShared  =  NULL;
+
+	if( lastErr    !=  ERROR_ALREADY_EXISTS )
+	{
+		msg        += _T(" - parent:\n\n");
+
+		if( okay    =  InitShared(hShared, pShared, mapSize, mapName.c_str()) )
+		{
+			pShared[0] = pShared[1] = pShared[2] = 0;
+
+			LPTSTR cmdLine = GetCommandLine();
+			HANDLE hSyncr  = CreateEvent(NULL, TRUE, FALSE, synName.c_str());
+			if(   !hSyncr )  okay = false;
+
+			if( okay )
+			{
+				for( size_t p = 0; p < np - 1; p++ )
+				{
+					STARTUPINFO         si;
+					PROCESS_INFORMATION pi;
+					ZeroMemory(&si, sizeof(si));
+					ZeroMemory(&pi, sizeof(pi));
+					okay = CreateProcess(NULL, cmdLine, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi) == TRUE;
+					if( !okay )     break;
+					CloseHandle(pi.hProcess);
+					CloseHandle(pi.hThread);
+					WaitForSingleObject(hSyncr, INFINITE);
+				}
+
+				CloseHandle(hSyncr);
+			}
+		}
+	}
+	else
+	{
+		msg          += _T(" - child:\n\n");
+		HANDLE hSyncr = OpenEvent(EVENT_MODIFY_STATE, FALSE, synName.c_str());
+		if(   !hSyncr ) okay = false;
+		if( okay )
+		{
+			PulseEvent (hSyncr);
+			CloseHandle(hSyncr);
+			WaitForSingleObject(hMutex, INFINITE);
+			if( !InitShared(hShared, pShared, mapSize, mapName.c_str()) ) okay = false;
+		}
+	}
+
+	ReleaseMutex(hMutex);
+	CloseHandle (hMutex);
+
+	if( okay )
+	{
+		// ----------------------------
+		LONG* pLock = &pShared[0];
+		plb[2]      = &pShared[1];
+		plb[3]      = &pShared[2];
+
+		// ----------------------------
+		size_t i2 = 0;
+		tm[2]     = GetTickCount();
+		while( i2++ < nt/np )
+		{
+			while( InterlockedExchange(pLock, 1) != 0 ) SwitchToThread();
+			(*plb[2])++;
+			InterlockedExchange(pLock, 0);
+			GetSystemTime(&st);
+		}
+		tm[2] = GetTickCount() - tm[2];
+
+		// ----------------------------
+		size_t i3 = 0;
+		tm[3]     = GetTickCount();
+		while( i3++ < nt/np )
+		{
+			while( InterlockedExchange(pLock, 1) != 0 ) Sleep(0);
+			(*plb[3])++;
+			InterlockedExchange(pLock, 0);
+			GetSystemTime(&st);
+		}
+		tm[3] = GetTickCount() - tm[3];
+	}
+
+#else // TSTSHARED
+
+	msg = _T("Single process test:\n\n");
+
+	if( okay )
+	{
+		// ----------------------------
+		size_t np        =   1;
+		LONG   shared[3] = { 0, 0, 0 };
+		LONG*  pShared   =  &shared[0];
+		pShared[0]       = 0;
+		pShared[1]       = 0;
+
+		// ----------------------------
+		(*plb[0]) = 0;
+		size_t i0 = 0;
+		tm[0]     = GetTickCount();
+		while( i0++ < nt/np )
+		{
+			GetSystemTime(&st);
+			(*plb[0])++;
+		}
+		tm[0] = GetTickCount() - tm[0];
+
+		// ----------------------------
+		CRITICAL_SECTION           cs;
+		InitializeCriticalSection(&cs);
+
+		(*plb[1]) = 0;
+		size_t i1 = 0;
+		tm[1]     = GetTickCount();
+		while( i1++ < nt/np )
+		{
+			EnterCriticalSection(&cs);
+			GetSystemTime(&st);
+			(*plb[1])++;
+			LeaveCriticalSection(&cs);
+		}
+		tm[1] = GetTickCount() - tm[1];
+
+		DeleteCriticalSection(&cs);
+
+		// ----------------------------
+		LONG* pLock = &pShared[0];
+		plb[2]      = &pShared[1];
+		plb[3]      = &pShared[2];
+
+		// ----------------------------
+		size_t i2 = 0;
+		tm[2]     = GetTickCount();
+		while( i2++ < nt/np )
+		{
+			while( InterlockedExchange(pLock, 1) != 0 ) SwitchToThread();
+			(*plb[2])++;
+			InterlockedExchange(pLock, 0);
+			GetSystemTime(&st);
+		}
+		tm[2] = GetTickCount() - tm[2];
+
+		// ----------------------------
+		size_t i3 = 0;
+		tm[3]     = GetTickCount();
+		while( i3++ < nt/np )
+		{
+			while( InterlockedExchange(pLock, 1) != 0 ) Sleep(0);
+			(*plb[3])++;
+			InterlockedExchange(pLock, 0);
+			GetSystemTime(&st);
+		}
+		tm[3] = GetTickCount() - tm[3];
+	}
+
+#endif // TSTSHARED
+
+	if( okay )
+	{
+#ifndef TSTSHARED
+		msg += _T("Using Nothing:\t(")   + string::totstr((int)tm[0]) + _T(",") + string::totstr((int)(*plb[0])) + _T(")\n");
+		msg += _T("Using CS:\t\t(")      + string::totstr((int)tm[1]) + _T(",") + string::totstr((int)(*plb[1])) + _T(")\n");
+#endif
+		msg += _T("Using Spinlock1:\t(") + string::totstr((int)tm[2]) + _T(",") + string::totstr((int)(*plb[2])) + _T(")\n");
+		msg += _T("Using Spinlock2:\t(") + string::totstr((int)tm[3]) + _T(",") + string::totstr((int)(*plb[3])) + _T(")\n");
+	}
+	else
+		msg = _T("Error.");
+
+	InitCommonControls();
+	MessageBox(NULL, msg.c_str(), _T("Test"), MB_OK);
+
+#ifdef TSTSHARED
+	UnmapViewOfFile(pShared);
+	CloseHandle(hShared);
+#endif
+}
+
+#endif
+*/

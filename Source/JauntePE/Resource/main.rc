@@ -1349,9 +1349,9 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW$(VER060) DIALOGEX 0, 0, 435, 300
+IDD_MAIN_NEW$(VER060) DIALOGEX 0, 0, 425, 300
 #else
-IDD_MAIN_NEW DIALOGEX 0, 0, 435, 300
+IDD_MAIN_NEW DIALOGEX 0, 0, 425, 300
 #endif
 STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | 
     WS_MINIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
@@ -1361,19 +1361,14 @@ MENU IDR_MENU_NEW
 FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         "List1",IDC_APPS,"SysListView32",LVS_SMALLICON | 
-                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
-                    LVS_SHAREIMAGELISTS | LVS_AUTOARRANGE | 
-                    LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER | WS_BORDER | 
-                    WS_TABSTOP,7,52,138,240
-    CONTROL         "Tab1",IDC_SETTINGS,"SysTabControl32",0x0,149,7,279,286
-    PUSHBUTTON      "&New",IDC_FILE_NEW,7,7,32,32,BS_ICON
-    CTEXT           "&New",IDC_STATIC,6,40,34,8,SS_CENTERIMAGE
-    PUSHBUTTON      "&Open",IDC_FILE_OPEN,41,7,32,32,BS_ICON
-    CTEXT           "&Open",IDC_STATIC,40,40,34,8,SS_CENTERIMAGE
-    PUSHBUTTON      "&Open",IDC_FILE_ADD_APP,75,7,32,32,BS_ICON
-    CTEXT           "&Add App",IDC_STATIC,74,40,34,8,SS_CENTERIMAGE
-    PUSHBUTTON      "&Open",IDC_FILE_RUN_APP,109,7,32,32,BS_ICON
-    CTEXT           "&Run App",IDC_STATIC,108,40,34,8,SS_CENTERIMAGE
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
+                    LVS_AUTOARRANGE | LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER | 
+                    WS_BORDER | WS_TABSTOP,4,39,135,257
+    CONTROL         "Tab1",IDC_TABS,"SysTabControl32",WS_GROUP | WS_TABSTOP,
+                    143,4,278,292
+    CONTROL         "List1",IDC_SETTINGS,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHAREIMAGELISTS | LVS_NOCOLUMNHEADER | 
+                    LVS_NOSORTHEADER,147,24,267,265
 END
 #endif
 
@@ -1416,7 +1411,7 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         200,IDC_STATIC,"Static",SS_BITMAP,0,0,213,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Add Method",IDC_HEAD_TXT1,7,7,60,8,0,WS_EX_TRANSPARENT
+    LTEXT           "Add Method",IDC_HEAD_TXT1,7,7,100,8,0,WS_EX_TRANSPARENT
     LTEXT           "Choose the method for adding an app to the package, then select Next.",
                     IDC_HEAD_TXT2,17,17,227,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
@@ -1440,6 +1435,74 @@ BEGIN
                     115,8,NOT WS_VISIBLE | WS_DISABLED
     CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,151,270,1
     PUSHBUTTON      "< Back",IDC_BACK,117,161,50,14,WS_GROUP
+    DEFPUSHBUTTON   "Next >",IDOK,172,161,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,227,161,50,14
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_NEW_PKG2$(VER060) DIALOGEX 0, 0, 284, 182
+#else
+IDD_MAIN_NEW_PKG2 DIALOGEX 0, 0, 284, 182
+#endif
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
+    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+CAPTION "Create a New Package Wizard"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_STATIC,"Static",SS_BITMAP,0,0,213,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Isolation Level",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose the isolation level for the new package, then select Next.",
+                    IDC_HEAD_TXT2,17,17,206,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,40,285,1
+    CONTROL         "Standard (&full write access)",IDC_STANDARD,"Button",
+                    BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,54,57,101,10
+    CONTROL         "Storage (&medium write access)",IDC_STORAGE,"Button",
+                    BS_AUTORADIOBUTTON | WS_TABSTOP,54,81,112,10
+    CONTROL         "Sandboxed (&restricted write access)",IDC_SANDBOX,
+                    "Button",BS_AUTORADIOBUTTON,54,105,128,10
+    LTEXT           "Only AppData, Program Files, and System folders are redirected.",
+                    IDC_STATIC,66,67,202,8
+    LTEXT           "Standard plus My Documents and Desktop are also redirected.",
+                    IDC_STATIC,66,91,198,8
+    LTEXT           "All special folder modifications are redirected.",
+                    IDC_STATIC,66,115,142,8
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,151,270,1
+    PUSHBUTTON      "< Back",IDC_BACK,117,161,50,14,WS_GROUP
+    DEFPUSHBUTTON   "Next >",IDOK,172,161,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,227,161,50,14
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_NEW_PKG1$(VER060) DIALOGEX 0, 0, 284, 182
+#else
+IDD_MAIN_NEW_PKG1 DIALOGEX 0, 0, 284, 182
+#endif
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
+    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+CAPTION "Create a New Package Wizard"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_STATIC,"Static",SS_BITMAP,0,0,213,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Package Name",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose a name for the new package, then select Next.",
+                    IDC_HEAD_TXT2,17,17,175,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "Package name:",IDC_STATIC,62,66,51,8
+    EDITTEXT        IDC_NAME,91,79,100,12,ES_AUTOHSCROLL
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,151,270,1
+    PUSHBUTTON      "< Back",IDC_BACK,117,161,50,14,WS_DISABLED | WS_GROUP
     DEFPUSHBUTTON   "Next >",IDOK,172,161,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,227,161,50,14
 END
@@ -1576,10 +1639,10 @@ BEGIN
 
     "IDD_MAIN_NEW$(VER060)", DIALOG
     BEGIN
-        LEFTMARGIN, 7
-        RIGHTMARGIN, 428
-        TOPMARGIN, 7
-        BOTTOMMARGIN, 293
+        LEFTMARGIN, 4
+        RIGHTMARGIN, 421
+        TOPMARGIN, 4
+        BOTTOMMARGIN, 296
     END
 
     "IDD_ABOUT_NEW$(VER060)", DIALOG
@@ -1591,6 +1654,22 @@ BEGIN
     END
 
     "IDD_MAIN_ADD_APP$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 277
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 175
+    END
+
+    "IDD_MAIN_NEW_PKG2$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 277
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 175
+    END
+
+    "IDD_MAIN_NEW_PKG1$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 277
@@ -2073,11 +2152,42 @@ BEGIN
         MENUITEM "&Save\tCtrl+S",               ID_FILE_SAVE
         MENUITEM "Save As...",                  ID_FILE_SAVE_AS
         MENUITEM SEPARATOR
+        POPUP "Recent &Packages"
+        BEGIN
+            MENUITEM "< empty >",                   IDC_PACKAGE_1, GRAYED
+        END
+        MENUITEM SEPARATOR
         MENUITEM "E&xit\tAlt+F4",               ID_APP_EXIT
     END
     POPUP "&Help"
     BEGIN
         MENUITEM "&About JauntePE",             ID_APP_ABOUT
+    END
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDR_POPUP$(VER060) MENU DISCARDABLE 
+#else
+IDR_POPUP MENU DISCARDABLE 
+#endif
+BEGIN
+    POPUP "New"
+    BEGIN
+        MENUITEM "Standard",                    IDC_STANDARD
+        MENUITEM "Storage",                     IDC_STORAGE
+        MENUITEM "Sandboxed",                   IDC_SANDBOX
+    END
+    POPUP "Open"
+    BEGIN
+        MENUITEM "< empty >",                   IDC_PACKAGE_1, GRAYED
+    END
+    POPUP "Add"
+    BEGIN
+        MENUITEM "Install",                     IDC_INSTALL
+        MENUITEM "Package App Launch",          IDC_LAUNCHPKG
+        MENUITEM "Non-package App Launch",      IDC_LAUNCHSYS
     END
 END
 #endif

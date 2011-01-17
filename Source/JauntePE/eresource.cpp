@@ -74,45 +74,61 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 	eresource* pResource = (eresource*)lParam;
 	HRSRC      hResInfo  =  FindResourceEx(hModule, type, name, langID);
 	HGLOBAL    hResData  =  LoadResource  (hModule, hResInfo);
-	DWORD      size      =  SizeofResource(hModule, hResInfo);
-	VOID*      data      =  LockResource  (hResData);
+	DWORD      sizeGroup =  SizeofResource(hModule, hResInfo);
+	VOID*      dataGroup =  LockResource  (hResData);
 
-	if( pResource && data && size )
+	if( pResource && dataGroup && sizeGroup )
 	{
 		pResource->foundIcon = true;
 
-		UpdateResource(pResource->hUpdate, type, MAKEINTRESOURCE(pResource->iconID), langID, data, size);
-		UnlockResource(hResData);
-		FreeResource(data);
+		VOID*  buffGroup  = new BYTE[sizeGroup];
+		memcpy(buffGroup, dataGroup, sizeGroup);
 
-		NEWHEADER* nh   = (NEWHEADER*)data;
-		RESDIR*    rd   = (RESDIR*)((BYTE*)nh + sizeof(NEWHEADER));
-		int        ni   =  nh->ResCount;
-		int        fi   =  0;
-		LPCTSTR    type =  RT_ICON;
-		LPCTSTR    name;
-		int        id;
+		dataGroup = buffGroup;
 
-		for( int i = 0; i < ni; i++ )
+		NEWHEADER* nh = (NEWHEADER*)dataGroup;
+		RESDIR*    rd = (RESDIR*)((BYTE*)nh + sizeof(NEWHEADER));
+		int        ni =  nh->ResCount;
+		int        i  =  0;
+
+		while( i < ni )
 		{
-			id       = rd->IconCursorId;
-			name     = MAKEINTRESOURCE(id);
-			hResInfo = FindResourceEx(hModule, type, name, langID);
-			hResData = LoadResource  (hModule, hResInfo);
-			size     = SizeofResource(hModule, hResInfo);
-			data     = LockResource  (hResData);
-			rd       = (RESDIR*)((BYTE*)rd + sizeof(RESDIR));
-
-			if( data && size )
+			if( rd[i].ResInfo.Icon.Width  < 16 || rd[i].ResInfo.Icon.Width  > 32 ||
+				rd[i].ResInfo.Icon.Height < 16 || rd[i].ResInfo.Icon.Height > 32 )
 			{
-				UpdateResource(pResource->hUpdate, type, name, langID, data, size);
-				fi++;
-			}
+				int  j = i;
+				for( int k = i+1; k < ni; k++, j++ )
+					rd[j]  = rd[k];
 
-			UnlockResource(hResData);
-			FreeResource(data);
+				sizeGroup -= sizeof(RESDIR);
+				nh->ResCount--;
+				ni--;
+			}
+			else
+			{
+				LPCTSTR type     = RT_ICON;
+				LPCTSTR name     = MAKEINTRESOURCE(rd[i].IconCursorId);
+				HRSRC   hResInfo = FindResourceEx(hModule, type, name, langID);
+				HGLOBAL hResData = LoadResource  (hModule, hResInfo);
+				DWORD   sizeIcon = SizeofResource(hModule, hResInfo);
+				VOID*   dataIcon = LockResource  (hResData);
+
+				if( dataIcon && sizeIcon )
+					UpdateResource(pResource->hUpdate, type, name, langID, dataIcon, sizeIcon);
+
+				UnlockResource(hResData);
+				FreeResource(hResData);
+				i++;
+			}
 		}
+
+		UpdateResource(pResource->hUpdate, type, MAKEINTRESOURCE(pResource->iconID), langID, dataGroup, sizeGroup);
+
+		delete [] buffGroup;
 	}
+
+	UnlockResource(hResData);
+	FreeResource(hResData);
 
 	return pResource != NULL;
 }
