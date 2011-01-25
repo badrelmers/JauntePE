@@ -392,6 +392,11 @@ using     namespace utl;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+/*
+int       gKeysGet  = 0;
+int       gClassGet = 0;
+int       gValsGet  = 0;*/
+
 HMODULE   ghInstance;
 CHAR      gadllPath[MAXPATH];
 WCHAR     gwdllPath[MAXPATH];
@@ -406,6 +411,7 @@ bool      gMapdMemReg  = false;
 bool      gCallSyst    = true; // initially force all hook functions to only call their respective api functions
 bool      gUseHooks    = true;
 bool      gSkipIni     = false;
+bool      gSkipMem     = false;
 bool      gIniting     = true;
 
 #ifdef _USENTDLL2
@@ -730,8 +736,15 @@ BOOL ProcessAttach(HMODULE hDLL)
 	gLogRunInfo = gPipeData.logRunInfo;
 #endif
 
-//	gSkipIni = MemIniInit(NULL);
-	gSkipIni = MemIniInit((LPCWSTR)NULL);
+	gSkipIni = MemIniInit((LPCWSTR)NULL, false);
+
+	if( gSkipIni )
+	{
+		gSkipIni = gMemIni.Get("Launch", "MemIni", "0") == "1";
+
+		if( gSkipIni == false )
+			gSkipMem =  true;
+	}
 
 #ifdef REGPLUGIN
 	reg::Init(gSkipIni, gPipeData);
@@ -1277,6 +1290,10 @@ BOOL ProcessDetach(HMODULE hDLL)
 
 		if( file = _wfopen(gLogRunPathW.c_str(), L"ab") )
 		{
+/*			fwprintf(file, L" %05d enum reg key calls\r\n", gKeysGet);
+			fwprintf(file, L" %05d enum reg key calls wanting class info\r\n", gClassGet);
+			fwprintf(file, L" %05d enum reg val calls\r\n", gValsGet);*/
+
 			if( gFuncsInit.dwLowDateTime  == 0xFFFFFFFF &&
 				gFuncsInit.dwHighDateTime == 0x7FFFFFFF )
 				fwprintf(file, L"         (idle input time not determined)\r\n");

@@ -68,6 +68,31 @@ unsigned int tcshash(LPCTSTR str)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+tstring tosize (int64 nbr)
+{
+	static LPCTSTR pf[] = { _T(""), _T("K"), _T("M"), _T("G"), _T("T"), _T("P"), _T("E") };
+	static int     lpf  =    SIZEOF(pf) - 1;
+
+	int    i    =  0;
+	double siz  = (double)nbr;
+	while( siz >=  1024.0 && i < lpf )
+	{
+		siz /= 1024.0;
+		i++;
+	}
+
+	return totstr((float)siz) + _T(" ") + pf[i] + _T("B");
+}
+
+// ----------------------------------------------------------------------------
+tstring totstr(float nbr)
+{
+	tchar     str[16];
+	_stprintf(str, _T("%.2f"), nbr);
+	return    str;
+}
+
+// ----------------------------------------------------------------------------
 tstring totstr(int nbr)
 {
 	tchar  str[16];

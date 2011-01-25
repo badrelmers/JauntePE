@@ -41,9 +41,11 @@ bool FileOps(SHFILEOPSTRUCT& fo)
 	fo.hNameMappings         = NULL;
 	fo.lpszProgressTitle     = NULL;
 
-	int    ret =  SHFileOperation(&fo);
-	DWORD  err =  GetLastError();
+	HCURSOR cur = SetCursor(LoadCursor(NULL, IDC_WAIT));
+	int     ret = SHFileOperation(&fo);
+	DWORD   err = GetLastError();
 
+	SetCursor(cur);
 	SetCurrentDirectory(curdir);
 	SetLastError(err);
 

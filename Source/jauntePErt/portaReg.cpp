@@ -216,6 +216,15 @@ typedef regWatchs::iterator regWatchIt;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+class regKeyInfo
+{
+	wstring name;
+	wstring clss;
+};
+
+typedef std::vector<regKeyInfo> subKeysA;
+
+// ----------------------------------------------------------------------------
 class regKey
 {
 public:
@@ -239,6 +248,7 @@ public:
 	wstring    pathW;  // this is the full path for ini key lookups
 //	wstring    clss;   // this is the key's class
 	wstringsA* ekeys;  // list of enumerated subkeys
+//	subKeysA*  ekeys;  // list of enumerated subkeys
 	wstringsA* evals;  // list of enumerated values
 	bool       port;   // true if found in portable registry when opened or created
 	bool       open;   // true if the key is in use - otherwise it's available for use
@@ -869,11 +879,25 @@ void Init(bool skipIni, pipeData& pipedata)
 	strcpy(gregprf1A, pipedata.regIni);
 	strcpy(gregprf2A, pipedata.regIni);
 	strcpy(gportregA, pipedata.regDat);
+	wcscpy(gregprf1W, CharToWChar(gregprf1A).c_str());
+	wcscpy(gregprf2W, CharToWChar(gregprf2A).c_str());
+	wcscpy(gportregW, CharToWChar(gportregA).c_str());
+	#endif
+	#if PIPEVERS == PIPEVERS5
+	wcscpy(gregprf1W, pipedata.regIni);
+	wcscpy(gregprf2W, pipedata.regIni);
+	wcscpy(gportregW, pipedata.regDat);
+	strcpy(gregprf1A, WCharToChar(gregprf1W).c_str());
+	strcpy(gregprf2A, WCharToChar(gregprf2W).c_str());
+	strcpy(gportregA, WCharToChar(gportregW).c_str());
 	#endif
 	#if PIPEVERS == PIPEVERS2
 	strcpy(gregprf1A, pipedata.paths+pipedata.regIni);
 	strcpy(gregprf2A, pipedata.paths+pipedata.regIni);
 	strcpy(gportregA, pipedata.paths+pipedata.regDat);
+	wcscpy(gregprf1W, CharToWChar(gregprf1A).c_str());
+	wcscpy(gregprf2W, CharToWChar(gregprf2A).c_str());
+	wcscpy(gportregW, CharToWChar(gportregA).c_str());
 	#endif
 
 	#ifdef _LOGBUILD
@@ -907,19 +931,25 @@ void Init(bool skipIni, pipeData& pipedata)
 	strcpy(gregprf1A, pipedata.regIni);
 	strcpy(gregprf2A, pipedata.regIni);
 	strcpy(gportregA, pipedata.regDat);
+	wcscpy(gregprf1W, CharToWChar(gregprf1A).c_str());
+	wcscpy(gregprf2W, CharToWChar(gregprf2A).c_str());
+	wcscpy(gportregW, CharToWChar(gportregA).c_str());
 	#endif
 	#if PIPEVERS == PIPEVERS5
-	strcpy(gregprf1A, WCharToChar(pipedata.regIni).c_str());
-	strcpy(gregprf2A, WCharToChar(pipedata.regIni).c_str());
-	strcpy(gportregA, WCharToChar(pipedata.regDat).c_str());
 	wcscpy(gregprf1W, pipedata.regIni);
 	wcscpy(gregprf2W, pipedata.regIni);
 	wcscpy(gportregW, pipedata.regDat);
+	strcpy(gregprf1A, WCharToChar(gregprf1W).c_str());
+	strcpy(gregprf2A, WCharToChar(gregprf2W).c_str());
+	strcpy(gportregA, WCharToChar(gportregW).c_str());
 	#endif
 	#if PIPEVERS == PIPEVERS2
 	strcpy(gregprf1A, pipedata.paths+pipedata.regIni);
 	strcpy(gregprf2A, pipedata.paths+pipedata.regIni);
 	strcpy(gportregA, pipedata.paths+pipedata.regDat);
+	wcscpy(gregprf1W, CharToWChar(gregprf1A).c_str());
+	wcscpy(gregprf2W, CharToWChar(gregprf2A).c_str());
+	wcscpy(gportregW, CharToWChar(gportregA).c_str());
 	#endif
 
 	#ifdef _LOGBUILD
@@ -928,7 +958,7 @@ void Init(bool skipIni, pipeData& pipedata)
 	SetPrfA(skipIni, L"Registry", true, NULL, pipedata.redirReg, gregprf1W, gregprf2W, gportregW, gRegExcludesA, gRegIncludesA, gRegIgnoresA);
 	#endif
 
-	SetPrfW(gportregA, gportregW);
+	SetPrfW(gportregW, gportregA);
 
 	LOGMIS("reg::Init: BEFORE InitMakeListW calls", (LPCSTR)NULL, true);
 	InitMakeListW(gRegExcludesA,    gRegExcludesW);

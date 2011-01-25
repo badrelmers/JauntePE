@@ -1349,9 +1349,9 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW$(VER060) DIALOGEX 0, 0, 425, 300
+IDD_MAIN_NEW$(VER060) DIALOGEX 0, 0, 421, 284
 #else
-IDD_MAIN_NEW DIALOGEX 0, 0, 425, 300
+IDD_MAIN_NEW DIALOGEX 0, 0, 421, 284
 #endif
 STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | 
     WS_MINIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
@@ -1363,12 +1363,14 @@ BEGIN
     CONTROL         "List1",IDC_APPS,"SysListView32",LVS_SMALLICON | 
                     LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
                     LVS_AUTOARRANGE | LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER | 
-                    WS_BORDER | WS_TABSTOP,4,39,135,257
+                    WS_BORDER | WS_TABSTOP,4,44,135,222
     CONTROL         "Tab1",IDC_TABS,"SysTabControl32",WS_GROUP | WS_TABSTOP,
-                    143,4,278,292
+                    143,4,274,224
     CONTROL         "List1",IDC_SETTINGS,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHAREIMAGELISTS | LVS_NOCOLUMNHEADER | 
-                    LVS_NOSORTHEADER,147,24,267,265
+                    LVS_NOSORTHEADER,151,24,257,200
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDFRAME,143,232,274,35
+    LTEXT           "Help text.",IDC_HELPTXT,150,237,260,24
 END
 #endif
 
@@ -1382,129 +1384,291 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    ICON            "",IDC_ABOUT_ICON,7,7,21,20
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110104-001)",IDC_STATIC,57,
-                    7,145,8
+    ICON            "",IDC_ABOUT_ICON,7,7,20,20
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110123-001)",IDC_STATIC,57,
+                    11,145,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
-                    57,16,145,8
+                    57,20,145,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
-                    IDC_STATIC,7,52,246,8
+                    IDC_STATIC,7,44,246,8
     CTEXT           "Main JauntePE icon provided by and copyright © 2007 Lance Lueloff aka Kundalini",
-                    IDC_STATIC,34,74,190,16
+                    IDC_STATIC,34,60,190,16
+    CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003 Jean-loup Gaily and Mark Adler (http://www.zlib.net)",
+                    IDC_STATIC,24,84,210,16
     CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
-                    IDC_STATIC,7,118,190,24
+                    IDC_STATIC,24,118,175,24
     CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,208,111,45,42
 END
 #endif
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP$(VER060) DIALOGEX 0, 0, 284, 182
+IDD_MAIN_ADD_APP1$(VER060) DIALOGEX 0, 0, 284, 151
 #else
-IDD_MAIN_ADD_APP DIALOGEX 0, 0, 284, 182
+IDD_MAIN_ADD_APP1 DIALOGEX 0, 0, 284, 151
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
-    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-CAPTION "Add an App Wizard"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         200,IDC_STATIC,"Static",SS_BITMAP,0,0,213,39,
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Add Method",IDC_HEAD_TXT1,7,7,100,8,0,WS_EX_TRANSPARENT
+    LTEXT           "Add App Method",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
     LTEXT           "Choose the method for adding an app to the package, then select Next.",
-                    IDC_HEAD_TXT2,17,17,227,8,0,WS_EX_TRANSPARENT
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,40,285,1
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
     CONTROL         "&Install",IDC_INSTALL,"Button",BS_AUTORADIOBUTTON | 
-                    WS_GROUP | WS_TABSTOP,54,50,34,10
-    CONTROL         "&Package App Launch",IDC_LAUNCHPKG,"Button",
-                    BS_AUTORADIOBUTTON,54,74,85,10
-    CONTROL         "&Non-package App Launch",IDC_LAUNCHSYS,"Button",
-                    BS_AUTORADIOBUTTON,54,98,100,10
-    CONTROL         "Non-package App Import",IDC_IMPORT,"Button",
-                    BS_AUTORADIOBUTTON | NOT WS_VISIBLE | WS_DISABLED,54,122,
-                    95,10
-    LTEXT           "I have an installer I want to use.",IDC_STATIC,66,60,
-                    101,8
-    LTEXT           "I want to create a launcher for a package app.",
-                    IDC_STATIC,66,84,148,8
-    LTEXT           "I want to create a launcher for a non-package app.",
-                    IDC_STATIC,66,108,162,8
-    LTEXT           "I want to import a non-package app.",IDC_STATIC,66,132,
-                    115,8,NOT WS_VISIBLE | WS_DISABLED
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,151,270,1
-    PUSHBUTTON      "< Back",IDC_BACK,117,161,50,14,WS_GROUP
-    DEFPUSHBUTTON   "Next >",IDOK,172,161,50,14
-    PUSHBUTTON      "Cancel",IDCANCEL,227,161,50,14
+                    WS_GROUP | WS_TABSTOP,23,50,150,10
+    CONTROL         "In-&Package App",IDC_LAUNCHPKG,"Button",
+                    BS_AUTORADIOBUTTON,23,74,150,10
+    CONTROL         "&Out-of-Package App",IDC_LAUNCHSYS,"Button",
+                    BS_AUTORADIOBUTTON,23,98,150,10
+    CONTROL         "Out-of-Package App Import",IDC_IMPORT,"Button",
+                    BS_AUTORADIOBUTTON | NOT WS_VISIBLE | WS_DISABLED,23,122,
+                    150,10
+    LTEXT           "I have an installer I want to use.",IDC_STATIC,35,60,
+                    226,8
+    LTEXT           "I want to create a launcher for an app that is part of the package.",
+                    IDC_STATIC,35,84,226,8
+    LTEXT           "I want to create a launcher for an app that is not part of the package.",
+                    IDC_STATIC,35,108,226,8
+    LTEXT           "I want to import an app folder that is not part of the package.",
+                    IDC_STATIC,35,133,226,8,NOT WS_VISIBLE | WS_DISABLED
 END
 #endif
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG2$(VER060) DIALOGEX 0, 0, 284, 182
+IDD_MAIN_NEW_PKG2$(VER060) DIALOGEX 0, 0, 284, 151
 #else
-IDD_MAIN_NEW_PKG2 DIALOGEX 0, 0, 284, 182
+IDD_MAIN_NEW_PKG2 DIALOGEX 0, 0, 284, 151
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
-    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-CAPTION "Create a New Package Wizard"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         200,IDC_STATIC,"Static",SS_BITMAP,0,0,213,39,
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
     LTEXT           "Isolation Level",IDC_HEAD_TXT1,7,7,100,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the isolation level for the new package, then select Next.",
-                    IDC_HEAD_TXT2,17,17,206,8,0,WS_EX_TRANSPARENT
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,40,285,1
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    CONTROL         "Default (&semi-restricted write access)",IDC_DEFAULT,
+                    "Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,23,
+                    50,131,10
     CONTROL         "Standard (&full write access)",IDC_STANDARD,"Button",
-                    BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,54,57,101,10
+                    BS_AUTORADIOBUTTON | WS_TABSTOP,22,74,150,10
     CONTROL         "Storage (&medium write access)",IDC_STORAGE,"Button",
-                    BS_AUTORADIOBUTTON | WS_TABSTOP,54,81,112,10
-    CONTROL         "Sandboxed (&restricted write access)",IDC_SANDBOX,
-                    "Button",BS_AUTORADIOBUTTON,54,105,128,10
+                    BS_AUTORADIOBUTTON | WS_TABSTOP,22,98,150,10
+    CONTROL         "Sandbox (&restricted write access)",IDC_SANDBOX,"Button",
+                    BS_AUTORADIOBUTTON,22,122,150,10
+    LTEXT           "Most special folders modifications are redirected.",-1,
+                    34,60,226,8
     LTEXT           "Only AppData, Program Files, and System folders are redirected.",
-                    IDC_STATIC,66,67,202,8
+                    -1,34,84,226,8
     LTEXT           "Standard plus My Documents and Desktop are also redirected.",
-                    IDC_STATIC,66,91,198,8
-    LTEXT           "All special folder modifications are redirected.",
-                    IDC_STATIC,66,115,142,8
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,151,270,1
-    PUSHBUTTON      "< Back",IDC_BACK,117,161,50,14,WS_GROUP
-    DEFPUSHBUTTON   "Next >",IDOK,172,161,50,14
-    PUSHBUTTON      "Cancel",IDCANCEL,227,161,50,14
+                    -1,34,108,226,8
+    LTEXT           "All special folder modifications are redirected.",-1,34,
+                    132,226,8
+    PUSHBUTTON      "&Custom...",IDC_CUSTOM,234,137,50,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
 END
 #endif
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG1$(VER060) DIALOGEX 0, 0, 284, 182
+IDD_MAIN_NEW_PKG1$(VER060) DIALOGEX 0, 0, 284, 151
 #else
-IDD_MAIN_NEW_PKG1 DIALOGEX 0, 0, 284, 182
+IDD_MAIN_NEW_PKG1 DIALOGEX 0, 0, 284, 151
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_POPUP | 
-    WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-CAPTION "Create a New Package Wizard"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         200,IDC_STATIC,"Static",SS_BITMAP,0,0,213,39,
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
     LTEXT           "Package Name",IDC_HEAD_TXT1,7,7,100,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose a name for the new package, then select Next.",
-                    IDC_HEAD_TXT2,17,17,175,8,0,WS_EX_TRANSPARENT
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "Package name:",IDC_STATIC,62,66,51,8
-    EDITTEXT        IDC_NAME,91,79,100,12,ES_AUTOHSCROLL
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,151,270,1
-    PUSHBUTTON      "< Back",IDC_BACK,117,161,50,14,WS_DISABLED | WS_GROUP
-    DEFPUSHBUTTON   "Next >",IDOK,172,161,50,14
-    PUSHBUTTON      "Cancel",IDCANCEL,227,161,50,14
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "&Package name:",-1,23,50,100,8
+    EDITTEXT        IDC_NAME,33,63,100,12,ES_AUTOHSCROLL
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP2$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP2 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose Installer App",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose the installer to run portably, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "Installer:",IDC_STATIC,23,50,100,8
+    LTEXT           "?",IDC_PATH,33,63,226,8
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
+    LTEXT           "Select Next or Finish to create a launcher for the installer.",
+                    IDC_STATIC,33,101,226,8
+    LTEXT           "Selecting Next also allows you to portably run the installer and create launchers for the portably installed apps.",
+                    IDC_STATIC,33,113,226,16
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP5$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP5 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Portably Run an App",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Review the information, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "A launcher was successfully created.",IDC_STATIC,23,50,
+                    244,8
+    LTEXT           "Select Back to create another launcher of the same type.",
+                    IDC_STATIC,23,66,244,8
+    LTEXT           "Select Next to have the launcher portably run its associated app.",
+                    IDC_STATIC,23,74,244,8
+    LTEXT           "NOTE: Make sure to install into one of the following folders, so the installed files are stored in the portable file system:",
+                    IDC_INSTALL_NOTE,23,90,244,16
+    LTEXT           "?",IDC_PATH1,32,110,226,8
+    LTEXT           "?",IDC_PATH2,32,119,226,8
+    LTEXT           "?",IDC_PATH3,32,128,226,8
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP3$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP3 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose In-Package App",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose the in-package app to run portably, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "In-package app:",IDC_STATIC,23,50,100,8
+    LTEXT           "?",IDC_PATH,33,63,226,8
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
+    LTEXT           "Select Next or Finish to create a launcher for the app.",
+                    IDC_STATIC,33,101,226,8
+    LTEXT           "Selecting Next also allows you to portably run the app and create additional in-package app launchers.",
+                    IDC_STATIC,33,113,226,16
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP4$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP4 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose Out-of-Package App",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose the out-of-package app to run portably, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "Out-of-package app:",IDC_STATIC,23,50,100,8
+    LTEXT           "?",IDC_PATH,33,63,226,8
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
+    LTEXT           "Select Next or Finish to create a launcher for the app.",
+                    IDC_STATIC,33,101,226,8
+    LTEXT           "Selecting Next also allows you to portably run the app and create additional out-of-package app launchers.",
+                    IDC_STATIC,33,113,226,16
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP6$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP6 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Portable Run Started",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Review the information, then select Next or Finish.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "Select Back to create another launcher of the same type.",
+                    IDC_STATIC,23,50,244,8
+    LTEXT           "For an installer, finish the installation then select Next to start creating launchers for the portably installed apps.",
+                    IDC_STATIC,23,66,244,24
+    LTEXT           "Select Finish at any time when there are no more app launchers to create.",
+                    IDC_STATIC,23,90,244,16
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_NEW_PKG3$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_NEW_PKG3 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         200,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Create New Package",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Review the information, then select Next or Finish.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "A new portable package is about to be created in working storage.",
+                    IDC_STATIC,23,50,244,15
+    LTEXT           "Select Finish to create it and return to the main window.",
+                    IDC_STATIC,23,82,244,16
+    LTEXT           "Select Next to create it, install apps into it, and create app launchers for it.",
+                    IDC_STATIC,23,66,244,16
 END
 #endif
 
@@ -1640,9 +1804,9 @@ BEGIN
     "IDD_MAIN_NEW$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 4
-        RIGHTMARGIN, 421
+        RIGHTMARGIN, 417
         TOPMARGIN, 4
-        BOTTOMMARGIN, 296
+        BOTTOMMARGIN, 280
     END
 
     "IDD_ABOUT_NEW$(VER060)", DIALOG
@@ -1651,30 +1815,6 @@ BEGIN
         RIGHTMARGIN, 253
         TOPMARGIN, 7
         BOTTOMMARGIN, 153
-    END
-
-    "IDD_MAIN_ADD_APP$(VER060)", DIALOG
-    BEGIN
-        LEFTMARGIN, 7
-        RIGHTMARGIN, 277
-        TOPMARGIN, 7
-        BOTTOMMARGIN, 175
-    END
-
-    "IDD_MAIN_NEW_PKG2$(VER060)", DIALOG
-    BEGIN
-        LEFTMARGIN, 7
-        RIGHTMARGIN, 277
-        TOPMARGIN, 7
-        BOTTOMMARGIN, 175
-    END
-
-    "IDD_MAIN_NEW_PKG1$(VER060)", DIALOG
-    BEGIN
-        LEFTMARGIN, 7
-        RIGHTMARGIN, 277
-        TOPMARGIN, 7
-        BOTTOMMARGIN, 175
     END
 END
 #endif    // APSTUDIO_INVOKED
@@ -1812,7 +1952,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110104-001\0"
+            VALUE "SpecialBuild", "20110123-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -2175,9 +2315,10 @@ IDR_POPUP MENU DISCARDABLE
 BEGIN
     POPUP "New"
     BEGIN
+        MENUITEM "Default",                     IDC_DEFAULT
         MENUITEM "Standard",                    IDC_STANDARD
         MENUITEM "Storage",                     IDC_STORAGE
-        MENUITEM "Sandboxed",                   IDC_SANDBOX
+        MENUITEM "Sandbox",                     IDC_SANDBOX
     END
     POPUP "Open"
     BEGIN
@@ -2186,8 +2327,8 @@ BEGIN
     POPUP "Add"
     BEGIN
         MENUITEM "Install",                     IDC_INSTALL
-        MENUITEM "Package App Launch",          IDC_LAUNCHPKG
-        MENUITEM "Non-package App Launch",      IDC_LAUNCHSYS
+        MENUITEM "In-Package App",              IDC_LAUNCHPKG
+        MENUITEM "Out-of-Package App",          IDC_LAUNCHSYS
     END
 END
 #endif

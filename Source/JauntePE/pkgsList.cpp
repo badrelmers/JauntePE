@@ -108,7 +108,7 @@ void PkgsList(HWND hPrjs, ctstring& dir, LPCTSTR prj, packages& pkgs)
 		jruns.clear(); aruns.clear();
 
 		discovery::JobResults(qdir.c_str(), fnm.c_str(), aruns, false);
-		arunss = string::totstr(aruns.size());
+		arunss = string::totstr((int)aruns.size());
 
 		for( discovery::crunIt pIt = aruns.begin(); pIt != aruns.end(); ++pIt )
 		{
@@ -116,7 +116,7 @@ void PkgsList(HWND hPrjs, ctstring& dir, LPCTSTR prj, packages& pkgs)
 				jruns.push_back(pIt->job);
 		}
 
-		jrunss = jruns.size() == 1 && jruns.front() == 0 ? _T("<unknown>") : string::totstr(jruns.size());
+		jrunss = jruns.size() == 1 && jruns.front() == 0 ? _T("<unknown>") : string::totstr((int)jruns.size());
 
 		ListView_SetItemText(hPrjs, itm, 2, (LPTSTR)jrunss.c_str());
 		ListView_SetItemText(hPrjs, itm, 3, (LPTSTR)arunss.c_str());

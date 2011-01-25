@@ -511,7 +511,8 @@ bool MemRegGetKeys(wstringsA& ret)
 {
 //	wstrings    ret;
 	ret.clear();
-	ret.resize(gMemKeys.size());
+//	ret.resize(gMemKeys.size());
+	ret.reserve(gMemKeys.size());
 	memRegKeyIt beg = gMemKeys.begin();
 	memRegKeyIt end = gMemKeys.end();
 

@@ -1168,20 +1168,15 @@ bool DelRegVal(HKEY hKey, LPCVOID value, bool ansi)
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 //bool EnmRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
-bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
+bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 {
-//	wstrings snames;
-//	wstringsS snames;
-	wstringsA snames;
-//	wstring  skey = GetKeyW(kIt, eIt, hKey);
-	wstring  skey = GetKeyW(kIt, hKey);
-	LPCWSTR  skys = skey.c_str();
+	wstring skey = GetKeyW(kIt, hKey);
+	LPCWSTR skys = skey.c_str();
 
 	if( kIt->ekeys == NULL )
 	{
-//		kIt->ekeys =  new wstrings;
-//		kIt->ekeys =  new wstringsS;
 		kIt->ekeys =  new wstringsA;
+//		kIt->ekeys =  new subKeysA;
 	}
 	else
 		kIt->ekeys->clear();
@@ -1190,8 +1185,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 	if( gPipeData.memReg )
 	{
 		LockMemReg();
-//		snames = MemRegGetKeys();
-		MemRegGetKeys(snames);
+		MemRegGetKeys(*kIt->ekeys);
 		UnlockMemReg();
 	}
 	else
@@ -1213,8 +1207,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 
 			while( *buffer )
 			{
-				snames.push_back(buffer);
-//				snames.insert(buffer);
+				kIt->ekeys->push_back(buffer);
 				buffer += wcslen(buffer) + 1;
 			}
 
@@ -1222,28 +1215,18 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 		}
 	}
 
-//	if( snames.size() )
-//		kIt->ekeys->reserve(snames.size());
-
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
-	swprintf(msg, L"EnmRegKey: found %lu key section names in the storage", snames.size());
+	swprintf(msg, L"EnmRegKey: found %lu key section names in the storage", kIt->ekeys->size());
 	LogToIni(msg, true);
 	#endif
 
-	wstring    subk;
-//	wstrings   tnames;
-//	wstringsA  tnames;
-	wstringsS  tnames;
-//	tnames.reserve(snames.size());
-//	cwstringIt neIt = snames.end();
-//	cwstringSIt neIt = snames.end();
-	cwstringAIt neIt = snames.end();
-	size_t     lkey = skey.size(), slsh;
+	wstring     subk;
+	wstringsSI  tnames;
+	cwstringAIt neIt = kIt->ekeys->end();
+	size_t      lkey = skey.size(), slsh;
 
-//	for( cwstringIt sIt = snames.begin(); sIt != neIt; ++sIt )
-//	for( cwstringSIt sIt = snames.begin(); sIt != neIt; ++sIt )
-	for( cwstringAIt sIt = snames.begin(); sIt != neIt; ++sIt )
+	for( cwstringAIt sIt = kIt->ekeys->begin(); sIt != neIt; ++sIt )
 	{
 		// remove the ones that don't start with the key's full path
 		if( sIt->size() <  lkey )                 continue;
@@ -1263,11 +1246,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 		if( slsh != wstring::npos )
 			subk  = subk.substr(0, slsh);
 
-//		tnames.push_back(subk);
 		tnames.insert(subk);
-//		kIt->ekeys->insert(subk);
-//		if( std::find(kIt->ekeys->begin(), kIt->ekeys->end(), subk) == kIt->ekeys->end() )
-//		kIt->ekeys->push_back(subk);
 	}
 
 	// add in any system registry subkeys (if not "to be ignored")
@@ -1280,49 +1259,42 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 		DWORD osiz = SIZEOF(anam), size = osiz, i = 0;
 
 		ByPassRegBeg();
+
 		while( true )
 		{
-			if( ansi ) ret = RegEnumKeyA(kIt->hKey, i, anam, size);
-			else       ret = RegEnumKeyW(kIt->hKey, i, wnam, size);
+			if( ansi )
+			{
+				if( apifRegEnumKeyA )
+					ret = apifRegEnumKeyA(kIt->hKey, i, anam, size);
+				else
+					ret =     RegEnumKeyA(kIt->hKey, i, anam, size);
+			}
+			else
+			{
+				if( apifRegEnumKeyW )
+					ret = apifRegEnumKeyW(kIt->hKey, i, wnam, size);
+				else
+					ret =     RegEnumKeyW(kIt->hKey, i, wnam, size);
+			}
 
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{
 				if( ansi ) wcscpy(wnam, CharToWChar(anam).c_str());
 				swprintf(sect, L"%s\\%s", kIt->pathW.c_str(), wnam);
-//				if( !IgnoreRegKey(sect) ) tnames.push_back(wnam);
 				if( !IgnoreRegKey(sect) ) tnames.insert(wnam);
-//				if( !IgnoreRegKey(sect) ) kIt->ekeys->insert(wnam);
-//				if( !IgnoreRegKey(sect) ) kIt->ekeys->push_back(wnam);
 				size = osiz;
 				i++;
 			}
 			else
 				break;
 		}
+
 		ByPassRegEnd();
 	}
 
-//	tnames.sort  (str::wstringLess); // order and remove the dups
-//	tnames.unique(str::wstringEqual);
-//	std::sort  (tnames.begin(), tnames.end(), str::wstringLess); // order and remove the dups
-//	std::sort  (kIt->ekeys->begin(), kIt->ekeys->end(), str::wstringLess); // order and remove the dups
-//	wstringAIt  eIt =
-//	std::unique(kIt->ekeys->begin(), kIt->ekeys->end(), str::wstringEqual);
-//	std::unique(tnames.begin(), tnames.end(), str::wstringEqual);
-
-//	*kIt->ekeys = tnames;
-//	size_t i = 0;
-//	for( cwstringAIt it = kIt->ekeys->begin(); it != eIt; ++it )
-//		i++;
-//	kIt->ekeys->resize(i);
-//	wstringsA ekeys = *kIt->ekeys;
-//	*kIt->ekeys     = ekeys;
-//	wstringsA ekeys;
-//	ekeys.reserve(kIt->ekeys->size());
-//	for( cwstringAIt it = kIt->ekeys->begin(); it != eIt; ++it )
-//		ekeys.push_back(*it);
-//	*kIt->ekeys = ekeys;
+	kIt->ekeys->clear();
 	kIt->ekeys->reserve(tnames.size());
+
 	for( cwstringSIt it = tnames.begin(); it != tnames.end(); ++it )
 		kIt->ekeys->push_back(*it);
 
@@ -1331,7 +1303,6 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD* sznm, LONG& ret, bool ansi)
 	LogToIni(msg, true);
 	#endif
 
-//	if( !tnames.size() && !gPipeData.regMerge && !gPipeData.filReg ) return false;
 	if( !kIt->ekeys->size() && !gPipeData.regMerge && !gPipeData.filReg ) return false;
 
 	return true;
@@ -1352,26 +1323,15 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPS
 	// can't do this here - there might be subkeys of kIt/hKey that are in the .reg
 //	if( !IsPortable(kIt->pathA) ) return false;
 
-//	bool got = index != 0 ? true : EnmRegKey(kIt, hKey, sznm, ret);
-	bool got = kIt->ekeys != NULL ? true : EnmRegKey(kIt, hKey, sznm, ret, true);
+	bool got = kIt->ekeys != NULL ? true : EnmRegKey(kIt, hKey, ret, clss != NULL, true);
+
+//	gKeysGet++;
 
 	if( got )
 	{
 		if( index < kIt->ekeys->size() )
 		{
-//			DWORD i =  0;
-//			wstringIt it;
-//			cwstringSIt it;
-//			cwstringAIt it;
-
-//			for( it = kIt->ekeys->begin(); it != kIt->ekeys->end(); ++it, i++ )
-//			{
-//				if( i == index ) break;
-//			}
-
-//			astring s     = WCharToChar(*it);
 			astring s     = WCharToChar(kIt->ekeys->at(index));
-//			astring s     = WCharToChar(kIt->ekeys->at(index), s);
 			LPCSTR  b     = s.c_str();
 			size_t  slen  = s.size();
 			bool    gotIt = false;
@@ -1385,10 +1345,10 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPS
 
 			if( clss || szcl )
 			{
-				LONG  ret;
-				DWORD type;
+//				gClassGet++;
+				LONG    ret;
+				DWORD   type;
 				astring bsect = kIt->pathA + "\\" + s;
-//				gotIt = GetRegVal(hKey, b, (LPCSTR)REG_CLASSNM, &type, (BYTE*)clss, szcl, ret);
 				gotIt = GetRegVal2(bsect, (LPCSTR)REG_CLASSNM, &type, (BYTE*)clss, szcl, ret);
 
 				if( !gotIt && gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY )
@@ -1415,7 +1375,6 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPS
 		{
 			ret = ERROR_NO_MORE_ITEMS;
 			LOGREG("EnmRegKey: done with storage - returning no more items", NULL, (LPCSTR)NULL, true);
-//			kIt->ekeys->clear();
 			delete kIt->ekeys;
 			kIt->ekeys = NULL;
 		}
@@ -1438,24 +1397,14 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LP
 	// can't do this here - there might be subkeys of kIt/hKey that are in the .reg
 //	if( !IsPortable(kIt->pathW) ) return false;
 
-//	bool got = index != 0 ? true : EnmRegKey(kIt, hKey, sznm, ret);
-	bool got = kIt->ekeys != NULL ? true : EnmRegKey(kIt, hKey, sznm, ret, false);
+	bool got = kIt->ekeys != NULL ? true : EnmRegKey(kIt, hKey, ret, clss != NULL, false);
+
+//	gKeysGet++;
 
 	if( got )
 	{
 		if( index < kIt->ekeys->size() )
 		{
-//			DWORD i =  0;
-//			wstringIt it;
-//			cwstringSIt it;
-//			cwstringAIt it;
-
-//			for( it = kIt->ekeys->begin(); it != kIt->ekeys->end(); ++it, i++ )
-//			{
-//				if( i == index ) break;
-//			}
-
-//			wstring s     = *it;
 			wstring s     = kIt->ekeys->at(index);
 			LPCWSTR b     = s.c_str();
 			size_t  slen  = s.size();
@@ -1470,10 +1419,10 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LP
 
 			if( clss || szcl )
 			{
-				LONG  ret;
-				DWORD type;
+//				gClassGet++;
+				LONG    ret;
+				DWORD   type;
 				wstring bsect = kIt->pathW + L"\\" + s;
-//				gotIt = GetRegVal(hKey, b, (LPCWSTR)REG_CLASSNM, &type, (BYTE*)clss, szcl, ret);
 				gotIt = GetRegVal2(bsect, (LPCWSTR)REG_CLASSNM, &type, (BYTE*)clss, szcl, ret);
 
 				if( !gotIt && gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY )
@@ -1500,7 +1449,6 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LP
 		{
 			ret = ERROR_NO_MORE_ITEMS;
 			LOGREG("EnmRegKey: done with storage - returning no more items", NULL, (LPCSTR)NULL, true);
-//			kIt->ekeys->clear();
 			delete kIt->ekeys;
 			kIt->ekeys = NULL;
 		}
@@ -1530,15 +1478,13 @@ bool EnmRegKey(regKeyIt& kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, 
 	// can't do this here - there might be subkeys of kIt/hKey that are in the .reg
 //	if( !IsPortable(kIt->pathW) ) return false;
 
-//	bool got = index != 0 ? true : EnmRegKey(kIt, hKey, sznm, ret);
-	bool got = kIt->ekeys != NULL ? true : EnmRegKey(kIt, hKey, sznm, ret, ansi);
+	bool got = kIt->ekeys != NULL ? true : EnmRegKey(kIt, hKey, sznm, ret, clss != NULL, ansi);
 	if( !got ) return false;
 
 	if( index >= kIt->ekeys->size() ) // didn't find "index"th subkey
 	{
 		ret = ERROR_NO_MORE_ITEMS;
 		LOGREG("EnmRegKey: done with storage - returning no more items", NULL, (LPCSTR)NULL, true);
-//		kIt->ekeys->clear();
 		delete kIt->ekeys;
 		kIt->ekeys = NULL;
 		return true;
@@ -1557,8 +1503,8 @@ bool EnmRegKey(regKeyIt& kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, 
 	LPSTR   clssA = (LPSTR) clss;
 	LPWSTR  clssW = (LPWSTR)clss;
 
-//	astring sa    = WCharToChar(*sIt);
-	astring sa    = WCharToChar(*sIt, sa);
+	astring sa    = WCharToChar(*sIt);
+//	astring sa    = WCharToChar(*sIt, sa);
 	wstring sw    = *sIt;
 	LPCSTR  ba    = sa.c_str();
 	LPCWSTR bw    = sw.c_str();
@@ -1640,6 +1586,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 	// if the key isn't in the .reg, the mode in use is irrelevant when val browsing
 //	if( !IsPortable(kIt->pathA) && !gPipeData.regMerge ) return false;
 	if( !IsPortable(kIt->pathA) ) return false;
+
+//	gValsGet++;
 
 //	if( index == 0 )
 	if( kIt->evals == NULL )
@@ -1876,6 +1824,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 	// if the key isn't in the .reg, the mode in use is irrelevant when val browsing
 //	if( !IsPortable(kIt->pathW) && !gPipeData.regMerge ) return false;
 	if( !IsPortable(kIt->pathW) ) return false;
+
+//	gValsGet++;
 
 //	if( index == 0 )
 	if( kIt->evals == NULL )

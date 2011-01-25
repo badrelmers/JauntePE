@@ -635,11 +635,25 @@ void Init(bool skipIni, pipeData& pipedata)
 	strcpy(gwfsprf1A, gPipeData.wfsIni);
 	strcpy(gwfsprf2A, gPipeData.wfsIni);
 	strcpy(gportwfsA, gPipeData.wfsDat);
+	wcscpy(gwfsprf1W, CharToWChar(gwfsprf1A).c_str());
+	wcscpy(gwfsprf2W, CharToWChar(gwfsprf2A).c_str());
+	wcscpy(gportwfsW, CharToWChar(gportwfsA).c_str());
+	#endif
+	#if PIPEVERS == PIPEVERS5
+	wcscpy(gwfsprf1W, gPipeData.wfsIni);
+	wcscpy(gwfsprf2W, gPipeData.wfsIni);
+	wcscpy(gportwfsW, gPipeData.wfsDat);
+	strcpy(gwfsprf1A, WCharToChar(gwfsprf1W).c_str());
+	strcpy(gwfsprf2A, WCharToChar(gwfsprf2W).c_str());
+	strcpy(gportwfsA, WCharToChar(gportwfsW).c_str());
 	#endif
 	#if PIPEVERS == PIPEVERS2
 	strcpy(gwfsprf1A, gPipeData.paths+gPipeData.wfsIni);
 	strcpy(gwfsprf2A, gPipeData.paths+gPipeData.wfsIni);
 	strcpy(gportwfsA, gPipeData.paths+gPipeData.wfsDat);
+	wcscpy(gwfsprf1W, CharToWChar(gwfsprf1A).c_str());
+	wcscpy(gwfsprf2W, CharToWChar(gwfsprf2A).c_str());
+	wcscpy(gportwfsW, CharToWChar(gportwfsA).c_str());
 	#endif
 
 	#ifdef _LOGBUILD
@@ -664,19 +678,25 @@ void Init(bool skipIni, pipeData& pipedata)
 	strcpy(gwfsprf1A, gPipeData.wfsIni);
 	strcpy(gwfsprf2A, gPipeData.wfsIni);
 	strcpy(gportwfsA, gPipeData.wfsDat);
+	wcscpy(gwfsprf1W, CharToWChar(gwfsprf1A).c_str());
+	wcscpy(gwfsprf2W, CharToWChar(gwfsprf2A).c_str());
+	wcscpy(gportwfsW, CharToWChar(gportwfsA).c_str());
 	#endif
 	#if PIPEVERS == PIPEVERS5
-	strcpy(gwfsprf1A, WCharToChar(gPipeData.wfsIni).c_str());
-	strcpy(gwfsprf2A, WCharToChar(gPipeData.wfsIni).c_str());
-	strcpy(gportwfsA, WCharToChar(gPipeData.wfsDat).c_str());
 	wcscpy(gwfsprf1W, gPipeData.wfsIni);
 	wcscpy(gwfsprf2W, gPipeData.wfsIni);
 	wcscpy(gportwfsW, gPipeData.wfsDat);
+	strcpy(gwfsprf1A, WCharToChar(gwfsprf1W).c_str());
+	strcpy(gwfsprf2A, WCharToChar(gwfsprf2W).c_str());
+	strcpy(gportwfsA, WCharToChar(gportwfsW).c_str());
 	#endif
 	#if PIPEVERS == PIPEVERS2
 	strcpy(gwfsprf1A, gPipeData.paths+gPipeData.wfsIni);
 	strcpy(gwfsprf2A, gPipeData.paths+gPipeData.wfsIni);
 	strcpy(gportwfsA, gPipeData.paths+gPipeData.wfsDat);
+	wcscpy(gwfsprf1W, CharToWChar(gwfsprf1A).c_str());
+	wcscpy(gwfsprf2W, CharToWChar(gwfsprf2A).c_str());
+	wcscpy(gportwfsW, CharToWChar(gportwfsA).c_str());
 	#endif
 
 	#ifdef _LOGBUILD
@@ -3229,11 +3249,19 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
 // ----------------------------------------------------------------------------
 void SetWFSA()
 {
+#ifdef _JPEANSI
 	if( gportwfsA[0] && 
-		gportwfsA[strlen(gportwfsA)-1] != '\\' )
-		strcat(gportwfsA, "\\");
+		gportwfsA[strlen(gportwfsA)-1] !=  '\\' )
+		strcat(gportwfsA,  "\\");
 
 	SetPrfW(gportwfsA, gportwfsW);
+#else
+	if( gportwfsW[0] && 
+		gportwfsW[wcslen(gportwfsW)-1] != L'\\' )
+		wcscat(gportwfsW, L"\\");
+
+	SetPrfW(gportwfsW, gportwfsA);
+#endif
 
 	if( !gPipeData.redirWFS ) return;
 

@@ -107,10 +107,17 @@
 #define IDD_NEW_DISCV_STOPATHS          197
 #define IDD_DRIVE                       198
 #define IDD_MAIN_ADD_APP                199
+#define IDD_MAIN_ADD_APP1               199
 #define IDB_WIZHEAD                     200
 #define IDD_MAIN_NEW_PKG2               200
 #define IDR_POPUP                       201
 #define IDD_MAIN_NEW_PKG1               201
+#define IDD_MAIN_ADD_APP2               202
+#define IDD_MAIN_ADD_APP5               203
+#define IDD_MAIN_ADD_APP3               204
+#define IDD_MAIN_ADD_APP4               205
+#define IDD_MAIN_ADD_APP6               206
+#define IDD_MAIN_NEW_PKG3               207
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -186,6 +193,17 @@
 #define IDC_HEAD_TXT2                   1074
 #define IDC_TABS                        1077
 #define IDC_NAME                        1078
+#define IDC_HELPTXT                     1081
+#define IDC_CUSTOM                      1082
+#define IDC_WIZHEAD1                    1084
+#define IDC_WIZHEAD2                    1085
+#define IDC_PATH                        1086
+#define IDC_BROWSE                      1087
+#define IDC_PATH1                       1088
+#define IDC_PATH2                       1089
+#define IDC_PATH3                       1090
+#define IDC_INSTALL_NOTE                1091
+#define IDC_DEFAULT                     1092
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -219,7 +237,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        202
 #define _APS_NEXT_COMMAND_VALUE         40027
-#define _APS_NEXT_CONTROL_VALUE         1079
+#define _APS_NEXT_CONTROL_VALUE         1093
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

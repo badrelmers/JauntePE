@@ -191,6 +191,26 @@ typedef std::vector<wstring>::iterator        wstringAIt;
 
 typedef std::vector<astring>::const_iterator castringAIt;
 typedef std::vector<wstring>::const_iterator cwstringAIt;
+
+struct astriless : public std::binary_function<astring, astring, bool>
+{
+	bool operator()(castring& x, castring& y) const
+	{
+		return _stricmp(x.c_str(), y.c_str()) < 0;
+	}
+};
+
+struct wstriless : public std::binary_function<wstring, wstring, bool>
+{
+	bool operator()(cwstring& x, cwstring& y) const
+	{
+		return _wcsicmp(x.c_str(), y.c_str()) < 0;
+	}
+};
+
+class astringsSI : public std::set<astring, astriless> {};
+class wstringsSI : public std::set<wstring, wstriless> {};
+
 /*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

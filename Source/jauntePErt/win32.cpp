@@ -253,10 +253,10 @@ void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
 #else // _JPEANSI
 #ifdef _LOGBUILD
 void    SetPrfA(bool skipIni, LPCWSTR sect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA, LPWSTR profLog);
-void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
+void    SetPrfW(LPCWSTR profileW, LPSTR profileA);
 #else
 void    SetPrfA(bool skipIni, LPCWSTR sect, bool reg, LPCWSTR ino, bool& redirect, LPWSTR iniOut1, LPWSTR iniOut2, LPWSTR datOut, astringsA& excsA, astringsA& incsA, astringsA& ignsA);
-void    SetPrfW(LPCSTR profileA, LPWSTR profileW);
+void    SetPrfW(LPCWSTR profileW, LPSTR profileA);
 #endif
 #endif // _JPEANSI
 
@@ -1826,19 +1826,25 @@ wstring GetIniSect(cwstring& sect)
 memIni   gMemIni;
 
 // ----------------------------------------------------------------------------
-bool MemIniInit(LPCSTR iniPath)
+bool MemIniInit(LPCSTR iniPath, bool noMemMapped)
 {
-	CHAR    name[32];
-	sprintf(name, DLLNAMEA "ini%lu", GetCurrentProcessId());
-	return  gMemIni.Get(name, iniPath ? iniPath : NULL);
+	CHAR name[32] = "";
+
+	if( !noMemMapped )
+		sprintf(name, DLLNAMEA "ini%lu", GetCurrentProcessId());
+
+	return gMemIni.Get(name, iniPath ? iniPath : NULL);
 }
 
 // ----------------------------------------------------------------------------
-bool MemIniInit(LPCWSTR iniPath)
+bool MemIniInit(LPCWSTR iniPath, bool noMemMapped)
 {
-	WCHAR    name[32];
-	swprintf(name, DLLNAMEW L"ini%lu", GetCurrentProcessId());
-	return   gMemIni.Get(name, iniPath ? iniPath : NULL);
+	WCHAR name[32] = L"";
+
+	if( !noMemMapped )
+		swprintf(name, DLLNAMEW L"ini%lu", GetCurrentProcessId());
+
+	return gMemIni.Get(name, iniPath ? iniPath : NULL);
 }
 /*
 // ----------------------------------------------------------------------------
@@ -3520,7 +3526,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 			gPipeData.redirMisc = true;
 #endif
 
-			if( !skipIni  && (reg || !ino || !skipwfs) )
+			if( !skipIni && (reg || !ino || !skipwfs) )
 			{
 //				astring msg  = "Before MemIniInit call: inf=\"";
 //				msg         += inf;
@@ -3528,7 +3534,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 //				msg         += ino ? ino : "<null>";
 //				msg         += "\"\n";
 //				OutputDebugStringA(msg.c_str());
-				MemIniInit(inf);
+				MemIniInit(inf, gSkipMem);
 			}
 
 #if PIPEVERS > PIPEVERS2
@@ -4124,7 +4130,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 //				msg         += ino ? ino : "<null>";
 //				msg         += "\"\n";
 //				OutputDebugStringA(msg.c_str());
-				MemIniInit(inf);
+				MemIniInit(inf, gSkipMem);
 			}
 
 #if PIPEVERS > PIPEVERS2
@@ -4517,10 +4523,12 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 
 #endif // _JPEANSI
 
+#ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void SetPrfW(LPCSTR profileA, LPWSTR profileW)
 {
-	if( profileA && profileW && *profileA && *profileW == L'\0' )
+//	if( profileA && profileW && *profileA && *profileW == L'\0' )
+	if( profileA && profileW && *profileA )
 	{
 		wcscpy(profileW, CharToWChar(profileA).c_str());
 
@@ -4528,3 +4536,19 @@ void SetPrfW(LPCSTR profileA, LPWSTR profileW)
 		LOGMIS("SetPrfW: profileW", profileW, true);
 	}
 }
+
+#else // _JPEANSI
+
+// ----------------------------------------------------------------------------
+void SetPrfW(LPCWSTR profileW, LPSTR profileA)
+{
+//	if( profileW && profileA && *profileW && *profileA == L'\0' )
+	if( profileW && profileA && *profileW )
+	{
+		strcpy(profileA, WCharToChar(profileW).c_str());
+
+		LOGMIS("SetPrfW: profileA", profileA, true);
+		LOGMIS("SetPrfW: profileW", profileW, true);
+	}
+}
+#endif // _JPEANSI

@@ -61,11 +61,13 @@ struct runtime
 	tstring  profile;
 	tstring  dir;
 #ifdef VER060
+	tstring  wrkpath;  // current package's contents is worked on here
 	bool     pkgchgd;  // current package's edited indicator
 	int      pkgtype;  // current package's type (standard, storage, sandbox, ...)
 	tstring  pkgpath;  // current package being worked on
 	tstring  pkgname;  // current package's folder name
 	tstrings launchs;  // current package's launchers list
+	bool     appinst;  // true if user in a "select package apps to add from install" loop
 #endif
 };
 
@@ -87,6 +89,7 @@ void    GetIniSects    (              BYTE* pIni, int nIni, LPCTSTR   iniPath, t
 void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, keyvals&    kvs);
 void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, jpeKeyVal* jkvs, int       njkvs);
 void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, tstrings&  keys, tstrings& vals);
+tstring GetIniSectVal  (LPCTSTR sect, LPCTSTR key, BYTE* pIni, int nIni);
 void    GetIniSectsVals(              BYTE* pIni, int nIni, iniData&  data);
 tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly);
 tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
