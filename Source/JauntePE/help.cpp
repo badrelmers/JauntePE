@@ -181,18 +181,26 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 						if( it != gpHelpers->end() )
 							msg = it->second;
 						else
+						{
+							size_t  pos;
+							while( (pos = msg.find_first_of(_T("&:"))) != tstring::npos )
+								msg.replace(pos, 1, _T(""));
+							while( (pos = msg.find(_T("..."))) != tstring::npos )
+								msg.replace(pos, 3, _T(""));
+
 							msg = _T("No help is available for \"") + msg + _T("\".");
+						}
 
 						msg = main::LoadText(msg.c_str());
 
 						pNMTTDI->lpszText = (LPTSTR)msg.c_str();
-						pNMTTDI->hinst    = NULL;
+						pNMTTDI->hinst    =  NULL;
 					}
 					else
 					{
 						msg               = _T("");
-						pNMTTDI->lpszText = NULL;
-						pNMTTDI->hinst    = NULL;
+						pNMTTDI->lpszText =  NULL;
+						pNMTTDI->hinst    =  NULL;
 					}
 				}
 				break;

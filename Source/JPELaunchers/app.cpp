@@ -24,6 +24,12 @@
 #include "sstring.h"
 #include "apiHooks.h"
 
+#if _JPEBUILD == 0x00060000
+#undef  _INJECTAPP
+#else
+#define _INJECTAPP
+#endif
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HINSTANCE app::ghInstance;
@@ -129,7 +135,8 @@ bool app::Init(HINSTANCE hInstance)
 	ghInstance = hInstance;
 	gOnXPPlus  = system::IsOSXPPlus();
 
-#if PIPEVERS < PIPEVERS3
+//#if PIPEVERS < PIPEVERS3
+#if PIPEVERS < PIPEVERS3 || _JPEBUILD == 0x00060000
 	if( !system::IsOS2KPlus() )
 	{
 		tstring msg = _T("This version of ") APPNAME _T(" is only usable on Windows 2000 or newer.");
@@ -402,9 +409,9 @@ bool app::LaunchExes(HWND hWnd, const runOpts& ro, void (*ProcessOK)(DWORD pid))
 			if( ro.injectOnly )
 			{
 				pd.launchApp = false;
-//#ifdef _INJECTAPP
+#ifdef _INJECTAPP
 				ret = InjectApp(appPath.c_str(), dlls, pd, ro.injector);
-//#endif
+#endif
 			}
 			else
 			{
@@ -740,7 +747,7 @@ int app::SndPipe(const pipeData& pd, HANDLE hProc, HANDLE hPipe, HANDLE& hData)
 
 #endif // PIPEVERS < PIPEVERS3
 
-//#ifdef _INJECTAPP
+#ifdef _INJECTAPP
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #include <tlhelp32.h>
@@ -1009,4 +1016,4 @@ bool SetPrivilege(tdLookupPrivilegeValueA& pLookupPrivilegeValueA, tdAdjustToken
 	return true;
 }
 
-//#endif // _INJECTAPP
+#endif // _INJECTAPP

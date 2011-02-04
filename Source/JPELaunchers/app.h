@@ -19,6 +19,12 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+//#define _JPEBUILD 0x00050200 // 0.5.* are the latest builds using the MadCodeHook library
+//#define _JPEBUILD 0x00050201 // 0.5.* are the latest builds using the MadCodeHook library
+  #define _JPEBUILD 0x00060000 // 0.6.* are the latest builds not using the MadCodeHook library
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 #ifndef _app_h_
 #define _app_h_
 

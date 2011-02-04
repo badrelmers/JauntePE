@@ -60,7 +60,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -103,7 +103,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -146,7 +146,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -189,7 +189,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110202-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -232,7 +232,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -275,7 +275,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -318,7 +318,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -361,7 +361,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -404,7 +404,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110123-001\0"
+            VALUE "SpecialBuild", "20110129-001\0"
         END
     END
     BLOCK "VarFileInfo"

@@ -2381,6 +2381,7 @@ LPWSTR GetWinIniPath(LPWSTR iniPath)
 #define UNKNCHANGE 65535 // special folder # for user-added "unknown" special folders
 
 #undef  USENEWSFSEARCH   // new algo using binary search to find the best match special folder
+#define USENEWINCMATCH   // new algo for exclude/include matching to only re-include subpaths of excluded
 
 struct sysFolder
 {
@@ -4116,6 +4117,130 @@ bool UnChangePath(LPWSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 	return ret;
 }
 
+#ifdef USENEWINCMATCH
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool SkipWFSRedir(LPCSTR fulpath, int pathlen)
+{
+	if( !gWFSCheckSkip ) return false;
+
+	int         exitlen = 0;
+	castringAIt exIt    = gWFSExcludesA.end();
+	bool        skip    = gWFSExcludeAll;
+
+	if( !skip )
+	{
+		for( exIt = gWFSExcludesA.begin(); exIt != gWFSExcludesA.end(); ++exIt )
+		{
+			exitlen = exIt->size();
+
+			if( pathlen >= exitlen && _strnicmp(fulpath, exIt->c_str(), exitlen) == 0 )
+			{
+				if( (pathlen == exitlen) ||
+					(pathlen >  exitlen  && fulpath[exitlen] == '\\') )
+				{
+					skip = true;
+					break;
+				}
+			}
+		}
+	}
+
+	if( skip )
+	{
+		int  initlen;
+		for( castringAIt inIt = gWFSIncludesA.begin(); inIt != gWFSIncludesA.end(); ++inIt )
+		{
+			initlen = inIt->size();
+
+			if( !gWFSExcludeAll )
+			{
+				if( initlen < exitlen ) continue;
+				if( _strnicmp(inIt->c_str(), exIt->c_str(), exitlen) != 0 ) continue;
+				if( initlen > exitlen && inIt->at(exitlen) != '\\' ) continue;
+			}
+
+			if( pathlen >= initlen && _strnicmp(fulpath, inIt->c_str(), initlen) == 0 )
+			{
+				if( (pathlen == initlen) ||
+					(pathlen >  initlen  && fulpath[initlen] == '\\') )
+				{
+					skip = false;
+					break;
+				}
+			}
+		}
+	}
+
+#ifdef _LOGWFS
+	if( skip ) LOGWFS("SkipWFSRedir: skipping path", fulpath, true);
+#endif
+
+	return skip;
+}
+
+// ----------------------------------------------------------------------------
+bool SkipWFSRedir(LPCWSTR fulpath, int pathlen)
+{
+	if( !gWFSCheckSkip ) return false;
+
+	int         exitlen = 0;
+	cwstringAIt exIt    = gWFSExcludesW.end();
+	bool        skip    = gWFSExcludeAll;
+
+	if( !skip )
+	{
+		for( exIt = gWFSExcludesW.begin(); exIt != gWFSExcludesW.end(); ++exIt )
+		{
+			exitlen = exIt->size();
+
+			if( pathlen >= exitlen && _wcsnicmp(fulpath, exIt->c_str(), exitlen) == 0 )
+			{
+				if( (pathlen == exitlen) ||
+					(pathlen >  exitlen  && fulpath[exitlen] == L'\\') )
+				{
+					skip = true;
+					break;
+				}
+			}
+		}
+	}
+
+	if( skip )
+	{
+		int  initlen;
+		for( cwstringAIt inIt = gWFSIncludesW.begin(); inIt != gWFSIncludesW.end(); ++inIt )
+		{
+			initlen = inIt->size();
+
+			if( !gWFSExcludeAll )
+			{
+				if( initlen < exitlen ) continue;
+				if( _wcsnicmp(inIt->c_str(), exIt->c_str(), exitlen) != 0 ) continue;
+				if( initlen > exitlen && inIt->at(exitlen) != '\\' ) continue;
+			}
+
+			if( pathlen >= initlen && _wcsnicmp(fulpath, inIt->c_str(), initlen) == 0 )
+			{
+				if( (pathlen == initlen) ||
+					(pathlen >  initlen  && fulpath[initlen] == L'\\') )
+				{
+					skip = false;
+					break;
+				}
+			}
+		}
+	}
+
+#ifdef _LOGWFS
+	if( skip ) LOGWFS("SkipWFSRedir: skipping path", fulpath, true);
+#endif
+
+	return skip;
+}
+
+#else // USENEWINCMATCH
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool SkipWFSRedir(LPCSTR fulpath, int pathlen)
@@ -4226,6 +4351,8 @@ bool SkipWFSRedir(LPCWSTR fulpath, int pathlen)
 
 	return skip;
 }
+
+#endif // USENEWINCMATCH
 
 #ifdef USENEWSFSEARCH
 // ----------------------------------------------------------------------------

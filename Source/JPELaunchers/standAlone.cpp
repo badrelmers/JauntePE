@@ -27,7 +27,11 @@
 
 #include "pipeData.h"
 
+#if _JPEBUILD == 0x00060000
+#undef   _TRAYICON
+#else
 #define  _TRAYICON
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -50,12 +54,16 @@ runOpts standAlone::ro;
 // ----------------------------------------------------------------------------
 bool standAlone::Init(HINSTANCE hInstance)
 {
+#if _JPEBUILD == 0x00060000
+	ro.injector = 1;
+#else
 	typedef BOOL (__stdcall *tdIsWow64Process)(HANDLE hProcess, PBOOL Wow64Process);
 	tdIsWow64Process pIsWow64Process = (tdIsWow64Process)GetProcAddress(GetModuleHandle(_T("kernel32.dll")), "IsWow64Process");
 	BOOL             isWow64 = FALSE;
 
 	if( pIsWow64Process && pIsWow64Process(GetCurrentProcess(), &isWow64) && isWow64 )
 		ro.injector = 1;
+#endif
 
 	LPTSTR  fileName;
 	TCHAR   lpath[MAX_PATH], fpath[MAX_PATH], ext[_MAX_EXT];
@@ -356,7 +364,9 @@ bool standAlone::LaunchExes(const runOpts& runopts)
 // ----------------------------------------------------------------------------
 void standAlone::ProcessOK(DWORD pid)
 {
+#if _JPEBUILD < 0x00060000
 	ExtractExecutable(pid);
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -777,6 +787,12 @@ bool IniExists(ctstring& rpth, tstring& idir, tstring& ipth)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#if _JPEBUILD == 0x00060000
+
+tstring GetJauntePE() { return _T(""); }
+
+#else
+
 #include <tlhelp32.h>
 
 bool GetModule2(DWORD pid, LPCTSTR module, MODULEENTRY32& me32);
@@ -856,6 +872,8 @@ bool GetModule2(DWORD pid, LPCTSTR module, MODULEENTRY32& me32)
 
 	return ret;
 }
+
+#endif // _JPEBUILD == 0x00060000
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

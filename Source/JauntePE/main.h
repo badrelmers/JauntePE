@@ -47,6 +47,7 @@ struct props
 	tstring  htmPath;  // app relative path to html viewer app
 	tstring  config;   // default jpe launch/runtime config
 #ifdef VER060
+	tstring  locale;   // user's selected locale
 	tstring  pkgpath;  // last package worked with
 	tstrings recents;  // previously opened packages list
 #endif
@@ -95,22 +96,28 @@ tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR
 tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
 tstring GetWndText(HWND hWnd);
 void    SetWndText(HWND hWnd);
+bool    IsAppThemed();
 bool    IsNTBased();
-bool    Is2KPlus ();
-bool    IsXPPlus ();
+bool    Is2KPlus();
+bool    IsXPPlus();
 tstring ConvText(ctstring& txt, ctstring* sis, ctstring* sos, int cnt);
-tstring LoadText(UINT      id);
 tstring LoadText(LPCTSTR   txt);
+tstring LoadText(ctstring& txt);
+tstring LoadText(UINT      id);
+void    LoadText(HMENU     hMenu);
 void    SetCursor (bool wait);
 void    SetDlgCtlMode(HWND hDlg, UINT ctlID, bool      enable);
 void    SetDlgCtlPath(HWND hDlg, UINT ctlID, ctstring& path);
 void    SetDlgCtlPath(HWND hDlg, UINT ctlID, LPCTSTR   path);
+void    SetStatusText(HWND hDlg, LPCTSTR   text=NULL);
+void    SetStatusText(HWND hDlg, ctstring& text);
 bool    CleanDir (LPCTSTR   path, LPCTSTR  match);
 bool    CopyDir  (LPCTSTR  _from, LPCTSTR _to);
 bool    MoveDir  (LPCTSTR  _from, LPCTSTR _to);
 int64   SizeDir  (LPCTSTR   path);
 bool    FindFiles(LPCTSTR   dirpath, LPCTSTR filter, tstrings& fndpaths);
 bool    FindFiles(LPCTSTR   dirpath, LPCTSTR exts[], int nexts, bool fndsubs, tstrings& fndpaths);
+bool    PathsList(ctstring& pathsQuoted, tstrings& paths);
 BYTE*   ReadFile (ctstring& path,    DWORD&  size);
 tstring QuickDir (bool      predir,  bool    postdir);
 bool    RunUPX   (LPCTSTR   exepath, bool    pack);

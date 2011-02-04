@@ -1,0 +1,34 @@
+
+Thanks for showing interest in making a new locale file for JauntePE (JPE).
+
+First, start JPE and go to Edit->Settings via the menu bar. Note the User
+Language value and verify that it is correct for your current Windows user
+login session.
+
+Next, note the User Locale value. This is the locale file name you will need to
+create in order to give JPE support for the associated User Language.
+
+The easiest way to create the file is to copy the en-US.cfg file and then
+rename the copy using the locale file name given above. Then open up and edit
+that file using a text editor that supports Unicode, such as Notepad. Within
+the file, the following needs to take place:
+
+Do not change lines that start and end with brackets ([]).
+
+Change the 2nd line's en-US locale value to your language's locale value.
+
+Lines found in the [JauntePEDefaultHelperText] section need to have the text to
+the right of the equal sign (=) translated. Do not change the text to the left
+of the equal sign.
+
+Lines found in the [JauntePEDefaultLocaleText] section need to have the text to
+the left of the equal sign translated and placed to the right of the equal sign.
+Do not change the text to the left of the equal sign. Any character that is
+preceded by an & is to be used as the keyboard accelerator, aka the keyboard
+shortcut, for the associated control or menu item. You should also try to
+preserve any other non-alphabetic characters were possible, or make appropriate
+substitutions only when necessary.
+
+When you're done, post the file's entire contents to JPE's Open Discussions
+forum at http://sourceforge.net/apps/phpbb/jauntepe/index.php. Assuming a
+positive review, it will then be included in a future JPE release.

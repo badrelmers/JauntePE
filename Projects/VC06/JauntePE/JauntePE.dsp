@@ -196,6 +196,10 @@ SOURCE=..\..\..\Source\JauntePE\string.cpp
 
 SOURCE=..\..\..\Source\JauntePE\version.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\zip.cpp
+# End Source File
 # End Group
 # Begin Group "Header Files"
 
@@ -247,6 +251,10 @@ SOURCE=..\..\..\Source\JauntePE\string.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\version.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\zip.h
 # End Source File
 # End Group
 # Begin Group "Resource Files"
