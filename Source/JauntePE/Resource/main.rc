@@ -1880,6 +1880,25 @@ BEGIN
 END
 #endif
 
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP3_1$(VER060) DIALOG DISCARDABLE  0, 0, 260, 160
+#else
+IDD_MAIN_ADD_APP3_1 DIALOG DISCARDABLE  0, 0, 260, 160
+#endif
+STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "In-Package Apps List"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+                    LVS_SHAREIMAGELISTS | WS_BORDER | WS_GROUP | WS_TABSTOP,
+                    7,7,246,128
+    DEFPUSHBUTTON   "OK",IDOK,149,139,50,14,WS_DISABLED | WS_GROUP
+    PUSHBUTTON      "Cancel",IDCANCEL,203,139,50,14
+END
+#endif
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -2026,6 +2045,14 @@ BEGIN
     END
 
     "IDD_PREFS$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 253
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 153
+    END
+
+    "IDD_MAIN_ADD_APP3_1$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 253

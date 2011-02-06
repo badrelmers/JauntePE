@@ -1,4 +1,7 @@
 
+The list of strings that needs to be translated is not yet complete. So,
+if you submit a new locale file for use, it will not be accepted.
+
 Thanks for showing interest in making a new locale file for JauntePE (JPE).
 
 First, start JPE and go to Edit->Settings via the menu bar. Note the User

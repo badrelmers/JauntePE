@@ -92,8 +92,10 @@ void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, j
 void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, tstrings&  keys, tstrings& vals);
 tstring GetIniSectVal  (LPCTSTR sect, LPCTSTR key, BYTE* pIni, int nIni);
 void    GetIniSectsVals(              BYTE* pIni, int nIni, iniData&  data);
-tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly);
-tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR titleID, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
+tstring GetJPESpecialFolder(int folder);
+tstring GetJPESpecialFolder(ctstring& path);
+tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly);
+tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
 tstring GetWndText(HWND hWnd);
 void    SetWndText(HWND hWnd);
 bool    IsAppThemed();

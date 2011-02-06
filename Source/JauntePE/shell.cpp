@@ -126,22 +126,70 @@ tstring GetSpecialFolder(int s)
 }
 
 // ----------------------------------------------------------------------------
+int GetSpecialFolder(ctstring& path)
+{
+	tstring fold;
+	size_t  size,  len = 0;
+	int     ret = -1;
+
+	for( int f = 0; f < 256; f++ )
+	{
+		fold = GetSpecialFolderPath(f);
+		size = fold.size();
+
+		if( size && _tcsnicmp(path.c_str(), fold.c_str(), size) == 0 )
+		{
+			if( size > len )
+			{
+				len  = size;
+				ret  = f;
+			}
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+int GetSpecialFolder(ctstring& path, tstring& subfold)
+{
+	int fold  =  GetSpecialFolder(path);
+	if( fold != -1 )
+	{
+		tstring  spcl = GetSpecialFolderPath(fold);
+		subfold       = path.substr(spcl.size());
+	}
+
+	return fold;
+}
+
+// ----------------------------------------------------------------------------
+tstring GetSpecialFolderPath(int s)
+{
+	tchar                        folder[MAX_PATH] = _T("");
+	SHGetSpecialFolderPath(NULL, folder, s, FALSE);
+	return                       folder;
+}
+
+// ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 typedef HRESULT (WINAPI *COINITIALIZE)  (LPVOID pReserved);
 typedef HRESULT (WINAPI *COUNINITIALIZE)();
 
 static bool           started         = false;
+static bool           byme            = false;
 static HMODULE        hOle            = NULL;
 static COINITIALIZE   pCoInitialize   = NULL;
 static COUNINITIALIZE pCoUninitialize = NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void StartLinks()
+void StartLinks(bool internal)
 {
 	if( !started )
 	{
 		started = true;
+		byme    = internal;
 
 		if( hOle = LoadLibrary(_T("ole32.dll")) )
 		{
@@ -156,20 +204,21 @@ void StartLinks()
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void StopLinks()
+void StopLinks(bool internal)
 {
-	if( started && hOle )
+	if( started && hOle && byme == internal )
 	{
 		if( pCoUninitialize )
 			pCoUninitialize();
 
 		FreeLibrary(hOle);
-	}
 
-	pCoUninitialize = NULL;
-	pCoInitialize   = NULL;
-	hOle            = NULL;
-	started         = false;
+		pCoUninitialize = NULL;
+		pCoInitialize   = NULL;
+		hOle            = NULL;
+		started         = false;
+		byme            = false;
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -178,7 +227,7 @@ void GetLinkInfo(ctstring& pathLink, tstring* pathExe, tstring* pathWork, tstrin
 {
 	if( !pathLink.size() ) return;
 
-	StartLinks();
+	StartLinks(true);
 
 	HRESULT       res = S_FALSE;
 	IShellLink*   pSL;

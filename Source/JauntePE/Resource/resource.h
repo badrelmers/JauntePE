@@ -125,6 +125,7 @@
 #define IDD_MAIN_NEW_PKG5               220
 #define IDD_MAIN_NEW_PKG6               221
 #define IDD_PREFS                       222
+#define IDD_MAIN_ADD_APP3_1             223
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -267,7 +268,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        220
 #define _APS_NEXT_COMMAND_VALUE         40037
-#define _APS_NEXT_CONTROL_VALUE         1098
+#define _APS_NEXT_CONTROL_VALUE         1099
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif
