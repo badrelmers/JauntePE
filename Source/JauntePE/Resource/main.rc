@@ -1384,7 +1384,7 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110202-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110207-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -1873,10 +1873,18 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "JauntePE Settings"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    LTEXT           "User Language:",IDC_STATIC,7,7,100,8
-    LTEXT           "?",IDC_LANGUAGE,17,15,236,8
-    LTEXT           "User Locale:",IDC_STATIC,7,27,100,8
-    LTEXT           "?",IDC_LOCALE,17,35,236,8
+    LTEXT           "&Locale language in use:",IDC_STATIC,7,7,100,8
+    COMBOBOX        IDC_LOCALES,17,17,100,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    GROUPBOX        "Current system user",IDC_STATIC,7,38,246,93
+    LTEXT           "Language:",IDC_STATIC,17,52,100,8
+    LTEXT           "?",IDC_LANGUAGE,27,60,215,8
+    LTEXT           "Locale:",IDC_STATIC,17,73,100,8
+    LTEXT           "?",IDC_LOCALE,27,81,215,8
+    LTEXT           "This locale is not supported yet. See the CreatingALocale text file in the Toolbox\\Locales folder if you'd like to add support for it.",
+                    IDC_TEXT1,17,97,225,24,NOT WS_VISIBLE
+    DEFPUSHBUTTON   "OK",IDOK,149,139,50,14,WS_GROUP
+    PUSHBUTTON      "Cancel",IDCANCEL,203,139,50,14
 END
 #endif
 
@@ -2195,7 +2203,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110202-001\0"
+            VALUE "SpecialBuild", "20110207-001\0"
         END
     END
     BLOCK "VarFileInfo"

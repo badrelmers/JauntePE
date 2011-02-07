@@ -72,9 +72,12 @@ namespace gfx
 
 namespace locale
 {
+	LANGID  GetLangID(ctstring& locale);
 	tstring GetLanguage();
+	tstring GetLanguage(LANGID langID);
 	tstring GetLocale();
 	tstring GetLocale(LANGID langID);
+	USHORT  GetSubLangID(ctstring& locale);
 	tstring GetSubLocale(LANGID langID);
 };
 
@@ -93,9 +96,9 @@ void    LaunchCmdLine(ctstring& path, bool launch);
 // ----------------------------------------------------------------------------
 void    LoadProps(props& _props, bool all);
 void    StorProps(props& _props);
-void    SetTextModeText(ctstring& textMode, bool apply);
 
 #ifdef  VER030
+void    SetTextModeText(ctstring& textMode, bool apply);
 BOOL    CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK ArrowProc  (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK ButtonProc (HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -103,10 +106,12 @@ BOOL    CALLBACK ChldDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 #endif
 
 #ifdef  VER040
+void    SetTextModeText(ctstring& textMode, bool apply);
 BOOL    CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 #endif
 
 #ifdef  VER060
+void    SetTextModeText(ctstring& textMode, ctstring& locale, bool apply);
 BOOL    CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 #endif
 
@@ -116,6 +121,7 @@ BOOL    CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 props    gProps;
 runtime  gRuntime;
 tstrings gWndTxts;
+tstrings gMnuItms;
 keyvals  gStrings;
 keyvals  gLocales;
 keyvals  gHelpers;
@@ -264,7 +270,13 @@ void LoadProps(props& _props, bool all)
 		loaded.htmPath = path::RelPathToAbs(gRuntime.dir, loaded.htmPath);
 
 		if( all )
+		{
+#ifdef VER060
+			SetTextModeText(loaded.textMode, loaded.locale, false);
+#else
 			SetTextModeText(loaded.textMode, false);
+#endif
+		}
 
 #ifdef VER060
 		{
@@ -288,10 +300,12 @@ void StorProps(props& _props)
 {
 	LPCTSTR profile = gRuntime.profile.c_str();
 
-	for( size_t r = 0; r < gProps.recents.size(); r++ )
+	WritePrivateProfileString(_T("GeneralSettings"), _T("Locale"), _props.locale.c_str(), profile);
+
+	for( size_t r = 0; r < _props.recents.size(); r++ )
 	{
 		tstring pini = gRuntime.dir + _T("\\dummy");
-		tstring path = path::AbsToRelDir(pini, gProps.recents[r]);
+		tstring path = path::AbsToRelDir(pini, _props.recents[r]);
 		tstring pkey = string::totstr((int)r+1);
 
 		WritePrivateProfileString(_T("Recents"), pkey.c_str(), path.c_str(), profile);
@@ -380,6 +394,7 @@ struct pkgFont
 void MainInit(HWND hDlg);
 BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
 BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
+void MainUpdateLocale(HWND hDlg);
 void AddApp(HWND hDlg, int ans, LPCTSTR apppath);
 void AddAppsList(HWND hDlg, ctstring& path, int group);
 bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeNewPath);
@@ -739,7 +754,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case ID_EDIT_SETTINGS:
 		{
-			DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS), hDlg, PrefsDlgProc);
+			if( DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS), hDlg, PrefsDlgProc) == IDOK )
+			{
+				MainUpdateLocale(hDlg);
+			}
 		}
 		break;
 
@@ -1469,6 +1487,65 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 	}
 
 	return ret;
+}
+
+// ----------------------------------------------------------------------------
+void MainUpdateLocale(HWND hDlg)
+{
+	HMENU hMenu = GetMenu(hDlg);
+	HWND  hApps = GetDlgItem(hDlg, IDC_APPS);
+	HWND  hTabs = GetDlgItem(hDlg, IDC_TABS);
+	HWND  hTBar = GetDlgItem(hDlg, IDC_TOOLBAR);
+
+	static LPCTSTR tbStrs[] = { _T("&New"), _T("&Open"), _T("&Add") };
+	static LPCTSTR lvStrs[] = { _T("Available Launchers"), _T("New/Modified Launchers") };
+	static LPCTSTR ttStrs[] = { _T("Package"), _T("Launcher") };
+
+	tstring      str;
+	TBBUTTON     tbb;
+	TBBUTTONINFO tbbi = { sizeof(tbbi), TBIF_TEXT };
+	TCITEM       tci  = { TCIF_TEXT };
+	LVGROUP      lvg  = { sizeof(lvg), LVGF_HEADER };
+	int          ntb  =   SendMessage(hTBar, TB_BUTTONCOUNT, 0, 0);
+	int          ntt  =   TabCtrl_GetItemCount(hTabs);
+
+	SetTextModeText(gProps.textMode, gProps.locale, true);
+
+	for( int b = 0; b < ntb; b++ )
+	{
+		SendMessage(hTBar, TB_GETBUTTON, b, (LPARAM)&tbb);
+
+		str          =  main::LoadText(tbStrs[b]);
+		tbbi.pszText = (LPTSTR)str.c_str();
+		SendMessage(hTBar, TB_SETBUTTONINFO, tbb.idCommand, (LPARAM)&tbbi);
+	}
+
+	for( int t = 0; t < ntt; t++ )
+	{
+		str         =  main::LoadText(ttStrs[t]);
+		tci.pszText = (LPTSTR)str.c_str();
+		TabCtrl_SetItem(hTabs, t, &tci);
+	}
+
+	for( int g = 0; g < SIZEOF(lvStrs); g++ )
+	{
+		str           =  main::LoadText(lvStrs[g]);
+#ifdef _UNICODE
+		lvg.pszHeader = (LPWSTR)str.c_str();
+#else
+		lvg.pszHeader = (LPWSTR)string::CharToWChar(str).c_str();
+#endif
+		ListView_SetGroupInfo(hApps, g, &lvg);
+	}
+
+	SetCfgsList(hDlg, false);
+	SetCfgsList(hDlg, true);
+	SetTitle(hDlg, false);
+
+	main::SetStatusText(hDlg);
+	main::LoadText(hMenu);
+
+	DrawMenuBar(hDlg);
 }
 
 // ----------------------------------------------------------------------------
@@ -3020,13 +3097,78 @@ BOOL CALLBACK PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 	case WM_INITDIALOG:
 		{
-			tstring lang   = locale::GetLanguage();
-			tstring locale = locale::GetLocale();
+			int      item;
+			LANGID   langID;
+			tstrings paths;
+			tstring  locale,   lang;
+			int      maxw   =  0;
+			HWND     hCB    =  GetDlgItem(hDlg, IDC_LOCALES);
+			HDC      hDC    =  GetDC(hCB);
+			tstring  locaUS = _T("en-US");
+			LANGID   langUS =  locale::GetLangID(locaUS.c_str());
+			tstring  locdir =  gRuntime.dir + _T("\\Toolbox\\Locales");
 
+			main::FindFiles(locdir.c_str(), _T("*.cfg"), paths);
+
+			std::sort(paths.begin(), paths.end());
+
+			for( size_t p = 0; p < paths.size(); p++ )
+			{
+				locale = string::split(paths[p], false, false, true, false);
+				langID = locale::GetLangID(locale);
+
+				if( langID != langUS || (langID == langUS && locale == locaUS) )
+				{
+					lang    = locale::GetLanguage(langID);
+					item    = SendDlgItemMessage(hDlg, IDC_LOCALES, CB_ADDSTRING, 0, (LPARAM)lang.c_str());
+					maxw    = max(maxw, (int)(GetTabbedTextExtent(hDC, lang.c_str(), lang.size(), 0, NULL) & 0xFFFF));
+
+					if( item != CB_ERR )
+					{
+						SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETITEMDATA, item, langID);
+
+						if( locale == gProps.locale )
+							SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETCURSEL, item, 0);
+					}
+				}
+			}
+
+			SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETDROPPEDWIDTH, maxw, 0);
+			ReleaseDC(hCB, hDC);
+
+#ifdef _DEBUG
+			langID = MAKELANGID(LANG_SPANISH, SUBLANG_SPANISH);
+			locale = locale::GetLocale(langID);
+			lang   = locale::GetLanguage(langID);
+#else
+			locale = locale::GetLocale();
+			lang   = locale::GetLanguage();
+#endif
 			SetDlgItemText(hDlg, IDC_LANGUAGE, lang.c_str());
 			SetDlgItemText(hDlg, IDC_LOCALE,   locale.c_str());
 
+			tstring localePath = locdir + _T("\\") + locale + _T(".cfg");
+
+			if( !path::Exists(localePath) )
+				ShowWindow(GetDlgItem(hDlg, IDC_TEXT1), SW_SHOW);
+
 //			dlg::Init(hDlg);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
+			{
+				int     item   =         SendDlgItemMessage(hDlg, IDC_LOCALES, CB_GETCURSEL,   0,    0);
+				LANGID  langID = (LANGID)SendDlgItemMessage(hDlg, IDC_LOCALES, CB_GETITEMDATA, item, 0);
+				tstring locale = locale::GetLocale(langID);
+
+				if( gProps.locale != locale )
+				{
+					gProps.locale  = locale;
+				}
+			}
 		}
 		break;
 	}
@@ -6577,11 +6719,18 @@ BOOL CALLBACK SetTextModeProc(HWND hWnd, LPARAM lParam)
 {
 	EnumChildWindows(hWnd, SetTextModeProc, lParam);
 	main::SetWndText(hWnd);
+
+	InvalidateRect(hWnd, NULL, TRUE);
+
 	return TRUE;
 }
 
 // ----------------------------------------------------------------------------
+#ifdef VER060
+void SetTextModeText(ctstring& textMode, ctstring& locale, bool apply)
+#else
 void SetTextModeText(ctstring& textMode, bool apply)
+#endif
 {
 	tstring configPath = gRuntime.profile;
 	tstring stringSect = JPEAPPNM + textMode + _T("StringText");
@@ -6589,7 +6738,7 @@ void SetTextModeText(ctstring& textMode, bool apply)
 	tstring helperSect = JPEAPPNM + textMode + _T("HelperText");
 
 #ifdef  VER060
-	tstring localePath = gRuntime.dir + _T("\\Toolbox\\Locales\\") + gProps.locale + _T(".cfg");
+	tstring localePath = gRuntime.dir + _T("\\Toolbox\\Locales\\") + locale + _T(".cfg");
 
 	if( !path::Exists(localePath) )
 	{
@@ -7703,32 +7852,49 @@ tstring main::LoadText(UINT tid)
 // ----------------------------------------------------------------------------
 void main::LoadText(HMENU hMenu)
 {
-	size_t   tab;
-	tstring  str, key;
-	tchar    txt[1024];
-	int      n = GetMenuItemCount(hMenu);
+	size_t  tab;
+	tstring str, key;
+	tchar   txt[1024];
+
+	int          n   =   GetMenuItemCount(hMenu);
+	MENUITEMINFO mii = { sizeof(mii), MIIM_DATA | MIIM_ID | MIIM_TYPE, 0, 0, 0, NULL, NULL, NULL, 0, txt, SIZEOF(txt) };
 
 	for( int i = 0; i < n; i++ )
 	{
-		if( GetMenuString(hMenu, i, txt, SIZEOF(txt), MF_BYPOSITION) > 0 )
+		mii.dwTypeData = txt;
+		mii.cch        = SIZEOF(txt);
+
+		if( !GetMenuItemInfo(hMenu, i, TRUE, &mii) || !mii.cch ) continue;
+		if( mii.wID >= IDC_PACKAGE_1 && mii.wID < IDC_PACKAGE_1+gProps.recents.size() ) continue;
+
+		if( mii.dwItemData )
 		{
-			str = txt;
-			tab = str.find(_T("\t"));
-
-			if( tab == tstring::npos )
-				str =  LoadText(str);
-			else
-			{
-				key =  str.substr(tab);
-				str =  str.substr(0, tab);
-				str =  LoadText(str) + _T("\t") + key;
-			}
-
-			ModifyMenu(hMenu, i, MF_BYPOSITION | MF_STRING, GetMenuItemID(hMenu, i), str.c_str());
-
-			if( GetSubMenu(hMenu, i) )
-				LoadText(GetSubMenu(hMenu, i));
+			_tcscpy(txt, gMnuItms[mii.dwItemData-1].c_str());
 		}
+		else
+		{
+			gMnuItms.push_back(txt);
+			mii.dwItemData = gMnuItms.size();
+		}
+
+		str = txt;
+		tab = str.find(_T("\t"));
+
+		if( tab == tstring::npos )
+			str =  LoadText(str);
+		else
+		{
+			key =  str.substr(tab);
+			str =  str.substr(0, tab);
+			str =  LoadText(str) + _T("\t") + key;
+		}
+
+		_tcscpy(txt, str.c_str());
+
+		SetMenuItemInfo(hMenu, i, TRUE, &mii);
+
+		if( GetSubMenu(hMenu, i) )
+			LoadText(GetSubMenu(hMenu, i));
 	}
 }
 
@@ -8326,9 +8492,521 @@ tstring GetInfo(LCTYPE type, LCID lcid)
 }
 
 // ----------------------------------------------------------------------------
+LANGID GetLangID(ctstring& locale)
+{
+	USHORT pri = LANG_ENGLISH;
+
+	switch( locale[0] )
+	{
+	case _T('a'):
+		{
+			switch( locale[1] )
+			{
+			case _T('f'): pri = LANG_AFRIKAANS; break;
+			case _T('l'): pri = LANG_ALBANIAN;  break;
+			case _T('r'): pri = LANG_ARABIC;    break;
+			case _T('m'): pri = LANG_ARMENIAN;  break;
+			case _T('s'): pri = LANG_ASSAMESE;  break;
+			case _T('z'): pri = LANG_AZERI;     break;
+			}
+		}
+		break;
+
+	case _T('b'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_BASQUE;     break;
+			case _T('r'): pri = LANG_BELARUSIAN; break;
+			case _T('e'): pri = LANG_BENGALI;    break;
+			case _T('o'): pri = LANG_BOSNIAN;    break;
+			case _T('u'): pri = LANG_BULGARIAN;  break;
+			}
+		}
+		break;
+
+	case _T('c'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_CATALAN;  break;
+			case _T('h'): pri = LANG_CHINESE;  break;
+//			case _T('r'): pri = LANG_CROATIAN; break;
+			case _T('z'): pri = LANG_CZECH;    break;
+			}
+		}
+		break;
+
+	case _T('d'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_DANISH; break;
+			case _T('e'): pri = LANG_GERMAN; break;
+			case _T('i'): pri = LANG_DIVEHI; break;
+			}
+		}
+		break;
+
+	case _T('e'):
+		{
+			switch( locale[1] )
+			{
+			case _T('n'): pri = LANG_ENGLISH;  break;
+			case _T('s'): pri = LANG_ESTONIAN; break;
+			}
+		}
+		break;
+
+	case _T('f'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_FAEROESE; break;
+			case _T('s'): pri = LANG_FARSI;    break;
+			case _T('i'): pri = LANG_FINNISH;  break;
+			case _T('r'): pri = LANG_FRENCH;   break;
+			}
+		}
+		break;
+
+	case _T('g'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_GALICIAN; break;
+			case _T('e'): pri = LANG_GEORGIAN; break;
+			case _T('r'): pri = LANG_GREEK;    break;
+			case _T('u'): pri = LANG_GUJARATI; break;
+			}
+		}
+		break;
+
+	case _T('h'):
+		{
+			switch( locale[1] )
+			{
+			case _T('e'): pri = LANG_HEBREW;    break;
+			case _T('i'): pri = LANG_HINDI;     break;
+			case _T('u'): pri = LANG_HUNGARIAN; break;
+			}
+		}
+		break;
+
+	case _T('i'):
+		{
+			switch( locale[1] )
+			{
+			case _T('c'): pri = LANG_ICELANDIC;  break;
+			case _T('n'): pri = LANG_INDONESIAN; break;
+			case _T('t'): pri = LANG_ITALIAN;    break;
+			}
+		}
+		break;
+
+	case _T('j'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_JAPANESE; break;
+			}
+		}
+		break;
+
+	case _T('k'):
+		{
+			switch( locale[1] )
+			{
+			case _T('n'): pri = LANG_KANNADA;  break;
+			case _T('m'): pri = LANG_KASHMIRI; break;
+			case _T('z'): pri = LANG_KAZAK;    break;
+			case _T('k'): pri = LANG_KONKANI;  break;
+			case _T('o'): pri = LANG_KOREAN;   break;
+			case _T('y'): pri = LANG_KYRGYZ;   break;
+			}
+		}
+		break;
+
+	case _T('l'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_LATVIAN;    break;
+			case _T('i'): pri = LANG_LITHUANIAN; break;
+			}
+		}
+		break;
+
+	case _T('m'):
+		{
+			switch( locale[1] )
+			{
+			case _T('d'): pri = LANG_MACEDONIAN; break;
+			case _T('a'): pri = LANG_MALAY;      break;
+			case _T('l'): pri = LANG_MALAYALAM;  break;
+			case _T('t'): pri = LANG_MALTESE;    break;
+			case _T('p'): pri = LANG_MANIPURI;   break;
+			case _T('o'): pri = LANG_MAORI;      break;
+			case _T('r'): pri = LANG_MARATHI;    break;
+			case _T('g'): pri = LANG_MONGOLIAN;  break;
+			}
+		}
+		break;
+
+	case _T('n'):
+		{
+			switch( locale[1] )
+			{
+			case _T('l'): pri = LANG_DUTCH;     break;
+			case _T('p'): pri = LANG_NEPALI;    break;
+			case _T('w'): pri = LANG_NORWEGIAN; break;
+			}
+		}
+		break;
+
+	case _T('o'):
+		{
+			switch( locale[1] )
+			{
+			case _T('y'): pri = LANG_ORIYA; break;
+			}
+		}
+		break;
+
+	case _T('p'):
+		{
+			switch( locale[1] )
+			{
+			case _T('o'): pri = LANG_POLISH;     break;
+			case _T('g'): pri = LANG_PORTUGUESE; break;
+			case _T('j'): pri = LANG_PUNJABI;    break;
+			}
+		}
+		break;
+
+	case _T('q'):
+		{
+			switch( locale[1] )
+			{
+			case _T('u'): pri = LANG_QUECHUA; break;
+			}
+		}
+		break;
+
+	case _T('r'):
+		{
+			switch( locale[1] )
+			{
+			case _T('o'): pri = LANG_ROMANIAN; break;
+			case _T('u'): pri = LANG_RUSSIAN;  break;
+			}
+		}
+		break;
+
+	case _T('s'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_SAMI;      break;
+			case _T('s'): pri = LANG_SANSKRIT;  break;
+//			case _T('b'): pri = LANG_SERBIAN;   break;
+			case _T('n'): pri = LANG_SINDHI;    break;
+			case _T('l'): pri = LANG_SLOVAK;    break;
+			case _T('v'): pri = LANG_SLOVENIAN; break;
+			case _T('o'): pri = LANG_SOTHO;     break;
+			case _T('p'): pri = LANG_SPANISH;   break;
+			case _T('h'): pri = LANG_SWAHILI;   break;
+			case _T('w'): pri = LANG_SWEDISH;   break;
+			case _T('y'): pri = LANG_SYRIAC;    break;
+			}
+		}
+		break;
+
+	case _T('t'):
+		{
+			switch( locale[1] )
+			{
+			case _T('a'): pri = LANG_TAMIL;   break;
+			case _T('t'): pri = LANG_TATAR;   break;
+			case _T('e'): pri = LANG_TELUGU;  break;
+			case _T('h'): pri = LANG_THAI;    break;
+			case _T('s'): pri = LANG_TSWANA;  break;
+			case _T('u'): pri = LANG_TURKISH; break;
+			}
+		}
+		break;
+
+	case _T('u'):
+		{
+			switch( locale[1] )
+			{
+			case _T('k'): pri = LANG_UKRAINIAN; break;
+			case _T('r'): pri = LANG_URDU;      break;
+			case _T('z'): pri = LANG_UZBEK;     break;
+			}
+		}
+		break;
+
+	case _T('v'):
+		{
+			switch( locale[1] )
+			{
+			case _T('i'): pri = LANG_VIETNAMESE; break;
+			}
+		}
+		break;
+
+	case _T('w'):
+		{
+			switch( locale[1] )
+			{
+			case _T('e'): pri = LANG_WELSH; break;
+			}
+		}
+		break;
+
+	case _T('x'):
+		{
+			switch( locale[1] )
+			{
+			case _T('h'): pri = LANG_XHOSA; break;
+			}
+		}
+		break;
+
+//	case _T('y'):
+//		{
+//			switch( locale[1] )
+//			{
+//			}
+//		}
+//		break;
+
+	case _T('z'):
+		{
+			switch( locale[1] )
+			{
+			case _T('u'): pri = LANG_ZULU; break;
+			}
+		}
+	}
+
+	USHORT sub = GetSubLangID(locale);
+
+	return MAKELANGID(pri, sub);
+}
+
+// ----------------------------------------------------------------------------
+USHORT GetSubLangID(ctstring& locale)
+{
+	USHORT   ret  = SUBLANG_NEUTRAL;
+	tstring  pri  = locale.substr(0, 2);
+	tstring  sub  = locale.substr(3, 2);
+	LPCTSTR* txts = NULL;
+	USHORT*  ids  = NULL;
+	int      num  = 0;
+
+	if( pri == _T("ar") )
+	{
+		static LPCTSTR subTxts[] =
+		{
+			_T("AL"), _T("BA"), _T("EG"), _T("IR"), _T("JO"), _T("KU"), _T("LE"), _T("LI"),
+			_T("MO"), _T("OM"), _T("QA"), _T("SA"), _T("SY"), _T("TU"), _T("UA"), _T("YE")
+		};
+		static USHORT  subIDs[] =
+		{
+			SUBLANG_ARABIC_ALGERIA,
+			SUBLANG_ARABIC_BAHRAIN,
+			SUBLANG_ARABIC_EGYPT,
+			SUBLANG_ARABIC_IRAQ,
+			SUBLANG_ARABIC_JORDAN,
+			SUBLANG_ARABIC_KUWAIT,
+			SUBLANG_ARABIC_LEBANON,
+			SUBLANG_ARABIC_LIBYA,
+			SUBLANG_ARABIC_MOROCCO,
+			SUBLANG_ARABIC_OMAN,
+			SUBLANG_ARABIC_QATAR,
+			SUBLANG_ARABIC_SAUDI_ARABIA,
+			SUBLANG_ARABIC_SYRIA,
+			SUBLANG_ARABIC_TUNISIA,
+			SUBLANG_ARABIC_UAE,
+			SUBLANG_ARABIC_YEMEN
+		};
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("az") )
+	{
+		static LPCTSTR subTxts[] = { _T("CY"), _T("LA") };
+		static USHORT  subIDs [] = { SUBLANG_AZERI_CYRILLIC, SUBLANG_AZERI_LATIN };
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("ch") )
+	{
+		static LPCTSTR subTxts[] = { _T("HK"), _T("MA"), _T("SI"), _T("SP"), _T("TR") };
+		static USHORT  subIDs [] =
+		{
+			SUBLANG_CHINESE_HONGKONG,
+			SUBLANG_CHINESE_MACAU,
+			SUBLANG_CHINESE_SIMPLIFIED,
+			SUBLANG_CHINESE_SINGAPORE,
+			SUBLANG_CHINESE_TRADITIONAL
+		};
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("de") )
+	{
+		static LPCTSTR subTxts[] = { _T("AU"), _T("DE"), _T("LI"), _T("LU"), _T("SW") };
+		static USHORT  subIDs [] =
+		{
+			SUBLANG_GERMAN_AUSTRIAN,
+			SUBLANG_GERMAN,
+			SUBLANG_GERMAN_LIECHTENSTEIN,
+			SUBLANG_GERMAN_LUXEMBOURG,
+			SUBLANG_GERMAN_SWISS
+		};
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("en") )
+	{
+		static LPCTSTR subTxts[] =
+		{
+			_T("AU"), _T("BE"), _T("CA"), _T("CR"), _T("EI"), _T("JA"), _T("NZ"), _T("PH"),
+			_T("SA"), _T("TR"), _T("UK"), _T("US"), _T("ZI")
+		};
+		static USHORT  subIDs[] =
+		{
+			SUBLANG_ENGLISH_AUS,
+			SUBLANG_ENGLISH_BELIZE,
+			SUBLANG_ENGLISH_CAN,
+			SUBLANG_ENGLISH_CARIBBEAN,
+			SUBLANG_ENGLISH_EIRE,
+			SUBLANG_ENGLISH_JAMAICA,
+			SUBLANG_ENGLISH_NZ,
+			SUBLANG_ENGLISH_PHILIPPINES,
+			SUBLANG_ENGLISH_SOUTH_AFRICA,
+			SUBLANG_ENGLISH_TRINIDAD,
+			SUBLANG_ENGLISH_UK,
+			SUBLANG_ENGLISH_US,
+			SUBLANG_ENGLISH_ZIMBABWE
+		};
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("fr") )
+	{
+		static LPCTSTR subTxts[] = { _T("FR"), _T("BE"), _T("CA"), _T("SW"), _T("LU"), _T("MO") };
+		static USHORT  subIDs [] =
+		{
+			SUBLANG_FRENCH,
+			SUBLANG_FRENCH_BELGIAN,
+			SUBLANG_FRENCH_CANADIAN,
+			SUBLANG_FRENCH_SWISS,
+			SUBLANG_FRENCH_LUXEMBOURG,
+			SUBLANG_FRENCH_MONACO
+		};
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("it") )
+	{
+		static LPCTSTR subTxts[] = { _T("IT"), _T("SW") };
+		static USHORT  subIDs [] = { SUBLANG_ITALIAN, SUBLANG_ITALIAN_SWISS };
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("nl") )
+	{
+		static LPCTSTR subTxts[] = { _T("NL"), _T("DB") };
+		static USHORT  subIDs [] = { SUBLANG_DUTCH, SUBLANG_DUTCH_BELGIAN };
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+	else
+	if( pri == _T("sp") )
+	{
+		static LPCTSTR subTxts[] =
+		{
+			_T("SP"), _T("MX"), _T("MO"), _T("GU"), _T("CR"), _T("PA"), _T("DR"), _T("VE"),
+			_T("CO"), _T("PE"), _T("AR"), _T("CH"), _T("UR"), _T("PG"), _T("BO"), _T("ES"),
+			_T("HO"), _T("NI"), _T("PR")
+		};
+		static USHORT  subIDs[] =
+		{
+			SUBLANG_SPANISH,
+			SUBLANG_SPANISH_MEXICAN,
+			SUBLANG_SPANISH_MODERN,
+			SUBLANG_SPANISH_GUATEMALA,
+			SUBLANG_SPANISH_COSTA_RICA,
+			SUBLANG_SPANISH_PANAMA,
+			SUBLANG_SPANISH_DOMINICAN_REPUBLIC,
+			SUBLANG_SPANISH_VENEZUELA,
+			SUBLANG_SPANISH_COLOMBIA,
+			SUBLANG_SPANISH_PERU,
+			SUBLANG_SPANISH_ARGENTINA,
+			SUBLANG_SPANISH_CHILE,
+			SUBLANG_SPANISH_URUGUAY,
+			SUBLANG_SPANISH_PARAGUAY,
+			SUBLANG_SPANISH_BOLIVIA,
+			SUBLANG_SPANISH_EL_SALVADOR,
+			SUBLANG_SPANISH_HONDURAS,
+			SUBLANG_SPANISH_NICARAGUA,
+			SUBLANG_SPANISH_PUERTO_RICO
+		};
+
+		txts = subTxts;
+		ids  = subIDs;
+		num  = SIZEOF(subIDs);
+	}
+
+	for( int i = 0; i < num; i++ )
+	{
+		if( sub == txts[i] )
+		{
+			ret =  ids [i];
+			break;
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
 tstring GetLanguage()
 {
 	return GetInfo(LOCALE_SLANGUAGE, LOCALE_USER_DEFAULT);
+}
+
+// ----------------------------------------------------------------------------
+tstring GetLanguage(LANGID langID)
+{
+	return GetInfo(LOCALE_SLANGUAGE, MAKELCID(langID, SORT_DEFAULT));
 }
 
 // ----------------------------------------------------------------------------
