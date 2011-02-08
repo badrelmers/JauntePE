@@ -1374,6 +1374,13 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 						lf.lfWeight   =  FW_BOLD;
 						HFONT   hFNew =  CreateFontIndirect(&lf);
 
+						if( pNMCD->iSubItem == 0 )
+						{
+							RECT r2;
+							ListView_GetSubItemRect(hList, item, 1, LVIR_LABEL, &r2);
+							r.right  +=  r2.right - r2.left;
+						}
+
 						SelectObject(hDC, hFNew);
 						DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
 						SelectObject(hDC, hFont);
@@ -2443,6 +2450,7 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 void SetCfgsList(HWND hDlg, bool package)
 {
 	tstring lvtext;
+	tstring lvtab = _T("  ");
 	LVITEM  lvi   = { LVIF_TEXT | LVIF_PARAM, -1, 0 };
 	HWND    hApps =   GetDlgItem(hDlg, IDC_APPS);
 	HWND    hTabs =   GetDlgItem(hDlg, IDC_TABS);
@@ -2457,7 +2465,6 @@ void SetCfgsList(HWND hDlg, bool package)
 	if( package )
 	{
 		tchar   txtbuff[1024];
-		tstring lvtab   = _T("  ");
 		tstring unknown =  main::LoadText(_T("< not specified >"));
 		tstring applvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
 		tstring applvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
@@ -2765,6 +2772,10 @@ void SetCfgsList(HWND hDlg, bool package)
 			if( ecfg )
 				delete [] ecfg;
 
+			tstring  fpth = main::Detokenize(apth);
+			vervals                   vi;
+			version::GetAllInfo(fpth, vi);
+
 			LPCTSTR ltyp;
 			switch( type )
 			{
@@ -2778,33 +2789,33 @@ void SetCfgsList(HWND hDlg, bool package)
 			tstring aexe = string::split(apth, false, false, true,  true);
 
 			lvi.iItem++;
-			lvi.pszText = _T("Launcher");
-			lvi.lParam  = TRUE;
+			lvtext      =  main::LoadText(_T("Launcher"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  TRUE;
 			ListView_InsertItem (hCfgs, &lvi);
 
 			lvi.iItem++;
-			lvi.pszText = _T("  Name:");
+			lvtext      =  lvtab + main::LoadText(_T("Name:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
 			lvi.lParam  =  FALSE;
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)name);
 
-//			lvi.iItem++;
-//			lvi.pszText = _T("");
-//			ListView_InsertItem (hCfgs, &lvi);
-
 			lvi.iItem++;
-			lvi.pszText = _T("  Executable:");
+			lvtext      =  lvtab + main::LoadText(_T("Executable:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lexe.c_str());
 
 			lvi.iItem++;
-			lvi.pszText = _T("  Location:");
+			lvtext      =  lvtab + main::LoadText(_T("Location:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
 			ListView_InsertItem (hCfgs, &lvi);
-//			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)ldir.c_str());
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lloc.c_str());
 
 			lvi.iItem++;
-			lvi.pszText = _T("  Type:");
+			lvtext      =  lvtab + main::LoadText(_T("Type:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)ltyp);
 
@@ -2813,20 +2824,56 @@ void SetCfgsList(HWND hDlg, bool package)
 			ListView_InsertItem (hCfgs, &lvi);
 
 			lvi.iItem++;
-			lvi.pszText = _T("Application");
+			lvtext      =  main::LoadText(_T("Application"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
 			lvi.lParam  =  TRUE;
 			ListView_InsertItem (hCfgs, &lvi);
 
 			lvi.iItem++;
-			lvi.pszText = _T("  Executable:");
+			lvtext      =  lvtab + main::LoadText(_T("Executable:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
 			lvi.lParam  =  FALSE;
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)aexe.c_str());
 
 			lvi.iItem++;
-			lvi.pszText = _T("  Location:");
+			lvtext      =  lvtab + main::LoadText(_T("Location:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)adir.c_str());
+
+			lvi.iItem++;
+			lvi.pszText = _T("");
+			ListView_InsertItem (hCfgs, &lvi);
+
+			lvi.iItem++;
+			lvtext      =  main::LoadText(_T("Application Version Information"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  TRUE;
+			ListView_InsertItem (hCfgs, &lvi);
+
+			for( vervalIt it = vi.begin(); it != vi.end(); ++it )
+			{
+				if( it->second.size() )
+				{
+					lvi.iItem++;
+#ifdef _UNICODE
+					lvtext      =  lvtab + main::LoadText(it->first + _T(":"));
+#else
+					tstring it1 =  string::WCharToChar(it->first);
+					lvtext      =  lvtab + main::LoadText(it1 + _T(":"));
+#endif
+					lvi.pszText = (LPTSTR)lvtext.c_str();
+					lvi.lParam  =  FALSE;
+					ListView_InsertItem (hCfgs, &lvi);
+#ifdef _UNICODE
+					ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)it->second.c_str());
+#else
+					tstring it2 =  string::WCharToChar(it->second);
+					ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)it2.c_str());
+#endif
+				}
+			}
 		}
 	}
 
@@ -4577,7 +4624,7 @@ BOOL CALLBACK WizardDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			HWND hHdr1 = GetDlgItem(hDlg, IDC_WIZHEAD1);
 			HWND hHdr2 = GetDlgItem(hDlg, IDC_WIZHEAD2);
-			int  width = GetSystemMetrics(SM_CXSIZEFRAME) + GetSystemMetrics(SM_CXBORDER);
+			int  width = GetSystemMetrics(SM_CXSIZEFRAME)*2 + GetSystemMetrics(SM_CXBORDER)*2;
 
 			RECT rc, rb, rl;
 			GetClientRect(hDlg,  &rc);
