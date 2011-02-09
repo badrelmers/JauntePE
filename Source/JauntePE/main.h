@@ -64,7 +64,8 @@ struct runtime
 #ifdef VER060
 	tstring  wrkpath;  // current package's contents is worked on here
 	bool     pkgchgd;  // current package's edited indicator
-	int      pkgtype;  // current package's type (standard, storage, sandbox, ...)
+	int      pkgtype;  // current package's type (none, basic, sandbox, ...)
+	int      pkgdata;  // current package's user data type (none, basic, sandbox, ...)
 	tstring  pkgpath;  // current package being worked on
 	tstring  pkgname;  // current package's folder name
 	tstrings launchs;  // current package's launchers list

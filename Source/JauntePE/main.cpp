@@ -529,7 +529,7 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 				int appDataIsoCmd = cmdID2;
 				int appDataIgnCmd = IDC_NONE;
-				int usrDataIsoCmd = IDC_NONE;
+				int usrDataIsoCmd = cmdID2;
 				int usrDataIgnCmd = IDC_NONE;
 
 				switch( cmdID2 )
@@ -537,14 +537,18 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				case IDC_BASICPLUS:
 					appDataIsoCmd = IDC_BASIC;
 					appDataIgnCmd = IDC_SANDBOX;
+					usrDataIsoCmd = IDC_BASIC;
+					usrDataIgnCmd = IDC_SANDBOX;
 					break;
 
 				case IDC_RESTRICTED:
 					appDataIsoCmd = IDC_SANDBOX;
+					usrDataIsoCmd = IDC_SANDBOX;
 					break;
 
 				case IDC_SANDBOX:
 					appDataIgnCmd = IDC_SANDBOX;
+					usrDataIgnCmd = IDC_SANDBOX;
 				}
 
 				NewPkg(hDlg, true, appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd, false, _T(""));
@@ -729,14 +733,15 @@ void MainInit(HWND hDlg)
 
 	gRuntime.pkgchgd =  false;
 	gRuntime.pkgtype = -1;
+	gRuntime.pkgdata = -1;
 	gRuntime.appinst =  false;
 
-	ClearWork  (hDlg,  false);
-	SetAppsList(hDlg, _T(""));
-	SetCfgsList(hDlg,  true);
-	SelApp     (hDlg,  0);
+	ClearWork  (hDlg,   false);
+	SetAppsList(hDlg,  _T(""));
+	SetCfgsList(hDlg,   true);
+	SelApp     (hDlg,   0);
 
-	int maxW = 320;
+	const int maxW = 320;
 	help::Init(hDlg, gRuntime.hModule, maxW, gWndTxts, gHelpers);
 }
 
@@ -838,35 +843,20 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			switch( gRuntime.pkgtype )
 			{
-			case 0: pd.appDataIsoCmd = IDC_NONE;
-					pd.appDataIgnCmd = IDC_NONE;
-					pd.usrDataIsoCmd = IDC_NONE;
-					pd.usrDataIgnCmd = IDC_NONE;
-					break;
+			case 0: pd.appDataIsoCmd = IDC_NONE;    pd.appDataIgnCmd = IDC_NONE;    break;
+			case 1: pd.appDataIsoCmd = IDC_BASIC;   pd.appDataIgnCmd = IDC_NONE;    break;
+			case 2: pd.appDataIsoCmd = IDC_BASIC;   pd.appDataIgnCmd = IDC_SANDBOX; break;
+			case 3: pd.appDataIsoCmd = IDC_SANDBOX; pd.appDataIgnCmd = IDC_NONE;    break;
+			case 4: pd.appDataIsoCmd = IDC_SANDBOX; pd.appDataIgnCmd = IDC_SANDBOX; break;
+			}
 
-			case 1: pd.appDataIsoCmd = IDC_BASIC;
-					pd.appDataIgnCmd = IDC_NONE;
-					pd.usrDataIsoCmd = IDC_NONE;
-					pd.usrDataIgnCmd = IDC_NONE;
-					break;
-
-			case 2: pd.appDataIsoCmd = IDC_BASIC;
-					pd.appDataIgnCmd = IDC_SANDBOX;
-					pd.usrDataIsoCmd = IDC_NONE;
-					pd.usrDataIgnCmd = IDC_NONE;
-					break;
-
-			case 3: pd.appDataIsoCmd = IDC_SANDBOX;
-					pd.appDataIgnCmd = IDC_NONE;
-					pd.usrDataIsoCmd = IDC_NONE;
-					pd.usrDataIgnCmd = IDC_NONE;
-					break;
-
-			case 4: pd.appDataIsoCmd = IDC_SANDBOX;
-					pd.appDataIgnCmd = IDC_SANDBOX;
-					pd.usrDataIsoCmd = IDC_NONE;
-					pd.usrDataIgnCmd = IDC_NONE;
-					break;
+			switch( gRuntime.pkgdata )
+			{
+			case 0: pd.usrDataIsoCmd = IDC_NONE;    pd.usrDataIgnCmd = IDC_NONE;    break;
+			case 1: pd.usrDataIsoCmd = IDC_BASIC;   pd.usrDataIgnCmd = IDC_NONE;    break;
+			case 2: pd.usrDataIsoCmd = IDC_BASIC;   pd.usrDataIgnCmd = IDC_SANDBOX; break;
+			case 3: pd.usrDataIsoCmd = IDC_SANDBOX; pd.usrDataIgnCmd = IDC_NONE;    break;
+			case 4: pd.usrDataIsoCmd = IDC_SANDBOX; pd.usrDataIgnCmd = IDC_SANDBOX; break;
 			}
 
 			PROPSHEETPAGE psp[] =
@@ -2249,6 +2239,17 @@ void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrD
 	if( appDataIgnCmd == IDC_SANDBOX )
 		gRuntime.pkgtype++;
 
+	switch( usrDataIsoCmd )
+	{
+	case IDC_NONE:    gRuntime.pkgdata =  0; break;
+	case IDC_BASIC:   gRuntime.pkgdata =  1; break;
+	case IDC_SANDBOX: gRuntime.pkgdata =  3; break;
+	default:          gRuntime.pkgdata = -1; break;
+	}
+
+	if( usrDataIgnCmd == IDC_SANDBOX )
+		gRuntime.pkgdata++;
+
 	SetAppsList(hDlg, _T(""), name);
 	SetCfgsList(hDlg, true);
 	SetTitle(hDlg, false);
@@ -2294,9 +2295,9 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 
 	if( usrDataIsoCmd <= 0 )
 	{
-		switch( gRuntime.pkgtype )
+		switch( gRuntime.pkgdata )
 		{
-		case -1: usrDataIsoCmd = IDC_NONE;    usrDataIgnCmd = IDC_NONE;    break;
+		case -1: usrDataIsoCmd = IDC_DEFAULT; usrDataIgnCmd = IDC_NONE;    break;
 		case  0: usrDataIsoCmd = IDC_NONE;    usrDataIgnCmd = IDC_NONE;    break;
 		case  1: usrDataIsoCmd = IDC_BASIC;   usrDataIgnCmd = IDC_NONE;    break;
 		case  2: usrDataIsoCmd = IDC_BASIC;   usrDataIgnCmd = IDC_SANDBOX; break;
@@ -2554,6 +2555,7 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 		{
 			tstring cfg      = tstring(path) + _T("\\JPE\\JauntePE_jauntePE.ini");
 			gRuntime.pkgtype = GetPrivateProfileInt(_T("Package"), _T("Type"), -1, cfg.c_str()); 
+			gRuntime.pkgdata = GetPrivateProfileInt(_T("Package"), _T("Data"), -1, cfg.c_str()); 
 		}
 	}
 
@@ -2610,6 +2612,7 @@ void SetCfgsList(HWND hDlg, bool package)
 		LPTSTR  pkgname = (LPTSTR)(gRuntime.pkgname.size() ? gRuntime.pkgname.c_str() : notgivn.c_str());
 		LPTSTR  pkgpath = (LPTSTR)(gRuntime.pkgpath.size() ? gRuntime.pkgpath.c_str() : notgivn.c_str());
 		tstring pkgtype =  unknown;
+		tstring pkgdata =  unknown;
 		int64   pkgsz64 =  main::SizeDir(jpepath.c_str());
 		tstring pkgsize =  string::tosize(pkgsz64);
 		tstring applevl =  unknown;
@@ -2633,14 +2636,31 @@ void SetCfgsList(HWND hDlg, bool package)
 		case  4: pkgtype = _T("Sandbox");    break;
 		}
 
+		switch( gRuntime.pkgdata )
+		{
+		case -1: pkgdata = _T("Default");    break;
+		case  0: pkgdata = _T("None");       break;
+		case  1: pkgdata = _T("Basic");      break;
+		case  2: pkgdata = _T("Basic Plus"); break;
+		case  3: pkgdata = _T("Restricted"); break;
+		case  4: pkgdata = _T("Sandbox");    break;
+		}
+
 		pkgtype = main::LoadText(pkgtype);
+		pkgdata = main::LoadText(pkgdata);
 		curcfg  = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgpath.c_str());
 
 		if( curcfg  == -1 )
+		{
 			pkgtype  =  unknown;
+			pkgdata  =  unknown;
+		}
 		else
 		if( curcfg  !=  CURPACKAGVERS )
+		{
 			pkgtype += _T(" ") + notcurr;
+			pkgdata += _T(" ") + notcurr;
+		}
 
 		if( curcfg  ==  CURPACKAGVERS )
 		{
@@ -2654,7 +2674,7 @@ void SetCfgsList(HWND hDlg, bool package)
 			case  4: applevl = applvl3; appisol = appiso1; break;
 			}
 
-			switch( gRuntime.pkgtype )
+			switch( gRuntime.pkgdata )
 			{
 			case -1: usrlevl = usrlvl0; usrisol = usriso0; break;
 			case  0: usrlevl = usrlvl1; usrisol = usriso0; break;
@@ -2755,6 +2775,13 @@ void SetCfgsList(HWND hDlg, bool package)
 		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : 2;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)pkgtype.c_str());
+
+		lvi.iItem++;
+		lvtext      =  lvtab + main::LoadText(_T("Data:"));
+		lvi.pszText = (LPTSTR)lvtext.c_str();
+		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : 2;
+		ListView_InsertItem (hCfgs, &lvi);
+		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)pkgdata.c_str());
 
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("Name:"));
@@ -3062,6 +3089,8 @@ void SetCfgsList(HWND hDlg, bool package)
 			}
 		}
 	}
+
+	ListView_SetColumnWidth(hCfgs, 1, LVSCW_AUTOSIZE);
 
 	SendMessage(hCfgs, WM_SETREDRAW, TRUE, 0);
 }
@@ -4436,26 +4465,27 @@ BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			}
 
 			tstring type  = _T("Unknown");
-			tstring text  = _T("The isolation level has not been specified yet.");
-			tstring text0 = _T("No changes are stored portably. ");
-			tstring text1 = _T("App Data, Program Files, and Windows changes are stored portably. ");
-			tstring text2 = _T("Almost all changes are stored portably. ");
-			tstring text3 = _T("All system folder's contents are visible.");
-			tstring text4 = _T("The Program Files system folder's contents are not visible.");
+			tstring text  = main::LoadText(_T("The isolation level has not been specified yet."));
+			tstring textd = main::LoadText(_T("Most changes are stored portably."));
+			tstring text0 = main::LoadText(_T("No changes are stored portably."));
+			tstring text1 = main::LoadText(_T("App Data, Program Files, and Windows changes are stored portably."));
+			tstring text2 = main::LoadText(_T("Almost all changes are stored portably."));
+			tstring text3 = main::LoadText(_T("All system folder's contents are visible."));
+			tstring text4 = main::LoadText(_T("The Program Files system folder's contents are not visible."));
 
 			switch( level )
 			{
-			case 0: type = _T("None");       text = text0 + text3; break;
-			case 1:	type = _T("Basic");      text = text1 + text3; break;
-			case 2: type = _T("Basic Plus"); text = text1 + text4; break;
-			case 3: type = _T("Restricted"); text = text2 + text3; break;
-			case 4: type = _T("Sandbox");    text = text2 + text4; break;
+			case -1: type = _T("Default");    text = text  + _T(" ") + textd; break;
+			case  0: type = _T("None");       text = text0 + _T(" ") + text3; break;
+			case  1: type = _T("Basic");      text = text1 + _T(" ") + text3; break;
+			case  2: type = _T("Basic Plus"); text = text1 + _T(" ") + text4; break;
+			case  3: type = _T("Restricted"); text = text2 + _T(" ") + text3; break;
+			case  4: type = _T("Sandbox");    text = text2 + _T(" ") + text4; break;
 			}
 
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
 
 			type = main::LoadText(type);
-			text = main::LoadText(text);
 
 			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
 			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
@@ -4548,26 +4578,27 @@ BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			}
 
 			tstring type  = _T("Unknown");
-			tstring text  = _T("The isolation level has not been specified yet.");
-			tstring text0 = _T("No changes are stored portably. ");
-			tstring text1 = _T("My Documents changes are stored portably. ");
-			tstring text2 = _T("Almost all changes are stored portably. ");
-			tstring text3 = _T("All system folder's contents are visible.");
-			tstring text4 = _T("The My Documents system folder's contents are not visible.");
+			tstring text  = main::LoadText(_T("The isolation level has not been specified yet."));
+			tstring textd = main::LoadText(_T("Most changes are stored portably."));
+			tstring text0 = main::LoadText(_T("No changes are stored portably."));
+			tstring text1 = main::LoadText(_T("My Documents changes are stored portably."));
+			tstring text2 = main::LoadText(_T("Almost all changes are stored portably."));
+			tstring text3 = main::LoadText(_T("All system folder's contents are visible."));
+			tstring text4 = main::LoadText(_T("The My Documents system folder's contents are not visible."));
 
 			switch( level )
 			{
-			case 0: type = _T("None");       text = text0 + text3; break;
-			case 1:	type = _T("Basic");      text = text1 + text3; break;
-			case 2: type = _T("Basic Plus"); text = text1 + text4; break;
-			case 3: type = _T("Restricted"); text = text2 + text3; break;
-			case 4: type = _T("Sandbox");    text = text2 + text4; break;
+			case -1: type = _T("Default");    text = text  + _T(" ") + textd; break;
+			case  0: type = _T("None");       text = text0 + _T(" ") + text3; break;
+			case  1: type = _T("Basic");      text = text1 + _T(" ") + text3; break;
+			case  2: type = _T("Basic Plus"); text = text1 + _T(" ") + text4; break;
+			case  3: type = _T("Restricted"); text = text2 + _T(" ") + text3; break;
+			case  4: type = _T("Sandbox");    text = text2 + _T(" ") + text4; break;
 			}
 
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
 
 			type = main::LoadText(type);
-			text = main::LoadText(text);
 
 			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
 			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
