@@ -1384,7 +1384,7 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110207-002)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110208-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -2203,7 +2203,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110207-002\0"
+            VALUE "SpecialBuild", "20110208-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -2555,7 +2555,9 @@ BEGIN
         MENUITEM "Import &Documents...",        ID_EDIT_ADDDOC
         MENUITEM "Install &Fonts...",           ID_EDIT_ADDFONT
         MENUITEM SEPARATOR
-        MENUITEM "&Settings...",                ID_EDIT_SETTINGS
+        MENUITEM "&Upgrade Package",            ID_EDIT_UPGRADERT
+        MENUITEM SEPARATOR
+        MENUITEM "JauntePE &Settings...",       ID_EDIT_SETTINGS
     END
     POPUP "&Help"
     BEGIN

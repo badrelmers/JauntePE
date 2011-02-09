@@ -261,6 +261,7 @@
 #define IDC_BASICPLUS                   40034
 #define IDC_RESTRICTED                  40035
 #define ID_EDIT_SETTINGS                40036
+#define ID_EDIT_UPGRADERT               40037
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -268,7 +269,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        220
-#define _APS_NEXT_COMMAND_VALUE         40037
+#define _APS_NEXT_COMMAND_VALUE         40038
 #define _APS_NEXT_CONTROL_VALUE         1100
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
