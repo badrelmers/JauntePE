@@ -1384,7 +1384,7 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110209-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110209-002)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -1819,9 +1819,9 @@ BEGIN
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "Isolation &Level",IDC_STATIC,23,50,100,8
     LTEXT           "None",IDC_STATIC,35,60,100,8
     RTEXT           "Full",IDC_STATIC,160,60,100,8
+    LTEXT           "App Isolation &Level",IDC_STATIC,23,50,150,8
     CONTROL         "Slider1",IDC_LEVEL,"msctls_trackbar32",TBS_AUTOTICKS | 
                     WS_TABSTOP,35,68,225,20
     LTEXT           "Type:",IDC_STATIC,23,99,100,8
@@ -1850,9 +1850,9 @@ BEGIN
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "Isolation &Level",IDC_STATIC,23,50,100,8
     LTEXT           "None",IDC_STATIC,35,60,100,8
     RTEXT           "Full",IDC_STATIC,160,60,100,8
+    LTEXT           "User Data Isolation &Level",IDC_STATIC,23,50,150,8
     CONTROL         "Slider1",IDC_LEVEL,"msctls_trackbar32",TBS_AUTOTICKS | 
                     WS_TABSTOP,35,68,225,20
     LTEXT           "Type:",IDC_STATIC,23,99,100,8
@@ -2203,7 +2203,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110209-001\0"
+            VALUE "SpecialBuild", "20110209-002\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -2554,6 +2554,8 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "Import &Documents...",        ID_EDIT_ADDDOC
         MENUITEM "Install &Fonts...",           ID_EDIT_ADDFONT
+        MENUITEM SEPARATOR
+        MENUITEM "&Delete Launcher",            ID_EDIT_DEL_LAUNCHER
         MENUITEM SEPARATOR
         MENUITEM "&Upgrade Package",            ID_EDIT_UPGRADERT
         MENUITEM SEPARATOR

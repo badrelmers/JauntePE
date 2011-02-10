@@ -1,15 +1,16 @@
+================================================================================
 
-The list of strings that needs to be translated is not yet complete. So,
-if you submit a new locale file for use, it will not be accepted.
+SPECIAL NOTE: The list of strings that needs to be translated is not yet
+complete. So, if you submit a new locale file for use, it will not be accepted.
 
+================================================================================
 Thanks for showing interest in making a new locale file for JauntePE (JPE).
 
-First, start JPE and go to Edit->Settings via the menu bar. Note the User
-Language value and verify that it is correct for your current Windows user
-login session.
-
-Next, note the User Locale value. This is the locale file name you will need to
-create in order to give JPE support for the associated User Language.
+First, start JPE and go to Edit->JauntePE Settings via the menu bar. Within the
+"Current system user" box, note the Language value and verify that it is correct
+for your current Windows user login session. Next, note the Locale value. This
+is the locale file name you will need to create in order to give JPE support
+for the associated Language.
 
 The easiest way to create the file is to copy the en-US.cfg file and then
 rename the copy using the locale file name given above. Then open up and edit
@@ -22,15 +23,18 @@ Change the 2nd line's en-US locale value to your language's locale value.
 
 Lines found in the [JauntePEDefaultHelperText] section need to have the text to
 the right of the equal sign (=) translated. Do not change the text to the left
-of the equal sign.
+of the equal sign. You can use a \n sequence to force the text that follows to
+start on a new line.
 
 Lines found in the [JauntePEDefaultLocaleText] section need to have the text to
 the left of the equal sign translated and placed to the right of the equal sign.
 Do not change the text to the left of the equal sign. Any character that is
 preceded by an & is to be used as the keyboard accelerator, aka the keyboard
 shortcut, for the associated control or menu item. You should also try to
-preserve any other non-alphabetic characters were possible, or make appropriate
-substitutions only when necessary.
+preserve any other non-alphabetic characters where possible, or make appropriate substitutions only when necessary. A few of the text lines (those for the app
+version info labels) already have text to the right of the equal sign, such as
+CompanyName:=Company:. For those lines, just translate and replace the text to
+the right of the equal sign.
 
 When you're done, post the file's entire contents to JPE's Open Discussions
 forum at http://sourceforge.net/apps/phpbb/jauntepe/index.php. Assuming a

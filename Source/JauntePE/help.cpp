@@ -126,7 +126,6 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			case TTN_GETDISPINFO:
 				{
-					static LPCTSTR clsss[] = { _T("Combobox"), _T("Edit"), _T("Listbox"), _T("RichEdit"), _T("SysListView32"), _T("SysTreeView32") };
 					NMTTDISPINFO*  pNMTTDI = (NMTTDISPINFO*)lParam;
 					HWND           hCtl    = (HWND)pNMH->idFrom;
 					bool           tabctl  =  false;
@@ -152,6 +151,8 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 						}
 						else
 						{
+							static LPCTSTR clsss[] = { _T("Combobox"), _T("Edit"), _T("Listbox"), _T("RichEdit"), _T("SysListView32"), _T("SysTreeView32"), _T("msctls_trackbar32") };
+
 							for( int c = 0; c < SIZEOF(clsss); c++ )
 							{
 								if( _tcsicmp(clss, clsss[c]) == 0 )

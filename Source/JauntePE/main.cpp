@@ -301,6 +301,7 @@ void StorProps(props& _props)
 	LPCTSTR profile = gRuntime.profile.c_str();
 
 	WritePrivateProfileString(_T("GeneralSettings"), _T("Locale"), _props.locale.c_str(), profile);
+	WritePrivateProfileString(_T("Recents"), NULL, NULL, profile); // clear the list first
 
 	for( size_t r = 0; r < _props.recents.size(); r++ )
 	{
@@ -399,9 +400,9 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 void MainUpdateLocale(HWND hDlg);
 void AddApp(HWND hDlg, int ans, LPCTSTR apppath);
 void AddAppsList(HWND hDlg, ctstring& path, int group);
-bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeNewPath);
+bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeNewPath, bool nooverride);
 void AddRecent(ctstring& path);
-void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name);
+void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
 bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
 bool ExtractZip(HWND hDlg, ctstring& path);
 bool GetAppInPkg(HWND hDlg, tstring& path);
@@ -412,6 +413,7 @@ bool GetFonts(HWND hDlg, tstrings& paths);
 bool GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
+void RemoveRecent(ctstring& path);
 bool SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs);
 bool SavePkgAs(HWND hDlg, ctstring& wrkdir);
 bool SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
@@ -559,31 +561,36 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 				cmdID2 -= IDC_PACKAGE_1;
 
-				if( cmdID2 >= 0 && cmdID2 < gProps.recents.size() )
+				if( cmdID2 < 0 || cmdID2 >= gProps.recents.size() ) break;
+
+				tstring path = gProps.recents[cmdID2];
+
+				if( !path::Exists(path) )
 				{
-					if( ClearWork(hDlg, true) )
-					{
-						main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
-
-						tstring path    = gProps.recents[cmdID2];
-						tstring opnpath = path             + _T("\\JPE");
-						tstring wrkpath = gRuntime.wrkpath + _T("\\JPE");
-						bool    okay    = main::CopyDir(opnpath.c_str(), wrkpath.c_str());
-
-						main::SetStatusText(hDlg);
-
-						if( okay )
-						{
-							SetAppsList(hDlg, path.c_str());
-							SetCfgsList(hDlg, true);
-							SetTitle(hDlg, false);
-						}
-						else
-						{
-							ErrorMsg(hDlg, _T("Failed to copy the package folder's contents into the work folder."), path);
-						}
-					}
+					RemoveRecent(path);
+					ErrorMsg(hDlg, _T("Failed to open the package folder.\n\nIt has been removed from the Recent Packages list."), path);
+					break;
 				}
+
+				if( !ClearWork(hDlg, true) ) break;
+
+				main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
+
+				tstring opnpath = path             + _T("\\JPE");
+				tstring wrkpath = gRuntime.wrkpath + _T("\\JPE");
+				bool    okay    = main::CopyDir(opnpath.c_str(), wrkpath.c_str());
+
+				main::SetStatusText(hDlg);
+
+				if( !okay )
+				{
+					ErrorMsg(hDlg, _T("Failed to copy the package folder's contents into the work folder."), path);
+					break;
+				}
+
+				SetAppsList(hDlg, path.c_str());
+				SetCfgsList(hDlg, true);
+				SetTitle(hDlg, false);
 			}
 			break;
 
@@ -758,65 +765,6 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 //	case IDC_APP_ABOUT:
 		{
 			DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_ABOUT_NEW), hDlg, AboutDlgProc);
-		}
-		break;
-
-	case ID_EDIT_UPGRADERT:
-		{
-			int      type, vers;
-			tstring  apth, fpth, lpth;
-			tstring  jpeDir     = gRuntime.wrkpath + _T("\\JPE\\");
-			tstring  cfgCurPath = gRuntime.dir     + _T("\\Toolbox\\Configs\\");
-			tstring  cfgNewPath = jpeDir           + _T("JauntePE_jauntePE.ini");
-			tstring  dllCurPath = gRuntime.dir     + _T("\\Runtime\\jauntePE\\min\\jauntePE.dll");
-			tstring  dllNewPath = jpeDir           + _T("jauntePE.dll");
-			int      curcfg     = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgNewPath.c_str());
-			LPCTSTR  jpthsz     = jpeDir.c_str();
-			size_t   jpthlen    = jpeDir.size();
-			bool     installer  = false;
-			bool     packaged   = false;
-			bool     changed    = false;
-
-			if( CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE) )
-			{
-				changed = true;
-
-				if( curcfg == -1 )
-					NewWorkSetup(0, 0, 0, 0);
-
-				for( size_t l = 0; l < gRuntime.launchs.size(); l++ )
-				{
-					if( !GetLauncherCfg(gRuntime.launchs[l], type, vers, apth) )
-					{
-						fpth = main::Detokenize(apth);
-						fpth = path::RelPathToAbs(gRuntime.wrkpath, fpth);
-
-						if( path::IsApp(fpth) )
-						{
-							installer = type == 0;
-							packaged  = fpth.size() > jpthlen && 
-									   _tcsnicmp(fpth.substr(0, jpthlen).c_str(), jpthsz, jpthlen) == 0;
-	
-							AddLauncher(hDlg, fpth.c_str(), installer, packaged, lpth);
-						}
-					}
-				}
-
-				SetCfgsList(hDlg, true);
-				SetTitle(hDlg, changed);
-			}
-			else
-			{
-			}
-		}
-		break;
-
-	case ID_EDIT_SETTINGS:
-		{
-			if( DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS), hDlg, PrefsDlgProc) == IDOK )
-			{
-				MainUpdateLocale(hDlg);
-			}
 		}
 		break;
 
@@ -1005,7 +953,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			UINT ctrlID =  IDC_APPS;
 			HWND hCtrl  =  GetDlgItem(hDlg, ctrlID);
 			int  item   =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if(  item   != -1 )
+			if(  item  != -1 )
 			{
 				NMITEMACTIVATE nmia = { hCtrl, ctrlID, cmdID, item, 0, 0, 0, 0, 0, 0, 0 };
 
@@ -1128,6 +1076,92 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 //					for( size_t f = 0; f < pf.paths.size(); f++ )
 //						AddFont(hDlg, pf.paths[f].c_str());
 				}
+			}
+		}
+		break;
+
+	case ID_EDIT_DEL_LAUNCHER:
+		{
+			HWND hApps  =  GetDlgItem(hDlg, IDC_APPS);
+			int  item   =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			if(  item  != -1)
+			{
+				LVITEM                   lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+				ListView_GetItem(hApps, &lvi);
+
+				if( lvi.lParam >= 0 && lvi.lParam <= (LPARAM)gRuntime.launchs.size() )
+				{
+					if( path::Exists(gRuntime.launchs[lvi.lParam]) )
+					{
+						tstring msg  = main::LoadText(_T("Deleting an app launcher cannot be undone.\n\nContinue?"));
+						int     cmd  = MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
+						if(     cmd != IDYES ) break;
+
+						if( DeleteFile(gRuntime.launchs[lvi.lParam].c_str()) )
+						{
+							SetAppsList(hDlg, _T(""));
+						}
+					}
+				}
+			}
+		}
+		break;
+
+	case ID_EDIT_SETTINGS:
+		{
+			if( DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS), hDlg, PrefsDlgProc) == IDOK )
+			{
+				MainUpdateLocale(hDlg);
+			}
+		}
+		break;
+
+	case ID_EDIT_UPGRADERT:
+		{
+			int      type, vers;
+			tstring  apth, fpth, lpth;
+			tstring  jpeDir     = gRuntime.wrkpath + _T("\\JPE\\");
+			tstring  cfgCurPath = gRuntime.dir     + _T("\\Toolbox\\Configs\\");
+			tstring  cfgNewPath = jpeDir           + _T("JauntePE_jauntePE.ini");
+			tstring  dllCurPath = gRuntime.dir     + _T("\\Runtime\\jauntePE\\min\\jauntePE.dll");
+			tstring  dllNewPath = jpeDir           + _T("jauntePE.dll");
+			int      curcfg     = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgNewPath.c_str());
+			LPCTSTR  jpthsz     = jpeDir.c_str();
+			size_t   jpthlen    = jpeDir.size();
+			bool     installer  = false;
+			bool     packaged   = false;
+			bool     changed    = false;
+
+			if( CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE) )
+			{
+				changed = true;
+
+				if( curcfg == -1 )
+					NewWorkSetup(0, 0, 0, 0);
+
+				for( size_t l = 0; l < gRuntime.launchs.size(); l++ )
+				{
+					if( !GetLauncherCfg(gRuntime.launchs[l], type, vers, apth) )
+					{
+						fpth = main::Detokenize(apth);
+						fpth = path::RelPathToAbs(gRuntime.wrkpath, fpth);
+
+						if( path::IsApp(fpth) )
+						{
+							installer = type == 0;
+							packaged  = fpth.size() > jpthlen && 
+									   _tcsnicmp(fpth.substr(0, jpthlen).c_str(), jpthsz, jpthlen) == 0;
+	
+							AddLauncher(hDlg, fpth.c_str(), installer, packaged, lpth, false);
+						}
+					}
+				}
+
+				SetCfgsList(hDlg, true);
+				SetTitle(hDlg, changed);
+			}
+			else
+			{
 			}
 		}
 		break;
@@ -1624,7 +1658,7 @@ void AddApp(HWND hDlg, int ans, LPCTSTR apppath)
 		else
 		{
 			tstring                                   exeNewPath;
-			if( !AddLauncher(hDlg, path, true, false, exeNewPath) ) return;
+			if( !AddLauncher(hDlg, path, true, false, exeNewPath, false) ) return;
 
 			SelApp(hDlg, exeNewPath);
 			return;
@@ -1657,7 +1691,7 @@ void AddApp(HWND hDlg, int ans, LPCTSTR apppath)
 		}
 
 		tstring                                   exeNewPath;
-		if( !AddLauncher(hDlg, path, false, true, exeNewPath) ) return;
+		if( !AddLauncher(hDlg, path, false, true, exeNewPath, false) ) return;
 
 		SetCfgsList(hDlg, true);
 		SelApp(hDlg, exeNewPath);
@@ -1715,7 +1749,7 @@ void AddApp(HWND hDlg, int ans, LPCTSTR apppath)
 		}
 
 		tstring                                   exeNewPath;
-		if( !AddLauncher(hDlg, path, false, true, exeNewPath) ) return;
+		if( !AddLauncher(hDlg, path, false, true, exeNewPath, false) ) return;
 
 		SelApp(hDlg, exeNewPath);
 
@@ -1737,7 +1771,7 @@ void AddApp(HWND hDlg, int ans, LPCTSTR apppath)
 		}
 
 		tstring                                    exeNewPath;
-		if( !AddLauncher(hDlg, path, false, false, exeNewPath) ) return;
+		if( !AddLauncher(hDlg, path, false, false, exeNewPath, false) ) return;
 
 		SelApp(hDlg, exeNewPath);
 
@@ -1827,7 +1861,7 @@ void AddAppsList(HWND hDlg, ctstring& path, int group)
 }
 
 // ----------------------------------------------------------------------------
-bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeRetPath)
+bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeRetPath, bool nooverride)
 {
 
 	tstring name   = string::split(path, false, false, true, false);
@@ -1848,7 +1882,7 @@ bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstri
 	CopyFile(exeCurPath.c_str(), exeNewPath.c_str(), FALSE);
 	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
 
-	ChgLauncher(exeCurPath, exeNewPath, path, name);
+	ChgLauncher(exeCurPath, exeNewPath, path, name, installer, nooverride);
 
 	tstring ppath =  packaged  ?  path::AbsToRelFile(cfgNewPath, path) : path;
 
@@ -1894,27 +1928,37 @@ void AddRecent(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
-void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name)
+void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride)
 {
 	HMODULE hModJPL = LoadLibraryEx(jplfrpath.c_str(), NULL, LOAD_LIBRARY_AS_DATAFILE);
 	HMODULE hModApp = LoadLibraryEx(appexpath.c_str(), NULL, LOAD_LIBRARY_AS_DATAFILE);
 
 	if( hModJPL && hModApp )
 	{
+		wstring   pnm;
 		eresource jplres;
 		bool      discard = false;
 		bool      began   = jplres.Begin(jpltopath, false);
 
 		if( began )
 		{
-			version appver(appexpath);
-			wstring wnm = TCHARTOWCHAR(name);
-			wstring apn = appver.GetProductName();
-			wstring dsc = appver.GetFileDescription();         // added since MS apps have app name in FD
-			wstring nnm = apn.size() < dsc.size() ? apn : dsc; // and a PN of "MS Windows OS" rather than
-			wstring pnm = nnm.size() ? nnm : wnm;              // than of app name
+			if( nooverride && name.size() )
+				pnm = TCHARTOWCHAR(name);
+			else
+			{
+				version appver(appexpath);
+				wstring wnm = TCHARTOWCHAR(name);
+				wstring apn = appver.GetProductName();
+				wstring dsc = appver.GetFileDescription();         // added since MS apps have app name in FD
+				wstring nnm = apn.size() < dsc.size() ? apn : dsc; // and a PN of "MS Windows OS" rather than
+				pnm         = nnm.size() ? nnm : wnm;              // than of app name
+			}
+
 			wstring pno = jplres.GetProductName();
 			wstring pnn = pnm + L" Portable";
+
+			if( install )
+				pnn += L" Install";
 
 			if( !discard && pnn != pno )
 			{
@@ -2364,6 +2408,15 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 		WritePrivateProfileString(_T("FilesystemIgnore"), _T("99"), _T("5"), cfgNewPath.c_str());
 
 	return true;
+}
+
+// ----------------------------------------------------------------------------
+void RemoveRecent(ctstring& path)
+{
+	tstringIt it = std::find(gProps.recents.begin(), gProps.recents.end(), path);
+
+	if( it != gProps.recents.end() )
+		gProps.recents.erase(it);
 }
 
 // ----------------------------------------------------------------------------
@@ -2943,6 +2996,7 @@ void SetCfgsList(HWND hDlg, bool package)
 			GetLauncherCfg(lpth, type, vers, apth);
 
 			tstring fpth    =  main::Detokenize(apth);
+			fpth            =  path::RelPathToAbs(gRuntime.wrkpath, fpth);
 
 			vervals                   vi;
 			version::GetAllInfo(fpth, vi);
@@ -3676,7 +3730,7 @@ BOOL CALLBACK AddApp2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 								HWND hMain = GetParent(pSHN->hdr.hwndFrom);
 
 								tstring                                          exeNewPath;
-								if( AddLauncher(hMain, pData->path, true, false, exeNewPath) )
+								if( AddLauncher(hMain, pData->path, true, false, exeNewPath, false) )
 								{
 									pData->path = _T("");
 									SelApp(hMain, exeNewPath);
@@ -3772,7 +3826,7 @@ BOOL CALLBACK AddApp3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 							HWND hMain = GetParent(pSHN->hdr.hwndFrom);
 
 							tstring                                          exeNewPath;
-							if( AddLauncher(hMain, pData->path, false, true, exeNewPath) )
+							if( AddLauncher(hMain, pData->path, false, true, exeNewPath, false) )
 							{
 								pData->path = _T("");
 								SelApp(hMain, exeNewPath);
@@ -4015,7 +4069,7 @@ BOOL CALLBACK AddApp4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 							HWND hMain = GetParent(pSHN->hdr.hwndFrom);
 
 							tstring                                           exeNewPath;
-							if( AddLauncher(hMain, pData->path, false, false, exeNewPath) )
+							if( AddLauncher(hMain, pData->path, false, false, exeNewPath, false) )
 							{
 								pData->path = _T("");
 								SelApp(hMain, exeNewPath);
@@ -7235,8 +7289,10 @@ tstring main::TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize)
 	GetSystemDirectory (sys, SIZEOF(sys));
 	GetWindowsDirectory(win, SIZEOF(win));
 
-	LPCTSTR  tokens[] = { _T("%ProgramFiles%"), _T("%System%"), _T("%Windows%"), _T("%appdrive%"), _T("%appdir%"), _T("%appname%") };
-	LPCTSTR  values[] = { prg,                  sys,            win,             drv,              adir,           fnm };
+//	LPCTSTR  tokens[] = { _T("%ProgramFiles%"), _T("%System%"), _T("%Windows%"), _T("%appdrive%"), _T("%appdir%"), _T("%appname%") };
+//	LPCTSTR  values[] = { prg,                  sys,            win,             drv,              adir,           fnm };
+	LPCTSTR  tokens[] = { _T("%ProgramFiles%"), _T("%System%"), _T("%Windows%") };
+	LPCTSTR  values[] = { prg,                  sys,            win };
 	int      numtok   =   SIZEOF(tokens) - (app ? 0 : 3);
 	LPCTSTR* fnds     =   tokenize ? values : tokens;
 	LPCTSTR* reps     =   tokenize ? tokens : values;
