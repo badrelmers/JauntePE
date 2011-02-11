@@ -69,6 +69,7 @@ struct runtime
 	tstring  pkgpath;  // current package being worked on
 	tstring  pkgname;  // current package's folder name
 	tstrings launchs;  // current package's launchers list
+	tstrings deletes;  // launchers marked for deletion
 	bool     appinst;  // true if user in a "select package apps to add from install" loop
 #endif
 };

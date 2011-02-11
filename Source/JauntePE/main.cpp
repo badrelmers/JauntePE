@@ -389,10 +389,15 @@ struct pkgFont
 	tstrings paths;
 };
 
-#define CURPACKAGVERS  1
-#define CURLAUNCHVERS  1
-#define IDC_TOOLBAR    32766
-#define IDC_STATUSBAR  32767
+#define CURPACKAGVERS   1
+#define CURLAUNCHVERS   1
+#define IDC_TOOLBAR     32766
+#define IDC_STATUSBAR   32767
+
+#define LV_FANCY_DRAW
+#define LV_FANCY_HEADER 0x0001
+#define LV_FANCY_BOLD   0x0002
+#define LV_FANCY_ERROR  0x0004
 
 void MainInit(HWND hDlg);
 BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
@@ -403,6 +408,7 @@ void AddAppsList(HWND hDlg, ctstring& path, int group);
 bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, tstring& exeNewPath, bool nooverride);
 void AddRecent(ctstring& path);
 void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
+void ChgLauncherName(ctstring& launchpath, ctstring& name);
 bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
 bool ExtractZip(HWND hDlg, ctstring& path);
 bool GetAppInPkg(HWND hDlg, tstring& path);
@@ -478,6 +484,11 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 		ListView_SetBkColor(GetDlgItem(hDlg, IDC_SETTINGS),
 							GetSysColor(main::IsAppThemed() ? COLOR_WINDOW : COLOR_3DFACE));
+	}
+	else
+	if( uMsg == WM_MOUSEMOVE )
+	{
+		SetHelpText(hDlg, 0);
 	}
 	else
 	if( uMsg == WM_COMMAND )
@@ -589,6 +600,7 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				}
 
 				SetAppsList(hDlg, path.c_str());
+				SetCfgsList(hDlg, false);
 				SetCfgsList(hDlg, true);
 				SetTitle(hDlg, false);
 			}
@@ -663,6 +675,17 @@ void MainInit(HWND hDlg)
 
 	main::LoadText(hMenu);
 
+	{
+		HWND hTTip = TabCtrl_GetToolTips(hTabs);
+
+		if( hTTip )
+		{
+			SendMessage(hTTip, TTM_SETDELAYTIME, TTDT_INITIAL, MAKELPARAM(0,      0));
+			SendMessage(hTTip, TTM_SETDELAYTIME, TTDT_AUTOPOP, MAKELPARAM(0xFFFF, 0));
+			SendMessage(hTTip, TTM_SETDELAYTIME, TTDT_RESHOW,  MAKELPARAM(0,      0));
+		}
+	}
+
 	for( int i = 0; i < SIZEOF(tbBtns); i++ )
 	{
 		HICON hIcon = gfx::LoadIcon(tbIcos[i]);
@@ -696,7 +719,8 @@ void MainInit(HWND hDlg)
 	ListView_SetColumnWidth(hCfgs, 0,   80);
 	ListView_SetColumnWidth(hCfgs, 1,  280);
 
-//	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_ONECLICKACTIVATE | LVS_EX_FULLROWSELECT);
+	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_FULLROWSELECT | LVS_EX_TRACKSELECT);
+	ListView_SetHoverTime(hCfgs, 0x7FFFFFFF);
 
 	ListView_SetImageList(hApps, hILLV, LVSIL_SMALL);
 	ListView_SetExtendedListViewStyle(hApps, LVS_EX_FULLROWSELECT);
@@ -886,6 +910,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			{
 				AddRecent(path);
 				SetAppsList(hDlg, path.c_str());
+				SetCfgsList(hDlg, false);
 				SetCfgsList(hDlg, true);
 				SelApp(hDlg, 0);
 			}
@@ -972,6 +997,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			if( SavePkg(hDlg, gRuntime.wrkpath, gRuntime.pkgpath, true) )
 			{
 				SetAppsList(hDlg, gRuntime.pkgpath.c_str());
+				SetCfgsList(hDlg, false);
 				SetCfgsList(hDlg, true);
 				SetTitle(hDlg, false);
 			}
@@ -1093,16 +1119,25 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				{
 					if( path::Exists(gRuntime.launchs[lvi.lParam]) )
 					{
-						tstring msg  = main::LoadText(_T("Deleting an app launcher cannot be undone.\n\nContinue?"));
-						int     cmd  = MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
-						if(     cmd != IDYES ) break;
+						gRuntime.deletes.push_back(gRuntime.launchs[lvi.lParam]);
 
-						if( DeleteFile(gRuntime.launchs[lvi.lParam].c_str()) )
-						{
-							SetAppsList(hDlg, _T(""));
-						}
+						SetAppsList(hDlg);
+						SetCfgsList(hDlg, false);
+						SetCfgsList(hDlg, true);
+						SetTitle(hDlg, true);
 					}
 				}
+			}
+		}
+		break;
+
+	case ID_EDIT_REN_LAUNCHER:
+		{
+			HWND hApps  =  GetDlgItem(hDlg, IDC_APPS);
+			int  item   =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			if(  item  != -1)
+			{
+				ListView_EditLabel(hApps, item);
 			}
 		}
 		break;
@@ -1295,6 +1330,75 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 {
 	BOOL ret = FALSE;
 
+	if( cmdID == TTN_GETDISPINFO )
+	{
+		HWND hTabs = GetDlgItem(hDlg, IDC_TABS);
+
+		if( hCtrl == TabCtrl_GetToolTips(hTabs) )
+		{
+			RECT  r;
+			POINT p;
+			int   n = TabCtrl_GetItemCount(hTabs);
+
+			for( int i = 0; i < n; i++ )
+			{
+				if( TabCtrl_GetItemRect(hTabs, i, &r) )
+				{
+					MapWindowPoints(hTabs, NULL, (POINT*)&r, 2);
+
+					if( GetCursorPos(&p) && PtInRect(&r, p) )
+					{
+						SetHelpText(hDlg, IDC_TABS+i);
+						break;
+					}
+				}
+			}
+		}
+		else
+		{
+			SetHelpText(hDlg, 0);
+		}
+
+		return ret;
+	}
+
+	if( cmdID == LVN_HOTTRACK )
+	{
+		NMLISTVIEW* pLV = (NMLISTVIEW*)pNMH;
+
+		if( ctrlID == IDC_SETTINGS )
+		{
+			if( pLV->iSubItem == 0 )
+			{
+				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+
+				if( ListView_GetItem(hCtrl, &lvi) )
+				{
+					if( (lvi.lParam & LV_FANCY_HEADER) == LV_FANCY_HEADER )
+						SetCursor(LoadCursor(NULL, IDC_HAND));
+				}
+			}
+		}
+
+		// don't ever allow auto-selection - this doesn't work on Vista so we get
+		// around that bug by calling ListView_SetHoverTime with a very large value
+
+		pLV->iItem = -1;
+		return 1;
+	}
+
+/*	if( cmdID == NM_HOVER )
+	{
+		SetCursor(LoadCursor(NULL, IDC_HAND));
+		return ret;
+	}*/
+
+/*	if( cmdID == NM_SETCURSOR )
+	{
+		SetCursor(LoadCursor(NULL, IDC_HAND));
+		return ret;
+	}*/
+
 	if( ctrlID == IDC_APPS )
 	{
 		if( cmdID == LVN_ITEMACTIVATE )
@@ -1358,12 +1462,67 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 		{
 			SetCfgsList(hDlg, false);
 		}
+		else
+		if( cmdID == LVN_ENDLABELEDIT )
+		{
+			NMLVDISPINFO* pDI = (NMLVDISPINFO*)pNMH;
+
+			if( pDI->item.pszText && *pDI->item.pszText )
+			{
+				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+
+				if( ListView_GetItem(hCtrl, &lvi) )
+				{
+					if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
+					{
+						tstring pkgexe = gRuntime.launchs[lvi.lParam];
+						tstring exefnm = string::split(pkgexe, false, false, true, true);
+						tstring wrkexe = gRuntime.wrkpath + _T("\\") + exefnm;
+						tstring launch = pkgexe;
+						bool    unpkgd = lvi.iGroupId == 1;
+						bool    okay   = unpkgd; // launcher is in work dir
+
+						if( !unpkgd )
+						{
+							if( (okay  = CopyFile(pkgexe.c_str(), wrkexe.c_str(), FALSE) == TRUE) )
+								launch = wrkexe;
+						}
+
+						if( okay )
+						{
+							ChgLauncherName(launch, pDI->item.pszText);
+							SetAppsList(hDlg);
+							SetTitle(hDlg, true);
+							ret = TRUE;
+						}
+					}
+				}
+			}
+		}
 
 		return ret;
 	}
 
 	if( ctrlID == IDC_SETTINGS )
 	{
+		if( cmdID == NM_CLICK )
+		{
+			NMLISTVIEW* pLV = (NMLISTVIEW*)pNMH;
+
+			if( pLV->iSubItem == 0 )
+			{
+				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+
+				if( ListView_GetItem(hCtrl, &lvi) )
+				{
+					if( (lvi.lParam & LV_FANCY_HEADER) == LV_FANCY_HEADER )
+					{
+						ErrorMsg(hDlg, _T("This functionality has not been implemented yet."), _T(""));
+					}
+				}
+			}
+		}
+
 /*		if( cmdID == LVN_ITEMACTIVATE )
 		{
 			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
@@ -1403,8 +1562,7 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			}
 		}
 		else*/
-#define _FANCYDRAW
-#ifdef  _FANCYDRAW
+#ifdef LV_FANCY_DRAW
 		if( cmdID == NM_CUSTOMDRAW )
 		{
 			NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
@@ -1415,8 +1573,8 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			bool     styled = main::IsAppThemed();
 			COLORREF bgclr  = GetSysColor(styled ? COLOR_WINDOW : COLOR_3DFACE);
 			COLORREF fgclr  = GetSysColor(COLOR_WINDOWTEXT);
-//			COLORREF hiclr  = GetSysColor(COLOR_HOTLIGHT);
-			COLORREF hiclr  = RGB(255, 0, 0);
+//			COLORREF erclr  = GetSysColor(COLOR_HOTLIGHT);
+			COLORREF erclr  = RGB(255, 0, 0);
 			COLORREF bgprev = SetBkColor  (hDC, bgclr);
 			COLORREF fgprev = SetTextColor(hDC, fgclr);
 
@@ -1442,36 +1600,50 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 				{
 					RECT  r;
 					tchar text[128];
-					bool  high = pNMCD->nmcd.lItemlParam == 2;
+					HFONT hFont =  NULL;
+					HFONT hFNew =  NULL;
+					bool  bold  = (pNMCD->nmcd.lItemlParam & LV_FANCY_BOLD)   == LV_FANCY_BOLD;
+					bool  errr  = (pNMCD->nmcd.lItemlParam & LV_FANCY_ERROR)  == LV_FANCY_ERROR;
+					bool  head  = (pNMCD->nmcd.lItemlParam & LV_FANCY_HEADER) == LV_FANCY_HEADER;
 
 					ListView_GetItemText(hList, item, pNMCD->iSubItem, text, SIZEOF(text));
 					ListView_GetSubItemRect(hList, item, pNMCD->iSubItem, LVIR_LABEL, &r);
 
-					if( pNMCD->nmcd.lItemlParam )
+					if( bold )
 					{
 						LOGFONT lf;
-						HFONT   hFont = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
-						int     osize =  GetObject(hFont, sizeof(lf), &lf);
-						lf.lfWeight   =  FW_BOLD;
-						HFONT   hFNew =  CreateFontIndirect(&lf);
+						hFont       = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
+						int     osz =  GetObject(hFont, sizeof(lf), &lf);
+						lf.lfWeight =  FW_BOLD;
+						hFNew       =  CreateFontIndirect(&lf);
 
+						if( hFNew )
+							SelectObject(hDC, hFNew);
+					}
+
+					if( head )
+					{
 						if( pNMCD->iSubItem == 0 )
 						{
 							RECT r2;
 							ListView_GetSubItemRect(hList, item, 1, LVIR_LABEL, &r2);
-							r.right  +=  r2.right - r2.left;
+							r.right += r2.right - r2.left;
 						}
+					}
 
-						SelectObject(hDC, hFNew);
-						if( high ) SetTextColor(hDC, hiclr);
-						DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-						if( high ) SetTextColor(hDC, fgclr);
+
+					if( errr )
+						SetTextColor(hDC, erclr);
+
+					DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+
+					if( errr )
+						SetTextColor(hDC, fgclr);
+
+					if( hFNew )
+					{
 						SelectObject(hDC, hFont);
 						DeleteObject(hFNew);
-					}
-					else
-					{
-						DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
 					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_SKIPDEFAULT);
@@ -1482,7 +1654,7 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			SetTextColor(hDC, fgprev);
 			SetBkColor(hDC, bgprev);
 		}
-#endif // _FANCYDRAW
+#endif // LV_FANCY_DRAW
 
 		return ret;
 	}
@@ -1821,6 +1993,9 @@ void AddAppsList(HWND hDlg, ctstring& path, int group)
 
 	for( tstringIt it = exes.begin(); it != exes.end(); ++it )
 	{
+		if( std::find(gRuntime.deletes.begin(), gRuntime.deletes.end(), *it) !=
+					  gRuntime.deletes.end() ) continue;
+
 		version ver(*it);
 		inam =  string::totstr(ver.GetInternalName());
 
@@ -1990,6 +2165,30 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 }
 
 // ----------------------------------------------------------------------------
+void ChgLauncherName(ctstring& launchpath, ctstring& name)
+{
+	eresource jplres;
+	bool      discard = false;
+	bool      began   = jplres.Begin(launchpath, false);
+
+	if( began )
+	{
+		wstring pnn  = TCHARTOWCHAR(name);
+		bool    okay = jplres.ChgBeg();
+
+		if( okay )
+		{
+			bool updOk1 = jplres.ChgProductName(pnn);
+			bool updOk2 = jplres.ChgDescription(pnn); // added since XP Explorer displays
+			discard     = !updOk1 || !updOk2;
+			jplres.ChgEnd();
+		}
+
+		jplres.End(discard);
+	}
+}
+
+// ----------------------------------------------------------------------------
 bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd)
 {
 	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
@@ -2035,6 +2234,8 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 			main::CleanDir(qwkDir.c_str(), JPESHORT);
 		}
 	}
+
+	gRuntime.deletes.clear();
 
 	return NewWorkSetup(appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd);
 }
@@ -2295,6 +2496,7 @@ void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrD
 		gRuntime.pkgdata++;
 
 	SetAppsList(hDlg, _T(""), name);
+	SetCfgsList(hDlg, false);
 	SetCfgsList(hDlg, true);
 	SetTitle(hDlg, false);
 
@@ -2433,10 +2635,12 @@ bool SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs)
 		return false;
 	}
 
-	tstrings  exes;
+	tstrings exes;
+
 	if( main::FindFiles(wrkdir.c_str(), _T("*.exe"), exes) )
 	{
 		tstring pkgexe, pkgini;
+
 		for( size_t e = 0; e < exes.size(); e++ )
 		{
 			pkgexe = pkgdir + _T("\\") + string::split(exes[e], false, false, true, true);
@@ -2449,6 +2653,21 @@ bool SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs)
 			}
 		}
 	}
+
+	if( main::FindFiles(pkgdir.c_str(), _T("*.exe"), exes) )
+	{
+		tstring delexe;
+
+		for( size_t d = 0; d < gRuntime.deletes.size(); d++ )
+		{
+			delexe = pkgdir + _T("\\") + string::split(gRuntime.deletes[d], false, false, true, true);
+
+			if( path::Exists(delexe) )
+				DeleteFile(delexe.c_str());
+		}
+	}
+
+	gRuntime.deletes.clear();
 
 	return true;
 }
@@ -2485,6 +2704,7 @@ bool SavePkgAs(HWND hDlg, ctstring& wrkdir)
 		{
 			AddRecent(pkgpath);
 			SetAppsList(hDlg, pkgpath.c_str());
+			SetCfgsList(hDlg, false);
 			SetCfgsList(hDlg, true);
 			SetTitle(hDlg, false);
 			return true;
@@ -2530,6 +2750,7 @@ bool SavePkgPrompted(HWND hDlg, ctstring& wrkdir)
 					if( ret = SavePkg(hDlg, wrkdir, gRuntime.pkgpath, true) )
 					{
 						SetAppsList(hDlg, gRuntime.pkgpath.c_str());
+						SetCfgsList(hDlg, false);
 						SetCfgsList(hDlg, true);
 						SetTitle(hDlg, false);
 					}
@@ -2819,20 +3040,20 @@ void SetCfgsList(HWND hDlg, bool package)
 		lvi.iItem++;
 		lvtext      =  main::LoadText(_T("General"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  1;
+		lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD;
 		ListView_InsertItem (hCfgs, &lvi);
 
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("Type:"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : 2;
+		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)pkgtype.c_str());
 
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("Data:"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : 2;
+		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)pkgdata.c_str());
 
@@ -2862,13 +3083,13 @@ void SetCfgsList(HWND hDlg, bool package)
 		lvi.iItem++;
 		lvtext      =  main::LoadText(_T("Isolation"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  1;
+		lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD;
 		ListView_InsertItem (hCfgs, &lvi);
 
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("Application:"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  applevl != unknown ? 0 : 2;
+		lvi.lParam  =  applevl != unknown ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)applevl.c_str());
 
@@ -2876,7 +3097,7 @@ void SetCfgsList(HWND hDlg, bool package)
 		{
 		lvi.iItem++;
 		lvi.pszText = _T("");
-		lvi.lParam  =  appisol != unknown ? 0 : 2;
+		lvi.lParam  =  appisol != unknown ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)appisol.c_str());
 		}
@@ -2884,7 +3105,7 @@ void SetCfgsList(HWND hDlg, bool package)
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("User Data:"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  usrlevl != unknown ? 0 : 2;
+		lvi.lParam  =  usrlevl != unknown ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)usrlevl.c_str());
 
@@ -2892,7 +3113,7 @@ void SetCfgsList(HWND hDlg, bool package)
 		{
 		lvi.iItem++;
 		lvi.pszText = _T("");
-		lvi.lParam  =  usrisol != unknown ? 0 : 2;
+		lvi.lParam  =  usrisol != unknown ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)usrisol.c_str());
 		}
@@ -2905,7 +3126,7 @@ void SetCfgsList(HWND hDlg, bool package)
 		lvi.iItem++;
 		lvtext      =  main::LoadText(_T("Portability"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  1;
+		lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD;
 		ListView_InsertItem (hCfgs, &lvi);
 
 		lvi.iItem++;
@@ -2935,7 +3156,7 @@ void SetCfgsList(HWND hDlg, bool package)
 		lvtext      =  curdll ? _T("Runtime") : tstring(_T("Runtime")) + _T(" ") + notcurr;
 		lvtext      =  main::LoadText(lvtext);
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curdll ? 1 : 2;
+		lvi.lParam  =  curdll ? LV_FANCY_HEADER | LV_FANCY_BOLD : LV_FANCY_HEADER | LV_FANCY_BOLD | LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 
 		lvi.iItem++;
@@ -2954,7 +3175,7 @@ void SetCfgsList(HWND hDlg, bool package)
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("Build date:"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curdll ? 0 : 2;
+		lvi.lParam  =  curdll ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)prtsbld.c_str());
 	}
@@ -3043,7 +3264,7 @@ void SetCfgsList(HWND hDlg, bool package)
 			lvtext      =  curcfg == CURLAUNCHVERS && curlex ? _T("Launcher") : tstring(_T("Launcher")) + _T(" ") + notcurr;
 			lvtext      =  main::LoadText(lvtext);
 			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  curlex ? 1 : 2;
+			lvi.lParam  =  curlex ? LV_FANCY_HEADER | LV_FANCY_BOLD : LV_FANCY_HEADER | LV_FANCY_BOLD | LV_FANCY_ERROR;
 			ListView_InsertItem (hCfgs, &lvi);
 
 			lvi.iItem++;
@@ -3068,7 +3289,7 @@ void SetCfgsList(HWND hDlg, bool package)
 			lvi.iItem++;
 			lvtext      =  lvtab + main::LoadText(_T("Type:"));
 			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  curcfg == CURLAUNCHVERS ? 0 : 2;
+			lvi.lParam  =  curcfg == CURLAUNCHVERS ? 0 : LV_FANCY_ERROR;
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)ltyp.c_str());
 
@@ -3082,7 +3303,7 @@ void SetCfgsList(HWND hDlg, bool package)
 			lvi.iItem++;
 			lvtext      =  lvtab + main::LoadText(_T("Build date:"));
 			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  curlex ? 0 : 2;
+			lvi.lParam  =  curlex ? 0 : LV_FANCY_ERROR;
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lexsbld.c_str());
 
@@ -3093,7 +3314,7 @@ void SetCfgsList(HWND hDlg, bool package)
 			lvi.iItem++;
 			lvtext      =  main::LoadText(_T("Application"));
 			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  1;
+			lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD;
 			ListView_InsertItem (hCfgs, &lvi);
 
 			lvi.iItem++;
@@ -3116,7 +3337,7 @@ void SetCfgsList(HWND hDlg, bool package)
 			lvi.iItem++;
 			lvtext      =  main::LoadText(_T("Application Version Information"));
 			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  1;
+			lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD;
 			ListView_InsertItem (hCfgs, &lvi);
 
 			for( vervalIt it = vi.begin(); it != vi.end(); ++it )
@@ -3281,19 +3502,19 @@ void SetHelpText(HWND hDlg, int id)
 			   _T("and file system.");
 		break;
 
-	case IDC_STANDARD:
+/*	case IDC_STANDARD:
 //		labl = _T("Standard");
 		text = _T("Creates a new package folder using the Default package type, ")
 			   _T("which provides a full write access to the registry ")
 			   _T("and file system.");
-		break;
-
+		break;*/
+/*
 	case IDC_STORAGE:
 //		labl = _T("Storage");
 		text = _T("Creates a new package folder using the Default package type, ")
 			   _T("which provides a medium write access to the registry ")
 			   _T("and file system.");
-		break;
+		break;*/
 
 	case IDC_SANDBOX:
 //		labl = _T("Sandbox");
@@ -3350,6 +3571,16 @@ void SetHelpText(HWND hDlg, int id)
 			   _T("creates a launcher for it.");
 		break;
 
+	case IDC_TABS:
+//		labl = _T("Package Tab");
+		text = _T("Displays high-level information about the current package.");
+		break;
+
+	case IDC_TABS+1:
+//		labl = _T("Launcher Tab");
+		text = _T("Displays high-level information about the currently selected app launcher, if any");
+		break;
+
 	default:
 		if( id >= IDC_PACKAGE_1 && (size_t)(id-IDC_PACKAGE_1) < gProps.recents.size() )
 		{
@@ -3357,7 +3588,11 @@ void SetHelpText(HWND hDlg, int id)
 			tstring fnm = string::split(pth, false, false, true, true);
 
 //			labl = _T("Previously Opened Package");
-			text = _T("Opens the ") + fnm + _T(" package for editing and use.");
+			text = main::LoadText(_T("Opens the %s package for editing and use."));
+
+			tchar     buff[1024];
+			_stprintf(buff, text.c_str(), fnm);
+			text =    buff;
 			break;
 		}
 
@@ -3365,6 +3600,9 @@ void SetHelpText(HWND hDlg, int id)
 		text = _T("");
 		break;
 	}
+
+	if( text.size() )
+		text = main::LoadText(text);
 
 //	SetDlgItemText(hDlg, IDC_HELPLBL, labl.c_str());
 	SetDlgItemText(hDlg, IDC_HELPTXT, text.c_str());
