@@ -66,6 +66,7 @@ struct runtime
 	bool     pkgchgd;  // current package's edited indicator
 	int      pkgtype;  // current package's type (none, basic, sandbox, ...)
 	int      pkgdata;  // current package's user data type (none, basic, sandbox, ...)
+	int64    pkgsz64;  // current package's file system work storage used bytes
 	tstring  pkgpath;  // current package being worked on
 	tstring  pkgname;  // current package's folder name
 	tstrings launchs;  // current package's launchers list

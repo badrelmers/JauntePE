@@ -126,6 +126,7 @@
 #define IDD_MAIN_NEW_PKG6               221
 #define IDD_PREFS                       222
 #define IDD_MAIN_ADD_APP3_1             223
+#define IDD_LAUNCH_PREFS                224
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -225,6 +226,9 @@
 #define IDC_LANGUAGE                    1097
 #define IDC_LOCALE                      1098
 #define IDC_LOCALES                     1099
+#define IDC_PARAMS                      1100
+#define IDC_RTPATH                      1101
+#define IDC_PRIORITY                    1102
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -264,6 +268,7 @@
 #define ID_EDIT_UPGRADERT               40037
 #define ID_EDIT_DEL_LAUNCHER            40038
 #define ID_EDIT_REN_LAUNCHER            40039
+#define ID_EDIT_LAUNCH_PREFS            40040
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -271,8 +276,8 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        220
-#define _APS_NEXT_COMMAND_VALUE         40040
-#define _APS_NEXT_CONTROL_VALUE         1100
+#define _APS_NEXT_COMMAND_VALUE         40041
+#define _APS_NEXT_CONTROL_VALUE         1103
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif
