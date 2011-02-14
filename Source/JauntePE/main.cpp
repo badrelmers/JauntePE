@@ -69,8 +69,8 @@ namespace gfx
 namespace locale
 {
 	LANGID  GetLangID(ctstring& locale);
-	tstring GetLanguage();
-	tstring GetLanguage(LANGID langID);
+	tstring GetLanguage(bool english, bool localized, bool native);
+	tstring GetLanguage(LANGID langID, bool english, bool localized, bool native);
 	tstring GetLocale();
 //	tstring GetLocaleStrings();
 	tstring GetLocale(LANGID langID);
@@ -368,6 +368,7 @@ struct pkgLauncher
 #define LV_FANCY_HEADER 0x0001
 #define LV_FANCY_BOLD   0x0002
 #define LV_FANCY_ERROR  0x0004
+#define LV_FANCY_EDIT   0x0008
 
 #define SetDlgItemPath  PathSetDlgItemPath
 
@@ -1409,11 +1410,11 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 		{
 			if( pLV->iSubItem == 0 )
 			{
-				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+				LVITEM lvi = { LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1 };
 
 				if( ListView_GetItem(hCtrl, &lvi) )
 				{
-					if( (lvi.lParam & LV_FANCY_HEADER) == LV_FANCY_HEADER )
+					if( (lvi.lParam & LV_FANCY_EDIT) == LV_FANCY_EDIT )
 						SetCursor(LoadCursor(NULL, IDC_HAND));
 				}
 			}
@@ -1449,7 +1450,8 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
 			if( item != -1 )
 			{
-				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+//				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+				LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
 
 				if( ListView_GetItem(hCtrl, &lvi) )
 				{
@@ -1459,7 +1461,8 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 						tstring exefnm = string::split(pkgexe, false, false, true, true);
 						tstring wrkexe = gRuntime.wrkpath + _T("\\") + exefnm;
 						tstring launch = pkgexe;
-						bool    unpkgd = lvi.iGroupId == 1;
+//						bool    unpkgd = lvi.iGroupId == 1;
+						bool    unpkgd =_tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
 						bool    okay   = unpkgd; // launcher is in work dir
 
 						if( !unpkgd ) // run packaged launchers from work dir to use its storage
@@ -1477,7 +1480,12 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 							tstring dir  =  string::split(launch, true, true, false, false);
 							tstring msg  = _T("Run ") + tstring(text) + _T("?\n\nExe:\t") + exefnm + _T("\nDir:\t") + dir;
 							int     cmd  =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
-							if(     cmd !=  IDYES ) return ret;
+							if(     cmd !=  IDYES )
+							{
+								if( !unpkgd )
+									DeleteFile(launch.c_str());
+								return ret;
+							}
 #endif
 							ShellExecute(hDlg, NULL, launch.c_str(), NULL, NULL, SW_SHOW);
 
@@ -1509,7 +1517,8 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 
 			if( pDI->item.pszText && *pDI->item.pszText )
 			{
-				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+//				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+				LVITEM lvi = { LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1 };
 
 				if( ListView_GetItem(hCtrl, &lvi) )
 				{
@@ -1519,7 +1528,8 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 						tstring exefnm = string::split(pkgexe, false, false, true, true);
 						tstring wrkexe = gRuntime.wrkpath + _T("\\") + exefnm;
 						tstring launch = pkgexe;
-						bool    unpkgd = lvi.iGroupId == 1;
+//						bool    unpkgd = lvi.iGroupId == 1;
+						bool    unpkgd =_tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
 						bool    okay   = unpkgd; // launcher is in work dir
 
 						if( !unpkgd )
@@ -1532,6 +1542,8 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 						{
 							ChgLauncherName(launch, pDI->item.pszText);
 							SetAppsList(hDlg);
+							SelApp(hDlg, launch);
+							SetCfgsList(hDlg, false);
 							SetTitle(hDlg, true);
 							ret = TRUE;
 						}
@@ -1551,13 +1563,21 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 
 			if( pLV->iSubItem == 0 )
 			{
-				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+//				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
+				LVITEM lvi = { LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1 };
 
 				if( ListView_GetItem(hCtrl, &lvi) )
 				{
-					if( (lvi.lParam & LV_FANCY_HEADER) == LV_FANCY_HEADER )
+					if( (lvi.lParam & LV_FANCY_EDIT) == LV_FANCY_EDIT )
 					{
-						ErrorMsg(hDlg, _T("This functionality has not been implemented yet."), _T(""));
+						if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 0 ) // package info
+						{
+							ErrorMsg(hDlg, _T("This functionality has not been implemented yet."), _T(""));
+						}
+						else
+						{
+							PostMessage(hDlg, WM_COMMAND, ID_EDIT_LAUNCH_PREFS, 0);
+						}
 					}
 				}
 			}
@@ -2003,6 +2023,7 @@ public:
 	tstring name;
 	int     launch;
 	int     icon;
+	int     type;
 };
 
 class appsListItems : public std::vector<appsListItem>
@@ -2019,41 +2040,72 @@ void AddAppsList(HWND hDlg, ctstring& path, int group)
 {
 	HICON         hIco;
 	tstrings      exes;
-	tstring       inam, pnam, ename, iname;
+	tstring       inam, pnam, ename, fname, iname;
 	appsListItem  eitem;
 	appsListItems alist;
 
 	tstring       jpeTag =   JPEAPPNM _T(" Portable");
 	HWND          hApps  =   GetDlgItem(hDlg, IDC_APPS);
 	HIMAGELIST    hIL    =   ListView_GetImageList(hApps, LVSIL_SMALL);
+	bool          work   =  _tcsnicmp(path.c_str(), gRuntime.wrkpath.c_str(), gRuntime.wrkpath.size()) == 0;
 	LVITEM        lvi    = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_GROUPID | LVIF_COLUMNS, 0, 0, 0, 0, 0 };
 	UINT          lvc[]  = { 0, 100 };
 
 	main::FindFiles(path.c_str(), _T("*.exe"), exes);
 
-	for( tstringIt it = exes.begin(); it != exes.end(); ++it )
+	for( tstringIt eIt = exes.begin(); eIt != exes.end(); ++eIt )
 	{
-		if( std::find(gRuntime.deletes.begin(), gRuntime.deletes.end(), *it) !=
-					  gRuntime.deletes.end() ) continue;
+		if( std::find(gRuntime.deletes.begin(), gRuntime.deletes.end(), *eIt) !=
+					  gRuntime.deletes.end() )  continue;
 
-		version ver(*it);
+		version ver(*eIt);
 		inam =  string::totstr(ver.GetInternalName());
 
 		if( inam.compare(0, jpeTag.size(), jpeTag) == 0 )
 		{
 			hIco         = NULL;
 			pnam         = string::totstr(ver.GetProductName());
-			ename        = string::split(it->c_str(), false, false, true, false);
+			ename        = string::split(eIt->c_str(), false, false, true, false);
+			fname        = string::split(eIt->c_str(), false, false, true, true);
 			iname        = pnam.size() && pnam[0] != L'?' ? pnam : ename;
 			eitem.name   = iname;
 			eitem.launch = gRuntime.launchs.size();
 			eitem.icon   = ImageList_GetImageCount(hIL);
+			eitem.type   = group;
 
-			if( !ExtractIconEx(it->c_str(), 0, &hIco, NULL, 1) )
+			if( !ExtractIconEx(eIt->c_str(), 0, &hIco, NULL, 1) )
 				hIco = LoadIcon(NULL, IDI_APPLICATION);
 
+			if( work )
+			{
+				bool  modd  =  false;
+				eitem.name += _T(" *");
+
+				for( size_t i = 0; i < gRuntime.launchs.size(); i++ )
+				{
+					if( string::split(gRuntime.launchs[i], false, false, true, true) == fname )
+					{
+						LVFINDINFO lvfi = { LVFI_PARAM, NULL, i, 0, 0, 0 };
+						int        item =   ListView_FindItem(hApps, -1, &lvfi);
+						if(        item != -1 )
+						{
+							ListView_SetItemText(hApps, item, 0, (LPTSTR)eitem.name.c_str());
+							gRuntime.launchs[i] = *eIt;
+							modd = true;
+							break;
+						}
+					}
+				}
+
+				if( modd )
+				{
+					DestroyIcon(hIco);
+					continue;
+				}
+			}
+
 			alist.push_back(eitem);
-			gRuntime.launchs.push_back(*it);
+			gRuntime.launchs.push_back(*eIt);
 			ImageList_AddIcon(hIL, hIco);
 			DestroyIcon(hIco);
 		}
@@ -2061,13 +2113,14 @@ void AddAppsList(HWND hDlg, ctstring& path, int group)
 
 	alist.sort();
 
-	for( appsListItems::const_iterator it = alist.begin(); it != alist.end(); ++it )
+	for( appsListItems::const_iterator aIt = alist.begin(); aIt != alist.end(); ++aIt )
 	{
-		lvi.pszText   = (LPTSTR)it->name.c_str();
+		lvi.pszText   = (LPTSTR)aIt->name.c_str();
 		lvi.iItem     =  ListView_GetItemCount(hApps);
-		lvi.iImage    =  it->icon;
-		lvi.lParam    =  it->launch;
-		lvi.iGroupId  =  group;
+		lvi.iImage    =  aIt->icon;
+		lvi.lParam    =  aIt->launch;
+//		lvi.iGroupId  =  group;
+		lvi.iGroupId  =  aIt->type;
 		lvi.cColumns  =  1;
 		lvi.puColumns =  lvc;
 
@@ -2241,7 +2294,7 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 		tstrings                                   objs;
 		main::FindFiles(qwkDir.c_str(), _T("*.*"), objs);
 
-		if( objs.size() == 1 && objs[0] == jpeDir )
+		if( objs.size() == 1 && objs[0] == jpeDir && !gRuntime.pkgchgd )
 		{
 			objs.clear();
 			main::CleanDir(qwkDir.c_str(), JPESHORT);
@@ -2950,7 +3003,8 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
 	tstring qwkDir = boxDir       + main::QuickDir(true, false);
 
-	AddAppsList(hDlg, qwkDir, 1);
+//	AddAppsList(hDlg, qwkDir, 1);
+	AddAppsList(hDlg, qwkDir, 0);
 
 //	ListView_SortItems(hApps, SetAppsListLVSortCompare, 0);
 }
@@ -3336,14 +3390,24 @@ void SetCfgsList(HWND hDlg, bool package, bool szonly)
 			bool    curlex  =  false;
 			tstring lexpver =  unknown;
 			tstring lexsbld =  unknown;
-			tstring ltyp    =  unknown;
+			tstring ltype   =  unknown;
+			tstring lprio   =  unknown;
+			tstring lwtyp   =  unknown;
 			tstring lpth    =  gRuntime.launchs[lvip.lParam];
 			tstring ldir    =  string::split(lpth, true,  true,  false, false);
 			tstring lexe    =  string::split(lpth, false, false, true,  true);
 			bool    temp    =  ldir == gRuntime.wrkpath + _T("\\");
 			tstring lloc    =  temp ?  _T("Work folder") : _T("Package folder");
 
-			GetLauncherCfg(lpth, type, vers, apth);
+//			GetLauncherCfg(lpth, type, vers, apth);
+			pkgLauncher          lset;
+			GetLauncherCfg(lpth, lset);
+
+			type =  lset.ltype;
+			vers =  lset.vers;
+			apth =  lset.apath;
+
+			_tcscpy(name, lset.name.c_str());
 
 			tstring fpth    =  main::Detokenize(apth);
 			fpth            =  path::RelPathToAbs(gRuntime.wrkpath, fpth);
@@ -3353,18 +3417,34 @@ void SetCfgsList(HWND hDlg, bool package, bool szonly)
 
 			switch( type )
 			{
-			case 0: ltyp = _T("Installer");          break;
-			case 1: ltyp = _T("In-package App");     break;
-			case 2: ltyp = _T("Out-of-package App"); break;
+			case 0: ltype = main::LoadText(_T("Installer"));          break;
+			case 1: ltype = main::LoadText(_T("In-package App"));     break;
+			case 2: ltype = main::LoadText(_T("Out-of-package App")); break;
 			}
 
 			curcfg = vers;
 
 			if( curcfg == -1 )
-				ltyp    =  unknown;
+				ltype   =  unknown;
 			else
 			if( curcfg !=  CURLAUNCHVERS )
-				ltyp   += _T(" ") + notcurr;
+				ltype  += _T(" ") + notcurr;
+
+			switch( lset.priority )
+			{
+			case 0: lprio = main::LoadText(_T("Normal"));   break;
+			case 1: lprio = main::LoadText(_T("Idle"));     break;
+			case 2: lprio = main::LoadText(_T("High"));     break;
+			case 3: lprio = main::LoadText(_T("Realtime")); break;
+			}
+
+			switch( lset.wtype )
+			{
+			case 0: lwtyp = main::LoadText(_T("Normal"));    break;
+			case 1: lwtyp = main::LoadText(_T("Hidden"));    break;
+			case 2: lwtyp = main::LoadText(_T("Minimized")); break;
+			case 3: lwtyp = main::LoadText(_T("Maximized")); break;
+			}
 
 			{
 				version ver(lpth);
@@ -3420,7 +3500,7 @@ void SetCfgsList(HWND hDlg, bool package, bool szonly)
 			lvi.pszText = (LPTSTR)lvtext.c_str();
 			lvi.lParam  =  curcfg == CURLAUNCHVERS ? 0 : LV_FANCY_ERROR;
 			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)ltyp.c_str());
+			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)ltype.c_str());
 
 			lvi.iItem++;
 			lvtext      =  lvtab + main::LoadText(_T("Version:"));
@@ -3458,6 +3538,44 @@ void SetCfgsList(HWND hDlg, bool package, bool szonly)
 			lvi.pszText = (LPTSTR)lvtext.c_str();
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)adir.c_str());
+
+			lvi.iItem++;
+			lvi.pszText = _T("");
+			ListView_InsertItem (hCfgs, &lvi);
+
+			lvi.iItem++;
+			lvtext      =  main::LoadText(_T("Application Launch Settings"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD | LV_FANCY_EDIT;
+			ListView_InsertItem (hCfgs, &lvi);
+
+			lvi.iItem++;
+			lvtext      =  lvtab + main::LoadText(_T("Run priority:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  0;
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lprio.c_str());
+
+			lvi.iItem++;
+			lvtext      =  lvtab + main::LoadText(_T("Run window:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  0;
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lwtyp.c_str());
+
+			lvi.iItem++;
+			lvtext      =  lvtab + main::LoadText(_T("Run params:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  0;
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lset.parms.c_str());
+
+			lvi.iItem++;
+			lvtext      =  lvtab + main::LoadText(_T("PATH paths:"));
+			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  0;
+			ListView_InsertItem (hCfgs, &lvi);
+			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lset.paths.c_str());
 
 			lvi.iItem++;
 			lvi.pszText = _T("");
@@ -3967,7 +4085,7 @@ BOOL CALLBACK PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 				if( langID != langUS || (langID == langUS && locale == locaUS) )
 				{
-					lang    = langID ? locale::GetLanguage(langID) : locale;
+					lang    = langID ? locale::GetLanguage(langID, false, true, true) : locale;
 					item    = SendDlgItemMessage(hDlg, IDC_LOCALES, CB_ADDSTRING, 0, (LPARAM)lang.c_str());
 					maxw    = max(maxw, (int)(GetTabbedTextExtent(hDC, lang.c_str(), lang.size(), 0, NULL) & 0xFFFF));
 
@@ -3987,10 +4105,10 @@ BOOL CALLBACK PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 #ifdef _DEBUG
 			langID = MAKELANGID(LANG_SPANISH, SUBLANG_SPANISH);
 			locale = locale::GetLocale(langID);
-			lang   = locale::GetLanguage(langID);
+			lang   = locale::GetLanguage(langID, false, true, true);
 #else
 			locale = locale::GetLocale();
-			lang   = locale::GetLanguage();
+			lang   = locale::GetLanguage(false, true, true);
 #endif
 			SetDlgItemText(hDlg, IDC_LANGUAGE, lang.c_str());
 			SetDlgItemText(hDlg, IDC_LOCALE,   locale.c_str());
@@ -7875,15 +7993,41 @@ USHORT GetSubLangID(ctstring& locale)
 }*/
 
 // ----------------------------------------------------------------------------
-tstring GetLanguage()
+tstring GetLanguage(bool english, bool localized, bool native)
 {
-	return GetInfo(LOCALE_SLANGUAGE, LOCALE_USER_DEFAULT);
+	return GetLanguage(LOCALE_USER_DEFAULT, english, localized, native);
 }
 
 // ----------------------------------------------------------------------------
-tstring GetLanguage(LANGID langID)
+tstring GetLanguage(LANGID langID, bool english, bool localized, bool native)
 {
-	return GetInfo(LOCALE_SLANGUAGE, MAKELCID(langID, SORT_DEFAULT));
+	tstring ret;
+	LCID    lcid = MAKELCID(langID, SORT_DEFAULT);
+
+	if( english )
+		ret += GetInfo(LOCALE_SENGLANGUAGE, lcid);
+
+	if( localized )
+	{
+		bool bracket = !ret.empty();
+		if(  bracket )
+			 ret += _T(" (");
+		ret      +=  GetInfo(LOCALE_SLANGUAGE, lcid);
+		if(  bracket )
+			 ret += _T(") ");
+	}
+
+	if( native )
+	{
+		bool bracket = !ret.empty();
+		if(  bracket )
+			 ret += _T(" (");
+		ret      +=  GetInfo(LOCALE_SNATIVELANGNAME, lcid);
+		if(  bracket )
+			 ret += _T(") ");
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
