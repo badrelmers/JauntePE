@@ -82,7 +82,8 @@ BEGIN
     CONTROL         "List1",IDC_APPS,"SysListView32",LVS_SMALLICON | 
                     LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
                     LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_NOCOLUMNHEADER | 
-                    LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,4,44,135,222
+                    LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,4,44,135,222,
+                    WS_EX_ACCEPTFILES
     CONTROL         "Tab1",IDC_TABS,"SysTabControl32",TCS_TOOLTIPS | 
                     WS_GROUP | WS_TABSTOP,143,4,274,224
     CONTROL         "List1",IDC_SETTINGS,"SysListView32",LVS_REPORT | 
@@ -103,7 +104,7 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110214-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110215-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -755,7 +756,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110214-001\0"
+            VALUE "SpecialBuild", "20110215-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -878,6 +879,15 @@ BEGIN
                 MENUITEM "&Folders",                    IDC_IMPORT_DATADIR
             END
         END
+    END
+    POPUP "AppContext"
+    BEGIN
+        MENUITEM "&Run",                        ID_FILE_RUN_APP
+        MENUITEM SEPARATOR
+        MENUITEM "Re&name",                     ID_EDIT_REN_LAUNCHER
+        MENUITEM "&Delete",                     ID_EDIT_DEL_LAUNCHER
+        MENUITEM SEPARATOR
+        MENUITEM "&Settings...",                ID_EDIT_LAUNCH_PREFS
     END
 END
 #endif

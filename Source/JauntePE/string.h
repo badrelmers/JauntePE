@@ -54,6 +54,9 @@ tstring split(LPCTSTR   path, bool  bdrv=false, bool  bdir=false, bool  bfnm=fal
 void    split(ctstring& path, LPTSTR drv,       LPTSTR dir,       LPTSTR fnm,       LPTSTR ext);
 void    split(LPCTSTR   path, LPTSTR drv,       LPTSTR dir,       LPTSTR fnm,       LPTSTR ext);
 
+tstring strip(ctstring& str);
+tstring strip(LPCTSTR   str);
+
 wstring CharToWChar(castring& astr);
 wstring CharToWChar(LPCSTR    astr);
 astring WCharToChar(cwstring& wstr);

@@ -27,10 +27,11 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#define CHILDDIR _T("\\")
-#define JPESHORT _T("JPE")
-#define JPEAPPNM _T("JauntePE")
-#define JPESHPTH CHILDDIR _T("JPE")
+#define CHILDDIR  _T("\\")
+#define JPESHORT  _T("JPE")
+#define JPEAPPNM  _T("JauntePE")
+#define JPESHPTH   CHILDDIR _T("JPE")
+#define JPEWNDPROC JPEAPPNM _T("WndProc")
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

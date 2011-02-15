@@ -2,6 +2,7 @@
 The list of strings that needs to be translated is not yet complete. So,
 if you submit a new locale file for use, it will not be accepted.
 
+--------------------------------------------------------------------------------
 Thanks for showing interest in making a new locale file for JauntePE (JPE).
 
 First, start JPE and go to Edit->Settings via the menu bar. Note the User
@@ -42,199 +43,199 @@ list, JPE will display that file name as the locale's language:
 
 LANGUAGE VARIANT BY COUNTRY/REGION                  LOCALE
 ===========================================================
-Afrikaans (South Africa)                            af-ZA  
-Albanian (Albania)                                  sq-AL  
-Alsatian (France)                                   gsw-FR 
-Amharic (Ethiopia)                                  am-ET  
-Arabic (Algeria)                                    ar-DZ  
-Arabic (Bahrain)                                    ar-BH  
-Arabic (Egypt)                                      ar-EG  
-Arabic (Iraq)                                       ar-IQ  
-Arabic (Jordan)                                     ar-JO  
-Arabic (Kuwait)                                     ar-KW  
-Arabic (Lebanon)                                    ar-LB  
-Arabic (Libya)                                      ar-LY  
-Arabic (Morocco)                                    ar-MA  
-Arabic (Oman)                                       ar-OM  
-Arabic (Saudi Arabia)                               ar-SA  
-Arabic (Syria)                                      ar-SY  
-Arabic (Tunisia)                                    ar-TN  
-Arabic (U.A.E.)                                     ar-AE  
-Arabic (Yemen)                                      ar-YE  
-Armenian (Armenia)                                  hy-AM  
-Assamese (India)                                    as-IN  
-Azeri (Cyrillic, Azerbaijan)                        az-AZ  
-Azeri (Latin, Azerbaijan)                           az-AZ  
-Bashkir (Russia)                                    ba-RU  
-Basque (Basque)                                     eu-ES  
-Belarusian (Belarus)                                be-BY  
-Bengali (Bangladesh)                                bn-BD  
-Bengali (India)                                     bn-IN  
-Bosnian (Cyrillic, Bosnia and Herzegovina)          bs-BA  
-Bosnian (Latin, Bosnia and Herzegovina)             bs-BA  
-Breton (France)                                     br-FR  
-Bulgarian (Bulgaria)                                bg-BG  
-Catalan (Catalan)                                   ca-ES  
-Chinese (Simplified, PRC)                           zh-CN  
-Chinese (Simplified, Singapore)                     zh-SG  
-Chinese (Traditional, Hong Kong S.A.R.)             zh-HK  
-Chinese (Traditional, Macao S.A.R.)                 zh-MO  
-Chinese (Traditional, Taiwan)                       zh-TW  
-Corsican (France)                                   co-FR  
-Croatian (Croatia)                                  hr-HR  
-Croatian (Latin, Bosnia and Herzegovina)            hr-BA  
-Czech (Czech Republic)                              cs-CZ  
-Danish (Denmark)                                    da-DK  
-Dari (Afghanistan)                                  prs-AF 
-Divehi (Maldives)                                   dv-MV  
-Dutch (Belgium)                                     nl-BE  
-Dutch (Netherlands)                                 nl-NL  
-English (Australia)                                 en-AU  
-English (Belize)                                    en-BZ  
-English (Canada)                                    en-CA  
-English (Caribbean)                                 en-029 
-English (Ireland)                                   en-IE  
-English (Jamaica)                                   en-JM  
-English (New Zealand)                               en-NZ  
-English (Republic of the Philippines)               en-PH  
-English (South Africa)                              en-ZA  
-English (Trinidad and Tobago)                       en-TT  
-English (United Kingdom)                            en-GB  
-English (United States)                             en-US  
-English (Zimbabwe)                                  en-ZW  
-Estonian (Estonia)                                  et-EE  
-Faroese (Faroe Islands)                             fo-FO  
-Filipino (Philippines)                              fil-PH 
-Finnish (Finland)                                   fi-FI  
-French (Belgium)                                    fr-BE  
-French (Canada)                                     fr-CA  
-French (France)                                     fr-FR  
-French (Luxembourg)                                 fr-LU  
-French (Monaco)                                     fr-MC  
-French (Switzerland)                                fr-CH  
-Frisian (Netherlands)                               fy-NL  
-Galician (Galician)                                 gl-ES  
-Georgian (Georgia)                                  ka-GE  
-German (Austria)                                    de-AT  
-German (Germany)                                    de-DE  
-German (Liechtenstein)                              de-LI  
-German (Luxembourg)                                 de-LU  
-German (Switzerland)                                de-CH  
-Greek (Greece)                                      el-GR  
-Greenlandic (Greenland)                             kl-GL  
-Gujarati (India)                                    gu-IN  
-Hausa (Latin, Nigeria)                              ha-NG  
-Hebrew (Israel)                                     he-IL  
-Hindi (India)                                       hi-IN  
-Hungarian (Hungary)                                 hu-HU  
-Icelandic (Iceland)                                 is-IS  
-Igbo (Nigeria)                                      ig-NG  
-Indonesian (Indonesia)                              id-ID  
-Inuktitut (Latin, Canada)                           iu-CA  
-Inuktitut (Syllabics, Canada)                       iu-CA  
-Irish (Ireland)                                     ga-IE  
-Italian (Italy)                                     it-IT  
-Italian (Switzerland)                               it-CH  
-Japanese (Japan)                                    ja-JP  
-K'iche (Guatemala)                                  qut-GT 
-Kannada (India)                                     kn-IN  
-Kazakh (Kazakhstan)                                 kk-KZ  
-Khmer (Cambodia)                                    km-KH  
-Kinyarwanda (Rwanda)                                rw-RW  
-Kiswahili (Kenya)                                   sw-KE  
-Konkani (India)                                     kok-IN 
-Korean (Korea)                                      ko-KR  
-Kyrgyz (Kyrgyzstan)                                 ky-KG  
-Lao (Lao P.D.R.)                                    lo-LA  
-Latvian (Latvia)                                    lv-LV  
-Lithuanian (Lithuania)                              lt-LT  
-Lower Sorbian (Germany)                             dsb-DE 
-Luxembourgish (Luxembourg)                          lb-LU  
-Macedonian (Former Yugoslav Republic of Macedonia)  mk-MK  
-Malay (Brunei Darussalam)                           ms-BN  
-Malay (Malaysia)                                    ms-MY  
-Malayalam (India)                                   ml-IN  
-Maltese (Malta)                                     mt-MT  
-Maori (New Zealand)                                 mi-NZ  
-Mapudungun (Chile)                                  arn-CL 
-Marathi (India)                                     mr-IN  
-Mohawk (Mohawk)                                     moh-CA 
-Mongolian (Cyrillic, Mongolia)                      mn-MN  
-Mongolian (Traditional Mongolian, PRC)              mn-CN  
-Nepali (Nepal)                                      ne-NP  
-Norwegian, Bokmål (Norway)                          nb-NO  
-Norwegian, Nynorsk (Norway)                         nn-NO  
-Occitan (France)                                    oc-FR  
-Oriya (India)                                       or-IN  
-Pashto (Afghanistan)                                ps-AF  
-Persian                                             fa-IR  
-Polish (Poland)                                     pl-PL  
-Portuguese (Brazil)                                 pt-BR  
-Portuguese (Portugal)                               pt-PT  
-Punjabi (India)                                     pa-IN  
-Quechua (Bolivia)                                   quz-BO 
-Quechua (Ecuador)                                   quz-EC 
-Quechua (Peru)                                      quz-PE 
-Romanian (Romania)                                  ro-RO  
-Romansh (Switzerland)                               rm-CH  
-Russian (Russia)                                    ru-RU  
-Sami, Inari (Finland)                               smn-FI 
-Sami, Lule (Norway)                                 smj-NO 
-Sami, Lule (Sweden)                                 smj-SE 
-Sami, Northern (Finland)                            se-FI  
-Sami, Northern (Norway)                             se-NO  
-Sami, Northern (Sweden)                             se-SE  
-Sami, Skolt (Finland)                               sms-FI 
-Sami, Southern (Norway)                             sma-NO 
-Sami, Southern (Sweden)                             sma-SE 
-Sanskrit (India)                                    sa-IN  
-Serbian (Cyrillic, Bosnia and Herzegovina)          sr-BA  
-Serbian (Cyrillic, Serbia)                          sr-CS  
-Serbian (Latin, Bosnia and Herzegovina)             sr-BA  
-Serbian (Latin, Serbia)                             sr-CS  
-Sesotho sa Leboa (South Africa)                     nso-ZA 
-Setswana (South Africa)                             tn-ZA  
-Sinhala (Sri Lanka)                                 si-LK  
-Slovak (Slovakia)                                   sk-SK  
-Slovenian (Slovenia)                                sl-SI  
-Spanish (Argentina)                                 es-AR  
-Spanish (Chile)                                     es-CL  
-Spanish (Colombia)                                  es-CO  
-Spanish (Costa Rica)                                es-CR  
-Spanish (Dominican Republic)                        es-DO  
-Spanish (Ecuador)                                   es-EC  
-Spanish (Guatemala)                                 es-GT  
-Spanish (Mexico)                                    es-MX  
-Spanish (Panama)                                    es-PA  
-Spanish (Paraguay)                                  es-PY  
-Spanish (Peru)                                      es-PE  
-Spanish (Spain, International Sort)                 es-ES  
-Spanish (Spain, Traditional Sort)                   es-ES  
-Spanish (Uruguay)                                   es-UY  
-Spanish (Venezuela)                                 es-VE  
-Swedish (Finland)                                   sv-FI  
-Swedish (Sweden)                                    sv-SE  
-Syriac (Syria)                                      syr-SY 
-Tajik (Cyrillic, Tajikistan)                        tg-TJ  
-Tamazight (Latin, Algeria)                          tzm-DZ 
-Tamil (India)                                       ta-IN  
-Tatar (Russia)                                      tt-RU  
-Telugu (India)                                      te-IN  
-Thai (Thailand)                                     th-TH  
-Tibetan (PRC)                                       bo-CN  
-Turkish (Turkey)                                    tr-TR  
-Turkmen (Turkmenistan)                              tk-TM  
-Uighur (PRC)                                        ug-CN  
-Ukrainian (Ukraine)                                 uk-UA  
-Upper Sorbian (Germany)                             hsb-DE 
-Urdu (Islamic Republic of Pakistan)                 ur-PK  
-Uzbek (Cyrillic, Uzbekistan)                        uz-UZ  
-Uzbek (Latin, Uzbekistan)                           uz-UZ  
-Vietnamese (Vietnam)                                vi-VN  
-Welsh (United Kingdom)                              cy-GB  
-Wolof (Senegal)                                     wo-SN  
-Yakut (Russia)                                      sah-RU 
-Yi (PRC)                                            ii-CN  
-Yoruba (Nigeria)                                    yo-NG  
-isiXhosa (South Africa)                             xh-ZA  
-isiZulu (South Africa)                              zu-ZA  
+Afrikaans (South Africa)                            af-ZA
+Albanian (Albania)                                  sq-AL
+Alsatian (France)                                   gsw-FR
+Amharic (Ethiopia)                                  am-ET
+Arabic (Algeria)                                    ar-DZ
+Arabic (Bahrain)                                    ar-BH
+Arabic (Egypt)                                      ar-EG
+Arabic (Iraq)                                       ar-IQ
+Arabic (Jordan)                                     ar-JO
+Arabic (Kuwait)                                     ar-KW
+Arabic (Lebanon)                                    ar-LB
+Arabic (Libya)                                      ar-LY
+Arabic (Morocco)                                    ar-MA
+Arabic (Oman)                                       ar-OM
+Arabic (Saudi Arabia)                               ar-SA
+Arabic (Syria)                                      ar-SY
+Arabic (Tunisia)                                    ar-TN
+Arabic (U.A.E.)                                     ar-AE
+Arabic (Yemen)                                      ar-YE
+Armenian (Armenia)                                  hy-AM
+Assamese (India)                                    as-IN
+Azeri (Cyrillic, Azerbaijan)                        az-AZ
+Azeri (Latin, Azerbaijan)                           az-AZ
+Bashkir (Russia)                                    ba-RU
+Basque (Basque)                                     eu-ES
+Belarusian (Belarus)                                be-BY
+Bengali (Bangladesh)                                bn-BD
+Bengali (India)                                     bn-IN
+Bosnian (Cyrillic, Bosnia and Herzegovina)          bs-BA
+Bosnian (Latin, Bosnia and Herzegovina)             bs-BA
+Breton (France)                                     br-FR
+Bulgarian (Bulgaria)                                bg-BG
+Catalan (Catalan)                                   ca-ES
+Chinese (Simplified, PRC)                           zh-CN
+Chinese (Simplified, Singapore)                     zh-SG
+Chinese (Traditional, Hong Kong S.A.R.)             zh-HK
+Chinese (Traditional, Macao S.A.R.)                 zh-MO
+Chinese (Traditional, Taiwan)                       zh-TW
+Corsican (France)                                   co-FR
+Croatian (Croatia)                                  hr-HR
+Croatian (Latin, Bosnia and Herzegovina)            hr-BA
+Czech (Czech Republic)                              cs-CZ
+Danish (Denmark)                                    da-DK
+Dari (Afghanistan)                                  prs-AF
+Divehi (Maldives)                                   dv-MV
+Dutch (Belgium)                                     nl-BE
+Dutch (Netherlands)                                 nl-NL
+English (Australia)                                 en-AU
+English (Belize)                                    en-BZ
+English (Canada)                                    en-CA
+English (Caribbean)                                 en-029
+English (Ireland)                                   en-IE
+English (Jamaica)                                   en-JM
+English (New Zealand)                               en-NZ
+English (Republic of the Philippines)               en-PH
+English (South Africa)                              en-ZA
+English (Trinidad and Tobago)                       en-TT
+English (United Kingdom)                            en-GB
+English (United States)                             en-US
+English (Zimbabwe)                                  en-ZW
+Estonian (Estonia)                                  et-EE
+Faroese (Faroe Islands)                             fo-FO
+Filipino (Philippines)                              fil-PH
+Finnish (Finland)                                   fi-FI
+French (Belgium)                                    fr-BE
+French (Canada)                                     fr-CA
+French (France)                                     fr-FR
+French (Luxembourg)                                 fr-LU
+French (Monaco)                                     fr-MC
+French (Switzerland)                                fr-CH
+Frisian (Netherlands)                               fy-NL
+Galician (Galician)                                 gl-ES
+Georgian (Georgia)                                  ka-GE
+German (Austria)                                    de-AT
+German (Germany)                                    de-DE
+German (Liechtenstein)                              de-LI
+German (Luxembourg)                                 de-LU
+German (Switzerland)                                de-CH
+Greek (Greece)                                      el-GR
+Greenlandic (Greenland)                             kl-GL
+Gujarati (India)                                    gu-IN
+Hausa (Latin, Nigeria)                              ha-NG
+Hebrew (Israel)                                     he-IL
+Hindi (India)                                       hi-IN
+Hungarian (Hungary)                                 hu-HU
+Icelandic (Iceland)                                 is-IS
+Igbo (Nigeria)                                      ig-NG
+Indonesian (Indonesia)                              id-ID
+Inuktitut (Latin, Canada)                           iu-CA
+Inuktitut (Syllabics, Canada)                       iu-CA
+Irish (Ireland)                                     ga-IE
+Italian (Italy)                                     it-IT
+Italian (Switzerland)                               it-CH
+Japanese (Japan)                                    ja-JP
+K'iche (Guatemala)                                  qut-GT
+Kannada (India)                                     kn-IN
+Kazakh (Kazakhstan)                                 kk-KZ
+Khmer (Cambodia)                                    km-KH
+Kinyarwanda (Rwanda)                                rw-RW
+Kiswahili (Kenya)                                   sw-KE
+Konkani (India)                                     kok-IN
+Korean (Korea)                                      ko-KR
+Kyrgyz (Kyrgyzstan)                                 ky-KG
+Lao (Lao P.D.R.)                                    lo-LA
+Latvian (Latvia)                                    lv-LV
+Lithuanian (Lithuania)                              lt-LT
+Lower Sorbian (Germany)                             dsb-DE
+Luxembourgish (Luxembourg)                          lb-LU
+Macedonian (Former Yugoslav Republic of Macedonia)  mk-MK
+Malay (Brunei Darussalam)                           ms-BN
+Malay (Malaysia)                                    ms-MY
+Malayalam (India)                                   ml-IN
+Maltese (Malta)                                     mt-MT
+Maori (New Zealand)                                 mi-NZ
+Mapudungun (Chile)                                  arn-CL
+Marathi (India)                                     mr-IN
+Mohawk (Mohawk)                                     moh-CA
+Mongolian (Cyrillic, Mongolia)                      mn-MN
+Mongolian (Traditional Mongolian, PRC)              mn-CN
+Nepali (Nepal)                                      ne-NP
+Norwegian, Bokmål (Norway)                          nb-NO
+Norwegian, Nynorsk (Norway)                         nn-NO
+Occitan (France)                                    oc-FR
+Oriya (India)                                       or-IN
+Pashto (Afghanistan)                                ps-AF
+Persian                                             fa-IR
+Polish (Poland)                                     pl-PL
+Portuguese (Brazil)                                 pt-BR
+Portuguese (Portugal)                               pt-PT
+Punjabi (India)                                     pa-IN
+Quechua (Bolivia)                                   quz-BO
+Quechua (Ecuador)                                   quz-EC
+Quechua (Peru)                                      quz-PE
+Romanian (Romania)                                  ro-RO
+Romansh (Switzerland)                               rm-CH
+Russian (Russia)                                    ru-RU
+Sami, Inari (Finland)                               smn-FI
+Sami, Lule (Norway)                                 smj-NO
+Sami, Lule (Sweden)                                 smj-SE
+Sami, Northern (Finland)                            se-FI
+Sami, Northern (Norway)                             se-NO
+Sami, Northern (Sweden)                             se-SE
+Sami, Skolt (Finland)                               sms-FI
+Sami, Southern (Norway)                             sma-NO
+Sami, Southern (Sweden)                             sma-SE
+Sanskrit (India)                                    sa-IN
+Serbian (Cyrillic, Bosnia and Herzegovina)          sr-BA
+Serbian (Cyrillic, Serbia)                          sr-CS
+Serbian (Latin, Bosnia and Herzegovina)             sr-BA
+Serbian (Latin, Serbia)                             sr-CS
+Sesotho sa Leboa (South Africa)                     nso-ZA
+Setswana (South Africa)                             tn-ZA
+Sinhala (Sri Lanka)                                 si-LK
+Slovak (Slovakia)                                   sk-SK
+Slovenian (Slovenia)                                sl-SI
+Spanish (Argentina)                                 es-AR
+Spanish (Chile)                                     es-CL
+Spanish (Colombia)                                  es-CO
+Spanish (Costa Rica)                                es-CR
+Spanish (Dominican Republic)                        es-DO
+Spanish (Ecuador)                                   es-EC
+Spanish (Guatemala)                                 es-GT
+Spanish (Mexico)                                    es-MX
+Spanish (Panama)                                    es-PA
+Spanish (Paraguay)                                  es-PY
+Spanish (Peru)                                      es-PE
+Spanish (Spain, International Sort)                 es-ES
+Spanish (Spain, Traditional Sort)                   es-ES
+Spanish (Uruguay)                                   es-UY
+Spanish (Venezuela)                                 es-VE
+Swedish (Finland)                                   sv-FI
+Swedish (Sweden)                                    sv-SE
+Syriac (Syria)                                      syr-SY
+Tajik (Cyrillic, Tajikistan)                        tg-TJ
+Tamazight (Latin, Algeria)                          tzm-DZ
+Tamil (India)                                       ta-IN
+Tatar (Russia)                                      tt-RU
+Telugu (India)                                      te-IN
+Thai (Thailand)                                     th-TH
+Tibetan (PRC)                                       bo-CN
+Turkish (Turkey)                                    tr-TR
+Turkmen (Turkmenistan)                              tk-TM
+Uighur (PRC)                                        ug-CN
+Ukrainian (Ukraine)                                 uk-UA
+Upper Sorbian (Germany)                             hsb-DE
+Urdu (Islamic Republic of Pakistan)                 ur-PK
+Uzbek (Cyrillic, Uzbekistan)                        uz-UZ
+Uzbek (Latin, Uzbekistan)                           uz-UZ
+Vietnamese (Vietnam)                                vi-VN
+Welsh (United Kingdom)                              cy-GB
+Wolof (Senegal)                                     wo-SN
+Yakut (Russia)                                      sah-RU
+Yi (PRC)                                            ii-CN
+Yoruba (Nigeria)                                    yo-NG
+isiXhosa (South Africa)                             xh-ZA
+isiZulu (South Africa)                              zu-ZA

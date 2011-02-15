@@ -395,6 +395,7 @@ int64 GetPkgsSize(HWND hDlg, bool show);
 void  NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool  NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
 void  RemoveRecent(ctstring& path);
+void  RunApp(HWND hDlg, int item, ctstring& cmdline);
 bool  SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs);
 bool  SavePkgAs(HWND hDlg, ctstring& wrkdir);
 bool  SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
@@ -406,6 +407,8 @@ void  SetHelpText(HWND hDlg, int  id);
 bool  SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstring& jplRetPath);
 void  SetRecentsMenu(HMENU hPopup);
 void  SetTitle(HWND hDlg, bool chgd);
+
+LRESULT CALLBACK AppListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 BOOL CALLBACK AboutDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK LaunchDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -680,6 +683,12 @@ void MainInit(HWND hDlg)
 	static tstring        tbTxts[SIZEOF(tbBtns)];
 
 	main::LoadText(hMenu);
+
+	{
+		LONG wndProc = GetWindowLong(hApps, GWL_WNDPROC);
+		SetProp(hApps, JPEWNDPROC, (HANDLE)wndProc);
+		SetWindowLong(hApps, GWL_WNDPROC, (LONG)AppListWndProc);
+	}
 
 	{
 		HWND hTTip = TabCtrl_GetToolTips(hTabs);
@@ -980,15 +989,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_FILE_RUN_APP:
 	case IDC_FILE_RUN_APP:
 		{
-			UINT cmdID  =  LVN_ITEMACTIVATE;
-			UINT ctrlID =  IDC_APPS;
-			HWND hCtrl  =  GetDlgItem(hDlg, ctrlID);
-			int  item   =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if(  item  != -1 )
+			int item  =  ListView_GetNextItem(GetDlgItem(hDlg, IDC_APPS), -1, LVNI_SELECTED);
+			if( item != -1 )
 			{
-				NMITEMACTIVATE nmia = { hCtrl, ctrlID, cmdID, item, 0, 0, 0, 0, 0, 0, 0 };
-
-				ret = MainNotify(hDlg, cmdID, ctrlID, hCtrl, (LPNMHDR)&nmia);
+				RunApp(hDlg, item, _T(""));
 			}
 		}
 		break;
@@ -1450,57 +1454,13 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
 			if( item != -1 )
 			{
-//				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
 				LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
 
 				if( ListView_GetItem(hCtrl, &lvi) )
 				{
 					if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
 					{
-						tstring pkgexe = gRuntime.launchs[lvi.lParam];
-						tstring exefnm = string::split(pkgexe, false, false, true, true);
-						tstring wrkexe = gRuntime.wrkpath + _T("\\") + exefnm;
-						tstring launch = pkgexe;
-//						bool    unpkgd = lvi.iGroupId == 1;
-						bool    unpkgd =_tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
-						bool    okay   = unpkgd; // launcher is in work dir
-
-						if( !unpkgd ) // run packaged launchers from work dir to use its storage
-						{
-							if( (okay  = CopyFile(pkgexe.c_str(), wrkexe.c_str(), FALSE) == TRUE) )
-								launch = wrkexe;
-						}
-
-						if( okay )
-						{
-#ifdef _DEBUG
-							tchar                                text[1024];
-							ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
-
-							tstring dir  =  string::split(launch, true, true, false, false);
-							tstring msg  = _T("Run ") + tstring(text) + _T("?\n\nExe:\t") + exefnm + _T("\nDir:\t") + dir;
-							int     cmd  =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
-							if(     cmd !=  IDYES )
-							{
-								if( !unpkgd )
-									DeleteFile(launch.c_str());
-								return ret;
-							}
-#endif
-							ShellExecute(hDlg, NULL, launch.c_str(), NULL, NULL, SW_SHOW);
-
-							SetTitle(hDlg, true);
-
-							if( !unpkgd )
-							{
-								while( !DeleteFile(launch.c_str()) )
-									Sleep(250);
-							}
-						}
-						else
-						{
-							ErrorMsg(hDlg, _T("Failed to copy the launcher into the work folder."), launch);
-						}
+						RunApp(hDlg, item, _T(""));
 					}
 				}
 			}
@@ -1511,44 +1471,89 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			SetCfgsList(hDlg, false);
 		}
 		else
+		if( cmdID == LVN_BEGINLABELEDIT )
+		{
+			tchar         text[1024] = _T("");
+			NMLVDISPINFO* pDI        = (NMLVDISPINFO*)pNMH;
+
+			ListView_GetItemText(hCtrl, pDI->item.iItem, 0, text, SIZEOF(text));
+
+			if( *text )
+			{
+				tstring  name  = text;
+
+				if( name.find(_T(" *")) == name.size()-2 )
+				{
+					name       = name.substr(0,  name.size()-2);
+					HWND hEdit = ListView_GetEditControl(hCtrl);
+					if(  hEdit )
+					{
+						SetWindowText(hEdit, name.c_str());
+					}
+				}
+			}
+		}
+		else
 		if( cmdID == LVN_ENDLABELEDIT )
 		{
-			NMLVDISPINFO* pDI = (NMLVDISPINFO*)pNMH;
+			NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
+			LVITEM        lvi = { LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1 };
 
-			if( pDI->item.pszText && *pDI->item.pszText )
+			if( ListView_GetItem(hCtrl, &lvi) )
 			{
-//				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
-				LVITEM lvi = { LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1 };
-
-				if( ListView_GetItem(hCtrl, &lvi) )
+				if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
 				{
-					if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
+					if( pDI->item.pszText && *pDI->item.pszText )
 					{
-						tstring pkgexe = gRuntime.launchs[lvi.lParam];
-						tstring exefnm = string::split(pkgexe, false, false, true, true);
-						tstring wrkexe = gRuntime.wrkpath + _T("\\") + exefnm;
-						tstring launch = pkgexe;
-//						bool    unpkgd = lvi.iGroupId == 1;
-						bool    unpkgd =_tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
-						bool    okay   = unpkgd; // launcher is in work dir
+						tstring name   =  string::strip(pDI->item.pszText);
+						tstring pkgexe =  gRuntime.launchs[lvi.lParam];
+						tstring exefnm =  string::split(pkgexe, false, false, true, true);
+						tstring wrkexe =  gRuntime.wrkpath + _T("\\") + exefnm;
+						tstring launch =  pkgexe;
+						bool    unpkgd = _tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
+						bool    okay   =  unpkgd; // launcher is in work dir
 
-						if( !unpkgd )
+						if( name.size() )
 						{
-							if( (okay  = CopyFile(pkgexe.c_str(), wrkexe.c_str(), FALSE) == TRUE) )
-								launch = wrkexe;
-						}
+							if( !unpkgd )
+							{
+								if( (okay  =  CopyFile(pkgexe.c_str(), wrkexe.c_str(), FALSE) == TRUE) )
+									launch =  wrkexe;
+							}
 
-						if( okay )
-						{
-							ChgLauncherName(launch, pDI->item.pszText);
-							SetAppsList(hDlg);
-							SelApp(hDlg, launch);
-							SetCfgsList(hDlg, false);
-							SetTitle(hDlg, true);
-							ret = TRUE;
+							if( okay )
+							{
+								ChgLauncherName(launch, name);
+								SetAppsList(hDlg);
+								SelApp(hDlg, launch);
+								SetCfgsList(hDlg, false);
+								SetTitle(hDlg, true);
+//								ret = TRUE; // not needed since list rebuilt with above calls
+							}
 						}
 					}
 				}
+			}
+		}
+		else
+		if( cmdID == NM_RCLICK )
+		{
+			NMLISTVIEW* pLV  = (NMLISTVIEW*)pNMH;
+
+			if( pLV->iItem  >=  0 )
+			{
+				HMENU hMenu  =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
+				HMENU hPopup =  GetSubMenu(hMenu, 3);
+
+				if( hPopup )
+				{
+					MapWindowPoints(hCtrl, NULL, (POINT*)&pLV->ptAction, 2);
+
+					main::LoadText(hPopup);
+					TrackPopupMenu(hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
+				}
+
+				DestroyMenu(hMenu);
 			}
 		}
 
@@ -1563,7 +1568,6 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 
 			if( pLV->iSubItem == 0 )
 			{
-//				LVITEM lvi = { LVIF_GROUPID | LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
 				LVITEM lvi = { LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1 };
 
 				if( ListView_GetItem(hCtrl, &lvi) )
@@ -1659,7 +1663,7 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			case CDDS_SUBITEM | CDDS_ITEMPREPAINT:
 				{
 					RECT  r;
-					tchar text[128];
+					tchar text[1024];
 					HFONT hFont =  NULL;
 					HFONT hFNew =  NULL;
 					bool  bold  = (pNMCD->nmcd.lItemlParam & LV_FANCY_BOLD)   == LV_FANCY_BOLD;
@@ -2784,6 +2788,61 @@ void RemoveRecent(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
+void RunApp(HWND hDlg, int item, ctstring& cmdline)
+{
+	HWND   hApps =   GetDlgItem(hDlg, IDC_APPS);
+	LVITEM lvi   = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+
+	if( !ListView_GetItem(hApps, &lvi) )             return;
+	if( lvi.lParam <   0 )                           return;
+	if( lvi.lParam >= (int)gRuntime.launchs.size() ) return;
+
+	tstring pkgexe =  gRuntime.launchs[lvi.lParam];
+	tstring exefnm =  string::split(pkgexe, false, false, true, true);
+	tstring wrkexe =  gRuntime.wrkpath + _T("\\") + exefnm;
+	tstring launch =  pkgexe;
+	bool    unpkgd = _tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
+	bool    okay   =  unpkgd; // launcher is in work dir
+
+	if( !unpkgd )  // run packaged launchers from work dir to use its storage
+	{
+		if( (okay  =  CopyFile(pkgexe.c_str(), wrkexe.c_str(), FALSE) == TRUE) )
+			launch =  wrkexe;
+	}
+
+	if( okay )
+	{
+#ifdef _DEBUG
+		tchar                                text[1024];
+		ListView_GetItemText(hApps, item, 0, text, SIZEOF(text));
+
+		tstring dir  =  string::split(launch, true, true, false, false);
+		tstring msg  = _T("Run ") + tstring(text) + _T("?\n\nExe:\t") + exefnm + _T("\nDir:\t") + dir;
+		int     cmd  =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
+		if(     cmd !=  IDYES )
+		{
+			if( !unpkgd )
+				DeleteFile(launch.c_str());
+			return;
+		}
+#endif
+		ShellExecute(hDlg, NULL, launch.c_str(), cmdline.c_str(), NULL, SW_SHOW);
+
+		SetTitle(hDlg, true);
+
+		if( !unpkgd )
+		{
+			while( !DeleteFile(launch.c_str()) )
+				Sleep(250);
+		}
+	}
+	else
+	{
+		ErrorMsg(hDlg, _T("Failed to copy the launcher into the work folder."), launch);
+	}
+}
+
+// ----------------------------------------------------------------------------
 bool SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs)
 {
 	tstring wrkjpe = wrkdir + _T("\\JPE");
@@ -2962,12 +3021,6 @@ void SelApp(HWND hDlg, int item)
 		ListView_EnsureVisible(hApps, item, FALSE);
 	}
 }
-/*
-// ----------------------------------------------------------------------------
-int CALLBACK SetAppsListLVSortCompare(LPARAM p1, LPARAM p2, LPARAM param)
-{
-	return _tcsicmp(gRuntime.launchs[p1].c_str(), gRuntime.launchs[p2].c_str());
-}*/
 
 // ----------------------------------------------------------------------------
 void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
@@ -3006,7 +3059,11 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 //	AddAppsList(hDlg, qwkDir, 1);
 	AddAppsList(hDlg, qwkDir, 0);
 
-//	ListView_SortItems(hApps, SetAppsListLVSortCompare, 0);
+	if( ListView_GetItemCount(hApps) == 0 )
+	{
+		// NOTE: do something here to get the group label shown plus
+		//       to indicate to the user that no launchers were found
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -3840,7 +3897,7 @@ void SetHelpText(HWND hDlg, int id)
 
 	case IDC_TABS+1:
 //		labl = _T("Launcher Tab");
-		text = _T("Displays high-level information about the currently selected app launcher, if any.");
+		text = _T("Displays high-level information about the currently selected app launcher.");
 		break;
 
 	default:
@@ -3962,6 +4019,75 @@ void SetTitle(HWND hDlg, bool chgd)
 	tstring  title   = pkgname + pkgchgd + _T(" - ") + gRuntime.apptitl;
 
 	SetWindowText(hDlg, title.c_str());
+}
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+[ object, uuid (00000000-0000-0000-0000-000000000000) ]
+	interface IAppListDropTarget : IDropTarget
+	{
+//		import "base.idl" 
+//		DragOver(); 
+	}
+
+// ----------------------------------------------------------------------------
+void AppListInit(HWND hWnd)
+{
+//	static pAppListDropTarget pDT;
+//	CoCreateInstance(,,,,&pDT);
+//	RegisterDragDrop(hWnd,    pDT);
+}*/
+
+// ----------------------------------------------------------------------------
+LRESULT CALLBACK AppListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	WNDPROC wndProc = (WNDPROC)GetProp(hWnd, JPEWNDPROC);
+
+	switch( uMsg )
+	{
+	case WM_DROPFILES:
+		{
+			tstrings       paths;
+			tstring        pathstr;
+			tchar          path[1024];
+			LVHITTESTINFO  hti;
+			HDROP          hDrop = (HDROP)wParam;
+			UINT           nDrop =  DragQueryFile(hDrop, 0xFFFFFFFF, NULL, 0);
+			if(            nDrop <  1 ) break;
+
+			DragQueryPoint(hDrop, &hti.pt);
+
+			for( UINT p = 0; p < nDrop; p++ )
+			{
+				if( DragQueryFile(hDrop, p, path, SIZEOF(path)) )
+				{
+					if( p ) pathstr += _T(" ");
+					pathstr         += _T("\"") + tstring(path) + _T("\"");
+					paths.push_back(path);
+				}
+			}
+
+			DragFinish(hDrop);
+
+			int item =   ListView_HitTest(hWnd, &hti);
+			if( item == -1 )
+			{
+				// NOTE: do something with the paths array here, like determining what type
+				//       of paths were dropped (apps, fonts, data, folders, etc.) and then
+				//       prompt the user for what they want done with it (install, import,
+				//       create launcher, etc.)
+			}
+			else
+			{
+				ListView_SetItemState(hWnd, -1, 0, 0);
+				ListView_SetItemState(hWnd,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+				RunApp(GetParent(hWnd), item, pathstr);
+			}
+		}
+		break;
+	}
+
+	return CallWindowProc(wndProc, hWnd, uMsg, wParam, lParam);
 }
 
 // ----------------------------------------------------------------------------

@@ -188,6 +188,23 @@ void split(LPCTSTR path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+tstring strip(ctstring& str)
+{
+	size_t beg = str.find_first_not_of(_T(' '));
+	size_t end = str.find_last_not_of (_T(' '));
+	bool   ok  = beg != tstring::npos && end != tstring::npos && end > beg;
+	return ok  ? str.substr(beg, end-beg+1) : str;
+}
+
+// ----------------------------------------------------------------------------
+tstring strip(LPCTSTR str)
+{
+	tstring ret = str;
+	return  strip(ret);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 wstring CharToWChar(castring& astr)
 {
 	return CharToWChar(astr.c_str());
