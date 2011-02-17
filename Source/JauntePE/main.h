@@ -81,7 +81,7 @@ struct runtime
 namespace main
 {
 
-bool    BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool jpepkg, tstring& folder);
+bool    BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool create, bool jpepkg, tstring& folder);
 tstring Detokenize   (ctstring& str, LPCTSTR app=NULL);
 tstring Tokenize     (ctstring& str, LPCTSTR app=NULL);
 tstring TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize);

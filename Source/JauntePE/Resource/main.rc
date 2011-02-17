@@ -104,15 +104,17 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110215-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110216-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
     ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
-                    IDC_STATIC,7,44,246,8
+                    IDC_STATIC,7,37,246,8
+    CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe/index.php",
+                    IDC_STATIC,7,45,246,8
     CTEXT           "Main JauntePE icon provided by and copyright © 2007 Lance Lueloff aka Kundalini",
-                    IDC_STATIC,34,60,190,16
+                    IDC_STATIC,34,61,190,16
     CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003 Jean-loup Gaily and Mark Adler (http://www.zlib.net)",
                     IDC_STATIC,24,84,210,16
     CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
@@ -427,13 +429,13 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_FNT1$(VER060) DIALOGEX 0, 0, 284, 151
+IDD_MAIN_ADD_FNT1$(VER060) DIALOGEX 0, 0, 284, 166
 #else
-IDD_MAIN_ADD_FNT1 DIALOGEX 0, 0, 284, 151
+IDD_MAIN_ADD_FNT1 DIALOGEX 0, 0, 284, 166
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -441,15 +443,17 @@ BEGIN
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the fonts to install portably, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
-    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,21,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "Fonts:",IDC_STATIC,23,50,100,8
-    LTEXT           "?",IDC_PATH,33,63,226,8
-    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
+    LTEXT           "&Fonts:",IDC_STATIC,23,50,100,8
+    LISTBOX         IDC_PATHS,33,63,226,34,NOT LBS_NOTIFY | LBS_SORT | 
+                    LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | 
+                    WS_TABSTOP
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,101,50,14
     LTEXT           "Select Next or Finish to install the fonts into the portable Fonts folder.",
-                    IDC_STATIC,33,101,226,8
+                    IDC_STATIC,33,122,226,16
     LTEXT           "Selecting Next also allows you to page back to here to install more fonts from other folders.",
-                    IDC_STATIC,33,113,226,16
+                    IDC_STATIC,33,142,226,16
 END
 #endif
 
@@ -658,6 +662,66 @@ BEGIN
 END
 #endif
 
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_DAT2$(VER060) DIALOGEX 0, 0, 284, 166
+#else
+IDD_MAIN_ADD_DAT2 DIALOGEX 0, 0, 284, 166
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose Documents",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose the documents to import portably, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,21,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "&Documents:",IDC_STATIC,23,50,100,8
+    LISTBOX         IDC_PATHS,33,63,226,34,NOT LBS_NOTIFY | LBS_SORT | 
+                    LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | 
+                    WS_TABSTOP
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,101,50,14
+    LTEXT           "Select Next or Finish to import the documents into the portable My Documents folder.",
+                    IDC_STATIC,33,122,226,16
+    LTEXT           "Selecting Next also allows you to page back to here to import more documents from other folders.",
+                    IDC_STATIC,33,142,226,16
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_DAT3$(VER060) DIALOGEX 0, 0, 284, 166
+#else
+IDD_MAIN_ADD_DAT3 DIALOGEX 0, 0, 284, 166
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose Document Folders",IDC_HEAD_TXT1,7,7,100,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose the document folders to import portably, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,21,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "&Document Folders:",IDC_STATIC,23,50,100,8
+    LISTBOX         IDC_PATHS,33,63,226,34,NOT LBS_NOTIFY | LBS_SORT | 
+                    LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | 
+                    WS_TABSTOP
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,101,50,14
+    LTEXT           "Select Next or Finish to import the document folders into the portable My Documents folder.",
+                    IDC_STATIC,33,122,226,16
+    LTEXT           "Selecting Next also allows you to page back to here to import more document folders from other folders.",
+                    IDC_STATIC,33,142,226,16
+END
+#endif
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -756,7 +820,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110215-001\0"
+            VALUE "SpecialBuild", "20110216-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -812,17 +876,17 @@ BEGIN
     END
     POPUP "&Edit"
     BEGIN
-        MENUITEM "Add &App...",                 ID_FILE_ADD_APP
-        MENUITEM "&Run an App",                 ID_FILE_RUN_APP
+        MENUITEM "Add &App...\tCtrl+A",         ID_FILE_ADD_APP
+        MENUITEM "&Run an App\tCtrl+R",         ID_FILE_RUN_APP
         MENUITEM SEPARATOR
-        MENUITEM "Install &Fonts...",           ID_EDIT_ADDFONT
-        MENUITEM "Import &Documents...",        ID_EDIT_ADDDOC
+        MENUITEM "Install &Fonts...\tCtrl+F",   ID_EDIT_ADDFONT
+        MENUITEM "Import &Documents...\tCtrl+D", ID_EDIT_ADDDOC
         MENUITEM SEPARATOR
-        MENUITEM "&Launcher Settings...",       ID_EDIT_LAUNCH_PREFS
+        MENUITEM "&Launcher Settings...\tCtrl+L", ID_EDIT_LAUNCH_PREFS
         MENUITEM "Re&name Launcher",            ID_EDIT_REN_LAUNCHER
-        MENUITEM "&Delete Launcher",            ID_EDIT_DEL_LAUNCHER
+        MENUITEM "&Delete Launcher\tDel",       ID_EDIT_DEL_LAUNCHER
         MENUITEM SEPARATOR
-        MENUITEM "&Upgrade Package",            ID_EDIT_UPGRADERT
+        MENUITEM "&Upgrade Package\tCtrl+U",    ID_EDIT_UPGRADERT
         MENUITEM SEPARATOR
         MENUITEM "JauntePE &Settings...",       ID_EDIT_SETTINGS
     END
@@ -891,6 +955,26 @@ BEGIN
     END
 END
 #endif
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Accelerator
+//
+
+IDR_ACCEL ACCELERATORS DISCARDABLE 
+BEGIN
+    "A",            ID_FILE_ADD_APP,        VIRTKEY, CONTROL, NOINVERT
+    "D",            ID_EDIT_ADDDOC,         VIRTKEY, CONTROL, NOINVERT
+    "F",            ID_EDIT_ADDFONT,        VIRTKEY, CONTROL, NOINVERT
+    "L",            ID_EDIT_LAUNCH_PREFS,   VIRTKEY, CONTROL, NOINVERT
+    "N",            ID_FILE_NEW,            VIRTKEY, CONTROL, NOINVERT
+    "O",            ID_FILE_OPEN,           VIRTKEY, CONTROL, NOINVERT
+    "R",            ID_FILE_RUN_APP,        VIRTKEY, CONTROL, NOINVERT
+    "S",            ID_FILE_SAVE,           VIRTKEY, CONTROL, NOINVERT
+    "U",            ID_EDIT_UPGRADERT,      VIRTKEY, CONTROL, NOINVERT
+    VK_DELETE,      ID_EDIT_DEL_LAUNCHER,   VIRTKEY, NOINVERT
+END
 
 #endif    // English (U.S.) resources
 /////////////////////////////////////////////////////////////////////////////

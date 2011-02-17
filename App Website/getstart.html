@@ -1,0 +1,74 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta name="description" content="JauntePE" />
+<link rel="stylesheet" type="text/css" href="files/main.css" />
+<link rel="shortcut icon" href="files/main.ico" type="image/ico" />
+<title>JauntePE - Getting Started</title>
+</head>
+
+<body>
+<div id="container">
+<div id="head"><h1>Getting started with JauntePE</h1></div>
+
+<div id="content">
+<p>
+Using the new 0.6.0 JauntePE gui to make a portable app package for a basic app is now almost as simple as 1-2-3.
+</p>
+<p>
+By way of example, we'll closely duplicate <a href="http://sourceforge.net/apps/phpbb/jauntepe/viewtopic.php?f=5&t=5">crownixx's 7-Zip Portable</a> package.
+So the first thing you'll need to do is download the latest <a href="http://www.7-zip.org/">7-Zip installer</a>.
+Once that's done, and assuming you have the latest <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">nightly build version of JauntePE</a> up and running, the steps to making a portable app package for 7-Zip are as follows. Please note that this presents just one approach - you may prefer the wizard approach if you need some "hand holding" or more control.
+</p>
+<p>
+First, <a href="files/getstart1.jpg">select the "Basic" package type</a> via the down arrow to the right of the New button.
+Choosing a package type in this way determines how portable the apps are that get launched via the package, as well as how portable the user data is that's created via those apps.
+Looking at the Isolation section of the "Package" tab, note that the "Basic" package type gives you portable "App Data", "Program Files", "Windows", and "My Documents" folders only. 
+</p>
+<p>
+Next, start the 7-Zip installation process by <a href="files/getstart2.jpg">selecting "App->Install"</a> via the down arrow to the right of the Add button.
+Browse to the downloaded 7-Zip installer executable, select it, and finally select the Open button.
+At that point you should <a href="files/getstart3.jpg">see a new "7z... Portable Install" entry</a> show up in the "Available Launchers" list.
+Double click on that entry to begin portably running the 7-Zip installer.
+Run through the installation process as you normally would.
+The only thing you need to concern yourself with is that the "Destination Folder" is <a href="files/getstart4.jpg">somewhere in the "Program Files" folder</a>, which is what the installer should default to.
+</p>
+<p>
+Once the portable installation has finished (<a href="files/getstart5.jpg">note the change in package size</a>), the final step is to create the launcher for the now portably installed 7-Zip file manager app.
+Do that by <a href="files/getstart6.jpg">selecting "App->Launcher->In-Package App"</a> via the down arrow to the right of the Add button.
+This will pop up a <a href="files/getstart7.jpg">list of all of the executables</a> within the portable file system.
+To create the launcher, double click on either the "7zFM" or "7-Zip File Manager" entry.
+And there you have it, <a href="files/getstart8.jpg">a launcher that will portably run the 7-Zip file manager app</a>.
+</p>
+<p>
+To make the package permanent, select File->Save, browse to the folder you want the portable package folder stored within, type in the name of the folder, e.g., JPE 7-Zip, and finally select the Save button.
+The saved package folder will contain the 7zFM launcher executable along with a JPE sub-folder containing the portable runtime, registry, and file system.
+</p>
+<p>
+It should be noted here that this package is slightly different from crownixx's 7-Zip package.
+This package includes a portably stored "My Documents" folder and his does not.
+crownixx also manually enhanced his package to work better on systems that have 7-Zip installed normally, in a non-portable manner.
+</p>
+<p>
+<center>jpe icon &copy; lance lueloff aka kundalini</center>
+<center>site css &copy; plastic of <a href="http://virtualplastic.net">Virtual Plastic</a></center>
+<br>
+</p>
+</div>
+
+<div id="menu">
+<ul>
+<li class="cat active_cat">
+	<ul class="active">
+	<li><a href="index.html">Home</a></li>
+	<li class="active">Getting Started</li>
+	</ul>
+</li>
+</ul> 
+<center><a href="http://sourceforge.net/projects/jauntepe"><img src="http://sflogo.sourceforge.net/sflogo.php?group_id=373205&amp;type=13" width="120" height="30" alt="Get JauntePE at SourceForge.net. Fast, secure and Free Open Source software downloads" /></a></center>
+</div>
+
+</div>
+</body>
+</html>

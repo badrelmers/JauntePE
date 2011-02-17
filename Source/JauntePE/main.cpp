@@ -127,8 +127,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 	gRuntime.profIni = _T("JauntePE.cfg");
 	gRuntime.pkgsz64 =  0;
 
-	HWND hMine = FindWindow(_T("#32770"), gRuntime.apptitl.c_str());
-
+	HWND    hMine    = FindWindow(_T("#32770"), gRuntime.apptitl.c_str());
 	tstring muname   = gRuntime.appname + _T("_OneInstance");
 	HANDLE  hMutex   = CreateMutex(NULL, TRUE, muname.c_str());
 	bool    twoinst  = hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
@@ -188,7 +187,26 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 
 	LoadProps(gProps, true);
 
-	DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW), NULL, MainNewDlgProc, NULL);
+//	DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW), NULL, MainNewDlgProc, NULL);
+
+	MSG    msg;
+	HWND   hDlg   = CreateDialogParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW), NULL, MainNewDlgProc, NULL);
+	HACCEL hAccel = LoadAccelerators (gRuntime.hModule, MAKEINTRESOURCE(IDR_ACCEL));
+
+	if( hDlg )
+	{
+		while( GetMessage(&msg, NULL, NULL, NULL) )
+		{
+			if( !(GetActiveWindow() == hDlg && TranslateAccelerator(hDlg, hAccel, &msg)) )
+			{
+				if( !(IsWindow(hDlg) && IsDialogMessage(hDlg, &msg)) )
+				{
+					TranslateMessage(&msg);
+					DispatchMessage (&msg);
+				}
+			}
+		}
+	}
 
 	CloseHandle(hMutex);
 	StorProps(gProps);
@@ -315,12 +333,14 @@ void StorProps(props& _props)
 // ----------------------------------------------------------------------------
 #include <afxres.h>
 
+// ----------------------------------------------------------------------------
 struct pkgApp
 {
 	int     type; // 0 = install, 1 = in-package, 2 = out-of-package
 	tstring path;
 };
 
+// ----------------------------------------------------------------------------
 struct pkgData
 {
 	int     appDataIsoCmd;
@@ -330,11 +350,19 @@ struct pkgData
 	tstring name;
 };
 
+// ----------------------------------------------------------------------------
+struct pkgDocs
+{
+	tstrings paths;
+};
+
+// ----------------------------------------------------------------------------
 struct pkgFont
 {
 	tstrings paths;
 };
 
+// ----------------------------------------------------------------------------
 struct pkgLauncher
 {
 	bool operator ==(const pkgLauncher& p) const
@@ -358,7 +386,96 @@ struct pkgLauncher
 	int     ltype; // same as pkgApp::type
 	int     vers;
 };
+/*
+// ----------------------------------------------------------------------------
+class JPEBrowser
+{
+public:
+	JPEBrowser()
+	 {
+		 pDSKSF = NULL;
+		 pJPESF = NULL;
+		 pJPESB = NULL;
+		 pJPESV = NULL;
+		 hJPESV = NULL;
+	 }
 
+	~JPEBrowser()
+	{
+		CloseBrowser();
+	}
+
+	void ShowBrowser(HWND hWnd)
+	{
+		SHGetDesktopFolder(&pDSKSF);
+
+		if( pDSKSF )
+		{
+			ULONG       stupidMS;
+			ITEMIDLIST* pIDL   = NULL;
+			tstring     jpedir = gRuntime.wrkpath + _T("\\JPE");
+
+			pDSKSF->ParseDisplayName(NULL, NULL, (LPOLESTR)jpedir.c_str(), &stupidMS, &pIDL, NULL);
+
+			if( pIDL )
+			{
+//				pDSKSF->BindToObject(pIDL, NULL, IID_IShellBrowser, (void**)&pJPESB);
+				pDSKSF->BindToObject(pIDL, NULL, IID_IShellFolder,  (void**)&pJPESF);
+
+				if( pJPESB && pJPESF )
+				{
+					pJPESF->CreateViewObject(hWnd, IID_IShellView, (void**)&pJPESV);
+
+					if( pJPESV )
+					{
+						RECT           r;
+						FOLDERSETTINGS fs = { FVM_ICON, FWF_AUTOARRANGE };
+
+						pJPESV->CreateViewWindow(NULL, &fs, pJPESB, &r, &hJPESV);
+					}
+				}
+			}
+		}
+	}
+
+	void CloseBrowser()
+	{
+		if( pJPESV )
+		{
+			pJPESV->DestroyViewWindow();
+			pJPESV = NULL;
+		}
+		if( pJPESV )
+		{
+			pJPESV->Release();
+			pJPESV = NULL;
+		}
+		if( pJPESB )
+		{
+			pJPESB->Release();
+			pJPESB = NULL;
+		}
+		if( pJPESF )
+		{
+			pJPESF->Release();
+			pJPESF = NULL;
+		}
+		if( pDSKSF )
+		{
+			pDSKSF->Release();
+			pDSKSF = NULL;
+		}
+	}
+
+private:
+	IShellFolder*  pDSKSF;
+	IShellFolder*  pJPESF;
+	IShellBrowser* pJPESB;
+	IShellView*    pJPESV;
+	HWND           hJPESV;
+};*/
+
+// ----------------------------------------------------------------------------
 #define CURPACKAGVERS   1
 #define CURLAUNCHVERS   1
 #define IDC_TOOLBAR     32766
@@ -372,12 +489,16 @@ struct pkgLauncher
 
 #define SetDlgItemPath  PathSetDlgItemPath
 
+// ----------------------------------------------------------------------------
 void  MainInit(HWND hDlg);
 BOOL  MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
 BOOL  MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 void  MainUpdateLocale(HWND hDlg);
 void  AddApp(HWND hDlg, int ans, LPCTSTR apppath);
 void  AddAppsList(HWND hDlg, ctstring& path, int group);
+bool  AddDocs(HWND hDlg, ctstrings& paths);
+bool  AddDocDirs(HWND hDlg, tstrings& paths);
+bool  AddFonts(HWND hDlg, ctstrings& paths);
 bool  AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool nooverride, tstring& jplRetPath);
 void  AddRecent(ctstring& path);
 void  ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
@@ -388,6 +509,7 @@ bool  GetAppInPkg(HWND hDlg, tstring& path);
 bool  GetAppInstall(HWND hDlg, tstring& path, bool& iszip);
 bool  GetAppOutPkg(HWND hDlg, tstring& path);
 bool  GetDocs(HWND hDlg, tstrings& paths);
+bool  GetDocDirs(HWND hDlg, tstrings& paths);
 bool  GetFonts(HWND hDlg, tstrings& paths);
 bool  GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
@@ -408,6 +530,7 @@ bool  SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tst
 void  SetRecentsMenu(HMENU hPopup);
 void  SetTitle(HWND hDlg, bool chgd);
 
+// ----------------------------------------------------------------------------
 LRESULT CALLBACK AppListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 BOOL CALLBACK AboutDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -423,6 +546,8 @@ BOOL CALLBACK AddApp4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 BOOL CALLBACK AddApp5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK AddApp6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK AddDat1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK AddDat2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK AddDat3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 BOOL CALLBACK NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -435,6 +560,9 @@ BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 BOOL CALLBACK WizardDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK BasicDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int  CALLBACK PropSheetProc (HWND hDlg, UINT uMsg, LPARAM lParam);
+
+// ----------------------------------------------------------------------------
+//JPEBrowser gJPEBrowser;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -457,12 +585,17 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		if( !main::IsNTBased() || !main::Is2KPlus() )
 		{
 			ErrorMsg (hDlg, JPEAPPNM _T(" 0.6.0 only supports MS Windows 2000 or newer."), _T(""));
-			EndDialog(hDlg, IDCANCEL);
+//			EndDialog(hDlg, IDCANCEL);
+			DestroyWindow(hDlg);
 		}
+
+//		gJPEBrowser.ShowBrowser(hDlg);
 	}
 	else
 	if( uMsg == WM_DESTROY )
 	{
+//		gJPEBrowser.CloseBrowser();
+		PostQuitMessage(0);
 		KillTimer(hDlg, 0);
 	}
 /*	else
@@ -501,7 +634,13 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	else
 	if( uMsg == WM_COMMAND )
 	{
-		ret = MainCommand(hDlg, HIWORD(wParam), LOWORD(wParam), (HWND)lParam);
+		ret  =  MainCommand(hDlg, HIWORD(wParam), LOWORD(wParam), (HWND)lParam);
+	}
+	else
+	if( uMsg == WM_SYSCOMMAND )
+	{
+		if( wParam == SC_CLOSE )
+			ret    =  MainCommand(hDlg, 0, ID_APP_EXIT, 0);
 	}
 	else
 	if( uMsg == WM_NOTIFY )
@@ -796,7 +935,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 {
 	BOOL ret = FALSE;
 
-	if( cmdID != BN_CLICKED ) return ret;
+//	if( cmdID != BN_CLICKED ) return ret;
 
 	switch( ctrlID )
 	{
@@ -812,72 +951,77 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			if( !SavePkgPrompted(hDlg, gRuntime.wrkpath) ) break;
 
-			pkgApp  ad;
-			pkgData pd;
-			pkgFont pf;
+			pkgApp  papp;
+			pkgData pdata;
+			pkgDocs pdocs;
+			pkgFont pfont;
 
-			pd.appDataIsoCmd = 0;
-			pd.appDataIgnCmd = 0;
-			pd.usrDataIsoCmd = 0;
-			pd.usrDataIgnCmd = 0;
-			pd.name          = gRuntime.pkgname;
-			ad.type          = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
+			pdata.appDataIsoCmd = 0;
+			pdata.appDataIgnCmd = 0;
+			pdata.usrDataIsoCmd = 0;
+			pdata.usrDataIgnCmd = 0;
+			pdata.name          = gRuntime.pkgname;
+			papp.type           = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
 
-			DWORD   size     = sizeof(PROPSHEETPAGE);
-			DWORD   flags    = PSP_PREMATURE | PSP_USETITLE;
-			tstring ttlstr   = main::LoadText(_T("New Portable Package Wizard"));
-			LPCTSTR title    = ttlstr.c_str();
+			DWORD   size   = sizeof(PROPSHEETPAGE);
+			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
+			tstring ttlstr = main::LoadText(_T("New Portable Package Wizard"));
+			LPCTSTR title  = ttlstr.c_str();
 
 			switch( gRuntime.pkgtype )
 			{
-			case 0: pd.appDataIsoCmd = IDC_NONE;    pd.appDataIgnCmd = IDC_NONE;    break;
-			case 1: pd.appDataIsoCmd = IDC_BASIC;   pd.appDataIgnCmd = IDC_NONE;    break;
-			case 2: pd.appDataIsoCmd = IDC_BASIC;   pd.appDataIgnCmd = IDC_SANDBOX; break;
-			case 3: pd.appDataIsoCmd = IDC_SANDBOX; pd.appDataIgnCmd = IDC_NONE;    break;
-			case 4: pd.appDataIsoCmd = IDC_SANDBOX; pd.appDataIgnCmd = IDC_SANDBOX; break;
+			case 0: pdata.appDataIsoCmd = IDC_NONE;    pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 1: pdata.appDataIsoCmd = IDC_BASIC;   pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 2: pdata.appDataIsoCmd = IDC_BASIC;   pdata.appDataIgnCmd = IDC_SANDBOX; break;
+			case 3: pdata.appDataIsoCmd = IDC_SANDBOX; pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 4: pdata.appDataIsoCmd = IDC_SANDBOX; pdata.appDataIgnCmd = IDC_SANDBOX; break;
 			}
 
 			switch( gRuntime.pkgdata )
 			{
-			case 0: pd.usrDataIsoCmd = IDC_NONE;    pd.usrDataIgnCmd = IDC_NONE;    break;
-			case 1: pd.usrDataIsoCmd = IDC_BASIC;   pd.usrDataIgnCmd = IDC_NONE;    break;
-			case 2: pd.usrDataIsoCmd = IDC_BASIC;   pd.usrDataIgnCmd = IDC_SANDBOX; break;
-			case 3: pd.usrDataIsoCmd = IDC_SANDBOX; pd.usrDataIgnCmd = IDC_NONE;    break;
-			case 4: pd.usrDataIsoCmd = IDC_SANDBOX; pd.usrDataIgnCmd = IDC_SANDBOX; break;
+			case 0: pdata.usrDataIsoCmd = IDC_NONE;    pdata.usrDataIgnCmd = IDC_NONE;    break;
+			case 1: pdata.usrDataIsoCmd = IDC_BASIC;   pdata.usrDataIgnCmd = IDC_NONE;    break;
+			case 2: pdata.usrDataIsoCmd = IDC_BASIC;   pdata.usrDataIgnCmd = IDC_SANDBOX; break;
+			case 3: pdata.usrDataIsoCmd = IDC_SANDBOX; pdata.usrDataIgnCmd = IDC_NONE;    break;
+			case 4: pdata.usrDataIsoCmd = IDC_SANDBOX; pdata.usrDataIgnCmd = IDC_SANDBOX; break;
 			}
 
 			PROPSHEETPAGE psp[] =
 			{
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG1), NULL,
-				title, NewPkg1DlgProc, (LPARAM)&pd, NULL, NULL, NULL, NULL, NULL,
+				title, NewPkg1DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 //				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG2), NULL,
-//				title, NewPkg2DlgProc, (LPARAM)&pd, NULL, NULL, NULL, NULL, NULL,
+//				title, NewPkg2DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 //				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG3), NULL,
-//				title, NewPkg3DlgProc, (LPARAM)&pd, NULL, NULL, NULL, NULL, NULL,
+//				title, NewPkg3DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG5), NULL,
-				title, NewPkg5DlgProc, (LPARAM)&pd, NULL, NULL, NULL, NULL, NULL,
+				title, NewPkg5DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG6), NULL,
-				title, NewPkg6DlgProc, (LPARAM)&pd, NULL, NULL, NULL, NULL, NULL,
+				title, NewPkg6DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG4), NULL,
-				title, NewPkg4DlgProc, (LPARAM)&pd, NULL, NULL, NULL, NULL, NULL,
+				title, NewPkg4DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD),      NULL,
-				title, AddBeg1DlgProc,  NULL,       NULL, NULL, NULL, NULL, NULL,
+				title, AddBeg1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-				title, AddApp1DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp1DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-				title, AddApp2DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp2DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-				title, AddApp3DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp3DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-				title, AddApp4DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp4DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-				title, AddApp5DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp5DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-				title, AddApp6DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp6DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-				title, AddDat1DlgProc,  NULL,       NULL, NULL, NULL, NULL, NULL,
+				title, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
+				title, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
+				title, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-				title, AddFnt1DlgProc, (LPARAM)&pf, NULL, NULL, NULL, NULL, NULL,
+				title, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
 			};
 
 			PROPSHEETHEADER psh =
@@ -891,13 +1035,17 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( PropertySheet(&psh) > 0 )
 			{
-				if( pd.appDataIsoCmd && pd.usrDataIsoCmd )
-					NewPkg(hDlg, false,  pd.appDataIsoCmd, pd.appDataIgnCmd, pd.usrDataIsoCmd, pd.usrDataIgnCmd, false, pd.name.c_str());
+				if( pdata.appDataIsoCmd && pdata.usrDataIsoCmd )
+					NewPkg(hDlg, false,  pdata.appDataIsoCmd, pdata.appDataIgnCmd, pdata.usrDataIsoCmd, pdata.usrDataIgnCmd, false, pdata.name.c_str());
 
-				if( ad.type && ad.path.size() )
-				{
-					AddApp(hDlg, ad.type, ad.path.c_str());
-				}
+				if( papp.type && papp.path.size() )
+					AddApp(hDlg, papp.type, papp.path.c_str());
+
+				if( pdocs.paths.size() )
+					AddDocs(hDlg, pdocs.paths);
+
+				if( pfont.paths.size() )
+					AddFonts(hDlg, pfont.paths);
 			}
 		}
 		break;
@@ -910,7 +1058,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			tstring path;
 			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath + _T("\\..") : _T("");
 			tstring titl = _T("Browse to and select the ") JPEAPPNM _T(" 0.6.0 or newer package folder to open:");
-			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), true, path);
+			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, true, path);
 			if(    !gotp )  break;
 
 			main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
@@ -939,9 +1087,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_FILE_ADD_APP:
 	case IDC_FILE_ADD_APP:
 		{
-			pkgApp ad;
+			pkgApp papp;
 
-			ad.type        = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
+			papp.type      = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
 			DWORD   size   = sizeof(PROPSHEETPAGE);
 			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
 			tstring ttlstr = main::LoadText(_T("Add App to Package Wizard"));
@@ -950,17 +1098,17 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			PROPSHEETPAGE psp[] =
 			{
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-				title, AddApp1DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp1DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-				title, AddApp2DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp2DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-				title, AddApp3DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp3DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-				title, AddApp4DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp4DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-				title, AddApp5DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp5DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-				title, AddApp6DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp6DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
 			};
 
 			PROPSHEETHEADER psh =
@@ -974,10 +1122,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( PropertySheet(&psh) > 0 )
 			{
-				if( ad.type && ad.path.size() )
-				{
-					AddApp(hDlg, ad.type, ad.path.c_str());
-				}
+				if( papp.type && papp.path.size() )
+					AddApp(hDlg, papp.type, papp.path.c_str());
 			}
 			else
 			{
@@ -1023,10 +1169,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case IDC_EDIT_ADD:
 		{
-			pkgApp  ad;
-			pkgFont pf;
+			pkgApp  papp;
+			pkgDocs pdocs;
+			pkgFont pfont;
 
-			ad.type        = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
+			papp.type      = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
 			DWORD   size   = sizeof(PROPSHEETPAGE);
 			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
 			tstring ttlstr = main::LoadText(_T("Add to Package Wizard"));
@@ -1035,23 +1182,27 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			PROPSHEETPAGE psp[] =
 			{
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD),      NULL,
-				title, AddBeg1DlgProc,  NULL,       NULL, NULL, NULL, NULL, NULL,
+				title, AddBeg1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-				title, AddApp1DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp1DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-				title, AddApp2DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp2DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-				title, AddApp3DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp3DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-				title, AddApp4DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp4DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-				title, AddApp5DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp5DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-				title, AddApp6DlgProc, (LPARAM)&ad, NULL, NULL, NULL, NULL, NULL,
+				title, AddApp6DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-				title, AddDat1DlgProc,  NULL,       NULL, NULL, NULL, NULL, NULL,
+				title, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
+				title, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
+				title, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-				title, AddFnt1DlgProc, (LPARAM)&pf, NULL, NULL, NULL, NULL, NULL,
+				title, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
 			};
 
 			PROPSHEETHEADER psh =
@@ -1065,10 +1216,14 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( PropertySheet(&psh) > 0 )
 			{
-				if( ad.type && ad.path.size() )
-				{
-					AddApp(hDlg, ad.type, ad.path.c_str());
-				}
+				if( papp.type && papp.path.size() )
+					AddApp(hDlg, papp.type, papp.path.c_str());
+
+				if( pdocs.paths.size() )
+					AddDocs(hDlg, pdocs.paths);
+
+				if( pfont.paths.size() )
+					AddFonts(hDlg, pfont.paths);
 			}
 			else
 			{
@@ -1079,22 +1234,20 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case ID_EDIT_ADDDOC:
 		{
-			ErrorMsg(hDlg, _T("Not implemented yet"), _T(""));
-		}
-		break;
-
-	case ID_EDIT_ADDFONT:
-		{
-			pkgFont pf;
+			pkgDocs pdocs;
 			DWORD   size   = sizeof(PROPSHEETPAGE);
 			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
-			tstring ttlstr = main::LoadText(_T("Add Fonts to Package Wizard"));
+			tstring ttlstr = main::LoadText(_T("Add Documents to Package Wizard"));
 			LPCTSTR title  = ttlstr.c_str();
 
 			PROPSHEETPAGE psp[] =
 			{
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-				title, AddFnt1DlgProc, (LPARAM)&pf, NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
+				title, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
+				title, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
+				title, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
 			};
 
 			PROPSHEETHEADER psh =
@@ -1108,11 +1261,39 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( PropertySheet(&psh) > 0 )
 			{
-				if( pf.paths.size() )
-				{
-//					for( size_t f = 0; f < pf.paths.size(); f++ )
-//						AddFont(hDlg, pf.paths[f].c_str());
-				}
+				if( pdocs.paths.size() )
+					AddDocs(hDlg, pdocs.paths);
+			}
+		}
+		break;
+
+	case ID_EDIT_ADDFONT:
+		{
+			pkgFont pfont;
+			DWORD   size   = sizeof(PROPSHEETPAGE);
+			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
+			tstring ttlstr = main::LoadText(_T("Add Fonts to Package Wizard"));
+			LPCTSTR title  = ttlstr.c_str();
+
+			PROPSHEETPAGE psp[] =
+			{
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
+				title, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
+			};
+
+			PROPSHEETHEADER psh =
+			{
+				sizeof(PROPSHEETHEADER),
+				PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
+				hDlg, gRuntime.hModule, NULL, title, SIZEOF(psp), 0, psp, PropSheetProc, NULL, NULL
+			};
+
+			psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
+
+			if( PropertySheet(&psh) > 0 )
+			{
+				if( pfont.paths.size() )
+					AddFonts(hDlg, pfont.paths);
 			}
 		}
 		break;
@@ -1249,21 +1430,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			tstrings           paths;
 			if( GetFonts(hDlg, paths) )
-			{
-				tstring path,    newf;
-				tstring wnddir = gRuntime.wrkpath + _T("\\JPE\\Windows");
-				tstring fntdir = gRuntime.wrkpath + _T("\\JPE\\Windows\\Fonts");
-
-				CreateDirectory(wnddir.c_str(), NULL);
-				CreateDirectory(fntdir.c_str(), NULL);
-
-				for( size_t p = 0; p < paths.size(); p++ )
-				{
-					path = paths[p];
-					newf = fntdir + _T("\\") + string::split(path, false, false, true, true);
-					CopyFile(path.c_str(), newf.c_str(), FALSE);
-				}
-			}
+				AddFonts(hDlg, paths);
 		}
 		break;
 
@@ -1271,57 +1438,25 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			tstrings          paths;
 			if( GetDocs(hDlg, paths) )
-			{
-				tstring path,    newf;
-				tstring usrdir = gRuntime.wrkpath + _T("\\JPE\\User");
-				tstring docdir = gRuntime.wrkpath + _T("\\JPE\\User\\Documents");
-
-				CreateDirectory(usrdir.c_str(), NULL);
-				CreateDirectory(docdir.c_str(), NULL);
-
-				for( size_t p = 0; p < paths.size(); p++ )
-				{
-					path = paths[p];
-					newf = docdir + _T("\\") + string::split(path, false, false, true, true);
-					CopyFile(path.c_str(), newf.c_str(), FALSE);
-				}
-			}
+				AddDocs(hDlg, paths);
 		}
 		break;
 
 	case IDC_IMPORT_DATADIR:
 		{
-			tstring path;
-			tstring init = _T("");
-			tstring titl = _T("Browse to and select the documents folders to import:");
-			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, path);
-			if(    !gotp )  break;
-
-			main::SetStatusText(hDlg, main::LoadText(_T("Importing...")));
-
-			tstring usrdir = gRuntime.wrkpath + _T("\\JPE\\User");
-			tstring docdir = usrdir           + _T("\\Documents");
-			tstring newdir = docdir           + _T("\\") + string::split(path, false, false, true, true);
-
-			CreateDirectory(usrdir.c_str(), NULL);
-			CreateDirectory(docdir.c_str(), NULL);
-			CreateDirectory(newdir.c_str(), NULL);
-
-			bool okay = main::CopyDir(path.c_str(), newdir.c_str());
-
-			main::SetStatusText(hDlg);
-
-			if( !okay )
-				ErrorMsg(hDlg, _T("Failed to copy the document folder's contents into the work folder."), path);
+			tstrings             paths;
+			if( GetDocDirs(hDlg, paths) )
+				AddDocDirs(hDlg, paths);
 		}
 		break;
 
-	case IDCANCEL:
+//	case IDCANCEL:
 	case ID_APP_EXIT:
 		{
 			if( !ClearWork(hDlg, true) ) break;
 
-			EndDialog(hDlg, IDOK);
+//			EndDialog(hDlg, IDOK);
+			DestroyWindow(hDlg);
 		}
 		break;
 
@@ -1914,9 +2049,9 @@ void AddApp(HWND hDlg, int ans, LPCTSTR apppath)
 			path        =  main::GetOpenFile(hDlg, typs, exts, SIZEOF(exts), ttl.c_str(), false, dir, fnm, true, false);
 			if( path.empty() ) return;
 
-			tstring pfd = gRuntime.wrkpath + _T("\\JPE\\ProgramFiles");
-			dir         = pfd              + _T("\\") + string::split(path, false, false, true, false);
-			tstring inp = dir              + _T("\\") + string::split(path, false, false, true, true);
+			tstring pfd = gRuntime.wrkpath + _T("\\JPE\\") + main::GetJPESpecialFolder(CSIDL_PROGRAM_FILES);
+			dir         = pfd              + _T("\\")      + string::split(path, false, false, true, false);
+			tstring inp = dir              + _T("\\")      + string::split(path, false, false, true, true);
 
 			CreateDirectory(pfd.c_str(), NULL);
 			CreateDirectory(dir.c_str(), NULL);
@@ -1940,14 +2075,14 @@ void AddApp(HWND hDlg, int ans, LPCTSTR apppath)
 		tstring path;
 		tstring init = _T("");
 		tstring titl = _T("Browse to and select the out-of-package app folder to import:");
-		bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, path);
+		bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, false, path);
 		if(    !gotp )  return;
 
 		main::SetStatusText(hDlg, main::LoadText(_T("Importing...")));
 
 		tstring opnpath = path;
-		tstring pgfpath = gRuntime.wrkpath + _T("\\JPE\\ProgramFiles");
-		tstring wrkpath = pgfpath          + _T("\\") + string::split(path, false, false, true, true);
+		tstring pgfpath = gRuntime.wrkpath + _T("\\JPE\\") + main::GetJPESpecialFolder(CSIDL_PROGRAM_FILES);
+		tstring wrkpath = pgfpath          + _T("\\")      + string::split(path, false, false, true, true);
 
 		CreateDirectory(pgfpath.c_str(), NULL);
 		CreateDirectory(wrkpath.c_str(), NULL);
@@ -2123,13 +2258,92 @@ void AddAppsList(HWND hDlg, ctstring& path, int group)
 		lvi.iItem     =  ListView_GetItemCount(hApps);
 		lvi.iImage    =  aIt->icon;
 		lvi.lParam    =  aIt->launch;
-//		lvi.iGroupId  =  group;
 		lvi.iGroupId  =  aIt->type;
 		lvi.cColumns  =  1;
 		lvi.puColumns =  lvc;
 
 		ListView_InsertItem(hApps, &lvi);
 	}
+}
+
+// ----------------------------------------------------------------------------
+bool AddDocs(HWND hDlg, ctstrings& paths)
+{
+	tstring path,    newp;
+	tstring jpedir = gRuntime.wrkpath + _T("\\JPE\\");
+	tstring usrdir = jpedir           +  main::GetJPESpecialFolder(CSIDL_PROFILE);
+	tstring docdir = jpedir           +  main::GetJPESpecialFolder(CSIDL_MYDOCUMENTS);
+	bool    okay   = true;
+
+	main::SetStatusText(hDlg, main::LoadText(_T("Importing...")));
+
+	CreateDirectory(usrdir.c_str(), NULL);
+	CreateDirectory(docdir.c_str(), NULL);
+
+	for( size_t p = 0; p < paths.size(); p++ )
+	{
+		path = paths[p];
+		newp = docdir + _T("\\") + string::split(path, false, false, true, true);
+
+		if( path::IsDir(path) )
+		{
+			CreateDirectory(newp.c_str(), NULL);
+
+			if( !main::CopyDir(path.c_str(), newp.c_str()) )
+				okay = false;
+		}
+		else
+		{
+			if( !CopyFile(path.c_str(), newp.c_str(), FALSE) )
+				okay = false;
+		}
+	}
+
+	GetPkgsSize(hDlg, false);
+	SetCfgsList(hDlg, true);
+	SetTitle(hDlg, true);
+
+	main::SetStatusText(hDlg);
+
+	return okay;
+}
+
+// ----------------------------------------------------------------------------
+bool AddDocDirs(HWND hDlg, tstrings& paths)
+{
+	return AddDocs(hDlg, paths);
+}
+
+// ----------------------------------------------------------------------------
+bool AddFonts(HWND hDlg, ctstrings& paths)
+{
+	tstring path,    newp;
+	tstring jpedir = gRuntime.wrkpath + _T("\\JPE\\");
+	tstring wnddir = jpedir           +  main::GetJPESpecialFolder(CSIDL_WINDOWS);
+	tstring fntdir = jpedir           +  main::GetJPESpecialFolder(CSIDL_FONTS);
+	bool    okay   = true;
+
+	main::SetStatusText(hDlg, main::LoadText(_T("Installing...")));
+
+	CreateDirectory(wnddir.c_str(), NULL);
+	CreateDirectory(fntdir.c_str(), NULL);
+
+	for( size_t p = 0; p < paths.size(); p++ )
+	{
+		path = paths[p];
+		newp = fntdir + _T("\\") + string::split(path, false, false, true, true);
+
+		if( !CopyFile(path.c_str(), newp.c_str(), FALSE) )
+			okay = false;
+	}
+
+	GetPkgsSize(hDlg, false);
+	SetCfgsList(hDlg, true);
+	SetTitle(hDlg, true);
+
+	main::SetStatusText(hDlg);
+
+	return okay;
 }
 
 // ----------------------------------------------------------------------------
@@ -2342,7 +2556,7 @@ bool ExtractZip(HWND hDlg, ctstring& path)
 	if( ret )
 	{
 		tstring zipdir = gRuntime.wrkpath + _T("\\Zip");
-		tstring pgfdir = gRuntime.wrkpath + _T("\\JPE\\ProgramFiles");
+		tstring pgfdir = gRuntime.wrkpath + _T("\\JPE\\") + main::GetJPESpecialFolder(CSIDL_PROGRAM_FILES);
 		tstring zipfnm = string::split(path, false, false, true, false);
 
 		CreateDirectory(zipdir.c_str(),  NULL);
@@ -2370,27 +2584,6 @@ bool ExtractZip(HWND hDlg, ctstring& path)
 // ----------------------------------------------------------------------------
 bool GetAppInPkg(HWND hDlg, tstring& path)
 {
-/*	static LPCTSTR typs[] = { _T("Apps (*.exe)") };
-	static LPCTSTR exts[] = { _T("*.exe") };
-
-	bool    ret  =  false;
-	tstring ttl  = _T("Browse to and select the in-package app");
-	tstring dir  =  gRuntime.wrkpath + _T("\\JPE");
-	tstring fnm  = _T("");
-
-	path =  main::GetOpenFile(hDlg, typs, exts, SIZEOF(exts), ttl.c_str(), false, dir, fnm, true, true);
-
-	if( path.size() )
-	{
-		if( ret = path::IsApp(path) )
-		{
-		}
-		else
-		{
-			ErrorMsg(hDlg, _T("Only 32 bit executables are supported at this time."), path);
-		}
-	}*/
-
 	tstrings exes;
 	LPCTSTR  exts[] = { _T(".exe"), _T(".lnk"), _T(".scr") };
 	bool     ret    = false;
@@ -2499,8 +2692,6 @@ bool GetDocs(HWND hDlg, tstrings& paths)
 	tchar   mydocs[MAX_PATH];
 	SHGetSpecialFolderPath(hDlg, mydocs, CSIDL_PERSONAL, FALSE);
 
-	tstring usrdir =  gRuntime.wrkpath + _T("\\JPE\\User");
-	tstring docdir =  gRuntime.wrkpath + _T("\\JPE\\User\\Documents");
 	tstring ttl    = _T("Browse to and select the documents to import");
 	tstring dir    =  mydocs;
 	tstring fnm    = _T("");
@@ -2510,13 +2701,23 @@ bool GetDocs(HWND hDlg, tstrings& paths)
 }
 
 // ----------------------------------------------------------------------------
+bool GetDocDirs(HWND hDlg, tstrings& paths)
+{
+	tstring path;
+	tstring init = _T("");
+	tstring titl = _T("Browse to and select the out-of-package documents folder to import:");
+	bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, false, path);
+	if(     gotp )
+			paths.push_back(path);
+	return  gotp;
+}
+
+// ----------------------------------------------------------------------------
 bool GetFonts(HWND hDlg, tstrings& paths)
 {
 	static LPCTSTR typs[] = { _T("Font Files (*.fon, *.ttc, *.ttf)") };
 	static LPCTSTR exts[] = { _T("*.fon;*.ttc;*.ttf") };
 
-	tstring wnddir =  gRuntime.wrkpath + _T("\\JPE\\Windows");
-	tstring fntdir =  gRuntime.wrkpath + _T("\\JPE\\Windows\\Fonts");
 	tstring ttl    = _T("Browse to and select the fonts to install");
 	tstring dir    = _T("");
 	tstring fnm    = _T("");
@@ -3126,8 +3327,6 @@ void SetCfgsList(HWND hDlg, bool package, bool szonly)
 		LPTSTR  pkgpath = (LPTSTR)(gRuntime.pkgpath.size() ? pkgdir.c_str() : notgivn.c_str());
 		tstring pkgtype =  unknown;
 		tstring pkgdata =  unknown;
-//		int64   pkgsz64 =  main::SizeDir(jpepath.c_str());
-//		tstring pkgsize =  string::tosize(pkgsz64);
 		tstring pkgsize =  string::tosize(gRuntime.pkgsz64);
 		tstring applevl =  unknown;
 		tstring appisol =  unknown;
@@ -4199,6 +4398,8 @@ BOOL CALLBACK PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			tstring  locaUS = _T("en-US");
 			LANGID   langUS =  locale::GetLangID(locaUS.c_str());
 			tstring  locdir =  gRuntime.dir + _T("\\Toolbox\\Locales");
+			HFONT    hFont  = (HFONT)SendMessage(hCB, WM_GETFONT, 0, 0);
+			HGDIOBJ  hFontO =  SelectObject(hDC, hFont);
 
 			main::FindFiles(locdir.c_str(), _T("*.cfg"), paths);
 
@@ -4225,7 +4426,9 @@ BOOL CALLBACK PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				}
 			}
 
+			maxw  += GetSystemMetrics(SM_CXEDGE)*2;
 			SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETDROPPEDWIDTH, maxw, 0);
+			SelectObject(hDC, hFontO);
 			ReleaseDC(hCB, hDC);
 
 #ifdef _DEBUG
@@ -5096,10 +5299,10 @@ BOOL CALLBACK AddDat1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					int idd = 0;
 
 					if( IsDlgButtonChecked(hDlg, IDC_IMPORT_DATA)    == BST_CHECKED )
-						idd = IDD_MAIN_ADD_FNT1;
+						idd = IDD_MAIN_ADD_DAT2;
 					else
 					if( IsDlgButtonChecked(hDlg, IDC_IMPORT_DATADIR) == BST_CHECKED )
-						idd = IDD_MAIN_ADD_FNT1;
+						idd = IDD_MAIN_ADD_DAT3;
 
 					if( idd )
 						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
@@ -5117,18 +5320,44 @@ BOOL CALLBACK AddDat1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 }
 
 // ----------------------------------------------------------------------------
-BOOL CALLBACK AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK AddDat2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+	static pkgDocs* pData = NULL;
+
 	switch( uMsg )
 	{
 	case WM_INITDIALOG:
 		{
+			pData  = (pkgDocs*)(((PROPSHEETPAGE*)lParam)->lParam);
 			wParam = IDI_INSTALL;
 		}
 		break;
 
 	case WM_COMMAND:
 		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
+			{
+				tstrings paths;
+				DWORD    flags  = PSWIZB_BACK;
+
+				if( GetDocs(hDlg, paths) )
+				{
+					for( size_t p = 0; p < paths.size(); p++ )
+					{
+						if( SendDlgItemMessage(hDlg, IDC_PATHS, LB_FINDSTRINGEXACT, -1, (LPARAM)paths[p].c_str()) == LB_ERR )
+						{
+							SendDlgItemMessage(hDlg, IDC_PATHS, LB_ADDSTRING,        0, (LPARAM)paths[p].c_str());
+
+							if( pData )
+								pData->paths.push_back(paths[p]);
+						}
+					}
+
+					flags |= PSWIZB_NEXT;
+				}
+
+				PropSheet_SetWizButtons(GetParent(hDlg), flags);
+			}
 		}
 		break;
 
@@ -5140,7 +5369,189 @@ BOOL CALLBACK AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 			case PSN_SETACTIVE:
 				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
+					int   nlist = SendDlgItemMessage(hDlg, IDC_PATHS, LB_GETCOUNT, 0, 0);
+					bool  okay  = nlist != LB_ERR && nlist > 0;
+					DWORD flags = PSWIZB_BACK | (okay ? PSWIZB_NEXT : 0);
+
+					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
+				}
+				break;
+
+			case PSN_WIZBACK:
+				{
+					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
+					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
+					return TRUE;
+				}
+				break;
+
+			case PSN_WIZNEXT:
+				{
+					if( pData && pData->paths.size() )
+					{
+						AddDocs(GetParent(pSHN->hdr.hwndFrom), pData->paths);
+						SendDlgItemMessage(hDlg, IDC_PATHS, LB_RESETCONTENT, 0, 0);
+						pData->paths.clear();
+					}
+
+					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+
+					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
+					return TRUE;
+				}
+				break;
+			}
+		}
+		break;
+	}
+
+	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK AddDat3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static pkgDocs* pData = NULL;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			pData  = (pkgDocs*)(((PROPSHEETPAGE*)lParam)->lParam);
+			wParam = IDI_INSTALL;
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
+			{
+				tstrings paths;
+				DWORD    flags  = PSWIZB_BACK;
+
+				if( GetDocDirs(hDlg, paths) )
+				{
+					for( size_t p = 0; p < paths.size(); p++ )
+					{
+						if( SendDlgItemMessage(hDlg, IDC_PATHS, LB_FINDSTRINGEXACT, -1, (LPARAM)paths[p].c_str()) == LB_ERR )
+						{
+							SendDlgItemMessage(hDlg, IDC_PATHS, LB_ADDSTRING,        0, (LPARAM)paths[p].c_str());
+
+							if( pData )
+								pData->paths.push_back(paths[p]);
+						}
+					}
+
+					flags |= PSWIZB_NEXT;
+				}
+
+				PropSheet_SetWizButtons(GetParent(hDlg), flags);
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
+
+			switch( pSHN->hdr.code )
+			{
+			case PSN_SETACTIVE:
+				{
+					int   nlist = SendDlgItemMessage(hDlg, IDC_PATHS, LB_GETCOUNT, 0, 0);
+					bool  okay  = nlist != LB_ERR && nlist > 0;
+					DWORD flags = PSWIZB_BACK | (okay ? PSWIZB_NEXT : 0);
+
+					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
+				}
+				break;
+
+			case PSN_WIZBACK:
+				{
+					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
+					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
+					return TRUE;
+				}
+				break;
+
+			case PSN_WIZNEXT:
+				{
+					if( pData && pData->paths.size() )
+					{
+						AddDocDirs(GetParent(pSHN->hdr.hwndFrom), pData->paths);
+						SendDlgItemMessage(hDlg, IDC_PATHS, LB_RESETCONTENT, 0, 0);
+						pData->paths.clear();
+					}
+
+					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+
+					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
+					return TRUE;
+				}
+				break;
+			}
+		}
+		break;
+	}
+
+	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static pkgFont* pData = NULL;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			pData  = (pkgFont*)(((PROPSHEETPAGE*)lParam)->lParam);
+			wParam = IDI_INSTALL;
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
+			{
+				tstrings paths;
+				DWORD    flags  = PSWIZB_BACK;
+
+				if( GetFonts(hDlg, paths) )
+				{
+					for( size_t p = 0; p < paths.size(); p++ )
+					{
+						if( SendDlgItemMessage(hDlg, IDC_PATHS, LB_FINDSTRINGEXACT, -1, (LPARAM)paths[p].c_str()) == LB_ERR )
+						{
+							SendDlgItemMessage(hDlg, IDC_PATHS, LB_ADDSTRING,        0, (LPARAM)paths[p].c_str());
+
+							if( pData )
+								pData->paths.push_back(paths[p]);
+						}
+					}
+
+					flags |= PSWIZB_NEXT;
+				}
+
+				PropSheet_SetWizButtons(GetParent(hDlg), flags);
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
+
+			switch( pSHN->hdr.code )
+			{
+			case PSN_SETACTIVE:
+				{
+					int   nlist = SendDlgItemMessage(hDlg, IDC_PATHS, LB_GETCOUNT, 0, 0);
+					bool  okay  = nlist != LB_ERR && nlist > 0;
+					DWORD flags = PSWIZB_BACK | (okay ? PSWIZB_NEXT : 0);
+
+					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
 				}
 				break;
 
@@ -5154,6 +5565,15 @@ BOOL CALLBACK AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			case PSN_WIZNEXT:
 				{
+					if( pData && pData->paths.size() )
+					{
+						AddFonts(GetParent(pSHN->hdr.hwndFrom), pData->paths);
+						SendDlgItemMessage(hDlg, IDC_PATHS, LB_RESETCONTENT, 0, 0);
+						pData->paths.clear();
+					}
+
+					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -6022,21 +6442,21 @@ static int CALLBACK BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, LPARAM
 } // main namespace
 
 // ----------------------------------------------------------------------------
-bool main::BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool jpepkg, tstring& path)
+bool main::BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool create, bool jpepkg, tstring& path)
 {
 	BTFData dataCB;
 	tchar   displayName[MAX_PATH];
 
-	dataCB.start        =   start;
-	dataCB.jpepkg       =   jpepkg;
+	dataCB.start  = start;
+	dataCB.jpepkg = jpepkg;
 
-	UINT         flags  =   BIF_NEWDIALOGSTYLE | BIF_RETURNFSANCESTORS | BIF_RETURNONLYFSDIRS;
-	if( jpepkg ) flags |=   BIF_NONEWFOLDERBUTTON;
-//	else         flags |=   BIF_EDITBOX;
-	tstring      ttlstr =   LoadText(prompt);
-	BROWSEINFO   bi     = { hWnd, NULL, displayName, ttlstr.c_str(), flags, BrowseToFolderCB, (LPARAM)&dataCB, 0 };
-	bool         ret    =   false;
-	LPITEMIDLIST pIDL   =   SHBrowseForFolder(&bi);
+	UINT          flags  =   BIF_NEWDIALOGSTYLE | BIF_RETURNFSANCESTORS | BIF_RETURNONLYFSDIRS;
+	if( jpepkg )  flags |=   BIF_NONEWFOLDERBUTTON;
+	if( !create ) flags |=   BIF_NONEWFOLDERBUTTON;
+	tstring       ttlstr =   LoadText(prompt);
+	BROWSEINFO    bi     = { hWnd, NULL, displayName, ttlstr.c_str(), flags, BrowseToFolderCB, (LPARAM)&dataCB, 0 };
+	bool          ret    =   false;
+	LPITEMIDLIST  pIDL   =   SHBrowseForFolder(&bi);
 
 	if( pIDL )
 	{
