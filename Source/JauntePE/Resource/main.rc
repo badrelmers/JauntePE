@@ -84,11 +84,11 @@ BEGIN
                     LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_NOCOLUMNHEADER | 
                     LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,4,44,135,222,
                     WS_EX_ACCEPTFILES
-    CONTROL         "Tab1",IDC_TABS,"SysTabControl32",TCS_TOOLTIPS | 
-                    WS_GROUP | WS_TABSTOP,143,4,274,224
     CONTROL         "List1",IDC_SETTINGS,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHAREIMAGELISTS | LVS_NOCOLUMNHEADER | 
                     LVS_NOSORTHEADER,151,22,257,200
+    CONTROL         "Tab1",IDC_TABS,"SysTabControl32",TCS_TOOLTIPS | 
+                    WS_GROUP | WS_TABSTOP,143,4,274,224
     CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDFRAME,143,232,274,35
     LTEXT           "Help text.",IDC_HELPTXT,150,237,260,24
 END
@@ -104,14 +104,14 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110216-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110218-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
     ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
                     IDC_STATIC,7,37,246,8
-    CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe/index.php",
+    CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
                     IDC_STATIC,7,45,246,8
     CTEXT           "Main JauntePE icon provided by and copyright © 2007 Lance Lueloff aka Kundalini",
                     IDC_STATIC,34,61,190,16
@@ -820,7 +820,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110216-001\0"
+            VALUE "SpecialBuild", "20110218-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -944,7 +944,7 @@ BEGIN
             END
         END
     END
-    POPUP "AppContext"
+    POPUP "Apps"
     BEGIN
         MENUITEM "&Run",                        ID_FILE_RUN_APP
         MENUITEM SEPARATOR
@@ -952,6 +952,17 @@ BEGIN
         MENUITEM "&Delete",                     ID_EDIT_DEL_LAUNCHER
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_EDIT_LAUNCH_PREFS
+    END
+    POPUP "PFSRoot"
+    BEGIN
+        MENUITEM "Add Desktop",                 ID_EDIT_NEW_DTOP
+        MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
+        MENUITEM "Add My Documents",            ID_EDIT_NEW_MYDOCS
+        MENUITEM "Add Program Files",           ID_EDIT_NEW_PRGFILES
+    END
+    POPUP "PFSApp"
+    BEGIN
+        MENUITEM "&In-Package App",             IDC_LAUNCHPKG
     END
 END
 #endif

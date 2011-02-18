@@ -164,6 +164,23 @@ int GetSpecialFolder(ctstring& path, tstring& subfold)
 }
 
 // ----------------------------------------------------------------------------
+int GetSpecialFolderName(ctstring& name)
+{
+	int ret = -1;
+
+	for( int f = 0; f < 256; f++ )
+	{
+		if( GetSpecialFolder(f) == name )
+		{
+			ret = f;
+			break;
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
 tstring GetSpecialFolderPath(int s)
 {
 	tchar                        folder[MAX_PATH] = _T("");

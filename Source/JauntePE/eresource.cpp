@@ -108,6 +108,7 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 			{
 				LPCTSTR type     = RT_ICON;
 				LPCTSTR name     = MAKEINTRESOURCE(rd[i].IconCursorId);
+				WORD    langID   = MAKELANGID(LANG_NEUTRAL, SUBLANG_NEUTRAL);
 				HRSRC   hResInfo = FindResourceEx(hModule, type, name, langID);
 				HGLOBAL hResData = LoadResource  (hModule, hResInfo);
 				DWORD   sizeIcon = SizeofResource(hModule, hResInfo);

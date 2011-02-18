@@ -36,9 +36,10 @@ bool    FileOps(SHFILEOPSTRUCT& fo);
 void    GetLinkInfo(ctstring& pathLink, tstring* pathExe=NULL, tstring* pathWork=NULL, tstring* pathArgs=NULL, tstring* linkDesc=NULL, tstring* pathIco=NULL, int* icon=NULL);
 
 tstring GetSpecialFolder(int s);
-tstring GetSpecialFolderPath(int s);
 int     GetSpecialFolder(ctstring& path);
 int     GetSpecialFolder(ctstring& path, tstring& subfold);
+int     GetSpecialFolderName(ctstring& name);
+tstring GetSpecialFolderPath(int s);
 
 };
 

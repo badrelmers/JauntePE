@@ -273,6 +273,10 @@
 #define ID_EDIT_DEL_LAUNCHER            40038
 #define ID_EDIT_REN_LAUNCHER            40039
 #define ID_EDIT_LAUNCH_PREFS            40040
+#define ID_EDIT_NEW_PRGFILES            40041
+#define ID_EDIT_NEW_MYDOCS              40042
+#define ID_EDIT_NEW_FONTS               40043
+#define ID_EDIT_NEW_DTOP                40044
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -280,7 +284,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        221
-#define _APS_NEXT_COMMAND_VALUE         40041
+#define _APS_NEXT_COMMAND_VALUE         40045
 #define _APS_NEXT_CONTROL_VALUE         1104
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

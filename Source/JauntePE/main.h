@@ -63,7 +63,8 @@ struct runtime
 	tstring  profile;
 	tstring  dir;
 #ifdef VER060
-	tstring  wrkpath;  // current package's contents is worked on here
+	tstring  wrkpath;  // current package's contents are worked on here
+	tstring  wfscurr;  // current package's current "contents" navigation parent folder
 	bool     pkgchgd;  // current package's edited indicator
 	int      pkgtype;  // current package's type (none, basic, sandbox, ...)
 	int      pkgdata;  // current package's user data type (none, basic, sandbox, ...)
@@ -97,7 +98,7 @@ void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, t
 tstring GetIniSectVal  (LPCTSTR sect, LPCTSTR key, BYTE* pIni, int nIni);
 void    GetIniSectsVals(              BYTE* pIni, int nIni, iniData&  data);
 tstring GetJPESpecialFolder(int folder);
-tstring GetJPESpecialFolder(ctstring& path);
+tstring GetJPESpecialFolder(ctstring& path, bool exact=false);
 tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly);
 tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
 tstring GetWndText(HWND hWnd);

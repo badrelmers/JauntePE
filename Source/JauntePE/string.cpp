@@ -204,6 +204,38 @@ tstring strip(LPCTSTR str)
 }
 
 // ----------------------------------------------------------------------------
+astring astrip(castring& str)
+{
+	size_t beg = str.find_first_not_of(' ');
+	size_t end = str.find_last_not_of (' ');
+	bool   ok  = beg != astring::npos && end != astring::npos && end > beg;
+	return ok  ? str.substr(beg, end-beg+1) : str;
+}
+
+// ----------------------------------------------------------------------------
+astring astrip(LPCSTR str)
+{
+	astring ret = str;
+	return  astrip(ret);
+}
+
+// ----------------------------------------------------------------------------
+wstring wstrip(cwstring& str)
+{
+	size_t beg = str.find_first_not_of(L' ');
+	size_t end = str.find_last_not_of (L' ');
+	bool   ok  = beg != wstring::npos && end != wstring::npos && end > beg;
+	return ok  ? str.substr(beg, end-beg+1) : str;
+}
+
+// ----------------------------------------------------------------------------
+wstring wstrip(LPCWSTR str)
+{
+	wstring ret = str;
+	return  wstrip(ret);
+}
+
+// ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 wstring CharToWChar(castring& astr)
 {
