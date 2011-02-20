@@ -98,7 +98,9 @@ void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, t
 tstring GetIniSectVal  (LPCTSTR sect, LPCTSTR key, BYTE* pIni, int nIni);
 void    GetIniSectsVals(              BYTE* pIni, int nIni, iniData&  data);
 tstring GetJPESpecialFolder(int folder);
-tstring GetJPESpecialFolder(ctstring& path, bool exact=false);
+tstring GetJPESpecialFolderPath(ctstring& path);
+tstring GetJPESpecialFolderSyst(ctstring& path, bool exact=false);
+int     GetJPESpecialFolderName(ctstring& name);
 tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly);
 tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
 tstring GetWndText(HWND hWnd);

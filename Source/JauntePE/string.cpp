@@ -68,6 +68,123 @@ unsigned int tcshash(LPCTSTR str)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+tchar fromhexa(const uchar* chr)
+{
+	BYTE buf[2] = { 0, 0 };
+	buf[0]     += *chr >= '0' && *chr <= '9' ? *chr - '0' : *chr - 'A' + 10;
+	buf[0]    <<= 4;
+	chr++;
+	buf[0]     += *chr >= '0' && *chr <= '9' ? *chr - '0' : *chr - 'A' + 10;
+	chr++;
+	chr++; // skip the comma
+	buf[1]     += *chr >= '0' && *chr <= '9' ? *chr - '0' : *chr - 'A' + 10;
+	buf[1]    <<= 4;
+	chr++;
+	buf[1]     += *chr >= '0' && *chr <= '9' ? *chr - '0' : *chr - 'A' + 10;
+	uchar  ret  = *((uchar*)buf);
+#ifdef _UNICODE
+	return (tchar)ret;
+#else
+	return ret;
+#endif
+}
+
+// ----------------------------------------------------------------------------
+tchar fromhexw(const wchar* chr)
+{
+	BYTE buf[2] = { 0, 0 };
+	buf[0]     += *chr >= L'0' && *chr <= L'9' ? *chr - L'0' : *chr - L'A' + 10;
+	buf[0]    <<= 4;
+	chr++;
+	buf[0]     += *chr >= L'0' && *chr <= L'9' ? *chr - L'0' : *chr - L'A' + 10;
+	chr++;
+	chr++; // skip the comma
+	buf[1]     += *chr >= L'0' && *chr <= L'9' ? *chr - L'0' : *chr - L'A' + 10;
+	buf[1]    <<= 4;
+	chr++;
+	buf[1]     += *chr >= L'0' && *chr <= L'9' ? *chr - L'0' : *chr - L'A' + 10;
+	wchar  ret  = *((wchar*)buf);
+#ifdef _UNICODE
+	return ret;
+#else
+	return (tchar)ret;
+#endif
+}
+
+// ----------------------------------------------------------------------------
+tstring fromhext(ctstring& str)
+{
+	tchar   chr;
+	tstring ret;
+	size_t  n = str.size();
+
+	for( size_t c = 0; c < n; c += 6 )
+	{
+#ifdef _UNICODE
+		chr  = fromhexw(&str[c]);
+#else
+		chr  = fromhexa((uchar*)&str[c]);
+#endif
+		if(   !chr ) break;
+		ret += chr;
+	}
+
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+tstring atohext(BYTE* chr)
+{
+	uchar  ret[] = "00";
+	ret[0]       = (*chr & 0xF0) >> 4; if( ret[0] < 10 ) ret[0] += '0'; else ret[0] += 'A' - 10;
+	ret[1]       = (*chr & 0x0F);      if( ret[1] < 10 ) ret[1] += '0'; else ret[1] += 'A' - 10;
+#ifdef _UNICODE
+	return CharToWChar((char*)ret);
+#else
+	return (char*)ret;
+#endif
+}
+
+// ----------------------------------------------------------------------------
+tstring wtohext(BYTE* chr)
+{
+	wchar  ret[] = L"00,00";
+	ret[0]       = (*chr & 0xF0) >> 4; if( ret[0] < 10 ) ret[0] += L'0'; else ret[0] += L'A' - 10;
+	ret[1]       = (*chr & 0x0F);      if( ret[1] < 10 ) ret[1] += L'0'; else ret[1] += L'A' - 10;
+	chr++; // skip the comma
+	ret[3]       = (*chr & 0xF0) >> 4; if( ret[3] < 10 ) ret[3] += L'0'; else ret[3] += L'A' - 10;
+	ret[4]       = (*chr & 0x0F);      if( ret[4] < 10 ) ret[4] += L'0'; else ret[4] += L'A' - 10;
+#ifdef _UNICODE
+	return ret;
+#else
+	return WCharToChar(ret);
+#endif
+}
+
+// ----------------------------------------------------------------------------
+tstring tohext(ctstring& str)
+{
+	tstring ret;
+	size_t  n = str.size();
+
+	for( size_t c = 0; c < n; c++ )
+	{
+#ifdef _UNICODE
+		ret +=  wtohext((BYTE*)&str[c]);
+		ret += _T(",");
+#else
+		ret +=  atohext((BYTE*)&str[c]);
+		ret += _T(",00,");
+#endif
+	}
+
+	ret += _T("00,00");
+
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 tstring tosize (int64 nbr)
 {
 	static LPCTSTR pf[] = { _T(""), _T("K"), _T("M"), _T("G"), _T("T"), _T("P"), _T("E") };

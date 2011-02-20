@@ -495,6 +495,7 @@ private:
 void  MainInit(HWND hDlg);
 BOOL  MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
 BOOL  MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
+BOOL  MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 void  MainUpdateLocale(HWND hDlg);
 void  AddApp(HWND hDlg, int ans, LPCTSTR apppath);
 void  AddAppsList(HWND hDlg, ctstring& path, int group);
@@ -523,7 +524,7 @@ void  RunApp(HWND hDlg, int item, ctstring& cmdline);
 bool  SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs);
 bool  SavePkgAs(HWND hDlg, ctstring& wrkdir);
 bool  SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
-void  SelApp(HWND hDlg, ctstring& path);
+int   SelApp(HWND hDlg, ctstring& path);
 void  SelApp(HWND hDlg, int item);
 void  SetAppsList(HWND hDlg, LPCTSTR path=NULL, LPCTSTR name=NULL);
 void  SetCfgsList(HWND hDlg, int tab=-1, bool szonly=false);
@@ -1389,9 +1390,50 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			HWND hApps  =  GetDlgItem(hDlg, IDC_APPS);
 			int  item   =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-			if(  item  != -1)
+			if(  item  != -1 )
+				 ListView_EditLabel(hApps, item);
+		}
+		break;
+
+	case ID_EDIT_SET_DEF:
+		{
+			HWND hData =  GetDlgItem(hDlg, IDC_CONTENTS);
+			int  item  =  ListView_GetNextItem(hData, -1, LVNI_SELECTED);
+			if(  item != -1 )
 			{
-				ListView_EditLabel(hApps, item);
+				tchar                                text[1024] = _T("");
+				ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
+
+				if( *text )
+				{
+					tstring               path;
+					if( GetAppInPkg(hDlg, path) )
+					{
+						tstring sfp      =  main::GetJPESpecialFolderPath(path);
+						tstring jpesfp   =  gRuntime.wrkpath + _T("\\JPE\\") + sfp;
+						tstring pathend  =  path.substr(jpesfp.size());
+						int     sfpn     =  main::GetJPESpecialFolderName(sfp);
+						tstring exeregp  = _T("%JPE") + string::totstr(sfpn) + _T("L%") + pathend + _T(" %1");
+						tstring docext   =  string::split(text, false, false, false, true);
+						docext           =  docext.size() > 1 ? docext.substr(1) : _T("");
+						tstring jpereg   =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+						tstring hkcr     = _T("HKEY_CLASSES_ROOT\\");
+						tstring hkcrkey1 =  hkcr         + _T(".") +  docext;
+						tstring hkcrkey2 =  hkcr         +  docext + _T("file");
+						tstring hkcrkey3 =  hkcrkey2     + _T("\\shell\\open\\command");
+						tstring hkcrval1 = _T("hex(1):") +  string::tohext(_T("txtfile"));
+						tstring hkcrval2 = _T("hex(1):") +  string::tohext(_T("Text Document"));
+						tstring hkcrval3 = _T("hex(2):") +  string::tohext(exeregp);
+
+						WritePrivateProfileString(hkcrkey1.c_str(), _T("@"), hkcrval1.c_str(), jpereg.c_str());
+						WritePrivateProfileString(hkcrkey2.c_str(), _T("@"), hkcrval2.c_str(), jpereg.c_str());
+						WritePrivateProfileString(hkcrkey3.c_str(), _T("@"), hkcrval3.c_str(), jpereg.c_str());
+
+						GetPkgsSize(hDlg, false);
+						SetCfgsList(hDlg);
+						SetTitle   (hDlg, true);
+					}
+				}
 			}
 		}
 		break;
@@ -2038,63 +2080,231 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 
 	if( ctrlID == IDC_CONTENTS )
 	{
-		bool root =  gRuntime.wfscurr == gRuntime.wrkpath + _T("\\JPE");
+		ret = MainNotifyContents(hDlg, cmdID, ctrlID, hCtrl, pNMH);
+	}
 
-		if( cmdID == LVN_ITEMACTIVATE )
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
+{
+	BOOL ret  =  FALSE;
+	bool root =  gRuntime.wfscurr == gRuntime.wrkpath + _T("\\JPE");
+
+	switch( cmdID )
+	{
+	case LVN_ITEMACTIVATE:
 		{
 			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
 
 			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if( item != -1 )
+			if( item == -1 ) break;
+
+			tchar                                text[1024] = _T("");
+			ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
+			tstring name = text;
+
+			if( name.empty() ) break;
+
+//			if( root )
+//				name = main::GetJPESpecialFolder(shell::GetSpecialFolderName(name));
+
+			tstring path = gRuntime.wfscurr + _T("\\") + name;
+
+			if( name == _T("..") )
 			{
-				tchar                                text[1024] = _T("");
-				ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
-				tstring name = text;
+				tchar                             curr[1024];
+				GetCurrentDirectory(SIZEOF(curr), curr);
+				SetCurrentDirectory(path.c_str());
+				GetCurrentDirectory(SIZEOF(text), text);
+				SetCurrentDirectory(curr);
+				gRuntime.wfscurr = text;
+				SetCfgsList(hDlg, 2);
+				break;
+			}
 
-				if( name.size() )
+			if( !path::Exists(path) )
+			{
+				SetCfgsList(hDlg, 2);
+				break;
+			}
+
+			if( path::IsDir(path) )
+			{
+				gRuntime.wfscurr = path;
+				SetCfgsList(hDlg, 2);
+				break;
+			}
+
+			if( path::IsApp(path) )
+			{
+				tstring   file = string::split(path, false, false, true, true);
+				tstring   lpth = gRuntime.wrkpath + _T("\\") + file;
+				tstringIt it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
+
+				if( it  == gRuntime.launchs.end() )
 				{
-//					if( root )
-//						name = main::GetJPESpecialFolder(shell::GetSpecialFolderName(name));
+					lpth = gRuntime.pkgpath + _T("\\") + file;
+					it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
+				}
 
-					tstring path = gRuntime.wfscurr + _T("\\") + name;
+				if( it  != gRuntime.launchs.end() )
+				{
+					int item  =  SelApp(hDlg, *it);
+					if( item != -1 )
+						RunApp(hDlg, item, _T(""));
+				}
 
-					if( name == _T("..") )
-					{
-						tchar                             curr[1024];
-						GetCurrentDirectory(SIZEOF(curr), curr);
-						SetCurrentDirectory(path.c_str());
-						GetCurrentDirectory(SIZEOF(text), text);
-						SetCurrentDirectory(curr);
-						path = text;
-					}
+				break;
+			}
 
-					if( path::Exists(path) )
+			// find the associated portable app path for the non-executable file, if any
+
+			tstring hex,    docext, hkey;
+			bool    gotapp, gotext, gotval;
+
+			tchar   val[1024] = _T("");
+			tstring hkcr      = _T("HKEY_CLASSES_ROOT\\");
+			tstring jpereg    =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+			docext            =  string::split(text, false, false, false, true);
+
+			while( true )
+			{
+				gotapp = false;
+				gotext = false;
+				gotval = false;
+				hkey   = hkcr + docext + _T("\\shell\\open\\command");
+
+				if( GetPrivateProfileString(hkey.c_str(), _T("@"), _T(""), val, SIZEOF(val), jpereg.c_str()) )
+				{
+					gotapp = true;
+					gotval = true;
+				}
+				else
+				{
+					hkey = hkcr + docext;
+
+					if( GetPrivateProfileString(hkey.c_str(), _T("@"), _T(""), val, SIZEOF(val), jpereg.c_str()) )
 					{
-						if( path::IsDir(path) )
-						{
-							gRuntime.wfscurr = path;
-							SetCfgsList(hDlg, 2);
-						}
-						else
-						{
-						}
-					}
-					else
-					{
-						SetCfgsList(hDlg, 2);
+						gotext = true;
+						gotval = true;
 					}
 				}
+
+				if( gotval )
+				{
+					hex = val;
+
+					if( hex.size() <  8 )                break;
+					if( hex.substr(0, 4) != _T("hex(") ) break;
+					if( hex.substr(5, 2) != _T("):") )   break;
+
+					switch( hex[4] )
+					{
+					case _T('1'):
+					case _T('2'):
+						{
+							docext = string::fromhext(&hex[7]);
+						}
+						break;
+
+					default:
+						{
+							gotapp = gotext = gotval = false;
+						}
+						break;
+					}
+				}
+
+				if( gotapp )
+				{
+					tstring app = docext;
+					size_t  beg = app.find(_T("%JPE"));
+					size_t  end = app.find(_T("L%"));
+
+					if( beg != tstring::npos && end != tstring::npos && end == beg+6 )
+					{
+						int spn = _ttoi(app.c_str()+beg+4);
+						app     = gRuntime.wrkpath + _T("\\JPE\\") + main::GetJPESpecialFolder(spn) + app.substr(end+2);
+					}
+
+					beg = app.find(_T(" %1"));
+
+					if( beg != tstring::npos )
+					{
+						app.replace(beg, 3, _T(""));
+					}
+
+					tstring   file = string::split(app, false, false, true, true);
+					tstring   lpth = gRuntime.wrkpath + _T("\\") + file;
+					tstringIt it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
+
+					if( it  == gRuntime.launchs.end() )
+					{
+						lpth = gRuntime.pkgpath + _T("\\") + file;
+						it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
+					}
+
+					if( it  != gRuntime.launchs.end() )
+					{
+						int item  =  SelApp(hDlg, *it);
+						if( item != -1 )
+							RunApp(hDlg, item, path);
+					}
+
+					break;
+				}
+				else
+				if( gotext )
+				{
+					// continue looping, looking for the entry with the shell open command
+				}
+				else
+					break;
+			}
+
+			if( !gotapp )
+			{
+				tstring msg = _T("There is no in-package app associated with this doc type.\n\nRight click to select one.");
+				MessageBox(hDlg, msg.c_str(), _T("Open In-Package Doc"), MB_OK);
+				break;
 			}
 		}
-		else
-		if( cmdID == NM_RCLICK )
-		{
-			NMLISTVIEW* pLV  = (NMLISTVIEW*)pNMH;
+		break;
 
-			if( pLV->iItem  == -1 )
+	case NM_RCLICK:
+		{
+			NMLISTVIEW* pLV     = (NMLISTVIEW*)pNMH;
+			int         submenu = -1;
+
+			if( pLV->iItem == -1 )
 			{
-				HMENU hMenu  =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
-				HMENU hPopup =  GetSubMenu(hMenu, 4);
+				submenu = 4;
+			}
+			else
+			{
+				tchar                                      text[1024] = _T("");
+				ListView_GetItemText(hCtrl, pLV->iItem, 0, text, SIZEOF(text));
+
+				tstring path = gRuntime.wfscurr + _T("\\") + text;
+
+				if( path::IsApp(path) )
+					submenu = 5;
+				else
+				if( path::IsDir(path) )
+				{
+				}
+				else
+				{
+					submenu = 6;
+				}
+			}
+
+			if( submenu >= 0 )
+			{
+				HMENU hMenu  = LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
+				HMENU hPopup = GetSubMenu(hMenu, submenu);
 
 				if( hPopup )
 				{
@@ -2106,32 +2316,8 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 
 				DestroyMenu(hMenu);
 			}
-			else
-			{
-				tchar                                      text[1024] = _T("");
-				ListView_GetItemText(hCtrl, pLV->iItem, 0, text, SIZEOF(text));
-
-				tstring path = gRuntime.wfscurr + _T("\\") + text;
-
-				if( path::IsApp(path) )
-				{
-					HMENU hMenu  =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
-					HMENU hPopup =  GetSubMenu(hMenu, 5);
-
-					if( hPopup )
-					{
-						MapWindowPoints(hCtrl, NULL, (POINT*)&pLV->ptAction, 2);
-
-						main::LoadText(hPopup);
-						TrackPopupMenu(hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
-					}
-
-					DestroyMenu(hMenu);
-				}
-			}
 		}
-
-		return ret;
+		break;
 	}
 
 	return ret;
@@ -3198,7 +3384,7 @@ void RunApp(HWND hDlg, int item, ctstring& cmdline)
 		ListView_GetItemText(hApps, item, 0, text, SIZEOF(text));
 
 		tstring dir  =  string::split(launch, true, true, false, false);
-		tstring msg  = _T("Run ") + tstring(text) + _T("?\n\nExe:\t") + exefnm + _T("\nDir:\t") + dir;
+		tstring msg  = _T("Run ") + tstring(text) + _T("?\n\nExe:\t") + exefnm + _T("\nDir:\t") + dir + _T("\nParms:\t") + cmdline;
 		int     cmd  =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
 		if(     cmd !=  IDYES )
 		{
@@ -3366,23 +3552,25 @@ bool SavePkgPrompted(HWND hDlg, ctstring& wrkdir)
 }
 
 // ----------------------------------------------------------------------------
-void SelApp(HWND hDlg, ctstring& path)
+int SelApp(HWND hDlg, ctstring& path)
 {
-	HWND hApps = GetDlgItem(hDlg, IDC_APPS);
+	int  item  = -1;
+	HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
 
 	for( size_t i = 0; i < gRuntime.launchs.size(); i++ )
 	{
 		if( _tcsicmp(gRuntime.launchs[i].c_str(), path.c_str()) == 0 )
 		{
 			LVFINDINFO lvfi = { LVFI_PARAM, NULL, i, 0, 0, 0 };
-			int        item =   ListView_FindItem(hApps, -1, &lvfi);
-			if(        item != -1 )
+			if( (item = ListView_FindItem(hApps, -1, &lvfi)) != -1 )
 			{
 				SelApp(hDlg, item);
 			}
 			break;
 		}
 	}
+
+	return item;
 }
 
 // ----------------------------------------------------------------------------
@@ -5282,7 +5470,7 @@ BOOL CALLBACK AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					else
 						continue;
 
-					tstring loc =   main::GetJPESpecialFolder(pth);
+					tstring loc =   main::GetJPESpecialFolderSyst(pth);
 					LVITEM  lvi = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, e, 0, 0, 0, (LPTSTR)fnm.c_str(), 0, ico, e };
 					int     idx =   ListView_InsertItem(hList, &lvi);
 
@@ -7386,7 +7574,40 @@ tstring main::GetJPESpecialFolder(int folder)
 }
 
 // ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolder(ctstring& path, bool exact)
+tstring main::GetJPESpecialFolderPath(ctstring& path)
+{
+	tstring fold;
+	tstring retp = path;
+	tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
+
+	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
+	{
+		tstring fold;
+		size_t  size, len = 0;
+
+		jpep = path.substr(jpep.size());
+
+		for( int f = 0; f < 256; f++ )
+		{
+			fold = GetJPESpecialFolder(f);
+			size = fold.size();
+
+			if( size && _tcsnicmp(jpep.c_str(), fold.c_str(), size) == 0 )
+			{
+				if( size > len )
+				{
+					len  = size;
+					retp = fold;
+				}
+			}
+		}
+	}
+
+	return retp;
+}
+
+// ----------------------------------------------------------------------------
+tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact)
 {
 	tstring fold;
 	tstring retp = path;
@@ -7429,7 +7650,24 @@ tstring main::GetJPESpecialFolder(ctstring& path, bool exact)
 		}
 	}
 
-	return  retp;
+	return retp;
+}
+
+// ----------------------------------------------------------------------------
+int main::GetJPESpecialFolderName(ctstring& name)
+{
+	int ret = -1;
+
+	for( int f = 0; f < 256; f++ )
+	{
+		if( GetJPESpecialFolder(f) == name )
+		{
+			ret = f;
+			break;
+		}
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
