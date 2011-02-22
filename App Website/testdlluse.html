@@ -1,0 +1,68 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta name="description" content="JauntePE" />
+<link rel="stylesheet" type="text/css" href="files/main.css" />
+<link rel="shortcut icon" href="files/main.ico" type="image/ico" />
+<title>JauntePE - Testing Portable DLL Use</title>
+</head>
+
+<body>
+<div id="container">
+<div id="head"><h1>Testing Portable DLL Use with JauntePE</h1></div>
+
+<div id="content">
+<p>
+This test verifies that JauntePE provides portably packaged apps with the means to use portable dlls at app startup.
+JauntePE app launchers provide this capability by adding the portable file system's Windows and Windows\System folder's paths to the launched app's PATH environment variable prior to starting the app.
+</p>
+<p>
+Before beginning with the test steps given below, make sure you have the latest <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">nightly build version of JauntePE</a>.
+<ul>
+<li>Start JauntePE.</li>
+<li>Click on the "Package Contents" tab.</li>
+<li>Right click and select "Add Program Files" somewhere within the inner contents box.</li>
+<li>Left click on the "ProgramFiles" icon. You can also left double click for faster browsing.</li>
+<li>Open an explorer or similar file system browsing window.</li>
+<li>Browse to the JauntePE Samples\TestDLLUse folder.</li>
+<li>Drag-n-drop the TestDLLUse.exe file to JauntePE's "Package Contents" window.</li>
+<li>Make the JauntePE window your active working window.</li>
+<li>Right click on the TestDLLUse.exe icon and select "Add Launcher".</li>
+<li>Left click on the TestDLLUse.exe icon.</li>
+<li>Verify that you get a "This application has failed to start because unzip32.dll was not found." or similar popup error message. Close it.</li>
+<li>Right click and select "Add Windows Folder".</li>
+<li>Left click on the ".." icon then left click on the "Windows" icon.</li>
+<li>Switch to the explorer window.</li>
+<li>Browse to the JauntePE Runtime folder.</li>
+<li>Drag-n-drop the unzip32.dll file to JauntePE's "Package Contents" window.</li>
+<li>Make the JauntePE window your active working window.</li>
+<li>Left click on the ".." icon then left click on the "ProgramFiles" icon.</li>
+<li>Left click on the TestDLLUse.exe icon.</li>
+<li>Verify that you get a "If you see this message, portably loading dlls at startup works." popup message. Close it.</li>
+<li>Close JauntePE.</li>
+</ul>
+</p>
+<p>
+<center>jpe icon &copy; lance lueloff aka kundalini</center>
+<center>site css &copy; plastic of <a href="http://virtualplastic.net">virtual plastic</a></center>
+<br>
+</p>
+</div>
+
+<div id="menu">
+<ul>
+<li class="cat active_cat">
+	<ul class="active">
+	<li><a href="index.html">Home</a></li>
+	<li><a href="getstart.html">Getting Started</a></li>
+	<li class="active">Testing Portable DLL Use</li>
+	</ul>
+</li>
+</ul> 
+<center><a href="http://sourceforge.net/projects/jauntepe"><img src="http://sflogo.sourceforge.net/sflogo.php?group_id=373205&amp;type=13" width="120" height="30" alt="Get JauntePE at SourceForge.net. Fast, secure and Free Open Source software downloads" /></a></center>
+</div>
+
+</div>
+</body>
+</html>

@@ -496,6 +496,7 @@ void  MainInit(HWND hDlg);
 BOOL  MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
 BOOL  MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 BOOL  MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
+BOOL  MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 void  MainUpdateLocale(HWND hDlg);
 void  AddApp(HWND hDlg, int ans, LPCTSTR apppath);
 void  AddAppsList(HWND hDlg, ctstring& path, int group);
@@ -532,8 +533,12 @@ void  SetHelpText(HWND hDlg, int id);
 bool  SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstring& jplRetPath);
 void  SetRecentsMenu(HMENU hPopup);
 void  SetTitle(HWND hDlg, bool chgd);
+void  SetWFSCurr(ctstring& path);
 
 // ----------------------------------------------------------------------------
+HANDLE ghPFSDirChgs = NULL;
+DWORD  WINAPI PFSDirChgsFunc(LPVOID pParam);
+
 LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -594,6 +599,12 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		}
 
 //		gJPEBrowser.ShowBrowser(hDlg);
+
+		{
+			DWORD tid    = 0;;
+			ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
+			CloseHandle(CreateThread(NULL, 0, PFSDirChgsFunc, hDlg, 0, &tid));
+		}
 	}
 	else
 	if( uMsg == WM_DESTROY )
@@ -616,19 +627,18 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	else
 	if( uMsg == WM_TIMER )
 	{
+		KillTimer(hDlg, 0);
+
+		UINT  delta   = 5000;
 		int64 pkgsz64 = GetPkgsSize(hDlg, false);
 
 		if( gRuntime.pkgsz64 != pkgsz64 )
 		{
-			KillTimer(hDlg, 0);
 			SetCfgsList(hDlg, 0, true);
-			SetTimer(hDlg, 0, 1000, NULL);
+			delta = 1000;
 		}
-		else
-		{
-			KillTimer(hDlg, 0);
-			SetTimer(hDlg, 0, 5000, NULL);
-		}
+
+		SetTimer(hDlg, 0, delta, NULL);
 	}
 	else
 	if( uMsg == WM_MOUSEMOVE )
@@ -950,7 +960,7 @@ void MainInit(HWND hDlg)
 	SetCfgsList(hDlg,   0);
 	SelApp     (hDlg,   0);
 
-	const int maxW = 320;
+	const int maxW = 400;
 	help::Init(hDlg, gRuntime.hModule, maxW, gWndTxts, gHelpers);
 }
 
@@ -1386,6 +1396,56 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
+	case ID_EDIT_NEW_DTOP:
+	case ID_EDIT_NEW_FONTS:
+	case ID_EDIT_NEW_MYDOCS:
+	case ID_EDIT_NEW_PRGFILES:
+	case ID_EDIT_NEW_SYST:
+	case ID_EDIT_NEW_WIND:
+		{
+			int sfn  = -1;
+
+			switch( ctrlID )
+			{
+			case ID_EDIT_NEW_DTOP:     sfn = CSIDL_DESKTOP;       break;
+			case ID_EDIT_NEW_FONTS:    sfn = CSIDL_FONTS;         break;
+			case ID_EDIT_NEW_MYDOCS:   sfn = CSIDL_PERSONAL;      break;
+			case ID_EDIT_NEW_PRGFILES: sfn = CSIDL_PROGRAM_FILES; break;
+			case ID_EDIT_NEW_SYST:     sfn = CSIDL_SYSTEM;        break;
+			case ID_EDIT_NEW_WIND:     sfn = CSIDL_WINDOWS;       break;
+			}
+
+			if( sfn >=  0 )
+			{
+				tstring dir = gRuntime.wrkpath + _T("\\JPE\\");
+				tstring pfd = dir + main::GetJPESpecialFolder(sfn);
+				size_t  beg = dir.size();
+				size_t  end;
+
+				if( beg < pfd.size() )
+				{
+					while( (end = pfd.find_first_of(_T("\\"), beg)) != tstring::npos )
+					{
+						dir += pfd.substr(beg, end-beg+1);
+						CreateDirectory(dir.c_str(), NULL);
+						beg  = end + 1;
+					}
+
+					CreateDirectory(pfd.c_str(), NULL);
+
+					SetCfgsList(hDlg);
+					SetTitle(hDlg, true);
+				}
+			}
+		}
+		break;
+
+	case ID_EDIT_REFRESH:
+		{
+			SetCfgsList(hDlg, 2);
+		}
+		break;
+
 	case ID_EDIT_REN_LAUNCHER:
 		{
 			HWND hApps  =  GetDlgItem(hDlg, IDC_APPS);
@@ -1399,42 +1459,67 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			HWND hData =  GetDlgItem(hDlg, IDC_CONTENTS);
 			int  item  =  ListView_GetNextItem(hData, -1, LVNI_SELECTED);
-			if(  item != -1 )
+			if(  item == -1 ) break;
+
+			tchar                                text[1024] = _T("");
+			ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
+			if( !text[0] ) break;
+
+			tstring                path;
+			if( !GetAppInPkg(hDlg, path) ) break;
+
+			tstring sfp      =  main::GetJPESpecialFolderPath(path);
+			tstring jpesfp   =  gRuntime.wrkpath + _T("\\JPE\\") + sfp;
+			tstring pathend  =  path.substr(jpesfp.size());
+			int     sfpn     =  main::GetJPESpecialFolderName(sfp);
+			tstring exeregp  = _T("\"%JPE") + string::totstr(sfpn) + _T("L%") + pathend + _T("\" \"%1\"");
+			tstring docext   =  string::split(text, false, false, false, true);
+			docext           =  docext.size() > 1 ? docext.substr(1) : _T("");
+			tstring docfile  =  docext + _T("file");
+			tstring docdesc  =  docext + _T(" Document");
+			tstring jpereg   =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+			tstring jpecfg   =  gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+			tstring hkcr     = _T("HKEY_CLASSES_ROOT\\");
+			tstring hkcrkey1 =  hkcr         + _T(".") +  docext;
+			tstring hkcrkey2 =  hkcr         +  docext + _T("file");
+			tstring hkcrkey3 =  hkcrkey2     + _T("\\shell\\open\\command");
+			tstring hkcrval1 = _T("hex(1):") +  string::tohext(docfile);
+			tstring hkcrval2 = _T("hex(1):") +  string::tohext(docdesc);
+			tstring hkcrval3 = _T("hex(2):") +  string::tohext(exeregp);
+			tstring hkcukey1 = _T("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.") + docext;
+
+			if( !path::Exists(jpereg) )
 			{
-				tchar                                text[1024] = _T("");
-				ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
-
-				if( *text )
-				{
-					tstring               path;
-					if( GetAppInPkg(hDlg, path) )
-					{
-						tstring sfp      =  main::GetJPESpecialFolderPath(path);
-						tstring jpesfp   =  gRuntime.wrkpath + _T("\\JPE\\") + sfp;
-						tstring pathend  =  path.substr(jpesfp.size());
-						int     sfpn     =  main::GetJPESpecialFolderName(sfp);
-						tstring exeregp  = _T("%JPE") + string::totstr(sfpn) + _T("L%") + pathend + _T(" %1");
-						tstring docext   =  string::split(text, false, false, false, true);
-						docext           =  docext.size() > 1 ? docext.substr(1) : _T("");
-						tstring jpereg   =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-						tstring hkcr     = _T("HKEY_CLASSES_ROOT\\");
-						tstring hkcrkey1 =  hkcr         + _T(".") +  docext;
-						tstring hkcrkey2 =  hkcr         +  docext + _T("file");
-						tstring hkcrkey3 =  hkcrkey2     + _T("\\shell\\open\\command");
-						tstring hkcrval1 = _T("hex(1):") +  string::tohext(_T("txtfile"));
-						tstring hkcrval2 = _T("hex(1):") +  string::tohext(_T("Text Document"));
-						tstring hkcrval3 = _T("hex(2):") +  string::tohext(exeregp);
-
-						WritePrivateProfileString(hkcrkey1.c_str(), _T("@"), hkcrval1.c_str(), jpereg.c_str());
-						WritePrivateProfileString(hkcrkey2.c_str(), _T("@"), hkcrval2.c_str(), jpereg.c_str());
-						WritePrivateProfileString(hkcrkey3.c_str(), _T("@"), hkcrval3.c_str(), jpereg.c_str());
-
-						GetPkgsSize(hDlg, false);
-						SetCfgsList(hDlg);
-						SetTitle   (hDlg, true);
-					}
-				}
+				LPCSTR hdr   = "Windows Registry Editor Version 5.00\n\n";
+				DWORD  writ  =  strlen(hdr)*sizeof(hdr[0]);
+				HANDLE hFile =  CreateFile(jpereg.c_str(), GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+				if(    hFile == INVALID_HANDLE_VALUE ) break;
+				BOOL   okay1 =  WriteFile(hFile, hdr, writ, &writ, NULL);
+				BOOL   okay2 =  CloseHandle(hFile);
+				if(   !okay1 )  break;
 			}
+
+			WritePrivateProfileString(hkcrkey1.c_str(),      _T("@"),  hkcrval1.c_str(), jpereg.c_str());
+			WritePrivateProfileString(hkcrkey2.c_str(),      _T("@"),  hkcrval2.c_str(), jpereg.c_str());
+			WritePrivateProfileString(hkcrkey3.c_str(),      _T("@"),  hkcrval3.c_str(), jpereg.c_str());
+
+			WritePrivateProfileString(_T("RegistryInclude"), _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
+			WritePrivateProfileString(_T("RegistryInclude"), _T("89"), hkcukey1.c_str(), jpecfg.c_str());
+
+			WritePrivateProfileString(_T("RegistryIgnore"),  _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
+			WritePrivateProfileString(_T("RegistryIgnore"),  _T("89"), hkcukey1.c_str(), jpecfg.c_str());
+
+			if( GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, jpecfg.c_str()) != 1 )
+			{
+				ErrorMsg(hDlg, _T("The package does not include portable registry storage.\n\n")
+							   _T("Which means the portable app you chose to use as the doc ")
+							   _T("type's default app will not be used except via ") JPEAPPNM
+							   _T("'s Package Contents tab."), _T(""));
+			}
+
+			GetPkgsSize(hDlg, false);
+			SetCfgsList(hDlg);
+			SetTitle   (hDlg, true);
 		}
 		break;
 
@@ -1494,46 +1579,6 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			}
 			else
 			{
-			}
-		}
-		break;
-
-	case ID_EDIT_NEW_DTOP:
-	case ID_EDIT_NEW_FONTS:
-	case ID_EDIT_NEW_MYDOCS:
-	case ID_EDIT_NEW_PRGFILES:
-		{
-			int sfn  = -1;
-
-			switch( ctrlID )
-			{
-			case ID_EDIT_NEW_DTOP:     sfn = CSIDL_DESKTOP;       break;
-			case ID_EDIT_NEW_FONTS:    sfn = CSIDL_FONTS;         break;
-			case ID_EDIT_NEW_MYDOCS:   sfn = CSIDL_PERSONAL;      break;
-			case ID_EDIT_NEW_PRGFILES: sfn = CSIDL_PROGRAM_FILES; break;
-			}
-
-			if( sfn >=  0 )
-			{
-				tstring dir = gRuntime.wrkpath + _T("\\JPE\\");
-				tstring pfd = dir + main::GetJPESpecialFolder(sfn);
-				size_t  beg = dir.size();
-				size_t  end;
-
-				if( beg < pfd.size() )
-				{
-					while( (end = pfd.find_first_of(_T("\\"), beg)) != tstring::npos )
-					{
-						dir += pfd.substr(beg, end-beg+1);
-						CreateDirectory(dir.c_str(), NULL);
-						beg  = end + 1;
-					}
-
-					CreateDirectory(pfd.c_str(), NULL);
-
-					SetCfgsList(hDlg);
-					SetTitle(hDlg, true);
-				}
 			}
 		}
 		break;
@@ -1909,178 +1954,14 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 		return ret;
 	}
 
-	if( ctrlID == IDC_SETTINGS )
-	{
-		if( cmdID == NM_CLICK )
-		{
-			NMLISTVIEW* pLV = (NMLISTVIEW*)pNMH;
-
-			if( pLV->iSubItem == 0 )
-			{
-				LVITEM lvi = { LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1 };
-
-				if( ListView_GetItem(hCtrl, &lvi) )
-				{
-					if( (lvi.lParam & LV_FANCY_EDIT) == LV_FANCY_EDIT )
-					{
-						if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 0 ) // package info
-						{
-							ErrorMsg(hDlg, _T("This functionality has not been implemented yet."), _T(""));
-						}
-						else
-						{
-							PostMessage(hDlg, WM_COMMAND, ID_EDIT_LAUNCH_PREFS, 0);
-						}
-					}
-				}
-			}
-		}
-
-/*		if( cmdID == LVN_ITEMACTIVATE )
-		{
-			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
-
-			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if( item != -1 )
-			{
-				HWND hTabs = GetDlgItem(hDlg, IDC_TABS);
-
-				if( TabCtrl_GetCurSel(hTabs) == 0 && item == 1 ) // Package name
-					ListView_EditLabel(hCtrl, item);
-			}
-		}
-		else
-		if( cmdID == LVN_BEGINLABELEDIT )
-		{
-			NMLVDISPINFO* pNMDI = (NMLVDISPINFO*)pNMH;
-			HWND          hEdit =  ListView_GetEditControl(hCtrl);
-
-			if( hEdit )
-			{
-				RECT   lr;
-				tchar  text[1024] =  _T("");
-				int    item       =   pNMDI->item.iItem;
-				LVITEM lvi        = { LVIF_TEXT, item, 1, 0, 0, text, SIZEOF(text) };
-
-				if( ListView_GetItem(hCtrl, &lvi) )
-				{
-					if( ListView_GetSubItemRect(hCtrl, item, 1, LVIR_LABEL, &lr) )
-					{
-						SetWindowText(hEdit, text);
-						SetProp(hEdit, JPEAPPNM, (HANDLE)GetWindowLong(hEdit, GWL_WNDPROC));
-						SetWindowLong(hEdit, GWL_WNDPROC, (LONG)EditLabelProc);
-						SendMessage(hEdit, WM_APP, 0, (LPARAM)&lr);
-					}
-				}
-			}
-		}
-		else*/
-#ifdef LV_FANCY_DRAW
-		if( cmdID == NM_CUSTOMDRAW )
-		{
-			NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
-
-			HWND     hList  = pNMH->hwndFrom;
-			HDC      hDC    = pNMCD->nmcd.hdc;
-			int      item   = pNMCD->nmcd.dwItemSpec;
-			bool     styled = main::IsAppThemed();
-			COLORREF bgclr  = GetSysColor(styled ? COLOR_WINDOW : COLOR_3DFACE);
-			COLORREF fgtxt  = pNMCD->clrText;
-			COLORREF bgtxt  = pNMCD->clrTextBk;
-			COLORREF erclr  = RGB(255, 0, 0);
-			COLORREF bgprev = SetBkColor  (hDC, bgtxt);
-			COLORREF fgprev = SetTextColor(hDC, fgtxt);
-			int      bgmode = SetBkMode   (hDC, TRANSPARENT);
-
-			switch( pNMCD->nmcd.dwDrawStage )
-			{
-			case CDDS_PREPAINT:
-				{
-					SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYITEMDRAW);
-				}
-				break;
-
-			case CDDS_ITEMPREPAINT:
-				{
-//					HBRUSH hBrush = CreateSolidBrush(bgclr);
-//					FillRect(hDC, &pNMCD->nmcd.rc, hBrush);
-//					DeleteObject(hBrush);
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYSUBITEMDRAW);
-				}
-				break;
-
-			case CDDS_SUBITEM | CDDS_ITEMPREPAINT:
-				{
-					RECT  r;
-					tchar text[1024];
-					HFONT hFont =  NULL;
-					HFONT hFNew =  NULL;
-					bool  bold  = (pNMCD->nmcd.lItemlParam & LV_FANCY_BOLD)   == LV_FANCY_BOLD;
-					bool  errr  = (pNMCD->nmcd.lItemlParam & LV_FANCY_ERROR)  == LV_FANCY_ERROR;
-					bool  head  = (pNMCD->nmcd.lItemlParam & LV_FANCY_HEADER) == LV_FANCY_HEADER;
-
-					ListView_GetItemText(hList, item, pNMCD->iSubItem, text, SIZEOF(text));
-
-					if( pNMCD->iSubItem == 0 )
-						ListView_GetItemRect(hList, item, &r, LVIR_LABEL);
-					else
-						ListView_GetSubItemRect(hList, item, pNMCD->iSubItem, LVIR_LABEL, &r);
-
-					if( bold )
-					{
-						LOGFONT lf;
-						hFont       = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
-						int     osz =  GetObject(hFont, sizeof(lf), &lf);
-						lf.lfWeight =  FW_BOLD;
-						hFNew       =  CreateFontIndirect(&lf);
-
-						if( hFNew )
-							SelectObject(hDC, hFNew);
-					}
-
-					if( head )
-					{
-						if( pNMCD->iSubItem == 0 )
-						{
-							RECT r2;
-							ListView_GetSubItemRect(hList, item, 1, LVIR_LABEL, &r2);
-							r.right += r2.right - r2.left;
-						}
-					}
-
-
-					if( errr )
-						SetTextColor(hDC, erclr);
-
-					DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-
-					if( errr )
-						SetTextColor(hDC, fgtxt);
-
-					if( hFNew )
-					{
-						SelectObject(hDC, hFont);
-						DeleteObject(hFNew);
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_SKIPDEFAULT);
-				}
-				break;
-			}
-
-			SetBkMode(hDC, bgmode);
-			SetTextColor(hDC, fgprev);
-			SetBkColor(hDC, bgprev);
-		}
-#endif // LV_FANCY_DRAW
-
-		return ret;
-	}
-
 	if( ctrlID == IDC_CONTENTS )
 	{
 		ret = MainNotifyContents(hDlg, cmdID, ctrlID, hCtrl, pNMH);
+	}
+
+	if( ctrlID == IDC_SETTINGS )
+	{
+		ret = MainNotifySettings(hDlg, cmdID, ctrlID, hCtrl, pNMH);
 	}
 
 	return ret;
@@ -2089,13 +1970,15 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 // ----------------------------------------------------------------------------
 BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 {
-	BOOL ret  =  FALSE;
-	bool root =  gRuntime.wfscurr == gRuntime.wrkpath + _T("\\JPE");
+	BOOL ret  = FALSE;
+	bool root = gRuntime.wfscurr == gRuntime.wrkpath + _T("\\JPE");
 
 	switch( cmdID )
 	{
 	case LVN_ITEMACTIVATE:
 		{
+			KillTimer(hDlg, 0);
+
 			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
 
 			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
@@ -2119,7 +2002,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				SetCurrentDirectory(path.c_str());
 				GetCurrentDirectory(SIZEOF(text), text);
 				SetCurrentDirectory(curr);
-				gRuntime.wfscurr = text;
+				SetWFSCurr(text);
 				SetCfgsList(hDlg, 2);
 				break;
 			}
@@ -2132,7 +2015,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 			if( path::IsDir(path) )
 			{
-				gRuntime.wfscurr = path;
+				SetWFSCurr(path);
 				SetCfgsList(hDlg, 2);
 				break;
 			}
@@ -2154,6 +2037,11 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 					int item  =  SelApp(hDlg, *it);
 					if( item != -1 )
 						RunApp(hDlg, item, _T(""));
+				}
+				else
+				{
+					tstring  msg = _T("There is no launcher for this app.\n\nRight click to add one.");
+					ErrorMsg(hDlg, msg, _T(""));
 				}
 
 				break;
@@ -2229,14 +2117,18 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 						app     = gRuntime.wrkpath + _T("\\JPE\\") + main::GetJPESpecialFolder(spn) + app.substr(end+2);
 					}
 
-					beg = app.find(_T(" %1"));
+					beg = app.find(_T("%1"));
 
 					if( beg != tstring::npos )
 					{
 						app.replace(beg, 3, _T(""));
 					}
 
+					while( (beg = app.find(_T("\""))) != tstring::npos )
+						app.replace(beg, 1, _T(""));
+
 					tstring   file = string::split(app, false, false, true, true);
+					file           = string::strip(file);
 					tstring   lpth = gRuntime.wrkpath + _T("\\") + file;
 					tstringIt it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
 
@@ -2248,6 +2140,8 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 					if( it  != gRuntime.launchs.end() )
 					{
+						path = main::GetJPESpecialFolderSystSubf(path);
+
 						int item  =  SelApp(hDlg, *it);
 						if( item != -1 )
 							RunApp(hDlg, item, path);
@@ -2266,9 +2160,8 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 			if( !gotapp )
 			{
-				tstring msg = _T("There is no in-package app associated with this doc type.\n\nRight click to select one.");
-				MessageBox(hDlg, msg.c_str(), _T("Open In-Package Doc"), MB_OK);
-				break;
+				tstring  msg = _T("There is no in-package app associated with this doc type.\n\nRight click to select one.");
+				ErrorMsg(hDlg, msg, _T(""));
 			}
 		}
 		break;
@@ -2319,6 +2212,177 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		}
 		break;
 	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
+{
+	BOOL ret = FALSE;
+
+	if( cmdID == NM_CLICK )
+	{
+		NMLISTVIEW* pLV = (NMLISTVIEW*)pNMH;
+
+		if( pLV->iSubItem == 0 )
+		{
+			LVITEM lvi = { LVIF_PARAM, pLV->iItem, 0, 0, 0, 0, 0, 0, -1 };
+
+			if( ListView_GetItem(hCtrl, &lvi) )
+			{
+				if( (lvi.lParam & LV_FANCY_EDIT) == LV_FANCY_EDIT )
+				{
+					if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 0 ) // package info
+					{
+						ErrorMsg(hDlg, _T("This functionality has not been implemented yet."), _T(""));
+					}
+					else
+					{
+						PostMessage(hDlg, WM_COMMAND, ID_EDIT_LAUNCH_PREFS, 0);
+					}
+				}
+			}
+		}
+	}
+/*	else
+	if( cmdID == LVN_ITEMACTIVATE )
+	{
+		LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
+
+		int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+		if( item != -1 )
+		{
+			HWND hTabs = GetDlgItem(hDlg, IDC_TABS);
+
+			if( TabCtrl_GetCurSel(hTabs) == 0 && item == 1 ) // Package name
+				ListView_EditLabel(hCtrl, item);
+		}
+	}*/
+/*	else
+	if( cmdID == LVN_BEGINLABELEDIT )
+	{
+		NMLVDISPINFO* pNMDI = (NMLVDISPINFO*)pNMH;
+		HWND          hEdit =  ListView_GetEditControl(hCtrl);
+
+		if( hEdit )
+		{
+			RECT   lr;
+			tchar  text[1024] =  _T("");
+			int    item       =   pNMDI->item.iItem;
+			LVITEM lvi        = { LVIF_TEXT, item, 1, 0, 0, text, SIZEOF(text) };
+
+			if( ListView_GetItem(hCtrl, &lvi) )
+			{
+				if( ListView_GetSubItemRect(hCtrl, item, 1, LVIR_LABEL, &lr) )
+				{
+					SetWindowText(hEdit, text);
+					SetProp(hEdit, JPEAPPNM, (HANDLE)GetWindowLong(hEdit, GWL_WNDPROC));
+					SetWindowLong(hEdit, GWL_WNDPROC, (LONG)EditLabelProc);
+					SendMessage(hEdit, WM_APP, 0, (LPARAM)&lr);
+				}
+			}
+		}
+	}*/
+#ifdef LV_FANCY_DRAW
+	else
+	if( cmdID == NM_CUSTOMDRAW )
+	{
+		NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
+
+		HWND     hList  = pNMH->hwndFrom;
+		HDC      hDC    = pNMCD->nmcd.hdc;
+		int      item   = pNMCD->nmcd.dwItemSpec;
+		bool     styled = main::IsAppThemed();
+		COLORREF bgclr  = GetSysColor(styled ? COLOR_WINDOW : COLOR_3DFACE);
+		COLORREF fgtxt  = pNMCD->clrText;
+		COLORREF bgtxt  = pNMCD->clrTextBk;
+		COLORREF erclr  = RGB(255, 0, 0);
+		COLORREF bgprev = SetBkColor  (hDC, bgtxt);
+		COLORREF fgprev = SetTextColor(hDC, fgtxt);
+		int      bgmode = SetBkMode   (hDC, TRANSPARENT);
+
+		switch( pNMCD->nmcd.dwDrawStage )
+		{
+		case CDDS_PREPAINT:
+			{
+				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYITEMDRAW);
+			}
+			break;
+
+		case CDDS_ITEMPREPAINT:
+			{
+//				HBRUSH hBrush = CreateSolidBrush(bgclr);
+//				FillRect(hDC, &pNMCD->nmcd.rc, hBrush);
+//				DeleteObject(hBrush);
+
+				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYSUBITEMDRAW);
+			}
+			break;
+
+		case CDDS_SUBITEM | CDDS_ITEMPREPAINT:
+			{
+				RECT  r;
+				tchar text[1024];
+				HFONT hFont =  NULL;
+				HFONT hFNew =  NULL;
+				bool  bold  = (pNMCD->nmcd.lItemlParam & LV_FANCY_BOLD)   == LV_FANCY_BOLD;
+				bool  errr  = (pNMCD->nmcd.lItemlParam & LV_FANCY_ERROR)  == LV_FANCY_ERROR;
+				bool  head  = (pNMCD->nmcd.lItemlParam & LV_FANCY_HEADER) == LV_FANCY_HEADER;
+
+				ListView_GetItemText(hList, item, pNMCD->iSubItem, text, SIZEOF(text));
+
+				if( pNMCD->iSubItem == 0 )
+					ListView_GetItemRect(hList, item, &r, LVIR_LABEL);
+				else
+					ListView_GetSubItemRect(hList, item, pNMCD->iSubItem, LVIR_LABEL, &r);
+
+				if( bold )
+				{
+					LOGFONT lf;
+					hFont       = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
+					int     osz =  GetObject(hFont, sizeof(lf), &lf);
+					lf.lfWeight =  FW_BOLD;
+					hFNew       =  CreateFontIndirect(&lf);
+
+					if( hFNew )
+						SelectObject(hDC, hFNew);
+				}
+
+				if( head )
+				{
+					if( pNMCD->iSubItem == 0 )
+					{
+						RECT r2;
+						ListView_GetSubItemRect(hList, item, 1, LVIR_LABEL, &r2);
+						r.right += r2.right - r2.left;
+					}
+				}
+
+				if( errr )
+				SetTextColor(hDC, erclr);
+
+				DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+
+				if( errr )
+					SetTextColor(hDC, fgtxt);
+
+				if( hFNew )
+				{
+					SelectObject(hDC, hFont);
+					DeleteObject(hFNew);
+				}
+
+				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_SKIPDEFAULT);
+			}
+			break;
+		}
+
+		SetBkMode(hDC, bgmode);
+		SetTextColor(hDC, fgprev);
+		SetBkColor(hDC, bgprev);
+	}
+#endif // LV_FANCY_DRAW
 
 	return ret;
 }
@@ -2784,13 +2848,14 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 
 	if( hModJPL && hModApp )
 	{
-		wstring   pnn;
-		eresource jplres;
-		bool      discard = false;
-		bool      began   = jplres.Begin(jpltopath, false);
-
-		if( began )
+		for( int loop = 0; loop < 2; loop++ )
 		{
+			wstring   pnn;
+			eresource jplres;
+			bool      discard = false;
+			bool      began   = jplres.Begin(jpltopath, false);
+			if(      !began )   break;
+
 			if( nooverride && name.size() )
 				pnn = TCHARTOWCHAR(name);
 			else
@@ -2821,7 +2886,7 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 				}
 			}
 
-			if( !discard )
+			if( !discard && loop == 0 )
 			{
 				bool updOk1 = jplres.DelIcons(hModJPL);
 				bool updOk2 = jplres.ChgIcon (hModApp, 113);
@@ -2829,6 +2894,9 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 			}
 
 			jplres.End(discard);
+
+			if( !discard )
+				break;
 		}
 	}
 
@@ -2881,6 +2949,7 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 		if( objs.size() == 1 && objs[0] == jpeDir && !gRuntime.pkgchgd )
 		{
 			objs.clear();
+			SetWFSCurr(qwkDir);
 			main::CleanDir(qwkDir.c_str(), JPESHORT);
 		}
 
@@ -2903,6 +2972,7 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 				}
 			}
 
+			SetWFSCurr(qwkDir);
 			main::CleanDir(qwkDir.c_str(), _T("*.exe"));
 			main::CleanDir(qwkDir.c_str(), _T("*.ini"));
 			main::CleanDir(qwkDir.c_str(), JPESHORT);
@@ -3606,10 +3676,11 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 		bool     newPkg  = path[0] == _T('\0');
 		tstring  wndname = newPkg  ?  _T("Untitled") : string::split(path, false, false, true, true);
 
-		gRuntime.wfscurr = gRuntime.wrkpath + _T("\\JPE");
 		gRuntime.pkgpath = path;
 		gRuntime.pkgname = newPkg  ?  (name ? name : _T("")) : wndname;
+		tstring  wfscurr = gRuntime.wrkpath + _T("\\JPE");
 
+		SetWFSCurr(wfscurr);
 		SetTitle(hDlg, gRuntime.pkgchgd);
 
 		if( !newPkg )
@@ -4407,9 +4478,49 @@ void SetHelpText(HWND hDlg, int id)
 		text = _T("Allows you to make changes to the selected launcher's settings.");
 		break;
 
+	case ID_EDIT_NEW_DTOP:
+//		labl = _T("Add Desktop");
+		text = _T("Creates the User Desktop folder in the portable file system.");
+		break;
+
+	case ID_EDIT_NEW_FONTS:
+//		labl = _T("Add Font Folder");
+		text = _T("Creates the Font folder in the portable file system.");
+		break;
+
+	case ID_EDIT_NEW_MYDOCS:
+//		labl = _T("Add My Documents");
+		text = _T("Creates the User Documents folder in the portable file system.");
+		break;
+
+	case ID_EDIT_NEW_PRGFILES:
+//		labl = _T("Add Program Files");
+		text = _T("Creates the Program Files folder in the portable file system.");
+		break;
+
+	case ID_EDIT_NEW_SYST:
+//		labl = _T("Add System Folder");
+		text = _T("Creates the Windows System folder in the portable file system.");
+		break;
+
+	case ID_EDIT_NEW_WIND:
+//		labl = _T("Add Windows Folder");
+		text = _T("Creates the Windows folder in the portable file system.");
+		break;
+
 	case ID_EDIT_REN_LAUNCHER:
 //		labl = _T("Rename Launcher");
 		text = _T("Allows you to change the display name of the selected launcher.");
+		break;
+
+	case ID_EDIT_REFRESH:
+//		labl = _T("Refresh");
+		text = _T("Re-displays the contents of the current portable file system folder.");
+		break;
+
+	case ID_EDIT_SET_DEF:
+//		labl = _T("Choose Default App");
+		text = _T("Allows you to choose the in-package app used to open the selected doc type.");
 		break;
 
 	case ID_EDIT_SETTINGS:
@@ -4674,6 +4785,57 @@ void SetTitle(HWND hDlg, bool chgd)
 	tstring  title   = pkgname + pkgchgd + _T(" - ") + gRuntime.apptitl;
 
 	SetWindowText(hDlg, title.c_str());
+}
+
+// ----------------------------------------------------------------------------
+void SetWFSCurr(ctstring& path)
+{
+	gRuntime.wfscurr = path;
+	SetEvent(ghPFSDirChgs);
+	Sleep(100);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+DWORD WINAPI PFSDirChgsFunc(LPVOID pParam)
+{
+	HWND hDlg = (HWND)pParam;
+
+	while( IsWindow(hDlg) )
+	{
+		tstring path  = gRuntime.wfscurr;
+		DWORD   flags = FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME;
+		HANDLE  hChg  = FindFirstChangeNotification(path.c_str(), FALSE, flags);
+		if(     hChg == INVALID_HANDLE_VALUE ) break;
+
+		while( true )
+		{
+			HANDLE hWaits[] = { hChg, ghPFSDirChgs };
+			DWORD  wait     =   WaitForMultipleObjects(SIZEOF(hWaits), hWaits, FALSE, 1000);
+
+			if( !IsWindow(hDlg) ) break;
+
+			if( wait == WAIT_OBJECT_0 )
+			{
+				PostMessage(hDlg, WM_COMMAND, ID_EDIT_REFRESH, 0);
+				FindNextChangeNotification(hChg);
+			}
+			else
+			if( wait == WAIT_OBJECT_0+1 || wait == WAIT_TIMEOUT )
+			{
+				ResetEvent(ghPFSDirChgs);
+
+				if( gRuntime.wfscurr != path )
+					break; // user browsed to a different directory so restart
+			}
+			else
+				break;
+		}
+
+		FindCloseChangeNotification(hChg);
+	}
+
+	return 0;
 }
 /*
 // ----------------------------------------------------------------------------
@@ -7574,6 +7736,52 @@ tstring main::GetJPESpecialFolder(int folder)
 }
 
 // ----------------------------------------------------------------------------
+int main::GetJPESpecialFolder(ctstring& path)
+{
+	int     ret  = -1;
+	tstring jpep =  gRuntime.wrkpath + _T("\\JPE\\");
+
+	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
+	{
+		tstring fold;
+		size_t  size, len = 0;
+
+		jpep = path.substr(jpep.size());
+
+		for( int f = 0; f < 256; f++ )
+		{
+			fold = GetJPESpecialFolder(f);
+			size = fold.size();
+
+			if( size && _tcsnicmp(jpep.c_str(), fold.c_str(), size) == 0 )
+			{
+				if( size > len )
+				{
+					len  = size;
+					ret  = f;
+				}
+			}
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+int main::GetJPESpecialFolder(ctstring& path, tstring& subf)
+{
+	int fold  =  GetJPESpecialFolder(path);
+	if( fold != -1 )
+	{
+		tstring  jpep = gRuntime.wrkpath + _T("\\JPE\\");
+		tstring  spcl = GetJPESpecialFolder(fold);
+		subf          = path.substr(jpep.size()+spcl.size());
+	}
+
+	return fold;
+}
+
+// ----------------------------------------------------------------------------
 tstring main::GetJPESpecialFolderPath(ctstring& path)
 {
 	tstring fold;
@@ -7648,6 +7856,22 @@ tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact)
 				}
 			}
 		}
+	}
+
+	return retp;
+}
+
+// ----------------------------------------------------------------------------
+tstring main::GetJPESpecialFolderSystSubf(ctstring& path)
+{
+	tstring retp = path, subf;
+	int     fold = GetJPESpecialFolder(path, subf);
+
+	if( fold != -1 )
+	{
+		tstring spcl = shell::GetSpecialFolderPath(fold);
+		if( spcl.size() )
+			retp = spcl + subf;
 	}
 
 	return retp;

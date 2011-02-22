@@ -104,7 +104,7 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110220-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110222-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -820,7 +820,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110220-001\0"
+            VALUE "SpecialBuild", "20110222-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -959,6 +959,10 @@ BEGIN
         MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
         MENUITEM "Add My Documents",            ID_EDIT_NEW_MYDOCS
         MENUITEM "Add Program Files",           ID_EDIT_NEW_PRGFILES
+        MENUITEM "Add System Folder",           ID_EDIT_NEW_SYST
+        MENUITEM "Add Windows Folder",          ID_EDIT_NEW_WIND
+        MENUITEM SEPARATOR
+        MENUITEM "Refresh",                     ID_EDIT_REFRESH
     END
     POPUP "PFSApp"
     BEGIN

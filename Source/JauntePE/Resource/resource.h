@@ -278,6 +278,9 @@
 #define ID_EDIT_NEW_FONTS               40043
 #define ID_EDIT_NEW_DTOP                40044
 #define ID_EDIT_SET_DEF                 40045
+#define ID_EDIT_REFRESH                 40046
+#define ID_EDIT_NEW_SYST                40047
+#define ID_EDIT_NEW_WIND                40048
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -285,7 +288,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        221
-#define _APS_NEXT_COMMAND_VALUE         40046
+#define _APS_NEXT_COMMAND_VALUE         40049
 #define _APS_NEXT_CONTROL_VALUE         1104
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
