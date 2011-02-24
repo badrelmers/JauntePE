@@ -495,6 +495,7 @@ private:
 void  MainInit(HWND hDlg);
 BOOL  MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
 BOOL  MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
+BOOL  MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 BOOL  MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 BOOL  MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 void  MainUpdateLocale(HWND hDlg);
@@ -810,6 +811,7 @@ void MainInit(HWND hDlg)
 	tstring     uzdll =   gRuntime.dir + _T("\\Runtime\\unzip32.dll");
 	LoadLibrary(uzdll.c_str());
 
+	RECT       cr;
 	SHFILEINFO sfi;
 	HMENU      hMenu  =   GetMenu(hDlg);
 	HWND       hApps  =   GetDlgItem(hDlg, IDC_APPS);
@@ -896,10 +898,15 @@ void MainInit(HWND hDlg)
 	SendMessage(hTBar, TB_SETPARENT,       (WPARAM)hDlg,      0);
 	SendMessage(hTBar, TB_AUTOSIZE,         0,                0);
 
+	GetClientRect          (hApps,    &cr);
+	ListView_InsertColumn  (hApps, 0, &lvc);
+	ListView_SetColumnWidth(hApps, 0, cr.right);
+
+	GetClientRect          (hCfgs,    &cr);
 	ListView_InsertColumn  (hCfgs, 0, &lvc);
 	ListView_InsertColumn  (hCfgs, 1, &lvc);
-	ListView_SetColumnWidth(hCfgs, 0,   80);
-	ListView_SetColumnWidth(hCfgs, 1,  280);
+	ListView_SetColumnWidth(hCfgs, 0, 80);
+	ListView_SetColumnWidth(hCfgs, 1, cr.right-80);
 
 	ListView_SetImageList(hApps, hILAP, LVSIL_SMALL);
 	ListView_SetExtendedListViewStyle(hApps, LVS_EX_FULLROWSELECT);
@@ -1641,7 +1648,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	return ret;
 }
-
+/*
 // ----------------------------------------------------------------------------
 LRESULT CALLBACK EditLabelProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -1670,7 +1677,7 @@ LRESULT CALLBACK EditLabelProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 	}
 
 	return CallWindowProc((WNDPROC)GetProp(hWnd, JPEAPPNM), hWnd, uMsg, wParam, lParam);
-}
+}*/
 
 // ----------------------------------------------------------------------------
 BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
@@ -1839,119 +1846,7 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 
 	if( ctrlID == IDC_APPS )
 	{
-		if( cmdID == LVN_ITEMACTIVATE )
-		{
-			SetCfgsList(hDlg, 1);
-
-			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
-
-			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if( item != -1 )
-			{
-				LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
-
-				if( ListView_GetItem(hCtrl, &lvi) )
-				{
-					if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
-					{
-						RunApp(hDlg, item, _T(""));
-					}
-				}
-			}
-		}
-		else
-		if( cmdID == LVN_ITEMCHANGED )
-		{
-			SetCfgsList(hDlg, 1);
-		}
-		else
-		if( cmdID == LVN_BEGINLABELEDIT )
-		{
-			tchar         text[1024] = _T("");
-			NMLVDISPINFO* pDI        = (NMLVDISPINFO*)pNMH;
-
-			ListView_GetItemText(hCtrl, pDI->item.iItem, 0, text, SIZEOF(text));
-
-			if( *text )
-			{
-				tstring  name  = text;
-
-				if( name.find(_T(" *")) == name.size()-2 )
-				{
-					name       = name.substr(0,  name.size()-2);
-					HWND hEdit = ListView_GetEditControl(hCtrl);
-					if(  hEdit )
-					{
-						SetWindowText(hEdit, name.c_str());
-					}
-				}
-			}
-		}
-		else
-		if( cmdID == LVN_ENDLABELEDIT )
-		{
-			NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
-			LVITEM        lvi = { LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1 };
-
-			if( ListView_GetItem(hCtrl, &lvi) )
-			{
-				if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
-				{
-					if( pDI->item.pszText && *pDI->item.pszText )
-					{
-						tstring name   =  string::strip(pDI->item.pszText);
-						tstring pkgexe =  gRuntime.launchs[lvi.lParam];
-						tstring exefnm =  string::split(pkgexe, false, false, true, true);
-						tstring wrkexe =  gRuntime.wrkpath + _T("\\") + exefnm;
-						tstring launch =  pkgexe;
-						bool    unpkgd = _tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
-						bool    okay   =  unpkgd; // launcher is in work dir
-
-						if( name.size() )
-						{
-							if( !unpkgd )
-							{
-								if( (okay  =  CopyFile(pkgexe.c_str(), wrkexe.c_str(), FALSE) == TRUE) )
-									launch =  wrkexe;
-							}
-
-							if( okay )
-							{
-								ChgLauncherName(launch, name);
-								SetAppsList(hDlg);
-								SelApp     (hDlg, launch);
-								SetCfgsList(hDlg, 1);
-								SetTitle   (hDlg, true);
-//								ret = TRUE; // not needed since list rebuilt with above calls
-							}
-						}
-					}
-				}
-			}
-		}
-		else
-		if( cmdID == NM_RCLICK )
-		{
-			NMLISTVIEW* pLV  = (NMLISTVIEW*)pNMH;
-
-			if( pLV->iItem  >=  0 )
-			{
-				HMENU hMenu  =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
-				HMENU hPopup =  GetSubMenu(hMenu, 3);
-
-				if( hPopup )
-				{
-					MapWindowPoints(hCtrl, NULL, (POINT*)&pLV->ptAction, 2);
-
-					main::LoadText(hPopup);
-					TrackPopupMenu(hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
-				}
-
-				DestroyMenu(hMenu);
-			}
-		}
-
-		return ret;
+		ret = MainNotifyApps(hDlg, cmdID, ctrlID, hCtrl, pNMH);
 	}
 
 	if( ctrlID == IDC_CONTENTS )
@@ -1963,6 +1858,218 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 	{
 		ret = MainNotifySettings(hDlg, cmdID, ctrlID, hCtrl, pNMH);
 	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
+{
+	BOOL ret = FALSE;
+
+	if( cmdID == LVN_ITEMACTIVATE )
+	{
+		SetCfgsList(hDlg, 1);
+
+		LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
+
+		int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+		if( item != -1 )
+		{
+			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+
+			if( ListView_GetItem(hCtrl, &lvi) )
+			{
+				if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
+				{
+					RunApp(hDlg, item, _T(""));
+				}
+			}
+		}
+	}
+	else
+	if( cmdID == LVN_ITEMCHANGED )
+	{
+		SetCfgsList(hDlg, 1);
+	}
+	else
+	if( cmdID == LVN_BEGINLABELEDIT )
+	{
+		tchar         text[1024] = _T("");
+		NMLVDISPINFO* pDI        = (NMLVDISPINFO*)pNMH;
+
+		ListView_GetItemText(hCtrl, pDI->item.iItem, 0, text, SIZEOF(text));
+
+		if( *text )
+		{
+			tstring  name  = text;
+			HWND     hEdit = ListView_GetEditControl(hCtrl);
+			if(      hEdit )
+				SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
+
+			if( name.find(_T(" *")) == name.size()-2 )
+			{
+				name       = name.substr(0,  name.size()-2);
+				HWND hEdit = ListView_GetEditControl(hCtrl);
+				if(  hEdit )
+				{
+					SetWindowText(hEdit, name.c_str());
+				}
+			}
+		}
+	}
+	else
+	if( cmdID == LVN_ENDLABELEDIT )
+	{
+		NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
+		LVITEM        lvi = { LVIF_PARAM, pDI->item.iItem, 0, 0, 0, 0, 0, 0, -1 };
+
+		if( ListView_GetItem(hCtrl, &lvi) )
+		{
+			if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
+			{
+				if( pDI->item.pszText && *pDI->item.pszText )
+				{
+					tstring name   =  string::strip(pDI->item.pszText);
+					tstring pkgexe =  gRuntime.launchs[lvi.lParam];
+					tstring exefnm =  string::split(pkgexe, false, false, true, true);
+					tstring wrkexe =  gRuntime.wrkpath + _T("\\") + exefnm;
+					tstring launch =  pkgexe;
+					bool    unpkgd = _tcsicmp(pkgexe.c_str(), wrkexe.c_str()) == 0;
+					bool    okay   =  unpkgd; // launcher is in work dir
+
+					if( name.size() )
+					{
+						if( !unpkgd )
+						{
+							if( (okay  =  CopyFile(pkgexe.c_str(), wrkexe.c_str(), FALSE) == TRUE) )
+								launch =  wrkexe;
+						}
+
+						if( okay )
+						{
+							ChgLauncherName(launch, name);
+							SetAppsList(hDlg);
+							SelApp     (hDlg, launch);
+							SetCfgsList(hDlg, 1);
+							SetTitle   (hDlg, true);
+//							ret = TRUE; // not needed since list rebuilt with above calls
+						}
+					}
+				}
+			}
+		}
+	}
+	else
+	if( cmdID == NM_RCLICK )
+	{
+		NMLISTVIEW* pLV  = (NMLISTVIEW*)pNMH;
+
+		if( pLV->iItem  >=  0 )
+		{
+			HMENU hMenu  =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
+			HMENU hPopup =  GetSubMenu(hMenu, 3);
+
+			if( hPopup )
+			{
+				MapWindowPoints(hCtrl, NULL, (POINT*)&pLV->ptAction, 2);
+
+				main::LoadText(hPopup);
+				TrackPopupMenu(hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
+			}
+
+			DestroyMenu(hMenu);
+		}
+	}
+#ifdef LV_FANCY_DRAW
+	else
+	if( cmdID == NM_CUSTOMDRAW )
+	{
+		NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
+
+		switch( pNMCD->nmcd.dwDrawStage )
+		{
+		case CDDS_PREPAINT:
+			{
+				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYITEMDRAW);
+			}
+			break;
+
+		case CDDS_ITEMPREPAINT:
+			{
+				tchar      text[1024];
+				RECT       rb, ri, rl;
+				HDC        hDC    =   pNMCD->nmcd.hdc;
+				int        item   =   pNMCD->nmcd.dwItemSpec;
+				HWND       hList  =   pNMCD->nmcd.hdr.hwndFrom;
+				LVITEM     lvi    = { LVIF_IMAGE | LVIF_STATE | LVIF_TEXT, item, 0, 0, LVIS_FOCUSED | LVIS_SELECTED, text, SIZEOF(text), -1 };
+
+				ListView_GetItem(hList, &lvi);
+
+				HIMAGELIST hIL    =  ListView_GetImageList(hList, LVSIL_SMALL);
+				bool       focus  = (lvi.state & LVIS_FOCUSED)  == LVIS_FOCUSED;
+				bool       high   = (lvi.state & LVIS_SELECTED) == LVIS_SELECTED;
+				int        bgmode =  SetBkMode(hDC, TRANSPARENT);
+				COLORREF   bgcolr =  GetSysColor(high ? COLOR_HIGHLIGHT : COLOR_WINDOW);
+				COLORREF   fgprev =  SetTextColor(hDC, high ? GetSysColor(COLOR_HIGHLIGHTTEXT) : pNMCD->clrText);
+				HBRUSH     hBrush =  CreateSolidBrush(bgcolr);
+				HFONT      hFont  = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
+				HFONT      hFNew  =  NULL;
+
+				ListView_GetItemRect(hList, item, &rb, LVIR_BOUNDS);
+				ListView_GetItemRect(hList, item, &ri, LVIR_ICON);
+				ListView_GetItemRect(hList, item, &rl, LVIR_LABEL);
+
+				rl.right -= rl.left; rl.bottom -= rl.top;
+
+				FillRect(hDC, &rb, hBrush);
+				DeleteObject(hBrush);
+
+				if( focus )
+				{
+//					DrawFocusRect(hDC, &rb);
+					FrameRect(hDC, &rb, (HBRUSH)GetStockObject(BLACK_BRUSH));
+				}
+
+				ImageList_Draw(hIL, lvi.iImage, hDC, ri.left, ri.top, ILD_NORMAL);
+
+				if( high )
+				{
+					LOGFONT lf;
+					GetObject(hFont, sizeof(lf), &lf);
+					lf.lfWeight = FW_BOLD;
+					if( hFNew   = CreateFontIndirect(&lf) )
+						SelectObject(hDC, hFNew);
+				}
+
+				RECT rt = { 0, 0, rl.right, rl.bottom };
+
+				DrawText(hDC, text, -1, &rt, DT_CALCRECT | DT_WORDBREAK | DT_WORD_ELLIPSIS);
+
+				rt.right  -= rt.left;
+				rt.bottom -= rt.top;
+
+				rt.left    = rl.left;
+				rt.right  += rt.left;
+				rt.top     = rl.top + (rl.bottom - rt.bottom)/2;
+				rt.bottom += rt.top;
+
+				DrawText(hDC, text, -1, &rt, DT_WORDBREAK | DT_WORD_ELLIPSIS);
+
+				if( hFNew )
+				{
+					SelectObject(hDC, hFont);
+					DeleteObject(hFNew);
+				}
+
+				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_SKIPDEFAULT);
+				SetTextColor(hDC, fgprev);
+				SetBkMode(hDC, bgmode);
+			}
+			break;
+		}
+	}
+#endif // LV_FANCY_DRAW
 
 	return ret;
 }
@@ -2290,7 +2397,7 @@ BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 	{
 		NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
 
-		HWND     hList  = pNMH->hwndFrom;
+		HWND     hList  = pNMCD->nmcd.hdr.hwndFrom;
 		HDC      hDC    = pNMCD->nmcd.hdc;
 		int      item   = pNMCD->nmcd.dwItemSpec;
 		bool     styled = main::IsAppThemed();
@@ -2312,10 +2419,6 @@ BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 		case CDDS_ITEMPREPAINT:
 			{
-//				HBRUSH hBrush = CreateSolidBrush(bgclr);
-//				FillRect(hDC, &pNMCD->nmcd.rc, hBrush);
-//				DeleteObject(hBrush);
-
 				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_NOTIFYSUBITEMDRAW);
 			}
 			break;
@@ -2378,9 +2481,9 @@ BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			break;
 		}
 
-		SetBkMode(hDC, bgmode);
 		SetTextColor(hDC, fgprev);
 		SetBkColor(hDC, bgprev);
+		SetBkMode(hDC, bgmode);
 	}
 #endif // LV_FANCY_DRAW
 
@@ -5067,6 +5170,8 @@ BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, pPrefs->priority, 0);
 				SendDlgItemMessage(hDlg, IDC_TYPE,     CB_SETCURSEL, pPrefs->wtype,    0);
 			}
+
+			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 50, 0);
 		}
 		break;
 

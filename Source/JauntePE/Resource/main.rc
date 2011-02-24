@@ -79,7 +79,7 @@ CAPTION "Untitled - JauntePE"
 MENU IDR_MENU_NEW
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         "List1",IDC_APPS,"SysListView32",LVS_SMALLICON | 
+    CONTROL         "List1",IDC_APPS,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
                     LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_NOCOLUMNHEADER | 
                     LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,4,44,135,222,
@@ -104,7 +104,7 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110222-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110223-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -820,7 +820,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110222-001\0"
+            VALUE "SpecialBuild", "20110223-001\0"
         END
     END
     BLOCK "VarFileInfo"
