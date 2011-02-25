@@ -258,6 +258,13 @@ astring eresource::GetManifest(HMODULE hModule)
 }
 
 // ----------------------------------------------------------------------------
+wstring eresource::GetDescription()
+{
+	version fvi(resPath);
+	return  fvi.GetFileDescription();
+}
+
+// ----------------------------------------------------------------------------
 wstring eresource::GetProductName()
 {
 	version fvi(resPath);

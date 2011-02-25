@@ -42,6 +42,7 @@ public:
 	wstring GetInternalName();
 	astring GetManifest    (HMODULE hModule);
 	wstring GetProductName ();
+	wstring GetDescription ();
 
 	bool PackFile(UINT resID, ctstring& path);
 	bool PackData(UINT resID, LPCTSTR   type, void* data, UINT size);

@@ -76,6 +76,10 @@ namespace locale
 	tstring GetLocale(LANGID langID);
 };
 
+#define IDC_CONTENTS  32765
+#define IDC_TOOLBAR   32766
+#define IDC_STATUSBAR 32767
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void    PagesChg(HWND hDlg, UINT btnID);
@@ -127,10 +131,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 	gRuntime.profIni = _T("JauntePE.cfg");
 	gRuntime.pkgsz64 =  0;
 
-	HWND    hMine    = FindWindow(_T("#32770"), gRuntime.apptitl.c_str());
-	tstring muname   = gRuntime.appname + _T("_OneInstance");
-	HANDLE  hMutex   = CreateMutex(NULL, TRUE, muname.c_str());
-	bool    twoinst  = hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
+	HWND    hMine    =  FindWindow(_T("#32770"), gRuntime.apptitl.c_str());
+	tstring muname   =  gRuntime.appname + _T("_OneInstance");
+	HANDLE  hMutex   =  CreateMutex(NULL, TRUE, muname.c_str());
+	bool    twoinst  =  hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
 
 	if( !hMine && twoinst )
 	{
@@ -195,10 +199,23 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 
 	if( hDlg )
 	{
+		bool xlate;
+		HWND hFocus;
+/*		HWND hApps     = GetDlgItem(hDlg, IDC_APPS);
+		HWND hContents = GetDlgItem(hDlg, IDC_CONTENTS);
+		HWND hSettings = GetDlgItem(hDlg, IDC_SETTINGS);
+		HWND hTabs     = GetDlgItem(hDlg, IDC_TABS);
+		HWND hTBar     = GetDlgItem(hDlg, IDC_TOOLBAR);*/
+
 		while( GetMessage(&msg, NULL, NULL, NULL) )
 		{
+			hFocus = GetFocus();
+/*			xlate  = hFocus == hDlg      || hFocus == hApps || hFocus == hContents ||
+					 hFocus == hSettings || hFocus == hTabs || hFocus == hTBar;*/
+			xlate  = hFocus == hDlg || GetParent(hFocus) == hDlg;
+
 //			if( !(GetActiveWindow() == hDlg && TranslateAccelerator(hDlg, hAccel, &msg)) )
-			if( !(GetFocus() == hDlg && TranslateAccelerator(hDlg, hAccel, &msg)) )
+			if( !(xlate && TranslateAccelerator(hDlg, hAccel, &msg)) )
 			{
 				if( !(IsWindow(hDlg) && IsDialogMessage(hDlg, &msg)) )
 				{
@@ -479,9 +496,6 @@ private:
 // ----------------------------------------------------------------------------
 #define CURPACKAGVERS   1
 #define CURLAUNCHVERS   1
-#define IDC_CONTENTS    32765
-#define IDC_TOOLBAR     32766
-#define IDC_STATUSBAR   32767
 
 #define LV_FANCY_DRAW
 #define LV_FANCY_HEADER 0x0001
@@ -509,6 +523,7 @@ void  AddRecent(ctstring& path);
 void  ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
 void  ChgLauncherName(ctstring& launchpath, ctstring& name);
 bool  ClearWork(HWND hDlg, bool save, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
+bool  CopyDroppedFiles(HWND hList, HDROP hDrop);
 bool  ExtractZip(HWND hDlg, ctstring& path);
 bool  GetAppInPkg(HWND hDlg, tstring& path);
 bool  GetAppInstall(HWND hDlg, tstring& path, bool& iszip);
@@ -1104,13 +1119,15 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_FILE_OPEN:
 	case IDC_FILE_OPEN:
 		{
-			if( !ClearWork(hDlg, true) ) break;
+//			if( !ClearWork(hDlg, true) ) break;
 
 			tstring path;
 			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath + _T("\\..") : _T("");
 			tstring titl = _T("Browse to and select the ") JPEAPPNM _T(" 0.6.0 or newer package folder to open:");
 			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, true, path);
 			if(    !gotp )  break;
+
+			if( !ClearWork(hDlg, true) ) break;
 
 			main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
 
@@ -1442,6 +1459,30 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 					SetCfgsList(hDlg);
 					SetTitle(hDlg, true);
+				}
+			}
+		}
+		break;
+
+	case ID_EDIT_PASTE:
+		{
+			if( GetFocus() == GetDlgItem(hDlg, IDC_CONTENTS) )
+			{
+				if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 2 )
+				{
+					if( OpenClipboard(hDlg) )
+					{
+						HDROP hDrop = (HDROP)GetClipboardData(CF_HDROP);
+
+						if( hDrop )
+						{
+							if( !CopyDroppedFiles(GetDlgItem(hDlg, IDC_CONTENTS), hDrop) )
+							{
+							}
+						}
+
+						CloseClipboard();
+					}
 				}
 			}
 		}
@@ -2078,7 +2119,7 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 {
 	BOOL ret  = FALSE;
-	bool root = gRuntime.wfscurr == gRuntime.wrkpath + _T("\\JPE");
+	bool root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
 
 	switch( cmdID )
 	{
@@ -2953,8 +2994,8 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 	{
 		for( int loop = 0; loop < 2; loop++ )
 		{
-			wstring   pnn;
 			eresource jplres;
+			wstring   pnn, pdn;
 			bool      discard = false;
 			bool      began   = jplres.Begin(jpltopath, false);
 			if(      !began )   break;
@@ -2973,17 +3014,22 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 				wstring pnm = nnm.size() ? nnm : wnm;              // than of app name
 				pnn         = pnm + L" Portable";
 				pnn        += install ? L" Install" : L"";
+				pdn         = pnn;
 			}
 
 			wstring pno = jplres.GetProductName();
+			wstring pdo = jplres.GetDescription();
 
-			if( !discard && pnn != pno )
+			if( pnn.size() > pno.size() ) pnn.resize(pno.size());
+			if( pdn.size() > pdo.size() ) pdn.resize(pdo.size());
+
+			if( !discard && (pnn != pno || pdn != pdo) )
 			{
 				bool okay = jplres.ChgBeg();
 				if(  okay )
 				{
 					bool updOk1 = jplres.ChgProductName(pnn);
-					bool updOk2 = jplres.ChgDescription(pnn); // added since XP Explorer displays
+					bool updOk2 = jplres.ChgDescription(pdn); // added since XP Explorer displays this
 					discard     = !updOk1 || !updOk2;
 					jplres.ChgEnd();
 				}
@@ -3019,12 +3065,19 @@ void ChgLauncherName(ctstring& launchpath, ctstring& name)
 	if( began )
 	{
 		wstring pnn  = TCHARTOWCHAR(name);
+		wstring pdn  = pnn;
 		bool    okay = jplres.ChgBeg();
 
 		if( okay )
 		{
+			wstring pno = jplres.GetProductName();
+			wstring pdo = jplres.GetDescription();
+
+			if( pnn.size() > pno.size() ) pnn.resize(pno.size());
+			if( pdn.size() > pdo.size() ) pdn.resize(pdo.size());
+
 			bool updOk1 = jplres.ChgProductName(pnn);
-			bool updOk2 = jplres.ChgDescription(pnn); // added since XP Explorer displays
+			bool updOk2 = jplres.ChgDescription(pdn); // added since XP Explorer displays this
 			discard     = !updOk1 || !updOk2;
 			jplres.ChgEnd();
 		}
@@ -3084,7 +3137,87 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 
 	gRuntime.deletes.clear();
 
-	return NewWorkSetup(appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd);
+	bool   ret = NewWorkSetup(appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd);
+
+	SetWFSCurr(jpeDir);
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+bool CopyDroppedFiles(HWND hList, HDROP hDrop)
+{
+	tstrings      paths;
+	tstring       pathstr;
+	tchar         path[1024];
+	LVHITTESTINFO hti;
+	UINT          nDrop = DragQueryFile(hDrop, 0xFFFFFFFF, NULL, 0);
+	if(           nDrop < 1 ) return false;
+	bool          okay  = true;
+
+	DragQueryPoint(hDrop, &hti.pt);
+
+	for( UINT p = 0; p < nDrop; p++ )
+	{
+		if( DragQueryFile(hDrop, p, path, SIZEOF(path)) )
+		{
+			if( p ) pathstr += _T(" ");
+			pathstr         += _T("\"") + tstring(path) + _T("\"");
+			paths.push_back(path);
+		}
+	}
+
+	DragFinish(hDrop);
+
+	int item =   ListView_HitTest(hList, &hti);
+	if( item == -1 )
+	{
+		bool root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
+
+		if( root )
+		{
+		}
+		else
+		{
+			tstring path,  newp;
+			HWND    hDlg = GetParent(hList);
+
+			main::SetStatusText(hDlg, main::LoadText(_T("Importing...")));
+
+			for( size_t p = 0; p < paths.size(); p++ )
+			{
+				path = paths[p];
+				newp = gRuntime.wfscurr + _T("\\") + string::split(path, false, false, true, true);
+
+				if( path::IsDir(path) )
+				{
+					CreateDirectory(newp.c_str(), NULL);
+
+					if( !main::CopyDir(path.c_str(), newp.c_str()) )
+						okay = false;
+				}
+				else
+				{
+					if( !CopyFile(path.c_str(), newp.c_str(), FALSE) )
+						okay = false;
+				}
+			}
+
+			GetPkgsSize(hDlg, false);
+			SetCfgsList(hDlg);
+			SetTitle   (hDlg, true);
+
+			main::SetStatusText(hDlg);
+		}
+	}
+	else
+	{
+//		ListView_SetItemState(hList, -1, 0, 0);
+//		ListView_SetItemState(hList,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+//		RunApp(GetParent(hList), item, pathstr);
+	}
+
+	return okay;
 }
 
 // ----------------------------------------------------------------------------
@@ -4426,7 +4559,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		SHFILEINFO sfi;
 		tstring    path;
 		tstrings   paths;
-		bool       root = gRuntime.wfscurr == gRuntime.wrkpath + _T("\\JPE");
+		bool       root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
 
 		lvi.mask   = LVIF_TEXT | LVIF_IMAGE;
 		lvi.iImage = 0;
@@ -5031,12 +5164,16 @@ LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 	case WM_DROPFILES:
 		{
-			tstrings       paths;
+/*			tstrings       paths;
 			tstring        pathstr;
 			tchar          path[1024];
-			LVHITTESTINFO  hti;
+			LVHITTESTINFO  hti;*/
 			HDROP          hDrop = (HDROP)wParam;
-			UINT           nDrop =  DragQueryFile(hDrop, 0xFFFFFFFF, NULL, 0);
+			if(           !hDrop )  break;
+
+			CopyDroppedFiles(hWnd, hDrop);
+
+/*			UINT           nDrop =  DragQueryFile(hDrop, 0xFFFFFFFF, NULL, 0);
 			if(            nDrop <  1 ) break;
 
 			DragQueryPoint(hDrop, &hti.pt);
@@ -5100,7 +5237,7 @@ LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 //				ListView_SetItemState(hWnd, -1, 0, 0);
 //				ListView_SetItemState(hWnd,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
 //				RunApp(GetParent(hWnd), item, pathstr);
-			}
+			}*/
 		}
 		break;
 	}
