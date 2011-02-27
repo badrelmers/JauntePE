@@ -233,6 +233,9 @@
 #define IDC_RTPATH                      1101
 #define IDC_PRIORITY                    1102
 #define IDC_PATHS                       1103
+#define IDC_USERPROF                    1104
+#define IDC_DOCSETTINGS                 1105
+#define IDC_CDRIVE                      1106
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -289,7 +292,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        221
 #define _APS_NEXT_COMMAND_VALUE         40049
-#define _APS_NEXT_CONTROL_VALUE         1104
+#define _APS_NEXT_CONTROL_VALUE         1107
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

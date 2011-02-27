@@ -534,6 +534,7 @@ bool  GetFonts(HWND hDlg, tstrings& paths);
 bool  GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 int64 GetPkgsSize(HWND hDlg, bool show);
+bool  MergeCfg(ctstring& fromCfg, ctstring& toCfg);
 void  NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool  NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
 void  RemoveRecent(ctstring& path);
@@ -3172,15 +3173,20 @@ bool CopyDroppedFiles(HWND hList, HDROP hDrop)
 	int item =   ListView_HitTest(hList, &hti);
 	if( item == -1 )
 	{
+		HWND hDlg = GetParent(hList);
 		bool root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
 
 		if( root )
 		{
+			ErrorMsg(hDlg,
+				_T("Importing to the portable file system root is not allowed.\n\n")
+				_T("Left click on the appropriate folder icon to browse into it first.\n")
+				_T("If the appropriate folder does not yet exist, right click to add it."),
+				_T(""));
 		}
 		else
 		{
-			tstring path,  newp;
-			HWND    hDlg = GetParent(hList);
+			tstring path, newp;
 
 			main::SetStatusText(hDlg, main::LoadText(_T("Importing...")));
 
@@ -3258,10 +3264,27 @@ bool GetAppInPkg(HWND hDlg, tstring& path)
 {
 	tstrings exes;
 	LPCTSTR  exts[] = { _T(".exe"), _T(".lnk"), _T(".scr") };
-	bool     ret    = false;
 	tstring  dir    = gRuntime.wrkpath + _T("\\JPE");
+	bool     okay   = main::FindFiles(dir.c_str(), exts, SIZEOF(exts), true, exes);
+	bool     ret    = false;
 
-	if( main::FindFiles(dir.c_str(), exts, SIZEOF(exts), true, exes) )
+	if( okay ) // "remove" exes in JPE since they're not part of the portable file system
+	{
+		size_t bad = 0;
+
+		for( size_t e = 0; e < exes.size(); e++ )
+		{
+			if( exes[e].find(_T('\\'), dir.size()+1) == tstring::npos )
+			{
+				exes[e].clear();
+				bad++;
+			}
+		}
+
+		okay = bad < exes.size();
+	}
+
+	if( okay )
 	{
 		if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3_1), hDlg, AddAp31DlgProc, (LPARAM)&exes) == IDOK )
 		{
@@ -3508,6 +3531,27 @@ int64 GetPkgsSize(HWND hDlg, bool show)
 }
 
 // ----------------------------------------------------------------------------
+bool MergeCfg(ctstring& fromCfg, ctstring& toCfg)
+{
+	tstrings sects, keys, vals;
+
+	main::GetIniSectVals(NULL, NULL, 0, fromCfg.c_str(), sects, vals);
+
+	for( size_t s = 0; s < sects.size(); s++ )
+	{
+		keys.clear();
+		vals.clear();
+
+		main::GetIniSectVals(sects[s].c_str(), NULL, 0, fromCfg.c_str(), keys, vals);
+
+		for( size_t k = 0; k < keys.size(); k++ )
+			WritePrivateProfileString(sects[s].c_str(), keys[k].c_str(), vals[k].c_str(), toCfg.c_str());
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------------------
 void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name)
 {
 	if( !ClearWork(hDlg, save, appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd) ) return;
@@ -3562,7 +3606,8 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 
 	CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE);
 
-	tstring  cfgCurPath = cfgDir;
+//	tstring  cfgCurPath = cfgDir;
+	tstring  cfgCurPath;
 	tstring  cfgNewPath = jpeDir + _T("\\JauntePE_jauntePE.ini");
 
 	if( appDataIsoCmd <= 0 )
@@ -3597,7 +3642,7 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	bool aign =  appDataIgnCmd == IDC_SANDBOX;
 	bool uign =  usrDataIgnCmd == IDC_SANDBOX;
 
-	switch( appDataIsoCmd )
+/*	switch( appDataIsoCmd )
 	{
 	case IDC_NONE:    type = 0; cfgCurPath += _T("\\_None_JauntePE_jauntePE.ini");    break;
 	case IDC_BASIC:   type = 1; cfgCurPath += _T("\\_Basic_JauntePE_jauntePE.ini");   break;
@@ -3605,40 +3650,69 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	default:                    cfgCurPath += _T("\\_Default_JauntePE_jauntePE.ini"); break;
 	}
 
-	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
+	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);*/
+
+	switch( appDataIsoCmd )
+	{
+	case IDC_NONE:    type = 0; cfgCurPath = _T("\\_1None_1None.ini"); break;
+	case IDC_BASIC:   type = 1; cfgCurPath = _T("\\_2Basic_1None.ini"); break;
+	case IDC_SANDBOX: type = 3; cfgCurPath = _T("\\_4Restricted_1None.ini"); break;
+	default:                    cfgCurPath = _T("\\_Default_JauntePE_jauntePE.ini"); break;
+	}
+
+	cfgCurPath = cfgDir + cfgCurPath;
+
+	if( type == -1 )
+		CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
+	else
+	{
+		tstring appDataPath = cfgCurPath;
+		cfgCurPath          = cfgDir + _T("\\_0Base_0Base.ini");
+
+		CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
+		MergeCfg(appDataPath, cfgNewPath);
+	}
 
 	if( aign )
 	{
-		WritePrivateProfileString(_T("FilesystemIgnore"), _T("1"), _T("38"), cfgNewPath.c_str());
+//		WritePrivateProfileString(_T("FilesystemIgnore"), _T("1"), _T("38"), cfgNewPath.c_str());
+		WritePrivateProfileString(_T("FilesystemIgnore"), _T("38"), _T("38"), cfgNewPath.c_str());
 		type++;
 	}
 
 	if( type > -1 )
 	{
+		tstring userDataPath = cfgDir;
+
 		switch( usrDataIsoCmd )
 		{
 		case IDC_NONE:
 			{
+				userDataPath += _T("\\_1None_1None.ini");
 				data = 0;
 			}
 			break;
 
 		case IDC_BASIC:
 			{
-				WritePrivateProfileString(_T("FilesystemInclude"), _T("99"), _T("5"), cfgNewPath.c_str());
+				userDataPath += _T("\\_1None_2Basic.ini");
+//				WritePrivateProfileString(_T("FilesystemInclude"), _T("99"), _T("5"), cfgNewPath.c_str());
 				data = !uign ? 1 : 2;
 			}
 			break;
 
 		case IDC_SANDBOX:
 			{
-				WritePrivateProfileString(_T("FilesystemInclude"), _T("98"),   _T("5"),      cfgNewPath.c_str());
-				WritePrivateProfileString(_T("FilesystemInclude"), _T("99"),   _T("C:\\"),   cfgNewPath.c_str());
-				WritePrivateProfileString(_T("SpecialFolders"),    _T("C:\\"), _T("CDrive"), cfgNewPath.c_str());
+				userDataPath += _T("\\_1None_4Restricted.ini");
+//				WritePrivateProfileString(_T("FilesystemInclude"), _T("98"),   _T("5"),      cfgNewPath.c_str());
+//				WritePrivateProfileString(_T("FilesystemInclude"), _T("99"),   _T("C:\\"),   cfgNewPath.c_str());
+//				WritePrivateProfileString(_T("SpecialFolders"),    _T("C:\\"), _T("CDrive"), cfgNewPath.c_str());
 				data = !uign ? 3 : 4;
 			}
 			break;
 		}
+
+		MergeCfg(userDataPath, cfgNewPath);
 	}
 
 	WritePrivateProfileString(_T("Package"), _T("Type"), string::totstr(type).c_str(), cfgNewPath.c_str());
@@ -3646,7 +3720,10 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	WritePrivateProfileString(_T("Package"), _T("Vers"), string::totstr(vers).c_str(), cfgNewPath.c_str());
 
 	if( uign )
-		WritePrivateProfileString(_T("FilesystemIgnore"), _T("99"), _T("5"), cfgNewPath.c_str());
+	{
+//		WritePrivateProfileString(_T("FilesystemIgnore"), _T("99"), _T("5"), cfgNewPath.c_str());
+		WritePrivateProfileString(_T("FilesystemIgnore"), _T("5"), _T("5"), cfgNewPath.c_str());
+	}
 
 	return true;
 }

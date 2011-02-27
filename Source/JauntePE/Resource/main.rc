@@ -104,7 +104,7 @@ STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110225-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110227-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -172,24 +172,28 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "App Isolation",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Package Isolation",IDC_HEAD_TXT1,7,7,100,8,0,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose the app isolation for the new package, then select Next.",
+    LTEXT           "Choose the package isolation for the new package, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    CONTROL         "&Basic (app-restricted write access)",IDC_BASIC,"Button",
-                    BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,23,50,150,10
-    CONTROL         "&Sandbox (full-restricted write access)",IDC_SANDBOX,
-                    "Button",BS_AUTORADIOBUTTON,23,74,150,10
-    CONTROL         "&None (no write access restrictions)",IDC_NONE,"Button",
+    CONTROL         "&Standard",IDC_STANDARD,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP | WS_TABSTOP,23,50,150,10
+    CONTROL         "&User Profile",IDC_USERPROF,"Button",BS_AUTORADIOBUTTON,
+                    23,74,150,10
+    CONTROL         "&Documents and Settings",IDC_DOCSETTINGS,"Button",
                     BS_AUTORADIOBUTTON,23,98,150,10
-    LTEXT           "AppData, Program Files, and System folder changes are portably stored.",
+    CONTROL         "&C Drive",IDC_CDRIVE,"Button",BS_AUTORADIOBUTTON,23,122,
+                    150,10
+    LTEXT           "Set separate app and user data isolation levels for the package.",
                     IDC_STATIC,35,60,225,8
-    LTEXT           "All special folder content changes are portably stored.",
+    LTEXT           "Portably store special folder content changes for the current user.",
                     IDC_STATIC,35,84,225,8
-    LTEXT           "No changes are portably stored.",IDC_STATIC,35,108,225,
-                    8
+    LTEXT           "Portably store special folder content changes for all users.",
+                    IDC_STATIC,35,108,225,8
+    LTEXT           "Portably store all changes made to the C: drive's contents.",
+                    IDC_STATIC,35,132,225,8
     PUSHBUTTON      "&Custom...",IDC_CUSTOM,234,137,50,14,NOT WS_VISIBLE | 
                     WS_DISABLED
 END
@@ -820,7 +824,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110225-001\0"
+            VALUE "SpecialBuild", "20110227-001\0"
         END
     END
     BLOCK "VarFileInfo"
