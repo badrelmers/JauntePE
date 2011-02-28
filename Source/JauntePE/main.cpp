@@ -361,6 +361,7 @@ struct pkgApp
 // ----------------------------------------------------------------------------
 struct pkgData
 {
+	int     prevPage;
 	int     appDataIsoCmd;
 	int     appDataIgnCmd;
 	int     usrDataIsoCmd;
@@ -403,6 +404,18 @@ struct pkgLauncher
 	int     wtype;
 	int     ltype; // same as pkgApp::type
 	int     vers;
+};
+
+// ----------------------------------------------------------------------------
+struct runAppData
+{
+	HWND    hDlg;    // the app's main window
+	HWND    hFocus;  // the window the popup message window sets as its parent
+	HWND    hMsg;    // the popup message window
+	tstring launch;  // path to the app launcher to run
+	tstring cmdline; // parameters passed to the app launcher
+	bool    unpkgd;  // true if the launcher is in the working storage folder
+	bool    quit;    // app sets this to true to terminate the running apps
 };
 /*
 // ----------------------------------------------------------------------------
@@ -538,7 +551,9 @@ bool  MergeCfg(ctstring& fromCfg, ctstring& toCfg);
 void  NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool  NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
 void  RemoveRecent(ctstring& path);
-void  RunApp(HWND hDlg, int item, ctstring& cmdline);
+void  RunApp(HWND hDlg, HWND hFocus, int item, ctstring& cmdline);
+bool  RunAppWatch(runAppData& rad);
+bool  RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& cmdline, bool unpkgd, const bool& quit);
 bool  SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs);
 bool  SavePkgAs(HWND hDlg, ctstring& wrkdir);
 bool  SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
@@ -554,7 +569,8 @@ void  SetWFSCurr(ctstring& path);
 
 // ----------------------------------------------------------------------------
 HANDLE ghPFSDirChgs = NULL;
-DWORD  WINAPI PFSDirChgsFunc(LPVOID pParam);
+DWORD  WINAPI PFSDirChngsFunc(LPVOID pParam);
+DWORD  WINAPI RunAppWatchFunc(LPVOID pParam);
 
 LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -562,6 +578,7 @@ LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 BOOL CALLBACK AboutDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK LaunchDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK PrefsDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK RunAppDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 BOOL CALLBACK AddBeg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK AddApp1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -618,9 +635,9 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 //		gJPEBrowser.ShowBrowser(hDlg);
 
 		{
-			DWORD tid    = 0;;
+			DWORD tid;
 			ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
-			CloseHandle(CreateThread(NULL, 0, PFSDirChgsFunc, hDlg, 0, &tid));
+			CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
 		}
 	}
 	else
@@ -1023,6 +1040,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgDocs pdocs;
 			pkgFont pfont;
 
+			pdata.prevPage      = 0;
 			pdata.appDataIsoCmd = 0;
 			pdata.appDataIgnCmd = 0;
 			pdata.usrDataIsoCmd = 0;
@@ -1037,28 +1055,31 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			switch( gRuntime.pkgtype )
 			{
-			case 0: pdata.appDataIsoCmd = IDC_NONE;    pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 1: pdata.appDataIsoCmd = IDC_BASIC;   pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 2: pdata.appDataIsoCmd = IDC_BASIC;   pdata.appDataIgnCmd = IDC_SANDBOX; break;
-			case 3: pdata.appDataIsoCmd = IDC_SANDBOX; pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 4: pdata.appDataIsoCmd = IDC_SANDBOX; pdata.appDataIgnCmd = IDC_SANDBOX; break;
+			case 0: pdata.appDataIsoCmd = IDC_NONE;     pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 1: pdata.appDataIsoCmd = IDC_BASIC;    pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 2: pdata.appDataIsoCmd = IDC_BASIC;    pdata.appDataIgnCmd = IDC_SANDBOX; break;
+			case 3: pdata.appDataIsoCmd = IDC_SANDBOX;  pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 4: pdata.appDataIsoCmd = IDC_SANDBOX;  pdata.appDataIgnCmd = IDC_SANDBOX; break;
+			case 5: pdata.appDataIsoCmd = IDC_USERPROF; pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 6: pdata.appDataIsoCmd = IDC_ALLUSERS; pdata.appDataIgnCmd = IDC_NONE;    break;
+			case 7: pdata.appDataIsoCmd = IDC_CDRIVE;   pdata.appDataIgnCmd = IDC_NONE;    break;
 			}
 
 			switch( gRuntime.pkgdata )
 			{
-			case 0: pdata.usrDataIsoCmd = IDC_NONE;    pdata.usrDataIgnCmd = IDC_NONE;    break;
-			case 1: pdata.usrDataIsoCmd = IDC_BASIC;   pdata.usrDataIgnCmd = IDC_NONE;    break;
-			case 2: pdata.usrDataIsoCmd = IDC_BASIC;   pdata.usrDataIgnCmd = IDC_SANDBOX; break;
-			case 3: pdata.usrDataIsoCmd = IDC_SANDBOX; pdata.usrDataIgnCmd = IDC_NONE;    break;
-			case 4: pdata.usrDataIsoCmd = IDC_SANDBOX; pdata.usrDataIgnCmd = IDC_SANDBOX; break;
+			case 0: pdata.usrDataIsoCmd = IDC_NONE;     pdata.usrDataIgnCmd = IDC_NONE;    break;
+			case 1: pdata.usrDataIsoCmd = IDC_BASIC;    pdata.usrDataIgnCmd = IDC_NONE;    break;
+			case 2: pdata.usrDataIsoCmd = IDC_BASIC;    pdata.usrDataIgnCmd = IDC_SANDBOX; break;
+			case 3: pdata.usrDataIsoCmd = IDC_SANDBOX;  pdata.usrDataIgnCmd = IDC_NONE;    break;
+			case 4: pdata.usrDataIsoCmd = IDC_SANDBOX;  pdata.usrDataIgnCmd = IDC_SANDBOX; break;
 			}
 
 			PROPSHEETPAGE psp[] =
 			{
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG1), NULL,
 				title, NewPkg1DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-//				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG2), NULL,
-//				title, NewPkg2DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
+				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG2), NULL,
+				title, NewPkg2DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 //				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG3), NULL,
 //				title, NewPkg3DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
 				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG5), NULL,
@@ -1206,7 +1227,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			int item  =  ListView_GetNextItem(GetDlgItem(hDlg, IDC_APPS), -1, LVNI_SELECTED);
 			if( item != -1 )
 			{
-				RunApp(hDlg, item, _T(""));
+				RunApp(hDlg, hDlg, item, _T(""));
 			}
 		}
 		break;
@@ -1924,7 +1945,7 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 			{
 				if( lvi.lParam >= 0 && (size_t)lvi.lParam < gRuntime.launchs.size() )
 				{
-					RunApp(hDlg, item, _T(""));
+					RunApp(hDlg, hDlg, item, _T(""));
 				}
 			}
 		}
@@ -2185,7 +2206,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				{
 					int item  =  SelApp(hDlg, *it);
 					if( item != -1 )
-						RunApp(hDlg, item, _T(""));
+						RunApp(hDlg, hDlg, item, _T(""));
 				}
 				else
 				{
@@ -2293,7 +2314,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 						int item  =  SelApp(hDlg, *it);
 						if( item != -1 )
-							RunApp(hDlg, item, path);
+							RunApp(hDlg, hDlg, item, path);
 					}
 
 					break;
@@ -3137,6 +3158,8 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 	}
 
 	gRuntime.deletes.clear();
+	gRuntime.pkgtype = -1;
+	gRuntime.pkgdata = -1;
 
 	bool   ret = NewWorkSetup(appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd);
 
@@ -3215,12 +3238,6 @@ bool CopyDroppedFiles(HWND hList, HDROP hDrop)
 
 			main::SetStatusText(hDlg);
 		}
-	}
-	else
-	{
-//		ListView_SetItemState(hList, -1, 0, 0);
-//		ListView_SetItemState(hList,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
-//		RunApp(GetParent(hList), item, pathstr);
 	}
 
 	return okay;
@@ -3558,10 +3575,13 @@ void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrD
 
 	switch( appDataIsoCmd )
 	{
-	case IDC_NONE:    gRuntime.pkgtype =  0; break;
-	case IDC_BASIC:   gRuntime.pkgtype =  1; break;
-	case IDC_SANDBOX: gRuntime.pkgtype =  3; break;
-	default:          gRuntime.pkgtype = -1; break;
+	case IDC_NONE:     gRuntime.pkgtype =  0; break;
+	case IDC_BASIC:    gRuntime.pkgtype =  1; break;
+	case IDC_SANDBOX:  gRuntime.pkgtype =  3; break;
+	case IDC_USERPROF: gRuntime.pkgtype =  5; break;
+	case IDC_ALLUSERS: gRuntime.pkgtype =  6; break;
+	case IDC_CDRIVE:   gRuntime.pkgtype =  7; break;
+	default:           gRuntime.pkgtype = -1; break;
 	}
 
 	if( appDataIgnCmd == IDC_SANDBOX )
@@ -3569,10 +3589,10 @@ void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrD
 
 	switch( usrDataIsoCmd )
 	{
-	case IDC_NONE:    gRuntime.pkgdata =  0; break;
-	case IDC_BASIC:   gRuntime.pkgdata =  1; break;
-	case IDC_SANDBOX: gRuntime.pkgdata =  3; break;
-	default:          gRuntime.pkgdata = -1; break;
+	case IDC_NONE:     gRuntime.pkgdata =  0; break;
+	case IDC_BASIC:    gRuntime.pkgdata =  1; break;
+	case IDC_SANDBOX:  gRuntime.pkgdata =  3; break;
+	default:           gRuntime.pkgdata = -1; break;
 	}
 
 	if( usrDataIgnCmd == IDC_SANDBOX )
@@ -3614,12 +3634,15 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	{
 		switch( gRuntime.pkgtype )
 		{
-		case -1: appDataIsoCmd = IDC_DEFAULT; appDataIgnCmd = IDC_NONE;    break;
-		case  0: appDataIsoCmd = IDC_NONE;    appDataIgnCmd = IDC_NONE;    break;
-		case  1: appDataIsoCmd = IDC_BASIC;   appDataIgnCmd = IDC_NONE;    break;
-		case  2: appDataIsoCmd = IDC_BASIC;   appDataIgnCmd = IDC_SANDBOX; break;
-		case  3: appDataIsoCmd = IDC_SANDBOX; appDataIgnCmd = IDC_NONE;    break;
-		case  4: appDataIsoCmd = IDC_SANDBOX; appDataIgnCmd = IDC_SANDBOX; break;
+		case -1: appDataIsoCmd = IDC_DEFAULT;  appDataIgnCmd = IDC_NONE;    break;
+		case  0: appDataIsoCmd = IDC_NONE;     appDataIgnCmd = IDC_NONE;    break;
+		case  1: appDataIsoCmd = IDC_BASIC;    appDataIgnCmd = IDC_NONE;    break;
+		case  2: appDataIsoCmd = IDC_BASIC;    appDataIgnCmd = IDC_SANDBOX; break;
+		case  3: appDataIsoCmd = IDC_SANDBOX;  appDataIgnCmd = IDC_NONE;    break;
+		case  4: appDataIsoCmd = IDC_SANDBOX;  appDataIgnCmd = IDC_SANDBOX; break;
+		case  5: appDataIsoCmd = IDC_USERPROF; appDataIgnCmd = IDC_NONE;    break;
+		case  6: appDataIsoCmd = IDC_ALLUSERS; appDataIgnCmd = IDC_NONE;    break;
+		case  7: appDataIsoCmd = IDC_CDRIVE;   appDataIgnCmd = IDC_NONE;    break;
 		}
 	}
 
@@ -3627,12 +3650,12 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	{
 		switch( gRuntime.pkgdata )
 		{
-		case -1: usrDataIsoCmd = IDC_DEFAULT; usrDataIgnCmd = IDC_NONE;    break;
-		case  0: usrDataIsoCmd = IDC_NONE;    usrDataIgnCmd = IDC_NONE;    break;
-		case  1: usrDataIsoCmd = IDC_BASIC;   usrDataIgnCmd = IDC_NONE;    break;
-		case  2: usrDataIsoCmd = IDC_BASIC;   usrDataIgnCmd = IDC_SANDBOX; break;
-		case  3: usrDataIsoCmd = IDC_SANDBOX; usrDataIgnCmd = IDC_NONE;    break;
-		case  4: usrDataIsoCmd = IDC_SANDBOX; usrDataIgnCmd = IDC_SANDBOX; break;
+		case -1: usrDataIsoCmd = IDC_DEFAULT;  usrDataIgnCmd = IDC_NONE;    break;
+		case  0: usrDataIsoCmd = IDC_NONE;     usrDataIgnCmd = IDC_NONE;    break;
+		case  1: usrDataIsoCmd = IDC_BASIC;    usrDataIgnCmd = IDC_NONE;    break;
+		case  2: usrDataIsoCmd = IDC_BASIC;    usrDataIgnCmd = IDC_SANDBOX; break;
+		case  3: usrDataIsoCmd = IDC_SANDBOX;  usrDataIgnCmd = IDC_NONE;    break;
+		case  4: usrDataIsoCmd = IDC_SANDBOX;  usrDataIgnCmd = IDC_SANDBOX; break;
 		}
 	}
 
@@ -3642,27 +3665,20 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	bool aign =  appDataIgnCmd == IDC_SANDBOX;
 	bool uign =  usrDataIgnCmd == IDC_SANDBOX;
 
-/*	switch( appDataIsoCmd )
-	{
-	case IDC_NONE:    type = 0; cfgCurPath += _T("\\_None_JauntePE_jauntePE.ini");    break;
-	case IDC_BASIC:   type = 1; cfgCurPath += _T("\\_Basic_JauntePE_jauntePE.ini");   break;
-	case IDC_SANDBOX: type = 3; cfgCurPath += _T("\\_Sandbox_JauntePE_jauntePE.ini"); break;
-	default:                    cfgCurPath += _T("\\_Default_JauntePE_jauntePE.ini"); break;
-	}
-
-	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);*/
-
 	switch( appDataIsoCmd )
 	{
-	case IDC_NONE:    type = 0; cfgCurPath = _T("\\_1None_1None.ini"); break;
-	case IDC_BASIC:   type = 1; cfgCurPath = _T("\\_2Basic_1None.ini"); break;
-	case IDC_SANDBOX: type = 3; cfgCurPath = _T("\\_4Restricted_1None.ini"); break;
-	default:                    cfgCurPath = _T("\\_Default_JauntePE_jauntePE.ini"); break;
+	case IDC_NONE:     type = 0; cfgCurPath = _T("\\_1None_1None.ini");                break;
+	case IDC_BASIC:    type = 1; cfgCurPath = _T("\\_2Basic_1None.ini");               break;
+	case IDC_SANDBOX:  type = 3; cfgCurPath = _T("\\_4Restricted_1None.ini");          break;
+	case IDC_USERPROF: type = 5; cfgCurPath = _T("\\_UserProf_JauntePE_jauntePE.ini"); break;
+	case IDC_ALLUSERS: type = 6; cfgCurPath = _T("\\_AllUsers_JauntePE_jauntePE.ini"); break;
+	case IDC_CDRIVE:   type = 7; cfgCurPath = _T("\\_CDrive_JauntePE_jauntePE.ini");   break;
+	default:                     cfgCurPath = _T("\\_Default_JauntePE_jauntePE.ini");  break;
 	}
 
 	cfgCurPath = cfgDir + cfgCurPath;
 
-	if( type == -1 )
+	if( type < 0 || type > 4 )
 		CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
 	else
 	{
@@ -3673,14 +3689,24 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 		MergeCfg(appDataPath, cfgNewPath);
 	}
 
+	if( uign )
+	{
+		WritePrivateProfileString(_T("FilesystemIgnore"), _T("5"),  _T("5"),  cfgNewPath.c_str());
+		tstring path1 = jpeDir + _T("\\") + main::GetJPESpecialFolder(40);
+		CreateDirectory(path1.c_str(), NULL);
+		tstring path2 = jpeDir + _T("\\") + main::GetJPESpecialFolder(5);
+		CreateDirectory(path2.c_str(), NULL);
+	}
+
 	if( aign )
 	{
-//		WritePrivateProfileString(_T("FilesystemIgnore"), _T("1"), _T("38"), cfgNewPath.c_str());
 		WritePrivateProfileString(_T("FilesystemIgnore"), _T("38"), _T("38"), cfgNewPath.c_str());
+		tstring path1 = jpeDir + _T("\\") + main::GetJPESpecialFolder(38);
+		CreateDirectory(path1.c_str(), NULL);
 		type++;
 	}
 
-	if( type > -1 )
+	if( type > -1 && type < 5 )
 	{
 		tstring userDataPath = cfgDir;
 
@@ -3696,7 +3722,6 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 		case IDC_BASIC:
 			{
 				userDataPath += _T("\\_1None_2Basic.ini");
-//				WritePrivateProfileString(_T("FilesystemInclude"), _T("99"), _T("5"), cfgNewPath.c_str());
 				data = !uign ? 1 : 2;
 			}
 			break;
@@ -3704,9 +3729,6 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 		case IDC_SANDBOX:
 			{
 				userDataPath += _T("\\_1None_4Restricted.ini");
-//				WritePrivateProfileString(_T("FilesystemInclude"), _T("98"),   _T("5"),      cfgNewPath.c_str());
-//				WritePrivateProfileString(_T("FilesystemInclude"), _T("99"),   _T("C:\\"),   cfgNewPath.c_str());
-//				WritePrivateProfileString(_T("SpecialFolders"),    _T("C:\\"), _T("CDrive"), cfgNewPath.c_str());
 				data = !uign ? 3 : 4;
 			}
 			break;
@@ -3718,12 +3740,6 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	WritePrivateProfileString(_T("Package"), _T("Type"), string::totstr(type).c_str(), cfgNewPath.c_str());
 	WritePrivateProfileString(_T("Package"), _T("Data"), string::totstr(data).c_str(), cfgNewPath.c_str());
 	WritePrivateProfileString(_T("Package"), _T("Vers"), string::totstr(vers).c_str(), cfgNewPath.c_str());
-
-	if( uign )
-	{
-//		WritePrivateProfileString(_T("FilesystemIgnore"), _T("99"), _T("5"), cfgNewPath.c_str());
-		WritePrivateProfileString(_T("FilesystemIgnore"), _T("5"), _T("5"), cfgNewPath.c_str());
-	}
 
 	return true;
 }
@@ -3738,7 +3754,8 @@ void RemoveRecent(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
-void RunApp(HWND hDlg, int item, ctstring& cmdline)
+// ----------------------------------------------------------------------------
+void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& cmdline)
 {
 	HWND   hApps =   GetDlgItem(hDlg, IDC_APPS);
 	LVITEM lvi   = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
@@ -3776,14 +3793,37 @@ void RunApp(HWND hDlg, int item, ctstring& cmdline)
 			return;
 		}
 #endif
-		ShellExecute(hDlg, NULL, launch.c_str(), cmdline.c_str(), NULL, SW_SHOW);
+		runAppData rad;
 
-		SetTitle(hDlg, true);
+		rad.hDlg    = hDlg;
+		rad.hFocus  = hFocus;
+		rad.hMsg    = NULL;
+		rad.launch  = launch;
+		rad.cmdline = cmdline;
+		rad.unpkgd  = unpkgd;
+		rad.quit    = false;
 
-		if( !unpkgd )
+		pkgLauncher            lcfg;
+		GetLauncherCfg(launch, lcfg);
+
+		bool    install = lcfg.ltype == 0;
+		tstring jpecfg  = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+		tstring cfgsav  = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE_save.ini");
+
+		if( install )
 		{
-			while( !DeleteFile(launch.c_str()) )
-				Sleep(250);
+			tstring  runcfg = gRuntime.dir + _T("\\Toolbox\\Configs\\_Install_JauntePE_jauntePE.ini");
+			MoveFile(jpecfg.c_str(), cfgsav.c_str());
+			CopyFile(runcfg.c_str(), jpecfg.c_str(), FALSE);
+		}
+
+		if( !RunAppWatch(rad) )
+			ErrorMsg(hDlg, _T("Failed to start the launcher to run the app."), launch);
+
+		if( install )
+		{
+			DeleteFile(jpecfg.c_str());
+			MoveFile  (cfgsav.c_str(), jpecfg.c_str());
 		}
 	}
 	else
@@ -3792,6 +3832,189 @@ void RunApp(HWND hDlg, int item, ctstring& cmdline)
 	}
 }
 
+// ----------------------------------------------------------------------------
+bool RunAppWatch(runAppData& rad)
+{
+	bool   okay = DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_RUN_APP), rad.hFocus, RunAppDlgProc, (LPARAM)&rad) == IDOK;
+	return okay;
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK RunAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static runAppData* pRAD = NULL;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			pRAD = (runAppData*)lParam;
+
+			if( pRAD )
+			{
+				DWORD  tid, ec;
+				pRAD->hMsg     = hDlg;
+				HANDLE hThread = CreateThread(NULL, 0, RunAppWatchFunc, pRAD, 0, &tid);
+
+				Sleep(1000);
+
+				bool okay =  hThread &&  GetExitCodeThread(hThread, &ec);
+				bool actv =  okay    &&  ec   ==  STILL_ACTIVE;
+				bool done =  okay    &&  ec   ==  0;
+				bool stop = !okay    && !actv && !done;
+
+				CloseHandle(hThread);
+
+				if( stop )
+					EndDialog(hDlg, IDCANCEL);
+			}
+
+			return TRUE;
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED )
+			{
+				switch( LOWORD(wParam) )
+				{
+				case IDOK:
+				case IDCANCEL:
+					EndDialog(hDlg, IDOK);
+					if( pRAD )
+						pRAD->quit = true;
+					break;
+				}
+			}
+		}
+		break;
+	}
+
+	return FALSE;
+}
+
+// ----------------------------------------------------------------------------
+DWORD WINAPI RunAppWatchFunc(LPVOID pParam)
+{
+	runAppData* pRAD = (runAppData*)pParam;
+
+	if( !RunAppWatchJob(pRAD->hDlg, pRAD->hMsg, pRAD->launch, pRAD->cmdline, pRAD->unpkgd, pRAD->quit) )
+		return 1;
+
+	return 0;
+}
+// ----------------------------------------------------------------------------
+bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& cmdline, bool unpkgd, const bool& quit)
+{
+	DWORD               le;
+	STARTUPINFO         si;
+	PROCESS_INFORMATION pi;
+	bool                err = true;
+
+	ZeroMemory(&si, sizeof(si));
+	ZeroMemory(&pi, sizeof(pi));
+	si.cb = sizeof(si);
+
+#ifdef _DEBUG
+	if( CreateProcess(launch.c_str(), (LPTSTR)cmdline.c_str(), NULL, NULL, FALSE, CREATE_SUSPENDED | NORMAL_PRIORITY_CLASS | CREATE_BREAKAWAY_FROM_JOB, NULL, NULL, &si, &pi) )
+#else
+	if( CreateProcess(launch.c_str(), (LPTSTR)cmdline.c_str(), NULL, NULL, FALSE, CREATE_SUSPENDED | NORMAL_PRIORITY_CLASS, NULL, NULL, &si, &pi) )
+#endif
+	{
+		HANDLE hJob = CreateJobObject(NULL, JPEAPPNM _T("_InstallJob"));
+
+		if( hJob )
+		{
+			HANDLE hCompPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 1);
+
+			if( hCompPort )
+			{
+				JOBOBJECT_ASSOCIATE_COMPLETION_PORT jacp = { 0, hCompPort };
+
+				if( SetInformationJobObject(hJob, JobObjectAssociateCompletionPortInformation, &jacp, sizeof(jacp)) )
+				{
+					if( AssignProcessToJobObject(hJob, pi.hProcess) )
+					{
+						DWORD       nbt = 0, ck = 0;
+						OVERLAPPED* pO  = NULL;
+
+						ResumeThread(pi.hThread);
+
+						SetTitle(hDlg, true);
+						main::SetStatusText(hDlg, main::LoadText(_T("Running...")));
+
+						if( !unpkgd )
+						{
+							while( !DeleteFile(launch.c_str()) )
+								Sleep(250);
+						}
+
+						while( !quit )
+						{
+							if( GetQueuedCompletionStatus(hCompPort, &nbt, &ck, &pO, 1000) )
+							{
+								if( nbt == JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO )
+								{
+									EndDialog(hMsg, IDOK);
+									err =  false;
+									break;
+								}
+							}
+						}
+
+						if( err )
+							le = GetLastError();
+
+						main::SetStatusText(hDlg);
+					}
+					else
+						le = GetLastError();
+				}
+				else
+					le = GetLastError();
+
+				CloseHandle(hCompPort);
+			}
+			else
+				le = GetLastError();
+
+			if( err )
+				TerminateJobObject(hJob, 0);
+
+			CloseHandle(hJob);
+		}
+		else
+			le = GetLastError();
+	}
+	else
+		le = GetLastError();
+
+	if( err )
+	{
+		if( pi.hProcess )
+			TerminateProcess(pi.hProcess, 0);
+
+//		LPTSTR  buf = NULL;
+//
+//		FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+//					  NULL, le, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&buf, 0, NULL);
+//
+//		tstring msg = buf;
+//
+//		LocalFree(buf);
+	}
+
+	if( pi.hThread )
+		CloseHandle(pi.hThread);
+
+	if( pi.hProcess )
+		CloseHandle(pi.hProcess);
+
+	return !err;
+}
+
+// ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs)
 {
@@ -4076,7 +4299,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		tstring usrlvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
 		tstring usrlvl2 =  main::LoadText(_T("My Documents changes are stored portably.")) + _T(" ");
 		tstring usrlvl3 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
-		tstring usriso0 =  main::LoadText(_T("All user data folder's contents are visible."));
+		tstring usriso0 =  main::LoadText(_T("All system folder's contents are visible."));
 		tstring usriso1 =  main::LoadText(_T("The My Documents system folder's contents are not visible."));
 		tstring pkgdir  =  string::split(gRuntime.pkgpath, true, true);
 		tstring jpepath =  gRuntime.wrkpath + _T("\\JPE");
@@ -5110,7 +5333,7 @@ void SetWFSCurr(ctstring& path)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-DWORD WINAPI PFSDirChgsFunc(LPVOID pParam)
+DWORD WINAPI PFSDirChngsFunc(LPVOID pParam)
 {
 	HWND hDlg = (HWND)pParam;
 
@@ -5215,9 +5438,10 @@ LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 			}
 			else
 			{
+				HWND   hDlg = GetParent(hWnd);
 				ListView_SetItemState(hWnd, -1, 0, 0);
 				ListView_SetItemState(hWnd,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
-				RunApp(GetParent(hWnd), item, pathstr);
+				RunApp(hDlg, hDlg, item, pathstr);
 			}
 		}
 		break;
@@ -5311,9 +5535,10 @@ LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 			}
 			else
 			{
+//				HWND   hDlg = GetParent(hWnd);
 //				ListView_SetItemState(hWnd, -1, 0, 0);
 //				ListView_SetItemState(hWnd,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
-//				RunApp(GetParent(hWnd), item, pathstr);
+//				RunApp(hDlg, hDlg, item, pathstr);
 			}*/
 		}
 		break;
@@ -6182,26 +6407,13 @@ BOOL CALLBACK AddApp5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			case PSN_WIZNEXT:
 				{
-					HWND hMain = GetParent(pSHN->hdr.hwndFrom);
-					if( !hMain ) break;
+					HWND hMain =  GetParent(pSHN->hdr.hwndFrom);
+					if( !hMain )  break;
 
-					HWND       hApps =   GetDlgItem(hMain, IDC_APPS);
-					int        item  =   ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-					if(        item  == -1 ) break;
-					LVITEM     lvi   = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0 };
-
-					if( ListView_GetItem(hApps, &lvi) && lvi.lParam >= 0 && lvi.lParam < (int)gRuntime.launchs.size() )
-					{
-						tstring app =  gRuntime.launchs[lvi.lParam];
-#ifdef _DEBUG
-						tstring dir =  string::split(app, true, true, false, false);
-						tstring exe =  string::split(app, false, false, true, true);
-						tstring msg = _T("Run?\n\nExe:\t") + exe + _T("\nDir:\t") + dir;
-						int     cmd =  MessageBox(hDlg, msg.c_str(), gRuntime.apptitl.c_str(), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND);
-						if(     cmd != IDYES ) break;
-#endif
-						ShellExecute(NULL, NULL, app.c_str(), NULL, NULL, SW_NORMAL);
-					}
+					HWND hApps =  GetDlgItem(hMain, IDC_APPS);
+					int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+					if(  item != -1 )
+						 RunApp(hMain, hDlg, item, _T(""));
 				}
 				break;
 			}
@@ -6701,7 +6913,7 @@ BOOL CALLBACK NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 }
 
 // ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	static pkgData* pData = NULL;
 
@@ -6712,31 +6924,92 @@ BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			pData     = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 			wParam    =  IDI_NEW;
 
-			int isoID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_BASIC;
-			int ignID =  pData && pData->appDataIgnCmd ? pData->appDataIgnCmd : IDC_NONE;
+			int cmdID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_STANDARD;
+
+			CheckDlgButton(hDlg, cmdID, BST_CHECKED);
+
+			if( pData )
+				pData->appDataIsoCmd = cmdID;
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( pData && HIWORD(wParam) == BN_CLICKED )
+				pData->appDataIsoCmd = LOWORD(wParam);
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
+
+			switch( pSHN->hdr.code )
+			{
+			case PSN_SETACTIVE:
+				{
+					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
+				}
+				break;
+
+			case PSN_WIZNEXT:
+				{
+					int idd = 0;
+
+					if( IsDlgButtonChecked(hDlg, IDC_DEFAULT)  == BST_CHECKED )
+						idd = IDD_MAIN_NEW_PKG4;
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_STANDARD) == BST_CHECKED )
+					{
+						idd = IDD_MAIN_NEW_PKG5;
+
+						if( pData )
+							pData->appDataIsoCmd = IDC_BASIC;
+					}
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_USERPROF) == BST_CHECKED )
+						idd = IDD_MAIN_NEW_PKG4;
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_ALLUSERS) == BST_CHECKED )
+						idd = IDD_MAIN_NEW_PKG4;
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_CDRIVE)   == BST_CHECKED )
+						idd = IDD_MAIN_NEW_PKG4;
+
+					if( idd )
+					{
+						if( pData )
+							pData->prevPage = IDD_MAIN_NEW_PKG2;
+
+						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+					}
+
+					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
+					return TRUE;
+				}
+				break;
+			}
+		}
+		break;
+	}
+
+	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static pkgData* pData = NULL;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
+			wParam =  IDI_NEW;
 
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMIN, FALSE, 0);
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMAX, FALSE, 4);
-
-			if( pData )
-			{
-				pData->appDataIsoCmd = isoID;
-				pData->appDataIgnCmd = ignID;
-			}
-
-			int  level = -1;
-
-			switch( pData->appDataIsoCmd )
-			{
-			case IDC_NONE:    level = 0; break;
-			case IDC_BASIC:   level = 1; break;
-			case IDC_SANDBOX: level = 3; break;
-			}
-
-			if( level >= 0 && pData->appDataIgnCmd == IDC_SANDBOX )
-				level++;
-
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
 		}
 		break;
 
@@ -6794,6 +7067,28 @@ BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			case PSN_SETACTIVE:
 				{
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
+
+					int isoID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_BASIC;
+					int ignID =  pData && pData->appDataIgnCmd ? pData->appDataIgnCmd : IDC_NONE;
+					int level = -1;
+
+					if( pData )
+					{
+						pData->appDataIsoCmd = isoID;
+						pData->appDataIgnCmd = ignID;
+					}
+
+					switch( pData->appDataIsoCmd )
+					{
+					case IDC_NONE:    level = 0; break;
+					case IDC_BASIC:   level = 1; break;
+					case IDC_SANDBOX: level = 3; break;
+					}
+
+					if( level >= 0 && pData->appDataIgnCmd == IDC_SANDBOX )
+						level++;
+
+					SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
 					SendMessage(hDlg, WM_HSCROLL, 0, 0);
 				}
 				break;
@@ -6911,58 +7206,13 @@ BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				}
 				break;
 
-//			case PSN_WIZNEXT:
-//				{
+			case PSN_WIZNEXT:
+				{
 //					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_NEW_PKG3);
 //					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 //					return TRUE;
-//				}
-//				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-/*
-// ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgData* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData     = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam    =  IDI_NEW;
-
-			int cmdID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_BASIC;
-
-			CheckDlgButton(hDlg, cmdID, BST_CHECKED);
-
-			if( pData )
-				pData->appDataIsoCmd = cmdID;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( pData && HIWORD(wParam) == BN_CLICKED )
-				pData->appDataIsoCmd = LOWORD(wParam);
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
+					if( pData )
+						pData->prevPage = IDD_MAIN_NEW_PKG6;
 				}
 				break;
 			}
@@ -6972,7 +7222,7 @@ BOOL CALLBACK NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
 }
-
+/*
 // ----------------------------------------------------------------------------
 BOOL CALLBACK NewPkg3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -7043,17 +7293,28 @@ BOOL CALLBACK NewPkg4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			case PSN_SETACTIVE:
 				{
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
+					if( !pData ) break;
 
-					if( pData )
+					tstring text1    = _T("");
+					tstring text2    = _T("");
+					tstring text3    = _T("");
+					tstring text4    = _T("");
+					tstring prefx    = _T("o ");
+					tstring unknown  = _T("Nothing specified");
+					tstring name     =  pData->name.size() ? pData->name : unknown;
+					tstring pkgLevel =  unknown;
+					tstring appLevel =  unknown;
+					tstring usrLevel =  unknown;
+					tstring usrStore =  unknown;
+					bool    appign   =  pData->appDataIgnCmd == IDC_SANDBOX;
+					bool    usrign   =  pData->usrDataIgnCmd == IDC_SANDBOX;
+					bool    standard =  pData->appDataIsoCmd == IDC_NONE  ||
+										pData->appDataIsoCmd == IDC_BASIC ||
+										pData->appDataIsoCmd == IDC_SANDBOX;
+
+					if( standard )
 					{
-						tstring prefx    = _T("o ");
-						tstring unknown  = _T("Nothing specified");
-						tstring name     =  pData->name.size() ? pData->name : unknown;
-						tstring appLevel =  unknown;
-						tstring usrLevel =  unknown;
-						tstring usrStore =  unknown;
-						bool    appign   =  pData->appDataIgnCmd == IDC_SANDBOX;
-						bool    usrign   =  pData->usrDataIgnCmd == IDC_SANDBOX;
+						pkgLevel = _T("Standard");
 
 						switch( pData->appDataIsoCmd )
 						{
@@ -7069,24 +7330,68 @@ BOOL CALLBACK NewPkg4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 						case IDC_SANDBOX: usrLevel = usrign ? _T("Sandbox")    : _T("Restricted"); break;
 						}
 
-						if( name     != unknown )
-							name      = _T("\"") + name     + _T("\"");
-
 						if( appLevel != unknown )
 							appLevel  = _T("\"") + appLevel + _T("\"");
 
 						if( usrLevel != unknown )
 							usrLevel  = _T("\"") + usrLevel + _T("\"");
 
-						tstring text1 = prefx + name     + _T(" for its name");
-						tstring text2 = prefx + appLevel + _T(" for its app isolation method");
-						tstring text3 = prefx + usrLevel + _T(" for its user data isolation method");
-						tstring text4 = prefx + usrStore + _T(" for its user data storage method");
+						text3 = appLevel + _T(" for its app isolation method");
+						text4 = usrLevel + _T(" for its user data isolation method");
+					}
+					else
+					{
+						switch( pData->appDataIsoCmd )
+						{
+						case IDC_DEFAULT:  pkgLevel = _T("Default");            break;
+						case IDC_USERPROF: pkgLevel = _T("User Profile");       break;
+						case IDC_ALLUSERS: pkgLevel = _T("All Users Profiles"); break;
+						case IDC_CDRIVE:   pkgLevel = _T("C Drive");            break;
+						}
 
-						SetDlgItemText(hDlg, IDC_TEXT1, text1.c_str());
-						SetDlgItemText(hDlg, IDC_TEXT2, text2.c_str());
-						SetDlgItemText(hDlg, IDC_TEXT3, text3.c_str());
-						SetDlgItemText(hDlg, IDC_TEXT4, text4.c_str());
+						switch( pData->appDataIsoCmd )
+						{
+						case IDC_DEFAULT:  text3 = _T("Non-system app data is stored portably"); break;
+						case IDC_USERPROF: text3 = _T("Most app data is stored portably, regardless of type"); break;
+						case IDC_ALLUSERS: text3 = _T("Most app data is stored portably, regardless of type or user"); break;
+						case IDC_CDRIVE:   text3 = _T("All C: drive app data is stored portably"); break;
+						}
+
+						switch( pData->appDataIsoCmd )
+						{
+						case IDC_DEFAULT:  text4 = _T("Non-system user data is stored portably"); break;
+						case IDC_USERPROF: text4 = _T("Most user data is stored portably, regardless of type"); break;
+						case IDC_ALLUSERS: text4 = _T("Most user data is stored portably, regardless of type or user"); break;
+						case IDC_CDRIVE:   text4 = _T("All C: drive user data is stored portably"); break;
+						}
+					}
+
+					if( name != unknown )
+						name  = _T("\"") + name  + _T("\"");
+
+					if( pkgLevel != unknown )
+						pkgLevel  = _T("\"") + pkgLevel  + _T("\"");
+
+					text1 = prefx + name     + _T(" for its name");
+					text2 = prefx + pkgLevel + _T(" for its package portability");
+					text3 = prefx + text3;
+					text4 = prefx + text4;
+
+					SetDlgItemText(hDlg, IDC_TEXT1, text1.c_str());
+					SetDlgItemText(hDlg, IDC_TEXT2, text2.c_str());
+					SetDlgItemText(hDlg, IDC_TEXT3, text3.c_str());
+					SetDlgItemText(hDlg, IDC_TEXT4, text4.c_str());
+				}
+				break;
+
+
+			case PSN_WIZBACK:
+				{
+					if( pData )
+					{
+						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, pData->prevPage);
+						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
+						return TRUE;
 					}
 				}
 				break;
@@ -7278,7 +7583,7 @@ BOOL CALLBACK BasicDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					{
 					case IDOK:
 					case IDCANCEL:
-						EndDialog (hDlg, LOWORD(wParam));
+						EndDialog(hDlg, LOWORD(wParam));
 						break;
 					}
 				}

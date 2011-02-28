@@ -100,11 +100,11 @@ IDD_ABOUT_NEW$(VER060) DIALOG DISCARDABLE  0, 0, 260, 160
 #else
 IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 260, 160
 #endif
-STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110227-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110228-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -160,11 +160,11 @@ BEGIN
 END
 #endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060X)
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG2$(VER060X) DIALOGEX 0, 0, 284, 151
+IDD_MAIN_NEW_PKG2$(VER060) DIALOGEX 0, 0, 284, 173
 #else
-IDD_MAIN_NEW_PKG2 DIALOGEX 0, 0, 284, 151
+IDD_MAIN_NEW_PKG2 DIALOGEX 0, 0, 284, 173
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
@@ -172,29 +172,33 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Package Isolation",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Package Portability",IDC_HEAD_TXT1,7,7,100,8,0,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose the package isolation for the new package, then select Next.",
+    LTEXT           "Choose the portability base for the new package, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
-    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,21,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
     CONTROL         "&Standard",IDC_STANDARD,"Button",BS_AUTORADIOBUTTON | 
                     WS_GROUP | WS_TABSTOP,23,50,150,10
+    CONTROL         "&Default",IDC_DEFAULT,"Button",BS_AUTORADIOBUTTON,23,74,
+                    150,10
     CONTROL         "&User Profile",IDC_USERPROF,"Button",BS_AUTORADIOBUTTON,
-                    23,74,150,10
-    CONTROL         "&Documents and Settings",IDC_DOCSETTINGS,"Button",
-                    BS_AUTORADIOBUTTON,23,98,150,10
-    CONTROL         "&C Drive",IDC_CDRIVE,"Button",BS_AUTORADIOBUTTON,23,122,
+                    23,98,150,10
+    CONTROL         "&All Users Profiles",IDC_ALLUSERS,"Button",
+                    BS_AUTORADIOBUTTON,23,122,150,10
+    CONTROL         "&C Drive",IDC_CDRIVE,"Button",BS_AUTORADIOBUTTON,23,146,
                     150,10
     LTEXT           "Set separate app and user data isolation levels for the package.",
                     IDC_STATIC,35,60,225,8
-    LTEXT           "Portably store special folder content changes for the current user.",
+    LTEXT           "Portably store most special folder content changes.",
                     IDC_STATIC,35,84,225,8
-    LTEXT           "Portably store special folder content changes for all users.",
+    LTEXT           "Portably store special folder content changes for the current user.",
                     IDC_STATIC,35,108,225,8
-    LTEXT           "Portably store all changes made to the C: drive's contents.",
+    LTEXT           "Portably store special folder content changes for all users.",
                     IDC_STATIC,35,132,225,8
-    PUSHBUTTON      "&Custom...",IDC_CUSTOM,234,137,50,14,NOT WS_VISIBLE | 
+    LTEXT           "Portably store all changes made to the C: drive's contents.",
+                    IDC_STATIC,35,156,225,8
+    PUSHBUTTON      "&Custom...",IDC_CUSTOM,234,158,50,14,NOT WS_VISIBLE | 
                     WS_DISABLED
 END
 #endif
@@ -597,7 +601,7 @@ IDD_PREFS$(VER060) DIALOGEX 0, 0, 260, 160
 #else
 IDD_PREFS DIALOGEX 0, 0, 260, 160
 #endif
-STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "JauntePE Settings"
 FONT 8, "MS Shell Dlg"
@@ -642,7 +646,7 @@ IDD_LAUNCH_PREFS$(VER060) DIALOGEX 0, 0, 284, 202
 #else
 IDD_LAUNCH_PREFS DIALOGEX 0, 0, 284, 202
 #endif
-STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Launcher Settings"
 FONT 8, "MS Shell Dlg"
@@ -726,6 +730,24 @@ BEGIN
 END
 #endif
 
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_RUN_APP$(VER060) DIALOG DISCARDABLE  0, 0, 260, 78
+#else
+IDD_MAIN_RUN_APP DIALOG DISCARDABLE  0, 0, 260, 78
+#endif
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+CAPTION "JauntePE - App Running"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CTEXT           "Waiting for the running app to finish completely.",
+                    IDC_STATIC,7,7,246,8
+    CTEXT           "Use the Cancel button to terminate the running app to get back to the main window. But only if something goes wrong and you are sure that the app will never finish properly.",
+                    IDC_STATIC,7,23,246,24
+    PUSHBUTTON      "Cancel",IDCANCEL,80,57,100,14
+END
+#endif
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -751,6 +773,11 @@ BEGIN
         BOTTOMMARGIN, 153
     END
 
+    "IDD_MAIN_NEW_PKG2$(VER060)", DIALOG
+    BEGIN
+        BOTTOMMARGIN, 172
+    END
+
     "IDD_PREFS$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 7
@@ -773,6 +800,14 @@ BEGIN
         RIGHTMARGIN, 277
         TOPMARGIN, 7
         BOTTOMMARGIN, 195
+    END
+
+    "IDD_MAIN_RUN_APP$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 253
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 71
     END
 END
 #endif    // APSTUDIO_INVOKED
@@ -824,7 +859,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110227-001\0"
+            VALUE "SpecialBuild", "20110228-001\0"
         END
     END
     BLOCK "VarFileInfo"

@@ -130,6 +130,7 @@
 #define IDD_LAUNCH_PREFS                224
 #define IDD_MAIN_ADD_DAT2               225
 #define IDD_MAIN_ADD_DAT3               226
+#define IDD_MAIN_RUN_APP                227
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -234,7 +235,7 @@
 #define IDC_PRIORITY                    1102
 #define IDC_PATHS                       1103
 #define IDC_USERPROF                    1104
-#define IDC_DOCSETTINGS                 1105
+#define IDC_ALLUSERS                    1105
 #define IDC_CDRIVE                      1106
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
