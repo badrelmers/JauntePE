@@ -76,9 +76,12 @@ namespace locale
 	tstring GetLocale(LANGID langID);
 };
 
-#define IDC_CONTENTS  32765
-#define IDC_TOOLBAR   32766
-#define IDC_STATUSBAR 32767
+#define IDC_CONTENTS     32765
+#define IDC_TOOLBAR      32766
+#define IDC_STATUSBAR    32767
+
+#define WM_APP_COMMAND  (WM_APP+1)
+#define WM_APP_LVRENAME (WM_APP+2)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -726,7 +729,7 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		SetHelpText(hDlg, popup ? 0 : LOWORD(wParam));
 	}
 	else
-	if( uMsg == WM_APP ) // misc. sub-commands due to a toolbar dropdown menu item selection
+	if( uMsg == WM_APP_COMMAND ) // misc. sub-commands due to a toolbar dropdown menu item selection
 	{
 		UINT cmdID1 = wParam;
 		UINT cmdID2 = lParam;
@@ -834,6 +837,20 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			break;
 		}
 	}
+	else
+	if( uMsg == WM_APP_LVRENAME ) // begin label editing on a list view item
+	{
+		HWND hList = (HWND)lParam;
+		int  item  = (int) wParam;
+		if(  item != -1 )
+		{
+			UINT state = LVIS_FOCUSED | LVIS_SELECTED;
+			ListView_SetItemState (hList, -1,    0,     state);
+			ListView_SetItemState (hList,  item, state, state);
+			ListView_EnsureVisible(hList,  item, FALSE);
+			ListView_EditLabel    (hList,  item);
+		}
+	}
 
 	return ret;
 }
@@ -854,7 +871,7 @@ void MainInit(HWND hDlg)
 	HIMAGELIST hILAP  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
 	HIMAGELIST hILDA  =  (HIMAGELIST)SHGetFileInfo(_T("C:\\"), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
 	HIMAGELIST hILTB  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_ICON | LVS_SHAREIMAGELISTS | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
+	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SHAREIMAGELISTS | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
 	HWND       hTBar  =   CreateWindowEx(0, TOOLBARCLASSNAME, NULL, CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE | TBSTYLE_FLAT | WS_CHILD | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR, gRuntime.hModule, NULL);
 	HWND       hSBar  =   CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
 
@@ -1442,6 +1459,17 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
+	case ID_EDIT_NEW_CDRV:
+		{
+			tstring dir = gRuntime.wrkpath + _T("\\JPE\\CDrive");
+
+			CreateDirectory(dir.c_str(), NULL);
+
+			SetCfgsList(hDlg);
+			SetTitle(hDlg, true);
+		}
+		break;
+
 	case ID_EDIT_NEW_DTOP:
 	case ID_EDIT_NEW_FONTS:
 	case ID_EDIT_NEW_MYDOCS:
@@ -1486,9 +1514,49 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
+	case ID_EDIT_NEW_FOLDER:
+		{
+			bool root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
+
+			if( root )
+			{
+				ErrorMsg(hDlg,
+					_T("Adding to the portable file system root is not allowed.\n\n")
+					_T("Left click on the appropriate folder icon to browse into it first.\n")
+					_T("If the appropriate folder does not yet exist, right click to add it."),
+					_T(""));
+			}
+			else
+			{
+				int     nbr   = 1;
+				tstring newf  = main::LoadText(_T("New Folder"));
+				tstring name  = newf;
+				HWND    hData = GetDlgItem(hDlg, IDC_CONTENTS);
+				tstring base  = gRuntime.wfscurr + _T("\\");
+				tstring dir   = base + name;
+
+				while( !CreateDirectory(dir.c_str(), NULL) )
+				{
+					name = newf + _T(" (") + string::totstr(nbr++) + _T(")");
+					dir  = base + name;
+				}
+
+				SetCfgsList(hDlg);
+				SetTitle(hDlg, true);
+
+				LVFINDINFO fi    = { LVFI_STRING, name.c_str() };
+				int        item  =   ListView_FindItem(hData, -1, &fi);
+				if(        item !=  -1 )
+						   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
+			}
+		}
+		break;
+
 	case ID_EDIT_PASTE:
 		{
-			if( GetFocus() == GetDlgItem(hDlg, IDC_CONTENTS) )
+			HWND hData = GetDlgItem(hDlg, IDC_CONTENTS);
+
+			if( GetFocus() == hData )
 			{
 				if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 2 )
 				{
@@ -1498,7 +1566,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 						if( hDrop )
 						{
-							if( !CopyDroppedFiles(GetDlgItem(hDlg, IDC_CONTENTS), hDrop) )
+							if( !CopyDroppedFiles(hData, hDrop) )
 							{
 							}
 						}
@@ -1703,7 +1771,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			if( ctrlID >= IDC_PACKAGE_1 )
 			{
 				if( ctrlID - IDC_PACKAGE_1 < gProps.recents.size() )
-					PostMessage(hDlg, WM_APP, IDC_FILE_OPEN, ctrlID);
+					PostMessage(hDlg, WM_APP_COMMAND, IDC_FILE_OPEN, ctrlID);
 			}
 		}
 		break;
@@ -1717,7 +1785,7 @@ LRESULT CALLBACK EditLabelProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 {
 	static RECT lr = { 0, 0, 0, 0 };
 
-	if( uMsg == WM_APP )
+	if( uMsg == WM_APP_LVRENAME )
 	{
 		lr         = *(RECT*)lParam;
 		lr.right  -= lr.left;
@@ -1878,7 +1946,7 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 
 					int cmd = (UINT)TrackPopupMenu(hPopup, TPM_NONOTIFY | TPM_RETURNCMD, br.left, br.bottom, 0, hDlg, 0);
 					if( cmd )
-						PostMessage(hDlg, WM_APP, pNMTB->iItem, cmd);
+						PostMessage(hDlg, WM_APP_COMMAND, pNMTB->iItem, cmd);
 				}
 			}
 
@@ -2016,7 +2084,7 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 							SelApp     (hDlg, launch);
 							SetCfgsList(hDlg, 1);
 							SetTitle   (hDlg, true);
-//							ret = TRUE; // not needed since list rebuilt with above calls
+//							ret = TRUE; // not needed since list rebuilt with above cfgs call
 						}
 					}
 				}
@@ -2336,6 +2404,47 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		}
 		break;
 
+	case LVN_BEGINLABELEDIT:
+		{
+			tchar         text[1024] = _T("");
+			NMLVDISPINFO* pDI        = (NMLVDISPINFO*)pNMH;
+
+			ListView_GetItemText(hCtrl, pDI->item.iItem, 0, text, SIZEOF(text));
+
+			if( *text )
+			{
+				tstring name  = text;
+				HWND    hEdit = ListView_GetEditControl(hCtrl);
+				if(     hEdit )
+						SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
+			}
+		}
+		break;
+
+	case LVN_ENDLABELEDIT:
+		{
+			tchar         oldName[1024];
+			NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
+			LVITEM        lvi = { LVIF_TEXT, pDI->item.iItem, 0, 0, 0, oldName, SIZEOF(oldName) };
+
+			if( !pDI->item.pszText )             break;
+			if( !pDI->item.pszText[0] )          break;
+			if( !ListView_GetItem(hCtrl, &lvi) ) break;
+
+			tstring newName = string::strip(pDI->item.pszText);
+			tstring oldPath = gRuntime.wfscurr + _T("\\") + oldName;
+			tstring newPath = gRuntime.wfscurr + _T("\\") + newName;
+
+			if( path::Exists(newPath) ) break;
+
+			MoveFile(oldPath.c_str(), newPath.c_str());
+
+			SetTitle(hDlg, true);
+
+			ret = TRUE;
+		}
+		break;
+
 	case NM_RCLICK:
 		{
 			NMLISTVIEW* pLV     = (NMLISTVIEW*)pNMH;
@@ -2449,7 +2558,7 @@ BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 					SetWindowText(hEdit, text);
 					SetProp(hEdit, JPEAPPNM, (HANDLE)GetWindowLong(hEdit, GWL_WNDPROC));
 					SetWindowLong(hEdit, GWL_WNDPROC, (LONG)EditLabelProc);
-					SendMessage(hEdit, WM_APP, 0, (LPARAM)&lr);
+					SendMessage(hEdit, WM_APP_LVRENAME, 0, (LPARAM)&lr);
 				}
 			}
 		}
@@ -4189,9 +4298,9 @@ void SelApp(HWND hDlg, int item)
 	{
 		UINT state = LVIS_FOCUSED | LVIS_SELECTED;
 
-		ListView_SetItemState (hApps, -1,   0,     state);
-		ListView_SetItemState (hApps, item, state, state);
-		ListView_EnsureVisible(hApps, item, FALSE);
+		ListView_SetItemState (hApps, -1,    0,     state);
+		ListView_SetItemState (hApps,  item, state, state);
+		ListView_EnsureVisible(hApps,  item, FALSE);
 	}
 }
 
@@ -5014,9 +5123,20 @@ void SetHelpText(HWND hDlg, int id)
 		text = _T("Allows you to make changes to the selected launcher's settings.");
 		break;
 
+	case ID_EDIT_NEW_CDRV:
+//		labl = _T("Add C:\ Drive Folder");
+		text = _T("Creates the CDrive folder in the portable file system.");
+		break;
+
 	case ID_EDIT_NEW_DTOP:
 //		labl = _T("Add Desktop");
 		text = _T("Creates the User Desktop folder in the portable file system.");
+		break;
+
+	case ID_EDIT_NEW_FOLDER:
+//		labl = _T("Add New Folder");
+		text = _T("Creates a \"New Folder\" folder in the current portable file system folder, ")
+			   _T("which you can then rename.");
 		break;
 
 	case ID_EDIT_NEW_FONTS:
@@ -5042,6 +5162,11 @@ void SetHelpText(HWND hDlg, int id)
 	case ID_EDIT_NEW_WIND:
 //		labl = _T("Add Windows Folder");
 		text = _T("Creates the Windows folder in the portable file system.");
+		break;
+
+	case ID_EDIT_PASTE:
+//		labl = _T("Paste");
+		text = _T("Copies Windows Explorer's \"copy\" or \"cut\" selected files and folders to the current portable file system folder.");
 		break;
 
 	case ID_EDIT_REN_LAUNCHER:
@@ -5438,9 +5563,13 @@ LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 			}
 			else
 			{
-				HWND   hDlg = GetParent(hWnd);
-				ListView_SetItemState(hWnd, -1, 0, 0);
-				ListView_SetItemState(hWnd,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+				HWND   hDlg  = GetParent(hWnd);
+				UINT   state = LVIS_FOCUSED | LVIS_SELECTED;
+
+				ListView_SetItemState (hWnd, -1,    0,     state);
+				ListView_SetItemState (hWnd,  item, state, state);
+				ListView_EnsureVisible(hWnd,  item, FALSE);
+
 				RunApp(hDlg, hDlg, item, pathstr);
 			}
 		}
@@ -5535,9 +5664,11 @@ LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 			}
 			else
 			{
-//				HWND   hDlg = GetParent(hWnd);
-//				ListView_SetItemState(hWnd, -1, 0, 0);
-//				ListView_SetItemState(hWnd,  item, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
+//				HWND   hDlg  = GetParent(hWnd);
+//				UINT   state = LVIS_FOCUSED | LVIS_SELECTED;
+//				ListView_SetItemState (hWnd, -1,    0,     state);
+//				ListView_SetItemState (hWnd,  item, state, state);
+//				ListView_EnsureVisible(hWnd,  item, FALSE);
 //				RunApp(hDlg, hDlg, item, pathstr);
 			}*/
 		}
