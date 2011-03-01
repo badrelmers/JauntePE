@@ -1,0 +1,80 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta name="description" content="JauntePE" />
+<link rel="stylesheet" type="text/css" href="files/main.css" />
+<link rel="shortcut icon" href="files/main.ico" type="image/ico" />
+<title>JauntePE - Testing Portable C Drive Use</title>
+</head>
+
+<body>
+<div id="container">
+<div id="head"><h1>Testing Portable C Drive Use with JauntePE</h1></div>
+
+<div id="content">
+<p>
+This test verifies that JauntePE provides portably packaged apps with the means to use portable data even when the app makes use of non-portable folder paths stored in text files.
+</p>
+<p>
+To perform this test, you'll be creating a portable package folder for the <a href="http://support.xmplay.com/">xmplay</a> music  player.
+So the first thing you'll need to do is download the latest <a href="http://support.xmplay.com/files_view.php?id=20&file_id=586">xmplay zip archive</a>.
+Along with the music player, you'll need to add music to the portable package so that it will be available to the app to play portably.
+</p>
+<p>
+Before beginning with the test steps given below, make sure you have the latest <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">nightly build version of JauntePE</a>.
+<ul>
+<li>Start JauntePE.</li>
+<li>Change the package type via the <b>New</b> button's <b>C Drive</b> down arrow menu item.</li>
+<li>View the portable package's contents via a left click on the <b>Package Contents</b> tab.</li>
+<li>Add a C Drive folder via the <b>Add C Drive Folder</b> right click menu item.</li>
+<li>Browse into the <b>CDrive</b> folder via a left double click.</li>
+<li>Add a <b>Music</b> folder via the right click <b>Add New Folder</b> menu item.</li>
+<li>Browse into the <b>Music</b> folder via a left double click.</li>
+<li>Use a separate Explorer window to select music files to copy into the <b>Music</b> folder.
+Use the right click menu's <b>Copy</b> menu item after the files are selected.</li>
+<li>Switch back to the JauntePE window.</li>
+<li>Copy those files into the portable package's <b>Music</b> folder via the <b>Paste</b> right click menu item.</li>
+<li>Add the xmplay app via the <b>Add</b> button's <b>App->Install</b> down arrow menu item.</li>
+<li>Browse to the downloaded xmplay zip archive, select it, and copy it's contents into the portable package's <b>Program Files</b> folder via a left click on the <b>Open</b> button.</li>
+<li>Make a launcher for the xmplay app via a left double click on its entry in the <b>In-Package Apps List</b> list.</li>
+<li>Portably run XMPlay via a left double click on its launcher.</li>
+<li>Close down XMPlay's <b>Welcome</b> popup message box via a left click on the <b>OK</b> button.</li>
+<li>Close down Notepad's <b>xmplay.txt</b> window via a left click on the titlebar's <b>X</b> button.</li>
+<li>Close down XMPlay's secondary list window via a left click on the <b>X</b> button.</li>
+<li>Use XMPlay's <b>+</b> (Add to list) button to open an Explorer browser window.</li>
+<li>Make the C: drive's root folder the current browse folder via the <b>Look in</b> drop down list.</li>
+<li>Browse into the <b>Music</b> folder.</li>
+<li>Select one or more of the files you previously added to the portable package.
+If there's also a <b>C:\Music</b> folder on the pc, you may see more files than those you added to the portable package.
+Don't select any of those files since they won't be available portably.
+</li>
+<li>Use XMPlay's <b>></b> (Play/Pause) button to start play back of the selected music.</li>
+<li>Use XMPlay's <b>X</b> (Close) button to close it down.</li>
+<li>Close JauntePE.</li>
+</ul>
+</p>
+<p>
+<center>jpe icon &copy; lance lueloff aka kundalini</center>
+<center>site css &copy; plastic of <a href="http://virtualplastic.net">virtual plastic</a></center>
+<br>
+</p>
+</div>
+
+<div id="menu">
+<ul>
+<li class="cat active_cat">
+	<ul class="active">
+	<li><a href="index.html">Home</a></li>
+	<li><a href="getstart.html">Getting Started</a></li>
+	<li><a href="testdlluse.html">Portable DLL Use Test</a></li>
+	<li class="active">Portable C Drive Use Test</li>
+	</ul>
+</li>
+</ul> 
+<center><a href="http://sourceforge.net/projects/jauntepe"><img src="http://sflogo.sourceforge.net/sflogo.php?group_id=373205&amp;type=13" width="120" height="30" alt="Get JauntePE at SourceForge.net. Fast, secure and Free Open Source software downloads" /></a></center>
+</div>
+
+</div>
+</body>
+</html>

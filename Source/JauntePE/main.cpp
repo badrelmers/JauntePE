@@ -1140,7 +1140,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( PropertySheet(&psh) > 0 )
 			{
-				if( pdata.appDataIsoCmd && pdata.usrDataIsoCmd )
+//				if( pdata.appDataIsoCmd && pdata.usrDataIsoCmd )
+				if( pdata.appDataIsoCmd )
 					NewPkg(hDlg, false,  pdata.appDataIsoCmd, pdata.appDataIgnCmd, pdata.usrDataIsoCmd, pdata.usrDataIgnCmd, false, pdata.name.c_str());
 
 				if( papp.type && papp.path.size() )
@@ -4398,16 +4399,24 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		tchar   txtbuff[1024];
 		int     curcfg  = -1;
 		bool    curdll  =  false;
+		int     rtptype =  gRuntime.pkgtype;
+		int     rtpdata =  gRuntime.pkgdata;
 		tstring applvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
 		tstring applvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
 		tstring applvl2 =  main::LoadText(_T("App Data, Program Files, and Windows changes are stored portably.")) + _T(" ");
 		tstring applvl3 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
+		tstring applvl5 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
+		tstring applvl6 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
+		tstring applvl7 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
 		tstring appiso0 =  main::LoadText(_T("All system folder's contents are visible."));
 		tstring appiso1 =  main::LoadText(_T("The Program Files system folder's contents are not visible."));
 		tstring usrlvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
 		tstring usrlvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
 		tstring usrlvl2 =  main::LoadText(_T("My Documents changes are stored portably.")) + _T(" ");
 		tstring usrlvl3 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
+		tstring usrlvl5 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
+		tstring usrlvl6 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
+		tstring usrlvl7 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
 		tstring usriso0 =  main::LoadText(_T("All system folder's contents are visible."));
 		tstring usriso1 =  main::LoadText(_T("The My Documents system folder's contents are not visible."));
 		tstring pkgdir  =  string::split(gRuntime.pkgpath, true, true);
@@ -4429,24 +4438,30 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		tstring prtpver =  unknown;
 		tstring prtsbld =  unknown;
 
-		switch( gRuntime.pkgtype )
+		switch( rtptype )
 		{
-		case -1: pkgtype = _T("Default");    break;
-		case  0: pkgtype = _T("None");       break;
-		case  1: pkgtype = _T("Basic");      break;
-		case  2: pkgtype = _T("Basic Plus"); break;
-		case  3: pkgtype = _T("Restricted"); break;
-		case  4: pkgtype = _T("Sandbox");    break;
+		case -1: pkgtype = _T("Default");                               break;
+		case  0: pkgtype = _T("None");                                  break;
+		case  1: pkgtype = _T("Basic");                                 break;
+		case  2: pkgtype = _T("Basic Plus");                            break;
+		case  3: pkgtype = _T("Restricted");                            break;
+		case  4: pkgtype = _T("Sandbox");                               break;
+		case  5: pkgtype = _T("User Profile");       rtpdata = rtptype; break;
+		case  6: pkgtype = _T("All Users Profiles"); rtpdata = rtptype; break;
+		case  7: pkgtype = _T("C Drive");            rtpdata = rtptype; break;
 		}
 
-		switch( gRuntime.pkgdata )
+		switch( rtpdata )
 		{
-		case -1: pkgdata = _T("Default");    break;
-		case  0: pkgdata = _T("None");       break;
-		case  1: pkgdata = _T("Basic");      break;
-		case  2: pkgdata = _T("Basic Plus"); break;
-		case  3: pkgdata = _T("Restricted"); break;
-		case  4: pkgdata = _T("Sandbox");    break;
+		case -1: pkgdata = _T("Default");            break;
+		case  0: pkgdata = _T("None");               break;
+		case  1: pkgdata = _T("Basic");              break;
+		case  2: pkgdata = _T("Basic Plus");         break;
+		case  3: pkgdata = _T("Restricted");         break;
+		case  4: pkgdata = _T("Sandbox");            break;
+		case  5: pkgdata = _T("User Profile");       break;
+		case  6: pkgdata = _T("All Users Profiles"); break;
+		case  7: pkgdata = _T("C Drive");            break;
 		}
 
 		pkgtype = main::LoadText(pkgtype);
@@ -4467,7 +4482,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 		if( curcfg  ==  CURPACKAGVERS )
 		{
-			switch( gRuntime.pkgtype )
+			switch( rtptype )
 			{
 			case -1: applevl = applvl0; appisol = appiso0; break;
 			case  0: applevl = applvl1; appisol = appiso0; break;
@@ -4475,9 +4490,12 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			case  2: applevl = applvl2; appisol = appiso1; break;
 			case  3: applevl = applvl3; appisol = appiso0; break;
 			case  4: applevl = applvl3; appisol = appiso1; break;
+			case  5: applevl = applvl5; appisol = appiso0; break;
+			case  6: applevl = applvl6; appisol = appiso0; break;
+			case  7: applevl = applvl7; appisol = appiso0; break;
 			}
 
-			switch( gRuntime.pkgdata )
+			switch( rtpdata )
 			{
 			case -1: usrlevl = usrlvl0; usrisol = usriso0; break;
 			case  0: usrlevl = usrlvl1; usrisol = usriso0; break;
@@ -4485,6 +4503,9 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			case  2: usrlevl = usrlvl2; usrisol = usriso1; break;
 			case  3: usrlevl = usrlvl3; usrisol = usriso0; break;
 			case  4: usrlevl = usrlvl3; usrisol = usriso1; break;
+			case  5: usrlevl = usrlvl5; usrisol = usriso0; break;
+			case  6: usrlevl = usrlvl6; usrisol = usriso0; break;
+			case  7: usrlevl = usrlvl7; usrisol = usriso0; break;
 			}
 		}
 
@@ -7136,8 +7157,7 @@ BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 	case WM_INITDIALOG:
 		{
-			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_NEW;
+			pData = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMIN, FALSE, 0);
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMAX, FALSE, 4);
@@ -7223,14 +7243,6 @@ BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					SendMessage(hDlg, WM_HSCROLL, 0, 0);
 				}
 				break;
-
-//			case PSN_WIZNEXT:
-//				{
-//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_NEW_PKG3);
-//					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-//					return TRUE;
-//				}
-//				break;
 			}
 		}
 		break;
@@ -7248,34 +7260,10 @@ BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 	case WM_INITDIALOG:
 		{
-			pData     = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam    =  IDI_NEW;
-
-			int isoID =  pData && pData->usrDataIsoCmd ? pData->usrDataIsoCmd : IDC_NONE;
-			int ignID =  pData && pData->usrDataIgnCmd ? pData->usrDataIgnCmd : IDC_NONE;
+			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMIN, FALSE, 0);
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMAX, FALSE, 4);
-
-			if( pData )
-			{
-				pData->usrDataIsoCmd = isoID;
-				pData->usrDataIgnCmd = ignID;
-			}
-
-			int  level = -1;
-
-			switch( pData->usrDataIsoCmd )
-			{
-			case IDC_NONE:    level = 0; break;
-			case IDC_BASIC:   level = 1; break;
-			case IDC_SANDBOX: level = 3; break;
-			}
-
-			if( level >= 0 && pData->usrDataIgnCmd == IDC_SANDBOX )
-				level++;
-
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
 		}
 		break;
 
@@ -7333,15 +7321,34 @@ BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			case PSN_SETACTIVE:
 				{
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
+
+					int isoID =  pData && pData->usrDataIsoCmd ? pData->usrDataIsoCmd : IDC_NONE;
+					int ignID =  pData && pData->usrDataIgnCmd ? pData->usrDataIgnCmd : IDC_NONE;
+					int level = -1;
+
+					if( pData )
+					{
+						pData->usrDataIsoCmd = isoID;
+						pData->usrDataIgnCmd = ignID;
+					}
+
+					switch( pData->usrDataIsoCmd )
+					{
+					case IDC_NONE:    level = 0; break;
+					case IDC_BASIC:   level = 1; break;
+					case IDC_SANDBOX: level = 3; break;
+					}
+
+					if( level >= 0 && pData->usrDataIgnCmd == IDC_SANDBOX )
+						level++;
+
+					SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
 					SendMessage(hDlg, WM_HSCROLL, 0, 0);
 				}
 				break;
 
 			case PSN_WIZNEXT:
 				{
-//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_NEW_PKG3);
-//					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-//					return TRUE;
 					if( pData )
 						pData->prevPage = IDD_MAIN_NEW_PKG6;
 				}

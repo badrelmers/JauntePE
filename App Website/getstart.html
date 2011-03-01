@@ -19,35 +19,35 @@ Using the new 0.6.0 JauntePE gui to make a portable app package for a basic app 
 <p>
 By way of example, we'll closely duplicate <a href="http://sourceforge.net/apps/phpbb/jauntepe/viewtopic.php?f=5&t=5">crownixx's 7-Zip Portable</a> package.
 So the first thing you'll need to do is download the latest <a href="http://www.7-zip.org/">7-Zip installer</a>.
-Once that's done, and assuming you have the latest <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">nightly build version of JauntePE</a> up and running, the steps to making a portable app package for 7-Zip are as follows. Please note that this presents just one approach - you may prefer the wizard approach if you need some "hand holding" or more control.
+Once that's done, and assuming you have the latest <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">nightly build version of JauntePE</a> up and running, the steps to making a portable app package for 7-Zip are as follows. Please note that this presents just one approach - you may prefer the wizard approach if you need some <i>hand holding</i> or more control.
 </p>
 <p>
-First, <a href="files/getstart1.jpg">select the "Basic" package type</a> via the down arrow to the right of the New button.
+First, <a href="files/getstart1.jpg">select the <b>Basic</b> package type</a> via the down arrow to the right of the New button.
 Choosing a package type in this way determines how portable the apps are that get launched via the package, as well as how portable the user data is that's created via those apps.
-Looking at the Isolation section of the "Package" tab, note that the "Basic" package type gives you portable "App Data", "Program Files", "Windows", and "My Documents" folders only. 
+Looking at the Isolation section of the <b>Package</b> tab, note that the <b>Basic</b> package type gives you portable <b>App Data</b>, <b>Program Files</b>, <b>Windows</b>, and <b>My Documents</b> folders only. 
 </p>
 <p>
-Next, start the 7-Zip installation process by <a href="files/getstart2.jpg">selecting "App->Install"</a> via the down arrow to the right of the Add button.
+Next, start the 7-Zip installation process by <a href="files/getstart2.jpg">selecting <b>App->Install</b></a> via the down arrow to the right of the Add button.
 Browse to the downloaded 7-Zip installer executable, select it, and finally select the Open button.
-At that point you should <a href="files/getstart3.jpg">see a new "7z... Portable Install" entry</a> show up in the "Available Launchers" list.
+At that point you should <a href="files/getstart3.jpg">see a new <b>7z... Portable Install</b> entry</a> show up in the <b>Available Launchers</b> list.
 Double click on that entry to begin portably running the 7-Zip installer.
 Run through the installation process as you normally would.
-The only thing you need to concern yourself with is that the "Destination Folder" is <a href="files/getstart4.jpg">somewhere in the "Program Files" folder</a>, which is what the installer should default to.
+The only thing you need to concern yourself with is that the <b>Destination Folder</b> is <a href="files/getstart4.jpg">somewhere in the <b>Program Files</b> folder</a>, which is what the installer should default to.
 </p>
 <p>
 Once the portable installation has finished (<a href="files/getstart5.jpg">note the change in package size</a>), the final step is to create the launcher for the now portably installed 7-Zip file manager app.
-Do that by <a href="files/getstart6.jpg">selecting "App->Launcher->In-Package App"</a> via the down arrow to the right of the Add button.
+Do that by <a href="files/getstart6.jpg">selecting <b>App->Launcher->In-Package App</b></a> via the down arrow to the right of the Add button.
 This will pop up a <a href="files/getstart7.jpg">list of all of the executables</a> within the portable file system.
-To create the launcher, double click on either the "7zFM" or "7-Zip File Manager" entry.
+To create the launcher, double click on either the <b>7zFM</b> or <b>7-Zip File Manager</b> entry.
 And there you have it, <a href="files/getstart8.jpg">a launcher that will portably run the 7-Zip file manager app</a>.
 </p>
 <p>
-To make the package permanent, select File->Save, browse to the folder you want the portable package folder stored within, type in the name of the folder, e.g., JPE 7-Zip, and finally select the Save button.
+To make the package permanent, select <b>File->Save</b>, browse to the folder you want the portable package folder stored within, type in the name of the folder, e.g., "JPE 7-Zip", and finally select the <b>Save</b> button.
 The saved package folder will contain the 7zFM launcher executable along with a JPE sub-folder containing the portable runtime, registry, and file system.
 </p>
 <p>
 It should be noted here that this package is slightly different from crownixx's 7-Zip package.
-This package includes a portably stored "My Documents" folder and his does not.
+This package includes a portably stored <b>My Documents</b> folder and his does not.
 crownixx also manually enhanced his package to work better on systems that have 7-Zip installed normally, in a non-portable manner.
 </p>
 <p>
@@ -63,7 +63,8 @@ crownixx also manually enhanced his package to work better on systems that have 
 	<ul class="active">
 	<li><a href="index.html">Home</a></li>
 	<li class="active">Getting Started</li>
-	<li><a href="testdlluse.html">Testing Portable DLL Use</a></li>
+	<li><a href="testdlluse.html">Portable DLL Use Test</a></li>
+	<li><a href="testcdriveuse.html">Portable C Drive Use Test</a></li>
 	</ul>
 </li>
 </ul> 
