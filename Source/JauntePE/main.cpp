@@ -23,8 +23,11 @@
 #include "discovery.h"
 #include "eresource.h"
 #include "resource.h"
+#include "graphics.h"
 #include "version.h"
 #include "config.h"
+#include "dialog.h"
+#include "locale.h"
 #include "string.h"
 #include "shell.h"
 #include "path.h"
@@ -47,70 +50,26 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-namespace dlg
-{
-	void Init    (HWND hDlg);;
-	void BtnCheck(HWND hDlg, UINT ctrl, bool* check);
-	void BtnCheck(HWND hDlg, UINT ctrl, BYTE* check);
-	bool BtnCheck(HWND hDlg, UINT ctrl);
-	RECT CtlPos  (HWND hDlg, UINT ctrl);
-	void SetIcon (HWND hDlg, UINT icoID);
-	void SndClick(HWND hDlg, UINT ctrl);
-};
+void     LoadProps(props& _props, bool all);
+void     StorProps(props& _props);
 
-namespace gfx
-{
-	HICON LoadIcon(UINT    resID);
-	HICON LoadIcon(LPCTSTR path);
-	HICON LoadIcon(UINT    rgbID, UINT alfID, int      bkgndColorIndex);
-	HICON LoadIcon(UINT    rgbID, UINT alfID, COLORREF rgbbg);
-};
+void     ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add);
 
-namespace locale
-{
-	LANGID  GetLangID(ctstring& locale);
-	tstring GetLanguage(bool english, bool localized, bool native);
-	tstring GetLanguage(LANGID langID, bool english, bool localized, bool native);
-	tstring GetLocale();
-//	tstring GetLocaleStrings();
-	tstring GetLocale(LANGID langID);
-};
+void     SetTextModeText(ctstring& textMode, ctstring& locale, bool apply);
+BOOL     CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-#define IDC_CONTENTS     32765
-#define IDC_TOOLBAR      32766
-#define IDC_STATUSBAR    32767
+#define  PAGECTRLID      _T("PageCtrlID")
+#define  SCROLLBTNPUSHED _T("ScrollBtnPushed")
 
-#define WM_APP_COMMAND  (WM_APP+1)
-#define WM_APP_LVRENAME (WM_APP+2)
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-void    PagesChg(HWND hDlg, UINT btnID);
-void    ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add);
-
-LRESULT RetWndProc(HWND hWnd, UINT    uMsg, WPARAM wParam, LPARAM lParam);
-void    SetWndProc(HWND hWnd, WNDPROC pProc);
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-void    LoadProps(props& _props, bool all);
-void    StorProps(props& _props);
-
-void    SetTextModeText(ctstring& textMode, ctstring& locale, bool apply);
-BOOL    CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-#define PAGECTRLID      _T("PageCtrlID")
-#define SCROLLBTNPUSHED _T("ScrollBtnPushed")
+#define  WM_APP_COMMAND  (WM_APP+1)
+#define  WM_APP_LVRENAME (WM_APP+2)
 
 props    gProps;
 runtime  gRuntime;
 tstrings gWndTxts;
-tstrings gMnuItms;
 keyvals  gStrings;
 keyvals  gLocales;
 keyvals  gHelpers;
-
-std::list<HWND> gDlgs;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -194,8 +153,6 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 
 	LoadProps(gProps, true);
 
-//	DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW), NULL, MainNewDlgProc, NULL);
-
 	MSG    msg;
 	HWND   hDlg   = CreateDialogParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW), NULL, MainNewDlgProc, NULL);
 	HACCEL hAccel = LoadAccelerators (gRuntime.hModule, MAKEINTRESOURCE(IDR_ACCEL));
@@ -204,20 +161,12 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 	{
 		bool xlate;
 		HWND hFocus;
-/*		HWND hApps     = GetDlgItem(hDlg, IDC_APPS);
-		HWND hContents = GetDlgItem(hDlg, IDC_CONTENTS);
-		HWND hSettings = GetDlgItem(hDlg, IDC_SETTINGS);
-		HWND hTabs     = GetDlgItem(hDlg, IDC_TABS);
-		HWND hTBar     = GetDlgItem(hDlg, IDC_TOOLBAR);*/
 
 		while( GetMessage(&msg, NULL, NULL, NULL) )
 		{
 			hFocus = GetFocus();
-/*			xlate  = hFocus == hDlg      || hFocus == hApps || hFocus == hContents ||
-					 hFocus == hSettings || hFocus == hTabs || hFocus == hTBar;*/
 			xlate  = hFocus == hDlg || GetParent(hFocus) == hDlg;
 
-//			if( !(GetActiveWindow() == hDlg && TranslateAccelerator(hDlg, hAccel, &msg)) )
 			if( !(xlate && TranslateAccelerator(hDlg, hAccel, &msg)) )
 			{
 				if( !(IsWindow(hDlg) && IsDialogMessage(hDlg, &msg)) )
@@ -550,6 +499,8 @@ bool  GetFonts(HWND hDlg, tstrings& paths);
 bool  GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 int64 GetPkgsSize(HWND hDlg, bool show);
+bool  IsPathIncluded(ctstring& path);
+bool  IsPathMerged  (ctstring& path);
 bool  MergeCfg(ctstring& fromCfg, ctstring& toCfg);
 void  NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool  NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
@@ -620,6 +571,8 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 		GetPkgsSize(hDlg, false);
 		MainInit(hDlg);
+
+		dlg::Init(gRuntime.hModule, gRuntime.appname);
 
 		dlg::Init(NULL);
 		dlg::SetIcon(hDlg, IDI_MAIN);
@@ -882,6 +835,7 @@ void MainInit(HWND hDlg)
 	static LVGROUP        lvg1     = { sizeof(lvg1),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Available Launchers",    0, NULL, 0, 0, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVGROUP        lvg2     = { sizeof(lvg2),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"New/Modified Launchers", 0, NULL, 0, 1, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVTILEVIEWINFO lvtvi    = { sizeof(lvtvi), LVTVIM_TILESIZE | LVTVIM_COLUMNS | LVTVIM_LABELMARGIN, LVTVIF_AUTOSIZE, 100, 1, 0, 0, 100, 100 };
+	static int            ovIcos[] = { IDI_MERGEDINC,    IDI_MERGEDEXC,    IDI_INCLUDED,     IDI_EXCLUDED };
 	static int            tbIcos[] = { IDI_NEW,          IDI_OPEN,         IDI_INSTALL,      IDI_RUN };
 //	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_FILE_ADD_APP, IDC_FILE_RUN_APP };
 	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_EDIT_ADD,     IDC_FILE_RUN_APP };
@@ -920,9 +874,17 @@ void MainInit(HWND hDlg)
 		}
 	}
 
+	for( int i = 0; i < SIZEOF(ovIcos); i++ )
+	{
+		HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ovIcos[i]);
+		int   image = ImageList_AddIcon(hILDA, hIcon);
+		ImageList_SetOverlayImage(hILDA, image, i+1);
+		DestroyIcon(hIcon);
+	}
+
 	for( int i = 0; i < SIZEOF(tbBtns); i++ )
 	{
-		HICON hIcon = gfx::LoadIcon(tbIcos[i]);
+		HICON hIcon = gfx::LoadIcon(gRuntime.hModule, tbIcos[i]);
 		ImageList_AddIcon(hILTB, hIcon);
 		DestroyIcon(hIcon);
 
@@ -3658,6 +3620,18 @@ int64 GetPkgsSize(HWND hDlg, bool show)
 }
 
 // ----------------------------------------------------------------------------
+bool IsPathIncluded(ctstring& path)
+{
+	return true;
+}
+
+// ----------------------------------------------------------------------------
+bool IsPathMerged(ctstring& path)
+{
+	return true;
+}
+
+// ----------------------------------------------------------------------------
 bool MergeCfg(ctstring& fromCfg, ctstring& toCfg)
 {
 	tstrings sects, keys, vals;
@@ -4985,13 +4959,14 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 	else
 	if( tab == 2 )
 	{
+		int        ovi;
 		bool       dir;
 		SHFILEINFO sfi;
 		tstring    path;
 		tstrings   paths;
 		bool       root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
 
-		lvi.mask   = LVIF_TEXT | LVIF_IMAGE;
+		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
 		lvi.iImage = 0;
 
 		if( !root )
@@ -5006,6 +4981,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			if( *it == _T("..") )
 			{
 				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
+				lvi.state = INDEXTOOVERLAYMASK(0);
 			}
 			else
 			{
@@ -5013,6 +4989,9 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 				if( root && !dir ) continue;
 
 				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
+
+				ovi       = IsPathMerged(path) ? (IsPathIncluded(path) ? 1 : 2) : (IsPathIncluded(path) ? 3 : 4);
+				lvi.state = INDEXTOOVERLAYMASK(ovi);
 /*
 				if( dir )
 				{
@@ -5023,9 +5002,10 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			}
 
 			lvi.iItem++;
-			lvi.iImage  =  sfi.iIcon;
-			lvtext      =  string::split(path, false, false, true, true);
-			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.iImage    =  sfi.iIcon;
+			lvi.stateMask =  LVIS_OVERLAYMASK;
+			lvtext        =  string::split(path, false, false, true, true);
+			lvi.pszText   = (LPTSTR)lvtext.c_str();
 			ListView_InsertItem(hData, &lvi);
 		}
 	}
@@ -5047,11 +5027,54 @@ void SetHelpText(HWND hDlg, int id)
 
 	switch( id )
 	{
+	case ID_APP_EXIT:
+//		labl = _T("Exit");
+		text = _T("Closes ") JPEAPPNM _T(".");
+		break;
+
 	case IDC_APPS:
 //		labl = _T("Apps List");
 		text = _T("A list of the package's portable app launchers. ")
 			   _T("Double-click on one to portably run its associated package app. ")
 			   _T("Drag-n-drop onto one to open the dropped file using the app.");
+		break;
+
+	case IDC_ADD_FONT:
+//		labl = _T("Install Fonts");
+		text = _T("Prompts for a set of font files you want copied ")
+			   _T("to the package's portable Fonts folder.");
+		break;
+
+	case IDC_ALLUSERS:
+//		labl = _T("All Users Profiles");
+		text = _T("Creates a new package using the All Users Profiles package type. ")
+			   _T("This package type portably stores most of the file system ")
+			   _T("changes made within all of the special folders, including ")
+			   _T("the \"Documents and Settings\" or \"Users\" folder and all ")
+			   _T("of its sub-folders.");
+		break;
+
+	case IDC_BASIC:
+//		labl = _T("Basic");
+		text = _T("Creates a new package using the Basic app and user data isolation levels, ")
+			   _T("portably storing changes to the App Data, Documents, Program Files, System, ")
+			   _T("and Windows folders.");
+		break;
+
+	case IDC_BASICPLUS:
+//		labl = _T("Basic Plus");
+		text = _T("Creates a new package using the Basic Plus app and user data isolation levels, ")
+			   _T("portably storing changes to the App Data, Documents, Program Files, System, ")
+			   _T("and Windows folders, ")
+			   _T("and hiding the system's Documents and Program Files folder's contents.");
+		break;
+
+	case IDC_CDRIVE:
+//		labl = _T("C Drive");
+		text = _T("Creates a new package using the C Drive package type. ")
+			   _T("This package type portably stores most of the file system ")
+			   _T("changes made within all of the special folders, as well as ")
+			   _T("any changes made outside of the special folders but on the C: drive.");
 		break;
 
 	case IDC_CONTENTS:
@@ -5063,59 +5086,12 @@ void SetHelpText(HWND hDlg, int id)
 			   _T("You can't import into the root folder.");
 		break;
 
-	case  ID_FILE_NEW:
-	case IDC_FILE_NEW:
-//		labl = _T("New");
-//		text = _T("Creates a new portable package folder containing a ")
-//			   _T("portable registry and file system. Once created, use ")
-//			   _T("Add to create portable app launchers to be contained ")
-//			   _T("within it.");
-		text = _T("Opens a wizard that allows you to create a new portable ")
-			   _T("package. Once created, the wizard allows you to add apps, ")
-			   _T("app launchers, data, and fonts to the package.");
-		break;
-
-	case  ID_FILE_OPEN:
-	case IDC_FILE_OPEN:
-//		labl = _T("Open");
-		text = _T("Opens an existing portable package folder for editing ")
-			   _T("or for portably running apps using the app launchers ")
-			   _T("contained within it.");
-		break;
-
-	case  ID_FILE_ADD_APP:
-	case IDC_FILE_ADD_APP:
-//		labl = _T("Add");
-		text = _T("Creates a new working storage portable app launcher. ")
-			   _T("Once created, use it to portably run the associated ")
-			   _T("app. When satisfied, use Save to make it a ")
-			   _T("permanent part of the package.");
-		break;
-
-	case  ID_FILE_RUN_APP:
-	case IDC_FILE_RUN_APP:
-//		labl = _T("Run");
-		text = _T("Runs the currently selected app launcher, which in turn ")
-			   _T("portably runs its associated app using the package's ")
-			   _T("portable registry and file system.");
-		break;
-
-	case ID_FILE_SAVE:
-//		labl = _T("Save");
-		text = _T("Saves the current contents of the working folder ")
-			   _T("to the package folder.");
-		break;
-
-	case ID_FILE_SAVE_AS:
-//		labl = _T("Save As");
-		text = _T("Prompts for a new package folder location and name ")
-			   _T("and then saves the current contents of the working folder ")
-			   _T("to the new package folder.");
-		break;
-
-	case ID_APP_EXIT:
-//		labl = _T("Exit");
-		text = _T("Closes ") JPEAPPNM _T(".");
+	case IDC_DEFAULT:
+//		labl = _T("Default");
+		text = _T("Creates a new package using the Default package type. ")
+			   _T("This package type portably stores most of the file system ")
+			   _T("changes made within all of the special folders, excluding ")
+			   _T("the high level user profile folder.");
 		break;
 
 	case IDC_EDIT_ADD:
@@ -5145,12 +5121,12 @@ void SetHelpText(HWND hDlg, int id)
 		break;
 
 	case ID_EDIT_NEW_CDRV:
-//		labl = _T("Add C:\ Drive Folder");
+//		labl = _T("Add C Drive Folder");
 		text = _T("Creates the CDrive folder in the portable file system.");
 		break;
 
 	case ID_EDIT_NEW_DTOP:
-//		labl = _T("Add Desktop");
+//		labl = _T("Add Desktop Folder");
 		text = _T("Creates the User Desktop folder in the portable file system.");
 		break;
 
@@ -5161,17 +5137,17 @@ void SetHelpText(HWND hDlg, int id)
 		break;
 
 	case ID_EDIT_NEW_FONTS:
-//		labl = _T("Add Font Folder");
-		text = _T("Creates the Font folder in the portable file system.");
+//		labl = _T("Add Fonts Folder");
+		text = _T("Creates the Windows Fonts folder in the portable file system.");
 		break;
 
 	case ID_EDIT_NEW_MYDOCS:
-//		labl = _T("Add My Documents");
+//		labl = _T("Add Documents Folder");
 		text = _T("Creates the User Documents folder in the portable file system.");
 		break;
 
 	case ID_EDIT_NEW_PRGFILES:
-//		labl = _T("Add Program Files");
+//		labl = _T("Add Program Files Folder");
 		text = _T("Creates the Program Files folder in the portable file system.");
 		break;
 
@@ -5190,14 +5166,14 @@ void SetHelpText(HWND hDlg, int id)
 		text = _T("Copies Windows Explorer's \"copy\" or \"cut\" selected files and folders to the current portable file system folder.");
 		break;
 
-	case ID_EDIT_REN_LAUNCHER:
-//		labl = _T("Rename Launcher");
-		text = _T("Allows you to change the display name of the selected launcher.");
-		break;
-
 	case ID_EDIT_REFRESH:
 //		labl = _T("Refresh");
 		text = _T("Re-displays the contents of the current portable file system folder.");
+		break;
+
+	case ID_EDIT_REN_LAUNCHER:
+//		labl = _T("Rename Launcher");
+		text = _T("Allows you to change the display name of the selected launcher.");
 		break;
 
 	case ID_EDIT_SET_DEF:
@@ -5217,75 +5193,50 @@ void SetHelpText(HWND hDlg, int id)
 			   _T("converts the package's runtime type settings as necessary, as required.");
 		break;
 
-	case IDC_ADD_FONT:
-//		labl = _T("Install Fonts");
-		text = _T("Prompts for a set of font files you want copied ")
-			   _T("to the package's portable Fonts folder.");
+	case  ID_FILE_ADD_APP:
+	case IDC_FILE_ADD_APP:
+//		labl = _T("Add");
+		text = _T("Creates a new working storage portable app launcher. ")
+			   _T("Once created, use it to portably run the associated ")
+			   _T("app. When satisfied, use Save to make it a ")
+			   _T("permanent part of the package.");
 		break;
 
-	case IDC_BASIC:
-//		labl = _T("Basic");
-		text = _T("Creates a new package folder using the Basic package type, ")
-			   _T("which provides a mildly restricted write access to the registry ")
-			   _T("and file system.");
+	case  ID_FILE_NEW:
+	case IDC_FILE_NEW:
+//		labl = _T("New");
+		text = _T("Opens a wizard that allows you to create a new portable ")
+			   _T("package. Once created, the wizard allows you to add apps, ")
+			   _T("app launchers, data, and fonts to the package.");
 		break;
 
-	case IDC_BASICPLUS:
-//		labl = _T("Basic Plus");
-		text = _T("Creates a new package folder using the Basic Plus package type, ")
-			   _T("which provides a mildly restricted write access to the registry ")
-			   _T("and file system.");
+	case  ID_FILE_OPEN:
+	case IDC_FILE_OPEN:
+//		labl = _T("Open");
+		text = _T("Opens an existing portable package folder for editing ")
+			   _T("or for portably running apps using the app launchers ")
+			   _T("and data contained within it.");
 		break;
 
-	case IDC_DEFAULT:
-//		labl = _T("Default");
-		text = _T("Creates a new package folder using the Default package type, ")
-			   _T("which provides a medium restricted write access to the registry ")
-			   _T("and file system.");
+	case  ID_FILE_RUN_APP:
+	case IDC_FILE_RUN_APP:
+//		labl = _T("Run");
+		text = _T("Runs the currently selected app launcher, which in turn ")
+			   _T("portably runs its associated app using the package's ")
+			   _T("portable registry and file system.");
 		break;
 
-	case IDC_NONE:
-//		labl = _T("None");
-		text = _T("Creates a new package folder using the None package type, ")
-			   _T("which provides a full write access to the registry ")
-			   _T("and file system.");
+	case ID_FILE_SAVE:
+//		labl = _T("Save");
+		text = _T("Saves the current contents of the working folder ")
+			   _T("to the package folder.");
 		break;
 
-	case IDC_RESTRICTED:
-//		labl = _T("Restricted");
-		text = _T("Creates a new package folder using the Restricted package type, ")
-			   _T("which provides a heavily restricted write access to the registry ")
-			   _T("and file system.");
-		break;
-
-/*	case IDC_STANDARD:
-//		labl = _T("Standard");
-		text = _T("Creates a new package folder using the Default package type, ")
-			   _T("which provides a full write access to the registry ")
-			   _T("and file system.");
-		break;*/
-/*
-	case IDC_STORAGE:
-//		labl = _T("Storage");
-		text = _T("Creates a new package folder using the Default package type, ")
-			   _T("which provides a medium write access to the registry ")
-			   _T("and file system.");
-		break;*/
-
-	case IDC_SANDBOX:
-//		labl = _T("Sandbox");
-		text = _T("Creates a new package folder using the Sandbox package type, ")
-			   _T("which provides a completely restricted write access to the registry ")
-			   _T("and file system.");
-		break;
-
-	case IDC_INSTALL:
-//		labl = _T("Install");
-		text = _T("Prompts for the selection of an installer or archive. ")
-			   _T("A launcher is created for installers. Archives are extracted ")
-			   _T("to an in-package Program Files folder and then it prompts ")
-			   _T("for the selection of an in-package app and then ")
-			   _T("creates a launcher for it.");
+	case ID_FILE_SAVE_AS:
+//		labl = _T("Save As");
+		text = _T("Prompts for a new package folder location and name ")
+			   _T("and then saves the current contents of the working folder ")
+			   _T("to the new package folder.");
 		break;
 
 	case IDC_IMPORT_APP:
@@ -5315,6 +5266,15 @@ void SetHelpText(HWND hDlg, int id)
 			   _T("creates a launcher for it.");
 		break;
 
+	case IDC_INSTALL:
+//		labl = _T("Install");
+		text = _T("Prompts for the selection of an installer or archive. ")
+			   _T("A launcher is created for installers. Archives are extracted ")
+			   _T("to an in-package Program Files folder and then it prompts ")
+			   _T("for the selection of an in-package app and then ")
+			   _T("creates a launcher for it.");
+		break;
+
 	case IDC_LAUNCHPKG:
 //		labl = _T("In-Package App");
 		text = _T("Prompts for the selection of an in-package app and then ")
@@ -5325,6 +5285,26 @@ void SetHelpText(HWND hDlg, int id)
 //		labl = _T("Out-of-Package App");
 		text = _T("Prompts for the selection of an out-of-package app and then ")
 			   _T("creates a launcher for it.");
+		break;
+
+	case IDC_NONE:
+//		labl = _T("None");
+		text = _T("Creates a new package using the None app and user data isolation levels. ")
+			   _T("This package type does not portably store any file system changes ")
+			   _T("nor hide any system folder's contents.");
+		break;
+
+	case IDC_RESTRICTED:
+//		labl = _T("Restricted");
+		text = _T("Creates a new package using the Restricted app and user data isolation levels, ")
+			   _T("portably storing changes made within all of the special folders.");
+		break;
+
+	case IDC_SANDBOX:
+//		labl = _T("Sandbox");
+		text = _T("Creates a new package using the Sandbox app and user data isolation levels, ")
+			   _T("portably storing changes made within all of the special folders, ")
+			   _T("and hiding the system's Documents and Program Files folder's contents.");
 		break;
 
 	case IDC_TABS:
@@ -5340,6 +5320,14 @@ void SetHelpText(HWND hDlg, int id)
 	case IDC_TABS+2:
 //		labl = _T("Launcher Tab");
 		text = _T("Displays the current package's portable file system's contents.");
+		break;
+
+	case IDC_USERPROF:
+//		labl = _T("User Profile");
+		text = _T("Creates a new package using the User Profile package type. ")
+			   _T("This package type portably stores most of the file system ")
+			   _T("changes made within all of the special folders, including ")
+			   _T("the high level user profile folder.");
 		break;
 
 	default:
@@ -5709,7 +5697,7 @@ BOOL CALLBACK AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			dlg::Init(hDlg);
 
-			HICON hIcon = gfx::LoadIcon(IDI_MAIN);
+			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, IDI_MAIN);
 			SendDlgItemMessage(hDlg, IDC_ABOUT_ICON, STM_SETICON, (WPARAM)hIcon, 0);
 		}
 		break;
@@ -7185,7 +7173,7 @@ BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			tstring text  = main::LoadText(_T("The isolation level has not been specified yet."));
 			tstring textd = main::LoadText(_T("Most changes are stored portably."));
 			tstring text0 = main::LoadText(_T("No changes are stored portably."));
-			tstring text1 = main::LoadText(_T("App Data, Program Files, and Windows changes are stored portably."));
+			tstring text1 = main::LoadText(_T("App Data, Program Files, System, and Windows changes are stored portably."));
 			tstring text2 = main::LoadText(_T("Almost all changes are stored portably."));
 			tstring text3 = main::LoadText(_T("All system folder's contents are visible."));
 			tstring text4 = main::LoadText(_T("The Program Files system folder's contents are not visible."));
@@ -7580,7 +7568,7 @@ BOOL CALLBACK WizardDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			if( hIconBrush == NULL )
 				hIconBrush  = CreateSolidBrush(RGB(166, 202, 240));
 
-			HICON hIcon = gfx::LoadIcon(wParam);
+			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, wParam);
 
 			SendDlgItemMessage(hDlg, IDC_INSTALL_ICON, STM_SETICON, (WPARAM)hIcon, 0);
 
@@ -7764,7 +7752,7 @@ void ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add)
 
 	MessageBox(hDlg, msg.c_str(), ttl.c_str(), MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
 }
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 LRESULT RetWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -7778,7 +7766,7 @@ LRESULT RetWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 void SetWndProc(HWND hWnd, WNDPROC pProc)
 {
 	SetProp(hWnd, _T("OldWndProc"), (HANDLE)SetWindowLong(hWnd, GWL_WNDPROC, (LONG)pProc));
-}
+}*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -7819,2936 +7807,3 @@ void SetTextModeText(ctstring& textMode, ctstring& locale, bool apply)
 	if( apply )
 		EnumThreadWindows(GetCurrentThreadId(), SetTextModeProc, NULL);
 }
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-namespace main
-{
-
-struct BTFData
-{
-	tstring start;
-	bool    jpepkg;
-};
-
-// ----------------------------------------------------------------------------
-static int CALLBACK BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, LPARAM pData)
-{
-	BTFData* pBTFData = (BTFData*)pData;
-
-	switch( uMsg )
-	{
-	case BFFM_INITIALIZED:
-	case BFFM_SELCHANGED:
-		{
-			if( uMsg == BFFM_INITIALIZED && pBTFData )
-			{
-				bool okpath = pBTFData->start.size() && pBTFData->start[0] > _T(' ');
-
-				// form own path - shell can't handle embedded relative paths
-
-				if( okpath )
-				{
-					tchar curr[4096], path[4096];
-
-					GetCurrentDirectory(SIZEOF(curr), curr);
-					SetCurrentDirectory(pBTFData->start.c_str());
-					GetCurrentDirectory(SIZEOF(path), path);
-					SetCurrentDirectory(curr);
-
-					SendMessage(hWnd, BFFM_SETSELECTION, TRUE,  (LPARAM)path);
-				}
-				else
-					SendMessage(hWnd, BFFM_SETSELECTION, FALSE, (LPARAM)pBTFData->start.c_str());
-			}
-
-			bool okay = true;
-
-			if( pBTFData && pBTFData->jpepkg )
-			{
-				tstrings     jpes;
-				tchar        path[MAX_PATH];
-				LPITEMIDLIST pIDL = (LPITEMIDLIST)lParam;
-
-				SHGetPathFromIDList(pIDL, path);
-
-				okay = _tcsicmp(path, gRuntime.wrkpath.c_str()) != 0;
-				okay =  okay && main::FindFiles(path, JPESHORT, jpes) && jpes.size() == 1 &&
-					   (GetFileAttributes(jpes.front().c_str()) & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
-
-				if( okay )
-				{
-					jpes.clear();
-
-					_tcscat(path, CHILDDIR JPESHORT);
-
-					okay = main::FindFiles(path, _T("JauntePE_jauntePE.ini"), jpes) && jpes.size() == 1 &&
-						   GetPrivateProfileInt(_T("Package"), _T("Type"), -2, jpes.front().c_str()) != -2;
-				}
-
-/*				if( okay )
-				{
-					okay = false;
-
-					 tstring inam;
-					ctstring jpeTag = JPEAPPNM _T(" Portable");
-
-					if( main::FindFiles(path, _T("*.exe"), jpes) )
-					{
-						for( tstringIt it = jpes.begin(); it != jpes.end(); ++it )
-						{
-							version ver(*it);
-							inam =  string::totstr(ver.GetInternalName());
-
-							if( inam.compare(0, jpeTag.size(), jpeTag) == 0 )
-							{
-								okay = true;
-								break;
-							}
-						}
-					}
-				}*/
-			}
-
-			SendMessage(hWnd, BFFM_ENABLEOK, 0, okay ? TRUE : FALSE);
-		}
-		break;
-	}
-
-	return 0;
-}
-} // main namespace
-
-// ----------------------------------------------------------------------------
-bool main::BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool create, bool jpepkg, tstring& path)
-{
-	BTFData dataCB;
-	tchar   displayName[MAX_PATH];
-
-	dataCB.start  = start;
-	dataCB.jpepkg = jpepkg;
-
-	UINT          flags  =   BIF_NEWDIALOGSTYLE | BIF_RETURNFSANCESTORS | BIF_RETURNONLYFSDIRS;
-	if( jpepkg )  flags |=   BIF_NONEWFOLDERBUTTON;
-	if( !create ) flags |=   BIF_NONEWFOLDERBUTTON;
-	tstring       ttlstr =   LoadText(prompt);
-	BROWSEINFO    bi     = { hWnd, NULL, displayName, ttlstr.c_str(), flags, BrowseToFolderCB, (LPARAM)&dataCB, 0 };
-	bool          ret    =   false;
-	LPITEMIDLIST  pIDL   =   SHBrowseForFolder(&bi);
-
-	if( pIDL )
-	{
-		tchar                     folder[4096] = _T("");
-		SHGetPathFromIDList(pIDL, folder);
-		path = folder;
-
-		IMalloc*     pMalloc;
-		SHGetMalloc(&pMalloc);
-		pMalloc->Free(pIDL);
-		pMalloc->Release();
-
-		ret = true;
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-bool main::IsAppThemed()
-{
-	return IsXPPlus() && ::IsAppThemed();
-}
-
-// ----------------------------------------------------------------------------
-bool main::IsNTBased()
-{
-	OSVERSIONINFO vi = { sizeof(vi) };
-	GetVersionEx(&vi);
-	return vi.dwPlatformId == VER_PLATFORM_WIN32_NT;
-}
-
-// ----------------------------------------------------------------------------
-bool main::Is2KPlus()
-{
-	OSVERSIONINFO vi = { sizeof(vi) };
-	GetVersionEx(&vi);
-	return (vi.dwMajorVersion >  5) ||
-		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion >= 0);
-}
-
-// ----------------------------------------------------------------------------
-bool main::IsXPPlus()
-{
-	OSVERSIONINFO vi = { sizeof(vi) };
-	GetVersionEx(&vi);
-	return (vi.dwMajorVersion >  5) ||
-		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion > 0);
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-tstring main::Detokenize(ctstring& str, LPCTSTR app)
-{
-	return TokDetokEnize(str, app, false);
-}
-
-// ----------------------------------------------------------------------------
-tstring main::Tokenize(ctstring& str, LPCTSTR app)
-{
-	return TokDetokEnize(str, app, true);
-}
-
-// ----------------------------------------------------------------------------
-tstring main::TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize)
-{
-	tchar prg[ MAX_PATH],  sys[ MAX_PATH], win[ MAX_PATH];
-	tchar drv[_MAX_DRIVE], dir[_MAX_DIR],  fnm[_MAX_FNAME], adir[MAX_PATH];
-
-	tstring ret = str;
-
-	if( app )
-	{
-		string::split(app, drv, dir, fnm, NULL);
-		_stprintf(adir, _T("%s%s"), drv, dir);
-		adir[_tcslen(adir)-1] = _T('\0'); // get rid of trailing slash
-	}
-
-	SHGetSpecialFolderPath(NULL, prg, CSIDL_PROGRAM_FILES, FALSE);
-	GetSystemDirectory (sys, SIZEOF(sys));
-	GetWindowsDirectory(win, SIZEOF(win));
-
-//	LPCTSTR  tokens[] = { _T("%ProgramFiles%"), _T("%System%"), _T("%Windows%"), _T("%appdrive%"), _T("%appdir%"), _T("%appname%") };
-//	LPCTSTR  values[] = { prg,                  sys,            win,             drv,              adir,           fnm };
-	LPCTSTR  tokens[] = { _T("%ProgramFiles%"), _T("%System%"), _T("%Windows%") };
-	LPCTSTR  values[] = { prg,                  sys,            win };
-	int      numtok   =   SIZEOF(tokens) - (app ? 0 : 3);
-	LPCTSTR* fnds     =   tokenize ? values : tokens;
-	LPCTSTR* reps     =   tokenize ? tokens : values;
-
-	for( int t = 0; t < SIZEOF(tokens); t++ )
-		ret = Tokenize(ret, fnds[t], reps[t]);
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-tstring main::Tokenize(ctstring& str, LPCTSTR fnd, LPCTSTR rep)
-{
-	tstring ret = str;
-
-	if( ret.size() && fnd && *fnd && rep )
-	{
-		int l = tstring::npos;
-		int n = _tcslen (fnd);
-		while( (l = ret.find(fnd)) != tstring::npos )
-			ret.replace(l, n, rep);
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-void main::GetIniSects(BYTE* pIni, int nIni, LPCTSTR iniPath, tstrings& sects)
-{
-	tstrings dummy;
-	GetIniSectVals(NULL, pIni, nIni, iniPath, sects, dummy);
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-tstring main::GetIniSectVal(LPCTSTR sect, LPCTSTR key, BYTE* pIni, int nIni)
-{
-	tstring  ret;
-	tstrings keys, vals;
-
-	GetIniSectVals(sect, pIni, nIni, NULL, keys, vals);
-
-	for( size_t k = 0; k < keys.size(); k++ )
-	{
-		if( _tcsicmp(keys[k].c_str(), key) == 0 )
-		{
-			ret = vals[k];
-			break;
-		}
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, keyvals& kvs)
-{
-	kvs.clear();
-
-	tstrings keys, vals;
-	GetIniSectVals(sect, pIni, nIni, iniPath, keys, vals);
-
-	tstringIt kIt = keys.begin();
-	tstringIt vIt = vals.begin();
-
-	for( ; kIt != keys.end(); ++kIt, ++vIt )
-		kvs.insert(keyvalVT(*kIt, *vIt));
-}
-
-// ----------------------------------------------------------------------------
-void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, jpeKeyVal* jkvs, int njkvs)
-{
-	tstrings                                  keys, vals;
-	GetIniSectVals(sect, pIni, nIni, iniPath, keys, vals);
-
-	tstringIt kbIt = keys.begin();
-	tstringIt keIt = keys.end();
-	tstringIt vbIt = vals.begin();
-
-	for( tstringIt kIt = kbIt, vIt = vbIt; kIt != keIt; ++kIt, ++vIt )
-	{
-		for( int s = 0; s < njkvs; s++ )
-		{
-			if( _tcsicmp(kIt->c_str(), jkvs[s].str) ) continue;
-
-			switch( jkvs[s].typ )
-			{
-			case jkvBool:  *((bool*)    jkvs[s].val) =                   *vIt == _T("1");          break;
-			case jkvByte:  *((BYTE*)    jkvs[s].val) = (BYTE)    _ttoi   (vIt->c_str());           break;
-			case jkvColor: *((COLORREF*)jkvs[s].val) = (COLORREF)_tcstoul(vIt->c_str(), NULL, 10); break;
-			case jkvDword: *((DWORD*)   jkvs[s].val) = (DWORD)   _tcstoul(vIt->c_str(), NULL, 10); break;
-			case jkvInt64: *((int64*)   jkvs[s].val) = (int64)   _ttoi64 (vIt->c_str());           break;
-			case jkvTStr:  *((tstring*) jkvs[s].val) =                   *vIt;                     break;
-			}
-
-			break;
-		}
-	}
-}
-
-// ----------------------------------------------------------------------------
-void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, tstrings& keys, tstrings& vals)
-{
-	if( pIni && nIni )
-	{
-		BYTE* pData = pIni;
-		LPSTR text  = NULL;
-		int   size  = 0;
-
-		if( pData )
-		{
-			size =  nIni;
-			text = (LPSTR)(new BYTE[size]);
-			memcpy (text,  pData, size);
-		}
-
-		if( text && size )
-		{
-			if( sect )
-			{
-				#ifdef _UNICODE
-				astring asect = string::WCharToChar(sect);
-				#else
-				astring asect = sect;
-				#endif
-				int     slen  = asect.size();
-				int     e     = size - slen - 2;
-				bool    fnd   = false;
-				int     b;
-
-				for( b = 0; b < size; b++ )
-				{
-					if( text[b] < ' ' )
-						text[b] = '\0';
-				}
-
-				for( b = 0; b < e; b++ )
-				{
-					if( text[b] == '[' )
-					{
-						if( !b || (b && text[b-1] != ';') )
-						{
-							fnd = true;
-							for( int s = 0; s < slen; s++ )
-							{
-								if( text[b+1+s] != asect[s] )
-								{
-									fnd = false;
-									break;
-								}
-							}
-
-							if( fnd )
-							{
-								if( text[b+1+slen] != ']' )
-									fnd = false;
-								else
-									break;
-							}
-						}
-					}
-				}
-
-				if( fnd )
-				{
-					int   l;
-					LPSTR eq;
-					l  =  strlen(text+b);
-					b +=  l + 2;
-					e  =  size;
-
-					while( b < e )
-					{
-						l = strlen(text+b);
-						if( text[b] == '[' ) break;
-						if( text[b] != ';' && (eq = strchr(text+b, '=')) )
-						{
-							*eq = '\0';
-
-							#ifdef _UNICODE
-							keys.push_back(string::CharToWChar(text+b));
-							vals.push_back(string::CharToWChar(eq  +1));
-							#else
-							keys.push_back(text+b);
-							vals.push_back(eq  +1);
-							#endif
-						}
-
-						b += l + 2;
-					}
-				}
-			}
-			else
-			{
-				int  b;
-				for( b = 0; b < size; b++ )
-				{
-					if( text[b] < ' ' )
-						text[b] = '\0';
-				}
-
-				b = 0;
-				tstring  line;
-				tstrings lines;
-				int      s;
-
-				while( b < size )
-				{
-					#ifdef _UNICODE
-					line = string::CharToWChar(text+b);
-					#else
-					line = text+b;
-					#endif
-					if( line.size() )
-						lines.push_back(line);
-					b += line.size() + 1;
-				}
-
-				for( tstringIt lIt = lines.begin(); lIt != lines.end(); ++lIt )
-				{
-					s = lIt->size();
-
-					if( s            >   2      &&
-						lIt->at(0)   == _T('[') &&
-						lIt->at(s-1) == _T(']') )
-					{
-						keys.push_back(lIt->substr(1, s-2));
-					}
-				}
-			}
-
-			delete [] text;
-		}
-
-		return;
-	}
-
-	DWORD  size = 4096, res;
-	tchar* data = NULL;
-
-	while( true )
-	{
-		data  = new tchar[size];
-		res   = sect ? GetPrivateProfileSection(sect, data, size, iniPath)
-					 : GetPrivateProfileSectionNames (data, size, iniPath);
-		if( res <  size-2 ) break;
-		delete  [] data;
-		size *= 2;
-	}
-
-	int    s;
-	tchar *e, *v, *k = data;
-
-	// from VC win64 tchar.h
-	#define _strspnp(_cpc1, _cpc2) ((*((_cpc1)+strspn(_cpc1,_cpc2))) ? ((_cpc1)+strspn(_cpc1,_cpc2)) : NULL)
-
-	while( *k )
-	{
-		s = _tcslen(k);
-
-		if( sect )
-		{
-			if( (e = _tcschr(k, _T('='))) && (v = _tcsspnp(e+1, _T(" \t"))) && *v )
-			{
-				*e = _T('\0');
-				keys.push_back(k);
-				vals.push_back(v);
-			}
-		}
-		else
-		{
-			keys.push_back(k);
-		}
-
-		k += s + 1;
-	}
-
-	delete [] data;
-}
-
-// ----------------------------------------------------------------------------
-void main::GetIniSects(BYTE* pIni, int nIni, tstrings& keys)
-{
-	if( !pIni || !nIni ) return;
-
-	LPSTR  text = (LPSTR)(new BYTE[nIni]);
-	memcpy(text, pIni, nIni);
-
-	int  b;
-	for( b = 0; b < nIni; b++ )
-	{
-		if( text[b] < ' ' )
-			text[b] = '\0';
-	}
-
-	tstring  line;
-	tstrings lines;
-	int      s;
-
-	b = 0;
-	while( b < nIni )
-	{
-		#ifdef _UNICODE
-		line = string::CharToWChar(text+b);
-		#else
-		line = text+b;
-		#endif
-		if( line.size() )
-			lines.push_back(line);
-		b   += line.size() + 1;
-	}
-
-	for( tstringIt lIt = lines.begin(); lIt != lines.end(); ++lIt )
-	{
-		s = lIt->size();
-
-		if( s            >   2      &&
-			lIt->at(0)   == _T('[') &&
-			lIt->at(s-1) == _T(']') )
-		{
-			keys.push_back(lIt->substr(1, s-2));
-		}
-	}
-
-	delete [] text;
-}
-
-// ----------------------------------------------------------------------------
-void main::GetIniSectsVals(BYTE* pIni, int nIni, iniData& data)
-{
-	if( !pIni || !nIni ) return;
-
-	LPTSTR text = (LPTSTR)(new tchar[nIni]);
-	memcpy(text, pIni, nIni*sizeof(tchar));
-
-	int  p;
-	for( p = 0; p < nIni; p++ )
-	{
-		if( text[p] < _T(' ') )
-			text[p] = _T('\0');
-	}
-
-	array<LPTSTR> lines;
-	int           s;
-
-	p = 0;
-	while( p < nIni )
-	{
-		s  = _tcslen(text+p);
-		if( s ) lines.push_back(text+p);
-		p += s + 1;
-	}
-
-	LPTSTR   b, e;
-	sectData datum;
-	sectVal  keyval;
-	tstring  line;
-
-	for( array<LPTSTR>::iterator lIt = lines.begin(); lIt != lines.end(); ++lIt )
-	{
-		b = *lIt;
-		s = _tcslen(b);
-
-		if( (s > 2) && (b[0] == _T('[')) && (b[s-1] == _T(']')) )
-		{
-			if( datum.sect.size() )
-				data.push_back(datum);
-
-			b[s-1]     = _T('\0');
-			datum.sect = b+1;
-			datum.data.clear();
-		}
-		else
-		{
-			e = NULL;
-
-			if( (s > 2) && (b[0] != _T(';')) && ((e = _tcsrchr(b, _T('='))) != NULL) )
-			{
-				*e         = _T('\0');
-				keyval.key = b;
-				keyval.val = e+1;
-				datum.data.push_back(keyval);
-			}
-		}
-	}
-
-	if( datum.sect.size() )
-		data.push_back(datum);
-
-	delete [] text;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolder(int folder)
-{
-	// default redirected special folder relative paths
-	// taken from jauntePE dll's portaWFS::SetWFSA function
-
-	static LPCTSTR relPaths[] =
-	{
-		_T("User\\Desktop"),							// 00  0
-		_T("Internet"),									// 01  1
-		_T("User\\StartMenu\\Programs"),				// 02  2
-		_T("Computer\\Controls"),						// 03  3
-		_T("Computer\\Printers"),						// 04  4
-		_T("User\\Documents"),							// 05  5
-		_T("User\\Favorites"),							// 06  6
-		_T("User\\StartMenu\\Programs\\Startup"),		// 07  7
-		_T("User\\Recent"),								// 08  8
-		_T("User\\SendTo"),								// 09  9
-		_T("Desktop\\RecycleBin"),						// 0a 10
-		_T("User\\StartMenu"),							// 0b 11
-		_T("User\\Documents"),							// 0c 12
-		_T("User\\Documents\\Music"),					// 0d 13
-		_T("User\\Documents\\Video"),					// 0e 14
-		_T("Unknown"),									// 0f 15
-		_T("User\\Desktop"),							// 10 16
-		_T("Drives"),									// 11 17
-		_T("Network"),									// 12 18
-		_T("User\\NetHood"),							// 13 19
-		_T("Windows\\Fonts"),							// 14 20
-		_T("User\\Templates"),							// 15 21
-		_T("Common\\StartMenu"),						// 16 22
-		_T("Common\\StartMenu\\Programs"),				// 17 23
-		_T("Common\\StartMenu\\Programs\\Startup"),		// 18 24
-		_T("Common\\Desktop"),							// 19 25
-		_T("User\\AppData"),							// 1a 26
-		_T("User\\PrintHood"),							// 1b 27
-		_T("User\\Local\\AppData"),						// 1c 28
-		_T("Alt\\Startup"),								// 1d 29
-		_T("Common\\Alt\\Startup"),						// 1e 30
-		_T("Common\\Favorites"),						// 1f 31
-		_T("User\\Local\\INetCache"),					// 20 32
-		_T("User\\Cookies"),							// 21 33
-		_T("User\\Local\\History"),						// 22 34
-		_T("Common\\AppData"),							// 23 35
-		_T("Windows"),									// 24 36
-		_T("Windows\\System"),							// 25 37
-		_T("ProgramFiles"),								// 26 38
-		_T("User\\Documents\\Pictures"),				// 27 39
-		_T("User"),										// 28 40
-		_T("Windows\\System"),							// 29 41
-		_T("ProgramFiles"),								// 2a 42
-		_T("ProgramFiles\\Common"),						// 2b 43
-		_T("ProgramFiles\\Common"),						// 2c 44
-		_T("Common\\Templates"),						// 2d 45
-		_T("Common\\Documents"),						// 2e 46
-		_T("Common\\StartMenu\\Programs\\AdminTools"),	// 2f 47
-		_T("User\\StartMenu\\Programs\\AdminTools"),	// 30 48
-		_T("Connections"),								// 31 49
-		_T("Unknown"),									// 32 50
-		_T("Unknown"),									// 33 51
-		_T("Unknown"),									// 34 52
-		_T("Common\\Documents\\Music"),					// 35 53
-		_T("Common\\Documents\\Pictures"),				// 36 54
-		_T("Common\\Documents\\Video"),					// 37 55
-		_T("Windows\\Resources"),						// 38 56
-		_T("User\\Local\\Resources"),					// 39 57
-		_T("Common\\OEM"),								// 3a 58
-		_T("User\\Local\\AppData\\CDBurnArea"),			// 3b 59
-		_T("Unknown"),									// 3c 60
-		_T("ComputersNearMe"),							// 3d 61
-		_T("")                                          // 3e 62
-	};
-
-	tstring ret;
-
-	if( folder >= 0 && folder < SIZEOF(relPaths) )
-		ret     = relPaths[folder];
-
-	return  ret;
-}
-
-// ----------------------------------------------------------------------------
-int main::GetJPESpecialFolder(ctstring& path)
-{
-	int     ret  = -1;
-	tstring jpep =  gRuntime.wrkpath + _T("\\JPE\\");
-
-	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
-	{
-		tstring fold;
-		size_t  size, len = 0;
-
-		jpep = path.substr(jpep.size());
-
-		for( int f = 0; f < 256; f++ )
-		{
-			fold = GetJPESpecialFolder(f);
-			size = fold.size();
-
-			if( size && _tcsnicmp(jpep.c_str(), fold.c_str(), size) == 0 )
-			{
-				if( size > len )
-				{
-					len  = size;
-					ret  = f;
-				}
-			}
-		}
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-int main::GetJPESpecialFolder(ctstring& path, tstring& subf)
-{
-	int fold  =  GetJPESpecialFolder(path);
-	if( fold != -1 )
-	{
-		tstring  jpep = gRuntime.wrkpath + _T("\\JPE\\");
-		tstring  spcl = GetJPESpecialFolder(fold);
-		subf          = path.substr(jpep.size()+spcl.size());
-	}
-
-	return fold;
-}
-
-// ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolderPath(ctstring& path)
-{
-	tstring fold;
-	tstring retp = path;
-	tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
-
-	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
-	{
-		tstring fold;
-		size_t  size, len = 0;
-
-		jpep = path.substr(jpep.size());
-
-		for( int f = 0; f < 256; f++ )
-		{
-			fold = GetJPESpecialFolder(f);
-			size = fold.size();
-
-			if( size && _tcsnicmp(jpep.c_str(), fold.c_str(), size) == 0 )
-			{
-				if( size > len )
-				{
-					len  = size;
-					retp = fold;
-				}
-			}
-		}
-	}
-
-	return retp;
-}
-
-// ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact)
-{
-	tstring fold;
-	tstring retp = path;
-	tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
-
-	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
-	{
-		tstring fold;
-		size_t  size, len = 0;
-
-		jpep = path.substr(jpep.size());
-
-		for( int f = 0; f < 256; f++ )
-		{
-			fold = GetJPESpecialFolder(f);
-			size = fold.size();
-
-			if( exact )
-			{
-				if( size && _tcsicmp(jpep.c_str(), fold.c_str()) == 0 )
-				{
-					if( size > len )
-					{
-						len  = size;
-						retp = main::LoadText(shell::GetSpecialFolder(f));
-					}
-				}
-			}
-			else
-			{
-				if( size && _tcsnicmp(jpep.c_str(), fold.c_str(), size) == 0 )
-				{
-					if( size > len )
-					{
-						len  = size;
-						retp = main::LoadText(shell::GetSpecialFolder(f));
-					}
-				}
-			}
-		}
-	}
-
-	return retp;
-}
-
-// ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolderSystSubf(ctstring& path)
-{
-	tstring retp = path, subf;
-	int     fold = GetJPESpecialFolder(path, subf);
-
-	if( fold != -1 )
-	{
-		tstring spcl = shell::GetSpecialFolderPath(fold);
-		if( spcl.size() )
-			retp = spcl + subf;
-	}
-
-	return retp;
-}
-
-// ----------------------------------------------------------------------------
-int main::GetJPESpecialFolderName(ctstring& name)
-{
-	int ret = -1;
-
-	for( int f = 0; f < 256; f++ )
-	{
-		if( GetJPESpecialFolder(f) == name )
-		{
-			ret = f;
-			break;
-		}
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-UINT CALLBACK GOFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	if( uMsg == WM_INITDIALOG )
-	{
-		HWND hCtrl;
-
-		if(  hCtrl = GetDlgItem(GetParent(hDlg), cmb2) ) // dropdown combobox for path hierarchy
-			 EnableWindow(hCtrl, FALSE);
-
-		hCtrl = NULL;
-		while( hCtrl = FindWindowEx(GetParent(hDlg), hCtrl, _T("ToolbarWindow32"), NULL) )
-			 EnableWindow(hCtrl, FALSE);
-	}
-
-	return 1;
-}
-
-// ----------------------------------------------------------------------------
-tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly)
-{
-	OPENFILENAME ofn;
-	#define      FSIZE          MAX_PATH*100
-	tchar*       file         = new tchar[FSIZE];
-	tchar*       fileName     = new tchar[FSIZE];
-	LPCTSTR      filterToken  = _T("@");
-	tchar        filter[1024] = _T("");
-	tstring      path         = _T("");
-
-	*file       = _T('\0');
-	*fileName   = _T('\0');
-	fileNameStr = _T("");
-
-	for( int e = 0; e < numExt; e++ )
-	{
-		_stprintf(filter+_tcslen(filter), _T("%s%s%s%s%s"),
-				  main::LoadText(typs[e]).c_str(), filterToken, exts[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
-	}
-
-	LPTSTR  f  =  filter;
-
-	while( *f )
-	{
-		if( *f == filterToken[0] )
-			*f = _T('\0');
-		f++;
-	}
-
-	ZeroMemory(&ofn, sizeof(ofn));
-
-	tstring ttlstr      = main::LoadText(title);
-
-//#ifdef _WIN2K
-//	ofn.lStructSize     = OSVersion() >= osWin2K ? sizeof(ofn) : OPENFILENAME_SIZE_VERSION_400;
-//	ofn.lStructSize     = OPENFILENAME_SIZE_VERSION_400;
-//#else
-	ofn.lStructSize     = sizeof(ofn);
-//#endif
-
-	ofn.hwndOwner       = hWnd;
-	ofn.lpstrFilter     = filter;
-	ofn.lpstrFile       = file;
-	ofn.nMaxFile        = FSIZE;
-	ofn.lpstrFileTitle  = fileName;
-	ofn.nMaxFileTitle   = FSIZE;
-	ofn.lpstrInitialDir = initialDir.size() ? initialDir.c_str()   : NULL;
-	ofn.lpstrTitle      = ttlstr.c_str();
-
-//	ofn.Flags           = OFN_ENABLEHOOK    | OFN_ENABLESIZING     | OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST;
-	ofn.Flags           = OFN_ENABLESIZING  | OFN_EXPLORER         | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST;
-	ofn.Flags          |= multiple          ? OFN_ALLOWMULTISELECT : 0;
-#ifdef _WIN2K
-	ofn.Flags          |= OFN_DONTADDTORECENT;
-#endif
-
-//	ofn.lpfnHook        = GetFNHookProc;
-	ofn.lpfnHook        = NULL;
-
-	if( jpeOnly )
-	{
-		ofn.Flags      |= OFN_ENABLEHOOK;
-		ofn.lpfnHook    = GOFNHookProc;
-	}
-
-	if( readOnly )
-		ofn.Flags |= OFN_HIDEREADONLY;
-
-	if( ofn.lpstrInitialDir == NULL )
-	{
-		tchar                        dtopPath[MAX_PATH];
-		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOP, FALSE);
-
-		initialDir          = dtopPath;
-		ofn.lpstrInitialDir = initialDir.c_str();
-	}
-
-	if( GetOpenFileName(&ofn) )
-	{
-		tchar curDir[MAX_PATH];
-		GetCurrentDirectory(SIZEOF(curDir), curDir);
-
-		if( multiple )
-		{
-			path     = _T("");
-			tchar* p =  file + _tcslen(file) + 1;
-
-			if( !(*p) )
-			{
-				path =  tstring(_T("\"")) + file + _T("\"");
-			}
-			else
-			{
-				while( *p )
-				{
-					if( path.size() ) path += _T(" ");
-
-					path +=  tstring(_T("\"")) + file + CHILDDIR + p + _T("\"");
-					p    += _tcslen(p) + 1;
-				}
-			}
-		}
-		else
-			path = file;
-
-		initialDir  = curDir;
-		fileNameStr = fileName;
-	}
-
-	delete [] file;
-	delete [] fileName;
-
-	return tstring(path);
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-UINT CALLBACK GSFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	if( uMsg == WM_INITDIALOG )
-	{
-		HWND hCtrl;
-
-		if(  hCtrl = GetDlgItem(GetParent(hDlg), cmb1) ) // "Save as type:" combo box
-			 EnableWindow(hCtrl, FALSE);
-
-		if(  hCtrl = GetDlgItem(GetParent(hDlg), stc3) ) // "File name:" static control
-			 SetWindowText(hCtrl, _T("Folder name:"));
-	}
-
-	return 1;
-}
-
-// ----------------------------------------------------------------------------
-tstring main::GetSaveFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly)
-{
-	OPENFILENAME ofn;
-	#define      FSIZE          MAX_PATH*100
-	tchar*       file         = new tchar[FSIZE];
-	tchar*       fileName     = new tchar[FSIZE];
-	LPCTSTR      filterToken  = _T("@");
-	tchar        filter[1024] = _T("");
-	tstring      path         = _T("");
-
-	_tcscpy(file, fileNameStr.c_str());
-
-//	*file       = _T('\0');
-	*fileName   = _T('\0');
-	fileNameStr = _T("");
-
-	for( int e = 0; e < numExt; e++ )
-	{
-		_stprintf(filter+_tcslen(filter), _T("%s%s%s%s%s"),
-				  typs[e], filterToken, exts[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
-	}
-
-	LPTSTR  f  =  filter;
-
-	while( *f )
-	{
-		if( *f == filterToken[0] )
-			*f = _T('\0');
-		f++;
-	}
-
-	ZeroMemory(&ofn, sizeof(ofn));
-
-	tstring ttlstr      = main::LoadText(title);
-
-//#ifdef _WIN2K
-//	ofn.lStructSize     = OSVersion() >= osWin2K ? sizeof(ofn) : OPENFILENAME_SIZE_VERSION_400;
-//	ofn.lStructSize     = OPENFILENAME_SIZE_VERSION_400;
-//#else
-	ofn.lStructSize     = sizeof(ofn);
-//#endif
-
-	ofn.hwndOwner       = hWnd;
-	ofn.lpstrFilter     = filter;
-	ofn.lpstrFile       = file;
-	ofn.nMaxFile        = FSIZE;
-	ofn.lpstrFileTitle  = fileName;
-	ofn.nMaxFileTitle   = FSIZE;
-	ofn.lpstrInitialDir = initialDir.size() ? initialDir.c_str()   : NULL;
-	ofn.lpstrTitle      = ttlstr.c_str();
-
-//	ofn.Flags           = OFN_ENABLEHOOK    | OFN_ENABLESIZING     | OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST;
-//	ofn.Flags           = OFN_ENABLESIZING  | OFN_EXPLORER         | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST;
-	ofn.Flags           = OFN_ENABLESIZING  | OFN_EXPLORER         | OFN_NOCHANGEDIR;
-	ofn.Flags          |= multiple          ? OFN_ALLOWMULTISELECT : 0;
-#ifdef _WIN2K
-	ofn.Flags          |= OFN_DONTADDTORECENT;
-#endif
-
-//	ofn.lpfnHook        = GetFNHookProc;
-	ofn.lpfnHook        = NULL;
-
-	ofn.Flags          |= OFN_ENABLEHOOK;
-	ofn.lpfnHook        = GSFNHookProc;
-
-	if( readOnly )
-		ofn.Flags |= OFN_HIDEREADONLY;
-
-	if( ofn.lpstrInitialDir == NULL )
-	{
-		tchar                        dtopPath[MAX_PATH];
-		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOP, FALSE);
-
-		initialDir          = dtopPath;
-		ofn.lpstrInitialDir = initialDir.c_str();
-	}
-
-	if( GetSaveFileName(&ofn) )
-	{
-		tchar curDir[MAX_PATH];
-		GetCurrentDirectory(SIZEOF(curDir), curDir);
-
-		if( multiple )
-		{
-			path     = _T("");
-			tchar* p =  file + _tcslen(file) + 1;
-
-			if( !(*p) )
-			{
-				path =  file;
-			}
-			else
-			{
-				while( *p )
-				{
-					if( path.size() ) path += _T(" ");
-
-					path +=  tstring(_T("\"")) + file + CHILDDIR + p + _T("\"");
-					p    += _tcslen(p) + 1;
-				}
-			}
-		}
-		else
-			path = file;
-
-		initialDir  = curDir;
-		fileNameStr = fileName;
-	}
-
-	delete [] file;
-	delete [] fileName;
-
-	return tstring(path);
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-tstring main::GetWndText(HWND hWnd)
-{
-	int     size = GetWindowTextLength(hWnd);
-	tchar*  text = new tchar[size+2];
-	tstring str;
-
-	if( GetWindowText(hWnd, text, size+1) ) str = text;
-	delete [] text;
-
-	return str;
-}
-
-// ----------------------------------------------------------------------------
-void main::SetWndText(HWND hWnd)
-{
-	tstring sProp = gRuntime.appname + _T("WndTxt");
-	int     index = (int)GetProp(hWnd, sProp.c_str());
-	tstring text;
-
-	if( index )
-	{
-		text  = gWndTxts[index-1];
-	}
-	else
-	{
-		text  = GetWndText(hWnd);
-		index = gWndTxts.size() + 1;
-		SetProp(hWnd, sProp.c_str(), (HANDLE)index);
-		gWndTxts.push_back(text);
-	}
-
-	if( text.size() )
-	{
-		text = LoadText(text);
-		::SetWindowText(hWnd, text.c_str());
-	}
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-tstring main::ConvText(ctstring& txt, ctstring* sis, ctstring* sos, int cnt)
-{
-	tstring ret = txt;
-
-	for( int s = 0; s < cnt; s++ )
-	{
-		int     i = tstring::npos;
-		while( (i = ret.find(sis[s])) != tstring::npos )
-			ret.replace(i, sis[s].size(), sos[s]);
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-tstring main::LoadText(LPCTSTR txt)
-{
-	static ctstring sis[] = { _T("\\n"), _T("\\N"), _T("\\r"), _T("\\R") };
-	static ctstring sos[] = { _T("\n"),  _T("\n"),  _T("\r"),  _T("\r")  };
-	static const    cnt   =   SIZEOF(sis);
-
-	tstring  ret = ConvText(txt, sos, sis, cnt);
-	keyvalIt it  = gLocales.find(ret);
-
-	if( it != gLocales.end() )
-		ret = it->second;
-
-	return ConvText(ret, sis, sos, cnt);
-}
-
-// ----------------------------------------------------------------------------
-tstring main::LoadText(ctstring& txt)
-{
-	return LoadText(txt.c_str());
-}
-
-// ----------------------------------------------------------------------------
-tstring main::LoadText(UINT tid)
-{
-	tstring  ret;
-//	tstring  nbr = string::totstr((ulong)tid);
-	tstring  nbr = string::totstr((int)tid);
-	keyvalIt it  = gStrings.find (nbr);
-
-	if( it != gStrings.end() )
-		ret = it->second;
-	else
-	{
-		const  len = 32767;
-		tchar* str = new tchar[len+1];
-		*str       = _T('\0');
-		bool   ok1 = LoadString(gRuntime.hModule, tid, str, len) > 0;
-		ret        = str;
-		delete []    str;
-	}
-
-	return LoadText(ret);
-}
-
-// ----------------------------------------------------------------------------
-void main::LoadText(HMENU hMenu)
-{
-	size_t  tab;
-	tstring str, key;
-	tchar   txt[1024];
-
-	int          n   =   GetMenuItemCount(hMenu);
-	MENUITEMINFO mii = { sizeof(mii), MIIM_DATA | MIIM_ID | MIIM_TYPE, 0, 0, 0, NULL, NULL, NULL, 0, txt, SIZEOF(txt) };
-
-	for( int i = 0; i < n; i++ )
-	{
-		mii.dwTypeData = txt;
-		mii.cch        = SIZEOF(txt);
-
-		if( !GetMenuItemInfo(hMenu, i, TRUE, &mii) || !mii.cch ) continue;
-		if( mii.wID >= IDC_PACKAGE_1 && mii.wID < IDC_PACKAGE_1+gProps.recents.size() ) continue;
-
-		if( mii.dwItemData )
-		{
-			_tcscpy(txt, gMnuItms[mii.dwItemData-1].c_str());
-		}
-		else
-		{
-			gMnuItms.push_back(txt);
-			mii.dwItemData = gMnuItms.size();
-		}
-
-		str = txt;
-		tab = str.find(_T("\t"));
-
-		if( tab == tstring::npos )
-			str =  LoadText(str);
-		else
-		{
-			key =  str.substr(tab);
-			str =  str.substr(0, tab);
-//			str =  LoadText(str) + _T("\t") + key;
-			str =  LoadText(str) + key;
-		}
-
-		_tcscpy(txt, str.c_str());
-
-		SetMenuItemInfo(hMenu, i, TRUE, &mii);
-
-		if( GetSubMenu(hMenu, i) )
-			LoadText(GetSubMenu(hMenu, i));
-	}
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-bool main::CleanDir(LPCTSTR path, LPCTSTR match)
-{
-	tchar   from[MAX_PATH+1];
-	_tcscpy(from, path);
-	_tcscat(from, CHILDDIR);
-	_tcscat(from, match);
-	from[_tcslen(from)+1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_DELETE, from, NULL };
-	return shell::FileOps(fo);
-}
-
-// ----------------------------------------------------------------------------
-bool main::CopyDir(LPCTSTR _from, LPCTSTR _to)
-{
-	tchar   from[MAX_PATH+1], to[MAX_PATH+1];
-	_tcscpy(from, _from);
-	_tcscat(from, _T("\\*.*"));
-	_tcscpy(to,   _to);
-	from[_tcslen(from)+1] = _T('\0');
-	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_COPY, from, to };
-	return shell::FileOps(fo);
-}
-
-// ----------------------------------------------------------------------------
-bool main::MoveDir(LPCTSTR _from, LPCTSTR _to)
-{
-	tchar   from[MAX_PATH+1], to[MAX_PATH+1];
-	_tcscpy(from, _from);
-	_tcscat(from, _T("\\*.*"));
-	_tcscpy(to,   _to);
-	from[_tcslen(from)+1] = _T('\0');
-	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_MOVE, from, to };
-	return shell::FileOps(fo);
-}
-
-// ----------------------------------------------------------------------------
-int64 main::SizeDir(LPCTSTR path)
-{
-	tstrings files;
-	int64    tsize = 0;
-
-	if( FindFiles(path, NULL, 0, true, files) )
-	{
-		tstringIt fbIt = files.begin();
-		tstringIt feIt = files.end();
-
-		for( tstringIt fIt = fbIt; fIt != feIt; ++fIt )
-		{
-			tsize += path::Size(*fIt);
-		}
-	}
-
-	return tsize;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths)
-{
-	WIN32_FIND_DATA wfd;
-	tstring         fulpath;
-	tstring         dirp  = dirpath;
-	tstring         mask  = dirp + CHILDDIR + filter;
-	HANDLE          hFind = FindFirstFile(mask.c_str(), &wfd);
-	bool            okay  = hFind != INVALID_HANDLE_VALUE;
-
-	while( okay )
-	{
-#ifdef _DEBUG
-		if( wfd.cFileName[0] != _T('.') )
-#else
-		if( _tcscmp(wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
-#endif
-		{
-			fulpath = dirp + CHILDDIR + wfd.cFileName;
-			fndpaths.push_back(fulpath);
-		}
-
-		okay = FindNextFile(hFind, &wfd) == TRUE;
-	}
-
-	if( hFind != INVALID_HANDLE_VALUE ) FindClose(hFind);
-
-	return fndpaths.size() > 0;
-}
-
-// ----------------------------------------------------------------------------
-bool main::FindFiles(LPCTSTR dirpath, LPCTSTR exts[], int nexts, bool fndsubs, tstrings& fndpaths)
-{
-	WIN32_FIND_DATA wfd;
-	tstring         fulpath;
-	tchar           ext[_MAX_EXT];
-	tstring         dirp  = dirpath;
-	tstring         mask  = dirp + _T("\\*.*");
-	HANDLE          hFind = FindFirstFile(mask.c_str(), &wfd);
-	bool            okay  = hFind != INVALID_HANDLE_VALUE;
-
-	while( okay )
-	{
-#ifdef _DEBUG
-		if( wfd.cFileName[0] != _T('.') )
-#else
-		if( _tcscmp(wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
-#endif
-		{
-			fulpath = dirp + CHILDDIR + wfd.cFileName;
-
-			if( !exts || !nexts )
-			{
-				fndpaths.push_back(fulpath);
-			}
-			else
-			{
-				string::split(fulpath, NULL, NULL, NULL, ext);
-
-				for( int e = 0; e < nexts; e++ )
-				{
-					if( _tcsicmp(ext, exts[e]) == 0 )
-					{
-						fndpaths.push_back(fulpath);
-						break;
-					}
-				}
-			}
-
-			if( fndsubs )
-			{
-				if( (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY )
-					FindFiles(fulpath.c_str(), exts, nexts, fndsubs, fndpaths);
-			}
-		}
-
-		okay = FindNextFile(hFind, &wfd) == TRUE;
-	}
-
-	if( hFind != INVALID_HANDLE_VALUE ) FindClose(hFind);
-
-	return fndpaths.size() > 0;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-bool main::PathsList(ctstring& pathsQuoted, tstrings& paths)
-{
-	tstring path, newf;
-	size_t  b = 0; // double quote to start off the first path
-
-	while( b < pathsQuoted.size() )
-	{
-		size_t e =  pathsQuoted.find(_T('\"'), b+1); // double quote to end the current path
-		if(    e == tstring::npos ) break;
-
-		path = e > b+1 ? pathsQuoted.substr(b+1, e-b-1) : _T("");
-
-		if( path.size() && path::Exists(path) )
-		{
-			paths.push_back(path);
-		}
-
-		b = e + 2; // point to the next path's starting double quote
-	}
-
-	return paths.size() > 0;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-BYTE* main::ReadFile(ctstring& path, DWORD& size)
-{
-	size = 0;
-	if( !path::Exists(path) ) return NULL;
-
-	HANDLE hFile = NULL;
-	int    tryit = 4;
-
-	while( --tryit )
-	{
-		hFile = CreateFile(path.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-		if( hFile != INVALID_HANDLE_VALUE ) break;
-	}
-
-	if( hFile  == INVALID_HANDLE_VALUE ) return NULL;
-
-	DWORD fSize = GetFileSize(hFile, NULL);
-	if(  !fSize ) return NULL;
-
-	DWORD nRead = 0;
-	BYTE* pBuff = new BYTE[fSize];
-	bool  rOkay = ::ReadFile(hFile, pBuff, fSize, &nRead, NULL) == TRUE;
-
-	CloseHandle(hFile);
-
-	if( !rOkay || !nRead || (nRead != fSize) )
-	{
-		delete [] pBuff;
-		return NULL;
-	}
-
-	size = fSize;
-	return pBuff;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-tstring main::QuickDir(bool predir, bool postdir)
-{
-//	tstring       ret = gProps.lastQwk.size() ? tstring(QWIKSDNM)+CHILDDIR+gProps.lastQwk : QUICKDNM;
-	tstring       ret = _T("Quickie");
-	if( predir  ) ret = CHILDDIR + ret;
-	if( postdir ) ret = ret + CHILDDIR;
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-void main::SetCursor(bool wait)
-{
-	::SetCursor(LoadCursor(NULL, wait ? IDC_WAIT : IDC_ARROW));
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-void main::SetStatusText(HWND hDlg, ctstring& text)
-{
-	SetStatusText(hDlg, text.c_str());
-}
-
-// ----------------------------------------------------------------------------
-void main::SetStatusText(HWND hDlg, LPCTSTR text)
-{
-	tstring stat = text && *text ? text : main::LoadText(_T("Ready"));
-	SendDlgItemMessage(hDlg, IDC_STATUSBAR, SB_SETTEXT, 0, (LPARAM)stat.c_str());
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-namespace dlg
-{
-void Init(HWND hDlg);
-void Quit(HWND hDlg);
-void Hook(int thread, bool on, HWND hWnd=NULL, HICON hIconSm=NULL, HICON hIconLg=NULL);
-
-LRESULT CALLBACK CallWndProc(int nCode, WPARAM wParam, LPARAM lParam);
-
-static HHOOK ghCWHook[] = { NULL, NULL, NULL, NULL };
-static DWORD ghCWThrd[] = { 0,    0,    0,    0    };
-static HWND  ghWnd      =   NULL;
-static HICON ghIconSm   =   NULL;
-static HICON ghIconLg   =   NULL;
-};
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-void dlg::Hook(int thread, bool on, HWND hWnd, HICON hIconSm, HICON hIconLg)
-{
-	if( thread >= 0 && thread < SIZEOF(ghCWHook) )
-	{
-		if( on )
-		{
-			if( ghCWHook[thread] == NULL )
-			{
-				ghCWThrd[thread] =  GetCurrentThreadId();
-				ghCWHook[thread] =  SetWindowsHookEx(WH_CALLWNDPROC, CallWndProc, NULL, ghCWThrd[thread]);
-
-				ghWnd    = hWnd;
-				ghIconSm = hIconSm;
-				ghIconLg = hIconLg;
-			}
-		}
-		else
-		{
-			if( ghCWHook[thread] )
-				UnhookWindowsHookEx(ghCWHook[thread]);
-
-			ghCWHook[thread] = NULL;
-			ghCWThrd[thread] = 0;
-		}
-	}
-}
-
-// ----------------------------------------------------------------------------
-void dlg::Init(HWND hDlg)
-{
-	RECT pr, cr;
-
-	GetWindowRect(IsWindow(ghWnd) ? ghWnd : GetDesktopWindow(), &pr);
-	GetWindowRect(hDlg, &cr);
-
-	int x = pr.left + ((pr.right  - pr.left) - (cr.right  - cr.left))/2;
-	int y = pr.top  + ((pr.bottom - pr.top ) - (cr.bottom - cr.top ))/2;
-
-	SetWindowPos(hDlg, NULL, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
-
-	SendMessage (hDlg, WM_SETICON, ICON_SMALL, (LPARAM)ghIconSm);
-	SendMessage (hDlg, WM_SETICON, ICON_BIG,   (LPARAM)ghIconLg);
-
-	main::SetWndText(hDlg);
-
-	HWND   hChild = GetWindow(hDlg, GW_CHILD);
-	while( hChild )
-	{
-		main::SetWndText(hChild);
-		hChild = GetWindow(hChild, GW_HWNDNEXT);
-	}
-}
-
-// ----------------------------------------------------------------------------
-void dlg::Quit(HWND hDlg)
-{
-}
-
-// ----------------------------------------------------------------------------
-LRESULT CALLBACK dlg::CallWndProc(int nCode, WPARAM wParam, LPARAM lParam)
-{
-	DWORD threadID = GetCurrentThreadId();
-
-	for( int t = 0; t < SIZEOF(ghCWThrd); t++ )
-	{
-		if( ghCWThrd[t] && ghCWThrd[t] == threadID )
-		{
-			if( nCode == HC_ACTION )
-			{
-				CWPSTRUCT* pCWPS = (CWPSTRUCT*)lParam;
-
-				switch( pCWPS->message )
-				{
-				case WM_INITDIALOG:
-					{
-						Init(pCWPS->hwnd);
-					}
-					break;
-
-/*				case WM_HELP:
-					{
-						bool breakit = true;
-						help::GetHelp(pCWPS->hwnd, pCWPS->message, wParam, lParam);
-					}
-					break;*/
-				}
-			}
-
-			return CallNextHookEx(ghCWHook[t], nCode, wParam, lParam);
-		}
-	}
-
-	return 0;
-}
-
-// ----------------------------------------------------------------------------
-bool dlg::BtnCheck(HWND hDlg, UINT ctrl)
-{
-	UINT    state = IsDlgButtonChecked(hDlg, ctrl);
-	bool    check = state == BST_CHECKED || state == BST_INDETERMINATE;
-	tstring prop2 = gRuntime.appname + _T("BtnCheck2");
-	tstring prop3 = gRuntime.appname + _T("BtnCheck3");
-
-	bool*   pBool = (bool*)GetProp(GetDlgItem(hDlg, ctrl), prop2.c_str());
-	if(     pBool ) *pBool = check;
-
-	BYTE*   pByte = (BYTE*)GetProp(GetDlgItem(hDlg, ctrl), prop3.c_str());
-	if(     pByte ) *pByte = check ? (state == BST_INDETERMINATE ? 2 : 1) : 0;
-
-	return  check;
-}
-
-// ----------------------------------------------------------------------------
-void dlg::BtnCheck(HWND hDlg, UINT ctrl, bool* check)
-{
-	tstring prop2 = gRuntime.appname + _T("BtnCheck2");
-	SetProp(GetDlgItem(hDlg, ctrl), prop2.c_str(), check);
-	CheckDlgButton(hDlg, ctrl, *check ? BST_CHECKED : BST_UNCHECKED);
-}
-
-// ----------------------------------------------------------------------------
-void dlg::BtnCheck(HWND hDlg, UINT ctrl, BYTE* check)
-{
-	tstring prop3 = gRuntime.appname + _T("BtnCheck3");
-	SetProp(GetDlgItem(hDlg, ctrl), prop3.c_str(), check);
-	CheckDlgButton(hDlg, ctrl, *check ? (*check == 2 ? BST_INDETERMINATE : BST_CHECKED) : BST_UNCHECKED);
-}
-
-// ----------------------------------------------------------------------------
-RECT dlg::CtlPos(HWND hDlg, UINT ctrl)
-{
-	RECT r;
-	HWND hCtl = GetDlgItem(hDlg, ctrl);
-
-	GetWindowRect  (hCtl, &r);
-	MapWindowPoints(NULL, hDlg, (POINT*)&r, 2);
-
-	return r;
-}
-
-// ----------------------------------------------------------------------------
-void dlg::SetIcon(HWND hDlg, UINT icoID)
-{
-	static  int    szs[] = { SM_CXSMICON, SM_CXICON };
-	static  WPARAM wps[] = { ICON_SMALL,  ICON_BIG  };
-	static  HICON  his[] = { NULL,        NULL      };
-	HMODULE hMod         =   gRuntime.hModule;
-	int     size;
-
-	for( int s = 0; s < SIZEOF(szs); s++ )
-	{
-		size   = GetSystemMetrics(szs[s]);
-		his[s] = (HICON)LoadImage(hMod, MAKEINTRESOURCE(icoID), IMAGE_ICON, size, size, LR_SHARED);
-		SendMessage(hDlg, WM_SETICON, wps[s], (LPARAM)his[s]);
-	}
-
-	Hook(0, true, hDlg, his[0], his[1]);
-}
-
-// ----------------------------------------------------------------------------
-void dlg::SndClick(HWND hDlg, UINT ctrl)
-{
-	SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(ctrl, BN_CLICKED), (LPARAM)GetDlgItem(hDlg, ctrl));
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-HICON gfx::LoadIcon(UINT resID)
-{
-	return (HICON)LoadImage(gRuntime.hModule, MAKEINTRESOURCE(resID), IMAGE_ICON, 0, 0, LR_CREATEDIBSECTION);
-}
-
-// ----------------------------------------------------------------------------
-HICON gfx::LoadIcon(LPCTSTR path)
-{
-	return (HICON)LoadImage(NULL, path, IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_CREATEDIBSECTION);
-}
-
-// ----------------------------------------------------------------------------
-HICON gfx::LoadIcon(UINT rgbID, UINT alfID, int bkgndColorIndex)
-{
-	COLORREF rgbbg = GetSysColor(bkgndColorIndex);
-	return LoadIcon(rgbID, alfID, rgbbg);
-}
-
-// ----------------------------------------------------------------------------
-HICON gfx::LoadIcon(UINT rgbID, UINT alfID, COLORREF rgbbg)
-{
-	HMODULE hMod = gRuntime.hModule;
-	HBITMAP hRGB = (HBITMAP)LoadImage(hMod, MAKEINTRESOURCE(rgbID), IMAGE_BITMAP, 0, 0, LR_DEFAULTCOLOR | LR_CREATEDIBSECTION);
-	HBITMAP hAlf = (HBITMAP)LoadImage(hMod, MAKEINTRESOURCE(alfID), IMAGE_BITMAP, 0, 0, LR_DEFAULTCOLOR | LR_CREATEDIBSECTION);
-	HICON   hIco = NULL;
-
-	if( hRGB && hAlf )
-	{
-		BITMAP   bmRGB, bmAlf;
-		GetObject(hRGB, sizeof(bmRGB), &bmRGB);
-		GetObject(hAlf, sizeof(bmAlf), &bmAlf);
-
-		if( bmRGB.bmWidth     ==       bmAlf.bmWidth          &&
-			bmRGB.bmHeight    ==       bmAlf.bmHeight         &&
-			bmRGB.bmBitsPixel == 24 && bmAlf.bmBitsPixel == 8 &&
-			bmRGB.bmPlanes    == 1  && bmAlf.bmPlanes    == 1 &&
-			bmRGB.bmBits            && bmAlf.bmBits )
-		{
-			ICONINFO   ii;
-			VOID*      pBits = NULL;
-			int        bw    = bmRGB.bmWidth;
-			int        bh    = bmRGB.bmHeight;
-			UINT       redbg = (UINT)GetRValue(rgbbg);
-			UINT       grnbg = (UINT)GetGValue(rgbbg);
-			UINT       blubg = (UINT)GetBValue(rgbbg);
-			BITMAPINFO bmi   = { sizeof(BITMAPINFOHEADER), bw, bh, 1, 24, BI_RGB, 0, 0, 0, 0, 0 };
-
-			ii.hbmColor = CreateDIBSection(NULL, &bmi, DIB_RGB_COLORS, &pBits, NULL, 0);
-			ii.hbmMask  = CreateBitmap(bw, bh, 1, 1, NULL);
-			ii.fIcon    = TRUE;
-			ii.xHotspot = 0;
-			ii.yHotspot = 0;
-
-			if( ii.hbmColor && ii.hbmMask )
-			{
-				BITMAP    bmCol;
-				GetObject(ii.hbmColor, sizeof(bmCol), &bmCol);
-
-				if( bmCol.bmBits )
-				{
-					UINT   o24,   alf;
-					BYTE* pRGB = (BYTE*)bmRGB.bmBits - bmRGB.bmWidthBytes;
-					BYTE* pAlf = (BYTE*)bmAlf.bmBits - bmAlf.bmWidthBytes;
-					BYTE* pCol = (BYTE*)bmCol.bmBits - bmCol.bmWidthBytes;
-
-					for( int y = 0; y < bh; y++ )
-					{
-						pRGB += bmRGB.bmWidthBytes;
-						pAlf += bmAlf.bmWidthBytes;
-						pCol += bmCol.bmWidthBytes;
-						o24   = 0;
-
-						for( int x = 0; x < bw; x++ )
-						{
-							alf  = (UINT)pAlf[x];
-							pCol[o24+0] = (BYTE)((UINT)pRGB[o24+0]*alf/255) + (BYTE)(blubg*(255-alf)/255);
-							pCol[o24+1] = (BYTE)((UINT)pRGB[o24+1]*alf/255) + (BYTE)(grnbg*(255-alf)/255);
-							pCol[o24+2] = (BYTE)((UINT)pRGB[o24+2]*alf/255) + (BYTE)(redbg*(255-alf)/255);
-							o24 += 3;
-						}
-					}
-
-					HDC      hDC    = CreateCompatibleDC(NULL);
-					HGDIOBJ  hDCBmp = SelectObject(hDC, ii.hbmMask);
-					BitBlt  (hDC, 0, 0, bw, bh, NULL, 0, 0, BLACKNESS);
-					SelectObject(hDC, hDCBmp);
-					DeleteDC(hDC);
-
-					hIco = CreateIconIndirect(&ii);
-				}
-			}
-
-			if( ii.hbmColor ) DeleteObject(ii.hbmColor);
-			if( ii.hbmMask )  DeleteObject(ii.hbmMask);
-		}
-	}
-
-	if( hRGB ) DeleteObject(hRGB);
-	if( hAlf ) DeleteObject(hAlf);
-
-	return hIco;
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-namespace locale
-{
-
-USHORT  GetSubLangID(ctstring& locale);
-tstring GetSubLocale(LANGID langID);
-
-// ----------------------------------------------------------------------------
-tstring GetCfg()
-{
-	tstring cfg = GetLocale() + _T(".cfg");
-	return  cfg;
-}
-
-// ----------------------------------------------------------------------------
-tstring GetInfo(LCTYPE type, LCID lcid)
-{
-	int    size = GetLocaleInfo(lcid, type, NULL, 0);
-	if(   !size ) return _T("");
-	TCHAR* info = new tchar[size+1];
-
-	GetLocaleInfo(lcid, type, info, size);
-
-	tstring retn = info;
-
-	delete [] info;
-
-	return  retn;
-}
-/*
-// ----------------------------------------------------------------------------
-LANGID GetLangID(ctstring& locale)
-{
-	USHORT pri = LANG_ENGLISH;
-
-	switch( locale[0] )
-	{
-	case _T('a'):
-		{
-			switch( locale[1] )
-			{
-			case _T('f'): pri = LANG_AFRIKAANS; break;
-			case _T('l'): pri = LANG_ALBANIAN;  break;
-			case _T('r'): pri = LANG_ARABIC;    break;
-			case _T('m'): pri = LANG_ARMENIAN;  break;
-			case _T('s'): pri = LANG_ASSAMESE;  break;
-			case _T('z'): pri = LANG_AZERI;     break;
-			}
-		}
-		break;
-
-	case _T('b'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_BASQUE;     break;
-			case _T('r'): pri = LANG_BELARUSIAN; break;
-			case _T('e'): pri = LANG_BENGALI;    break;
-			case _T('o'): pri = LANG_BOSNIAN;    break;
-			case _T('u'): pri = LANG_BULGARIAN;  break;
-			}
-		}
-		break;
-
-	case _T('c'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_CATALAN;  break;
-			case _T('h'): pri = LANG_CHINESE;  break;
-//			case _T('r'): pri = LANG_CROATIAN; break;
-			case _T('z'): pri = LANG_CZECH;    break;
-			}
-		}
-		break;
-
-	case _T('d'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_DANISH; break;
-			case _T('e'): pri = LANG_GERMAN; break;
-			case _T('i'): pri = LANG_DIVEHI; break;
-			}
-		}
-		break;
-
-	case _T('e'):
-		{
-			switch( locale[1] )
-			{
-			case _T('n'): pri = LANG_ENGLISH;  break;
-			case _T('s'): pri = LANG_ESTONIAN; break;
-			}
-		}
-		break;
-
-	case _T('f'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_FAEROESE; break;
-			case _T('s'): pri = LANG_FARSI;    break;
-			case _T('i'): pri = LANG_FINNISH;  break;
-			case _T('r'): pri = LANG_FRENCH;   break;
-			}
-		}
-		break;
-
-	case _T('g'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_GALICIAN; break;
-			case _T('e'): pri = LANG_GEORGIAN; break;
-			case _T('r'): pri = LANG_GREEK;    break;
-			case _T('u'): pri = LANG_GUJARATI; break;
-			}
-		}
-		break;
-
-	case _T('h'):
-		{
-			switch( locale[1] )
-			{
-			case _T('e'): pri = LANG_HEBREW;    break;
-			case _T('i'): pri = LANG_HINDI;     break;
-			case _T('u'): pri = LANG_HUNGARIAN; break;
-			}
-		}
-		break;
-
-	case _T('i'):
-		{
-			switch( locale[1] )
-			{
-			case _T('c'): pri = LANG_ICELANDIC;  break;
-			case _T('n'): pri = LANG_INDONESIAN; break;
-			case _T('t'): pri = LANG_ITALIAN;    break;
-			}
-		}
-		break;
-
-	case _T('j'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_JAPANESE; break;
-			}
-		}
-		break;
-
-	case _T('k'):
-		{
-			switch( locale[1] )
-			{
-			case _T('n'): pri = LANG_KANNADA;  break;
-			case _T('m'): pri = LANG_KASHMIRI; break;
-			case _T('z'): pri = LANG_KAZAK;    break;
-			case _T('k'): pri = LANG_KONKANI;  break;
-			case _T('o'): pri = LANG_KOREAN;   break;
-			case _T('y'): pri = LANG_KYRGYZ;   break;
-			}
-		}
-		break;
-
-	case _T('l'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_LATVIAN;    break;
-			case _T('i'): pri = LANG_LITHUANIAN; break;
-			}
-		}
-		break;
-
-	case _T('m'):
-		{
-			switch( locale[1] )
-			{
-			case _T('d'): pri = LANG_MACEDONIAN; break;
-			case _T('a'): pri = LANG_MALAY;      break;
-			case _T('l'): pri = LANG_MALAYALAM;  break;
-			case _T('t'): pri = LANG_MALTESE;    break;
-			case _T('p'): pri = LANG_MANIPURI;   break;
-			case _T('o'): pri = LANG_MAORI;      break;
-			case _T('r'): pri = LANG_MARATHI;    break;
-			case _T('g'): pri = LANG_MONGOLIAN;  break;
-			}
-		}
-		break;
-
-	case _T('n'):
-		{
-			switch( locale[1] )
-			{
-			case _T('l'): pri = LANG_DUTCH;     break;
-			case _T('p'): pri = LANG_NEPALI;    break;
-			case _T('w'): pri = LANG_NORWEGIAN; break;
-			}
-		}
-		break;
-
-	case _T('o'):
-		{
-			switch( locale[1] )
-			{
-			case _T('y'): pri = LANG_ORIYA; break;
-			}
-		}
-		break;
-
-	case _T('p'):
-		{
-			switch( locale[1] )
-			{
-			case _T('o'): pri = LANG_POLISH;     break;
-			case _T('g'): pri = LANG_PORTUGUESE; break;
-			case _T('j'): pri = LANG_PUNJABI;    break;
-			}
-		}
-		break;
-
-	case _T('q'):
-		{
-			switch( locale[1] )
-			{
-			case _T('u'): pri = LANG_QUECHUA; break;
-			}
-		}
-		break;
-
-	case _T('r'):
-		{
-			switch( locale[1] )
-			{
-			case _T('o'): pri = LANG_ROMANIAN; break;
-			case _T('u'): pri = LANG_RUSSIAN;  break;
-			}
-		}
-		break;
-
-	case _T('s'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_SAMI;      break;
-			case _T('s'): pri = LANG_SANSKRIT;  break;
-//			case _T('b'): pri = LANG_SERBIAN;   break;
-			case _T('n'): pri = LANG_SINDHI;    break;
-			case _T('l'): pri = LANG_SLOVAK;    break;
-			case _T('v'): pri = LANG_SLOVENIAN; break;
-			case _T('o'): pri = LANG_SOTHO;     break;
-			case _T('p'): pri = LANG_SPANISH;   break;
-			case _T('h'): pri = LANG_SWAHILI;   break;
-			case _T('w'): pri = LANG_SWEDISH;   break;
-			case _T('y'): pri = LANG_SYRIAC;    break;
-			}
-		}
-		break;
-
-	case _T('t'):
-		{
-			switch( locale[1] )
-			{
-			case _T('a'): pri = LANG_TAMIL;   break;
-			case _T('t'): pri = LANG_TATAR;   break;
-			case _T('e'): pri = LANG_TELUGU;  break;
-			case _T('h'): pri = LANG_THAI;    break;
-			case _T('s'): pri = LANG_TSWANA;  break;
-			case _T('u'): pri = LANG_TURKISH; break;
-			}
-		}
-		break;
-
-	case _T('u'):
-		{
-			switch( locale[1] )
-			{
-			case _T('k'): pri = LANG_UKRAINIAN; break;
-			case _T('r'): pri = LANG_URDU;      break;
-			case _T('z'): pri = LANG_UZBEK;     break;
-			}
-		}
-		break;
-
-	case _T('v'):
-		{
-			switch( locale[1] )
-			{
-			case _T('i'): pri = LANG_VIETNAMESE; break;
-			}
-		}
-		break;
-
-	case _T('w'):
-		{
-			switch( locale[1] )
-			{
-			case _T('e'): pri = LANG_WELSH; break;
-			}
-		}
-		break;
-
-	case _T('x'):
-		{
-			switch( locale[1] )
-			{
-			case _T('h'): pri = LANG_XHOSA; break;
-			}
-		}
-		break;
-
-//	case _T('y'):
-//		{
-//			switch( locale[1] )
-//			{
-//			}
-//		}
-//		break;
-
-	case _T('z'):
-		{
-			switch( locale[1] )
-			{
-			case _T('u'): pri = LANG_ZULU; break;
-			}
-		}
-	}
-
-	USHORT sub = GetSubLangID(locale);
-
-	return MAKELANGID(pri, sub);
-}
-
-// ----------------------------------------------------------------------------
-USHORT GetSubLangID(ctstring& locale)
-{
-	USHORT   ret  = SUBLANG_NEUTRAL;
-	tstring  pri  = locale.substr(0, 2);
-	tstring  sub  = locale.substr(3, 2);
-	LPCTSTR* txts = NULL;
-	USHORT*  ids  = NULL;
-	int      num  = 0;
-
-	if( pri == _T("ar") )
-	{
-		static LPCTSTR subTxts[] =
-		{
-			_T("AL"), _T("BA"), _T("EG"), _T("IR"), _T("JO"), _T("KU"), _T("LE"), _T("LI"),
-			_T("MO"), _T("OM"), _T("QA"), _T("SA"), _T("SY"), _T("TU"), _T("UA"), _T("YE")
-		};
-		static USHORT  subIDs[] =
-		{
-			SUBLANG_ARABIC_ALGERIA,
-			SUBLANG_ARABIC_BAHRAIN,
-			SUBLANG_ARABIC_EGYPT,
-			SUBLANG_ARABIC_IRAQ,
-			SUBLANG_ARABIC_JORDAN,
-			SUBLANG_ARABIC_KUWAIT,
-			SUBLANG_ARABIC_LEBANON,
-			SUBLANG_ARABIC_LIBYA,
-			SUBLANG_ARABIC_MOROCCO,
-			SUBLANG_ARABIC_OMAN,
-			SUBLANG_ARABIC_QATAR,
-			SUBLANG_ARABIC_SAUDI_ARABIA,
-			SUBLANG_ARABIC_SYRIA,
-			SUBLANG_ARABIC_TUNISIA,
-			SUBLANG_ARABIC_UAE,
-			SUBLANG_ARABIC_YEMEN
-		};
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("az") )
-	{
-		static LPCTSTR subTxts[] = { _T("CY"), _T("LA") };
-		static USHORT  subIDs [] = { SUBLANG_AZERI_CYRILLIC, SUBLANG_AZERI_LATIN };
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("ch") )
-	{
-		static LPCTSTR subTxts[] = { _T("HK"), _T("MA"), _T("SI"), _T("SP"), _T("TR") };
-		static USHORT  subIDs [] =
-		{
-			SUBLANG_CHINESE_HONGKONG,
-			SUBLANG_CHINESE_MACAU,
-			SUBLANG_CHINESE_SIMPLIFIED,
-			SUBLANG_CHINESE_SINGAPORE,
-			SUBLANG_CHINESE_TRADITIONAL
-		};
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("de") )
-	{
-		static LPCTSTR subTxts[] = { _T("AU"), _T("DE"), _T("LI"), _T("LU"), _T("SW") };
-		static USHORT  subIDs [] =
-		{
-			SUBLANG_GERMAN_AUSTRIAN,
-			SUBLANG_GERMAN,
-			SUBLANG_GERMAN_LIECHTENSTEIN,
-			SUBLANG_GERMAN_LUXEMBOURG,
-			SUBLANG_GERMAN_SWISS
-		};
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("en") )
-	{
-		static LPCTSTR subTxts[] =
-		{
-			_T("AU"), _T("BE"), _T("CA"), _T("CR"), _T("EI"), _T("JA"), _T("NZ"), _T("PH"),
-			_T("SA"), _T("TR"), _T("UK"), _T("US"), _T("ZI")
-		};
-		static USHORT  subIDs[] =
-		{
-			SUBLANG_ENGLISH_AUS,
-			SUBLANG_ENGLISH_BELIZE,
-			SUBLANG_ENGLISH_CAN,
-			SUBLANG_ENGLISH_CARIBBEAN,
-			SUBLANG_ENGLISH_EIRE,
-			SUBLANG_ENGLISH_JAMAICA,
-			SUBLANG_ENGLISH_NZ,
-			SUBLANG_ENGLISH_PHILIPPINES,
-			SUBLANG_ENGLISH_SOUTH_AFRICA,
-			SUBLANG_ENGLISH_TRINIDAD,
-			SUBLANG_ENGLISH_UK,
-			SUBLANG_ENGLISH_US,
-			SUBLANG_ENGLISH_ZIMBABWE
-		};
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("fr") )
-	{
-		static LPCTSTR subTxts[] = { _T("FR"), _T("BE"), _T("CA"), _T("SW"), _T("LU"), _T("MO") };
-		static USHORT  subIDs [] =
-		{
-			SUBLANG_FRENCH,
-			SUBLANG_FRENCH_BELGIAN,
-			SUBLANG_FRENCH_CANADIAN,
-			SUBLANG_FRENCH_SWISS,
-			SUBLANG_FRENCH_LUXEMBOURG,
-			SUBLANG_FRENCH_MONACO
-		};
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("it") )
-	{
-		static LPCTSTR subTxts[] = { _T("IT"), _T("SW") };
-		static USHORT  subIDs [] = { SUBLANG_ITALIAN, SUBLANG_ITALIAN_SWISS };
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("nl") )
-	{
-		static LPCTSTR subTxts[] = { _T("NL"), _T("DB") };
-		static USHORT  subIDs [] = { SUBLANG_DUTCH, SUBLANG_DUTCH_BELGIAN };
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-	else
-	if( pri == _T("sp") )
-	{
-		static LPCTSTR subTxts[] =
-		{
-			_T("SP"), _T("MX"), _T("MO"), _T("GU"), _T("CR"), _T("PA"), _T("DR"), _T("VE"),
-			_T("CO"), _T("PE"), _T("AR"), _T("CH"), _T("UR"), _T("PG"), _T("BO"), _T("ES"),
-			_T("HO"), _T("NI"), _T("PR")
-		};
-		static USHORT  subIDs[] =
-		{
-			SUBLANG_SPANISH,
-			SUBLANG_SPANISH_MEXICAN,
-			SUBLANG_SPANISH_MODERN,
-			SUBLANG_SPANISH_GUATEMALA,
-			SUBLANG_SPANISH_COSTA_RICA,
-			SUBLANG_SPANISH_PANAMA,
-			SUBLANG_SPANISH_DOMINICAN_REPUBLIC,
-			SUBLANG_SPANISH_VENEZUELA,
-			SUBLANG_SPANISH_COLOMBIA,
-			SUBLANG_SPANISH_PERU,
-			SUBLANG_SPANISH_ARGENTINA,
-			SUBLANG_SPANISH_CHILE,
-			SUBLANG_SPANISH_URUGUAY,
-			SUBLANG_SPANISH_PARAGUAY,
-			SUBLANG_SPANISH_BOLIVIA,
-			SUBLANG_SPANISH_EL_SALVADOR,
-			SUBLANG_SPANISH_HONDURAS,
-			SUBLANG_SPANISH_NICARAGUA,
-			SUBLANG_SPANISH_PUERTO_RICO
-		};
-
-		txts = subTxts;
-		ids  = subIDs;
-		num  = SIZEOF(subIDs);
-	}
-
-	for( int i = 0; i < num; i++ )
-	{
-		if( sub == txts[i] )
-		{
-			ret =  ids [i];
-			break;
-		}
-	}
-
-	return ret;
-}*/
-
-// ----------------------------------------------------------------------------
-tstring GetLanguage(bool english, bool localized, bool native)
-{
-	return GetLanguage(LOCALE_USER_DEFAULT, english, localized, native);
-}
-
-// ----------------------------------------------------------------------------
-tstring GetLanguage(LANGID langID, bool english, bool localized, bool native)
-{
-	tstring ret;
-	LCID    lcid = MAKELCID(langID, SORT_DEFAULT);
-
-	if( english )
-		ret += GetInfo(LOCALE_SENGLANGUAGE, lcid);
-
-	if( localized )
-	{
-		bool bracket = !ret.empty();
-		if(  bracket )
-			 ret += _T(" (");
-		ret      +=  GetInfo(LOCALE_SLANGUAGE, lcid);
-		if(  bracket )
-			 ret += _T(") ");
-	}
-
-	if( native )
-	{
-		bool bracket = !ret.empty();
-		if(  bracket )
-			 ret += _T(" (");
-		ret      +=  GetInfo(LOCALE_SNATIVELANGNAME, lcid);
-		if(  bracket )
-			 ret += _T(") ");
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-tstring GetLocale()
-{
-	return GetLocale(GetUserDefaultLangID());
-}
-/*
-// ----------------------------------------------------------------------------
-tstring GetLocale(LANGID langID)
-{
-	LPTSTR  ps;
-	tstring ss;
-
-	switch( PRIMARYLANGID(langID) )
-	{
-	case LANG_AFRIKAANS:  ps = _T("af"); ss = _T("AF"); break;
-	case LANG_ALBANIAN:   ps = _T("al"); ss = _T("AL"); break;
-	case LANG_ARABIC:     ps = _T("ar"); ss =  GetSubLocale(langID); break;
-	case LANG_ARMENIAN:   ps = _T("am"); ss = _T("AM"); break;
-	case LANG_ASSAMESE:   ps = _T("as"); ss = _T("AS"); break;
-	case LANG_AZERI:      ps = _T("az"); ss =  GetSubLocale(langID); break;
-	case LANG_BASQUE:     ps = _T("ba"); ss = _T("BA"); break;
-	case LANG_BELARUSIAN: ps = _T("br"); ss = _T("BR"); break;
-	case LANG_BENGALI:    ps = _T("be"); ss = _T("BE"); break;
-	case LANG_BOSNIAN:    ps = _T("bo"); ss = _T("BO"); break;
-	case LANG_BULGARIAN:  ps = _T("bu"); ss = _T("BU"); break;
-	case LANG_CATALAN:    ps = _T("ca"); ss = _T("CA"); break;
-	case LANG_CHINESE:    ps = _T("ch"); ss =  GetSubLocale(langID); break;
-//	case LANG_CROATIAN:   ps = _T("cr"); ss = _T("CR"); break;
-	case LANG_CZECH:      ps = _T("cz"); ss = _T("CZ"); break;
-	case LANG_DANISH:     ps = _T("da"); ss = _T("DA"); break;
-	case LANG_DIVEHI:     ps = _T("di"); ss = _T("DI"); break;
-//	case LANG_DUTCH:      ps = _T("du"); ss =  GetSubLocale(langID); break;
-	case LANG_DUTCH:      ps = _T("nl"); ss =  GetSubLocale(langID); break;
-	case LANG_ENGLISH:    ps = _T("en"); ss =  GetSubLocale(langID); break;
-	case LANG_ESTONIAN:   ps = _T("es"); ss = _T("ES"); break;
-	case LANG_FAEROESE:   ps = _T("fa"); ss = _T("FA"); break;
-	case LANG_FARSI:      ps = _T("fs"); ss = _T("FS"); break;
-	case LANG_FINNISH:    ps = _T("fi"); ss = _T("FI"); break;
-	case LANG_FRENCH:     ps = _T("fr"); ss =  GetSubLocale(langID); break;
-	case LANG_GALICIAN:   ps = _T("ga"); ss = _T("GA"); break;
-	case LANG_GEORGIAN:   ps = _T("ge"); ss = _T("GE"); break;
-	case LANG_GERMAN:     ps = _T("de"); ss =  GetSubLocale(langID); break;
-	case LANG_GREEK:      ps = _T("gr"); ss = _T("GR"); break;
-	case LANG_GUJARATI:   ps = _T("gu"); ss = _T("GU"); break;
-	case LANG_HEBREW:     ps = _T("he"); ss = _T("HE"); break;
-	case LANG_HINDI:      ps = _T("hi"); ss = _T("HI"); break;
-	case LANG_HUNGARIAN:  ps = _T("hu"); ss = _T("HU"); break;
-	case LANG_ICELANDIC:  ps = _T("ic"); ss = _T("IC"); break;
-	case LANG_INDONESIAN: ps = _T("in"); ss = _T("IN"); break;
-	case LANG_ITALIAN:    ps = _T("it"); ss =  GetSubLocale(langID); break;
-	case LANG_JAPANESE:   ps = _T("ja"); ss = _T("JA"); break;
-	case LANG_KANNADA:    ps = _T("kn"); ss = _T("KN"); break;
-	case LANG_KASHMIRI:   ps = _T("km"); ss = _T("KM"); break;
-	case LANG_KAZAK:      ps = _T("kz"); ss = _T("KZ"); break;
-	case LANG_KONKANI:    ps = _T("kk"); ss = _T("KK"); break;
-	case LANG_KOREAN:     ps = _T("ko"); ss = _T("KO"); break;
-	case LANG_KYRGYZ:     ps = _T("ky"); ss = _T("KY"); break;
-	case LANG_LATVIAN:    ps = _T("la"); ss = _T("LA"); break;
-	case LANG_LITHUANIAN: ps = _T("li"); ss = _T("LI"); break;
-	case LANG_MACEDONIAN: ps = _T("md"); ss = _T("MD"); break;
-	case LANG_MALAY:      ps = _T("ma"); ss = _T("MA"); break;
-	case LANG_MALAYALAM:  ps = _T("ml"); ss = _T("ML"); break;
-	case LANG_MALTESE:    ps = _T("mt"); ss = _T("MT"); break;
-	case LANG_MANIPURI:   ps = _T("mp"); ss = _T("MP"); break;
-	case LANG_MAORI:      ps = _T("mo"); ss = _T("MO"); break;
-	case LANG_MARATHI:    ps = _T("mr"); ss = _T("MR"); break;
-	case LANG_MONGOLIAN:  ps = _T("mg"); ss = _T("MG"); break;
-	case LANG_NEPALI:     ps = _T("np"); ss = _T("NP"); break;
-	case LANG_NORWEGIAN:  ps = _T("nw"); ss = _T("NW"); break;
-	case LANG_ORIYA:      ps = _T("oy"); ss = _T("OY"); break;
-	case LANG_POLISH:     ps = _T("po"); ss = _T("PO"); break;
-	case LANG_PORTUGUESE: ps = _T("pg"); ss = _T("PG"); break;
-	case LANG_PUNJABI:    ps = _T("pj"); ss = _T("PJ"); break;
-	case LANG_QUECHUA:    ps = _T("qu"); ss = _T("QU"); break;
-	case LANG_ROMANIAN:   ps = _T("ro"); ss = _T("RO"); break;
-	case LANG_RUSSIAN:    ps = _T("ru"); ss = _T("RU"); break;
-	case LANG_SAMI:       ps = _T("sa"); ss = _T("SA"); break;
-	case LANG_SANSKRIT:   ps = _T("ss"); ss = _T("SS"); break;
-//	case LANG_SERBIAN:    ps = _T("sb"); ss = _T("SB"); break;
-	case LANG_SINDHI:     ps = _T("sn"); ss = _T("SN"); break;
-	case LANG_SLOVAK:     ps = _T("sl"); ss = _T("SL"); break;
-	case LANG_SLOVENIAN:  ps = _T("sv"); ss = _T("SV"); break;
-	case LANG_SOTHO:      ps = _T("so"); ss = _T("SO"); break;
-	case LANG_SPANISH:    ps = _T("sp"); ss = _T("SP"); break;
-	case LANG_SWAHILI:    ps = _T("sh"); ss = _T("SH"); break;
-	case LANG_SWEDISH:    ps = _T("sw"); ss = _T("SW"); break;
-	case LANG_SYRIAC:     ps = _T("sy"); ss = _T("SY"); break;
-	case LANG_TAMIL:      ps = _T("ta"); ss = _T("TA"); break;
-	case LANG_TATAR:      ps = _T("tt"); ss = _T("TT"); break;
-	case LANG_TELUGU:     ps = _T("te"); ss = _T("TE"); break;
-	case LANG_THAI:       ps = _T("th"); ss = _T("TH"); break;
-	case LANG_TSWANA:     ps = _T("ts"); ss = _T("TS"); break;
-	case LANG_TURKISH:    ps = _T("tu"); ss = _T("TU"); break;
-	case LANG_UKRAINIAN:  ps = _T("uk"); ss = _T("UK"); break;
-	case LANG_URDU:       ps = _T("ur"); ss = _T("UR"); break;
-	case LANG_UZBEK:      ps = _T("uz"); ss = _T("UZ"); break;
-	case LANG_VIETNAMESE: ps = _T("vi"); ss = _T("VI"); break;
-	case LANG_WELSH:      ps = _T("we"); ss = _T("WE"); break;
-	case LANG_XHOSA:      ps = _T("xh"); ss = _T("XH"); break;
-	case LANG_ZULU:       ps = _T("zu"); ss = _T("ZU"); break;
-
-	default:
-		ps = _T("en"); ss = _T("US"); break;
-	}
-
-	tstring locale = tstring(ps) + _T("-") + ss;
-	return  locale;
-}
-
-// ----------------------------------------------------------------------------
-tstring GetSubLocale(LANGID langID)
-{
-	LPTSTR ss;
-
-	switch( PRIMARYLANGID(langID) )
-	{
-	case LANG_ARABIC:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_ARABIC_ALGERIA:             ss = _T("AL"); break;
-		case SUBLANG_ARABIC_BAHRAIN:             ss = _T("BA"); break;
-		case SUBLANG_ARABIC_EGYPT:               ss = _T("EG"); break;
-		case SUBLANG_ARABIC_IRAQ:                ss = _T("IR"); break;
-		case SUBLANG_ARABIC_JORDAN:              ss = _T("JO"); break;
-		case SUBLANG_ARABIC_KUWAIT:              ss = _T("KU"); break;
-		case SUBLANG_ARABIC_LEBANON:             ss = _T("LE"); break;
-		case SUBLANG_ARABIC_LIBYA:               ss = _T("LI"); break;
-		case SUBLANG_ARABIC_MOROCCO:             ss = _T("MO"); break;
-		case SUBLANG_ARABIC_OMAN:                ss = _T("OM"); break;
-		case SUBLANG_ARABIC_QATAR:               ss = _T("QA"); break;
-		case SUBLANG_ARABIC_SAUDI_ARABIA:        ss = _T("SA"); break;
-		case SUBLANG_ARABIC_SYRIA:               ss = _T("SY"); break;
-		case SUBLANG_ARABIC_TUNISIA:             ss = _T("TU"); break;
-		case SUBLANG_ARABIC_UAE:                 ss = _T("UA"); break;
-		case SUBLANG_ARABIC_YEMEN:               ss = _T("YE"); break;
-		default:                                 ss = _T("AR"); break;
-		}
-		break;
-
-	case LANG_AZERI:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_AZERI_CYRILLIC:             ss = _T("CY"); break;
-		case SUBLANG_AZERI_LATIN:                ss = _T("LA"); break;
-		default:                                 ss = _T("AZ"); break;
-		}
-		break;
-
-	case LANG_CHINESE:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_CHINESE_HONGKONG:           ss = _T("HK"); break;
-		case SUBLANG_CHINESE_MACAU:              ss = _T("MA"); break;
-		case SUBLANG_CHINESE_SIMPLIFIED:         ss = _T("SI"); break;
-		case SUBLANG_CHINESE_SINGAPORE:          ss = _T("SP"); break;
-		case SUBLANG_CHINESE_TRADITIONAL:        ss = _T("TR"); break;
-		default:                                 ss = _T("CH"); break;
-		}
-		break;
-
-	case LANG_DUTCH:
-		switch( SUBLANGID(langID) )
-		{
-//		case SUBLANG_DUTCH:                      ss = _T("DU"); break;
-		case SUBLANG_DUTCH:                      ss = _T("NL"); break;
-		case SUBLANG_DUTCH_BELGIAN:              ss = _T("DB"); break;
-//		default:                                 ss = _T("DU"); break;
-		default:                                 ss = _T("NL"); break;
-		}
-		break;
-
-	case LANG_ENGLISH:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_ENGLISH_AUS:                ss = _T("AU"); break;
-		case SUBLANG_ENGLISH_BELIZE:             ss = _T("BE"); break;
-		case SUBLANG_ENGLISH_CAN:                ss = _T("CA"); break;
-		case SUBLANG_ENGLISH_CARIBBEAN:          ss = _T("CR"); break;
-		case SUBLANG_ENGLISH_EIRE:               ss = _T("EI"); break;
-		case SUBLANG_ENGLISH_JAMAICA:            ss = _T("JA"); break;
-		case SUBLANG_ENGLISH_NZ:                 ss = _T("NZ"); break;
-		case SUBLANG_ENGLISH_PHILIPPINES:        ss = _T("PH"); break;
-		case SUBLANG_ENGLISH_SOUTH_AFRICA:       ss = _T("SA"); break;
-		case SUBLANG_ENGLISH_TRINIDAD:           ss = _T("TR"); break;
-		case SUBLANG_ENGLISH_UK:                 ss = _T("UK"); break;
-		case SUBLANG_ENGLISH_US:                 ss = _T("US"); break;
-		case SUBLANG_ENGLISH_ZIMBABWE:           ss = _T("ZI"); break;
-		default:                                 ss = _T("US"); break;
-		}
-		break;
-
-	case LANG_FRENCH:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_FRENCH:                     ss = _T("FR"); break;
-		case SUBLANG_FRENCH_BELGIAN:             ss = _T("BE"); break;
-		case SUBLANG_FRENCH_CANADIAN:            ss = _T("CA"); break;
-		case SUBLANG_FRENCH_SWISS:               ss = _T("SW"); break;
-		case SUBLANG_FRENCH_LUXEMBOURG:          ss = _T("LU"); break;
-		case SUBLANG_FRENCH_MONACO:              ss = _T("MO"); break;
-		default:                                 ss = _T("FR"); break;
-		}
-		break;
-
-	case LANG_GERMAN:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_GERMAN_AUSTRIAN:            ss = _T("AU"); break;
-		case SUBLANG_GERMAN:                     ss = _T("DE"); break;
-		case SUBLANG_GERMAN_LIECHTENSTEIN:       ss = _T("LI"); break;
-		case SUBLANG_GERMAN_LUXEMBOURG:          ss = _T("LU"); break;
-		case SUBLANG_GERMAN_SWISS:               ss = _T("SW"); break;
-		default:                                 ss = _T("DE"); break;
-		}
-		break;
-
-	case LANG_ITALIAN:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_ITALIAN:                    ss = _T("IT"); break;
-		case SUBLANG_ITALIAN_SWISS:              ss = _T("SW"); break;
-		default:                                 ss = _T("IT"); break;
-		}
-		break;
-
-	case LANG_SPANISH:
-		switch( SUBLANGID(langID) )
-		{
-		case SUBLANG_SPANISH:                    ss = _T("SP"); break;
-		case SUBLANG_SPANISH_MEXICAN:            ss = _T("MX"); break;
-		case SUBLANG_SPANISH_MODERN:             ss = _T("MO"); break;
-		case SUBLANG_SPANISH_GUATEMALA:          ss = _T("GU"); break;
-		case SUBLANG_SPANISH_COSTA_RICA:         ss = _T("CR"); break;
-		case SUBLANG_SPANISH_PANAMA:             ss = _T("PA"); break;
-		case SUBLANG_SPANISH_DOMINICAN_REPUBLIC: ss = _T("DR"); break;
-		case SUBLANG_SPANISH_VENEZUELA:          ss = _T("VE"); break;
-		case SUBLANG_SPANISH_COLOMBIA:           ss = _T("CO"); break;
-		case SUBLANG_SPANISH_PERU:               ss = _T("PE"); break;
-		case SUBLANG_SPANISH_ARGENTINA:          ss = _T("AR"); break;
-		case SUBLANG_SPANISH_CHILE:              ss = _T("CH"); break;
-		case SUBLANG_SPANISH_URUGUAY:            ss = _T("UR"); break;
-		case SUBLANG_SPANISH_PARAGUAY:           ss = _T("PG"); break;
-		case SUBLANG_SPANISH_BOLIVIA:            ss = _T("BO"); break;
-		case SUBLANG_SPANISH_EL_SALVADOR:        ss = _T("ES"); break;
-		case SUBLANG_SPANISH_HONDURAS:           ss = _T("HO"); break;
-		case SUBLANG_SPANISH_NICARAGUA:          ss = _T("NI"); break;
-		case SUBLANG_SPANISH_PUERTO_RICO:        ss = _T("PR"); break;
-		default:                                 ss = _T("SP"); break;
-		}
-		break;
-
-	default:
-		ss = _T("US"); break;
-	}
-
-	return tstring(ss);
-}*/
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-struct langInfo
-{
-//	bool operator < (const langInfo& p) const { return name <  p.name; }
-//	bool operator ==(const langInfo& p) const { return name == p.name; }
-
-	DWORD   pid;
-	DWORD   sid;
-//	tstring name;
-//	tstring locale;
-	LPCTSTR locale;
-};
-
-static langInfo langInfos[] =
-{
-	0x36, 0x00, _T("af-ZA"),
-	0x1c, 0x00, _T("sq-AL"),
-	0x84, 0x01, _T("gsw-FR"),
-	0x5e, 0x00, _T("am-ET"),
-	0x01, 0x05, _T("ar-DZ"),
-	0x01, 0x0f, _T("ar-BH"),
-	0x01, 0x03, _T("ar-EG"),
-	0x01, 0x02, _T("ar-IQ"),
-	0x01, 0x0b, _T("ar-JO"),
-	0x01, 0x0d, _T("ar-KW"),
-	0x01, 0x0c, _T("ar-LB"),
-	0x01, 0x04, _T("ar-LY"),
-	0x01, 0x06, _T("ar-MA"),
-	0x01, 0x08, _T("ar-OM"),
-	0x01, 0x01, _T("ar-SA"),
-	0x01, 0x0a, _T("ar-SY"),
-	0x01, 0x07, _T("ar-TN"),
-	0x01, 0x0e, _T("ar-AE"),
-	0x01, 0x09, _T("ar-YE"),
-	0x2b, 0x01, _T("hy-AM"),
-	0x4d, 0x00, _T("as-IN"),
-	0x2c, 0x02, _T("az-AZ"),
-	0x2c, 0x01, _T("az-AZ"),
-	0x6d, 0x01, _T("ba-RU"),
-	0x2d, 0x00, _T("eu-ES"),
-	0x23, 0x00, _T("be-BY"),
-	0x45, 0x02, _T("bn-BD"),
-	0x45, 0x00, _T("bn-IN"),
-	0x1a, 0x08, _T("bs-BA"),
-	0x1a, 0x05, _T("bs-BA"),
-	0x7e, 0x00, _T("br-FR"),
-	0x02, 0x01, _T("bg-BG"),
-	0x03, 0x01, _T("ca-ES"),
-	0x04, 0x02, _T("zh-CN"),
-	0x04, 0x04, _T("zh-SG"),
-	0x04, 0x03, _T("zh-HK"),
-	0x04, 0x05, _T("zh-MO"),
-	0x04, 0x01, _T("zh-TW"),
-	0x83, 0x00, _T("co-FR"),
-	0x1a, 0x01, _T("hr-HR"),
-	0x1a, 0x04, _T("hr-BA"),
-	0x05, 0x01, _T("cs-CZ"),
-	0x06, 0x01, _T("da-DK"),
-	0x8c, 0x00, _T("prs-AF"),
-	0x65, 0x01, _T("dv-MV"),
-	0x13, 0x02, _T("nl-BE"),
-	0x13, 0x00, _T("nl-NL"),
-	0x09, 0x03, _T("en-AU"),
-	0x09, 0x0a, _T("en-BZ"),
-	0x09, 0x04, _T("en-CA"),
-	0x09, 0x09, _T("en-029"),
-	0x09, 0x06, _T("en-IE"),
-	0x09, 0x08, _T("en-JM"),
-	0x09, 0x05, _T("en-NZ"),
-	0x09, 0x0d, _T("en-PH"),
-	0x09, 0x07, _T("en-ZA"),
-	0x09, 0x0b, _T("en-TT"),
-	0x09, 0x02, _T("en-GB"),
-	0x09, 0x01, _T("en-US"),
-	0x09, 0x0c, _T("en-ZW"),
-	0x25, 0x00, _T("et-EE"),
-	0x38, 0x01, _T("fo-FO"),
-	0x64, 0x01, _T("fil-PH"),
-	0x0b, 0x01, _T("fi-FI"),
-	0x0c, 0x02, _T("fr-BE"),
-	0x0c, 0x03, _T("fr-CA"),
-	0x0c, 0x01, _T("fr-FR"),
-	0x0c, 0x05, _T("fr-LU"),
-	0x0c, 0x06, _T("fr-MC"),
-	0x0c, 0x04, _T("fr-CH"),
-	0x62, 0x00, _T("fy-NL"),
-	0x56, 0x01, _T("gl-ES"),
-	0x37, 0x00, _T("ka-GE"),
-	0x07, 0x03, _T("de-AT"),
-	0x07, 0x00, _T("de-DE"),
-	0x07, 0x05, _T("de-LI"),
-	0x07, 0x04, _T("de-LU"),
-	0x07, 0x02, _T("de-CH"),
-	0x08, 0x01, _T("el-GR"),
-	0x6f, 0x00, _T("kl-GL"),
-	0x47, 0x00, _T("gu-IN"),
-	0x68, 0x00, _T("ha-NG"),
-	0x0d, 0x01, _T("he-IL"),
-	0x39, 0x01, _T("hi-IN"),
-	0x0e, 0x00, _T("hu-HU"),
-	0x0f, 0x01, _T("is-IS"),
-	0x70, 0x01, _T("ig-NG"),
-	0x21, 0x00, _T("id-ID"),
-	0x5d, 0x02, _T("iu-CA"),
-	0x5d, 0x00, _T("iu-CA"),
-	0x7f, 0x00, _T("iv-IV"),
-	0x3c, 0x02, _T("ga-IE"),
-	0x10, 0x00, _T("it-IT"),
-	0x10, 0x02, _T("it-CH"),
-	0x11, 0x00, _T("ja-JP"),
-	0x86, 0x01, _T("qut-GT"),
-	0x4b, 0x01, _T("kn-IN"),
-	0x3f, 0x00, _T("kk-KZ"),
-	0x53, 0x01, _T("km-KH"),
-	0x87, 0x00, _T("rw-RW"),
-	0x41, 0x01, _T("sw-KE"),
-	0x57, 0x00, _T("kok-IN"),
-	0x12, 0x01, _T("ko-KR"),
-	0x40, 0x01, _T("ky-KG"),
-	0x54, 0x00, _T("lo-LA"),
-	0x26, 0x01, _T("lv-LV"),
-	0x27, 0x00, _T("lt-LT"),
-	0x2e, 0x02, _T("dsb-DE"),
-	0x6e, 0x00, _T("lb-LU"),
-	0x2f, 0x01, _T("mk-MK"),
-	0x3e, 0x02, _T("ms-BN"),
-	0x3e, 0x00, _T("ms-MY"),
-	0x4c, 0x00, _T("ml-IN"),
-	0x3a, 0x00, _T("mt-MT"),
-	0x81, 0x00, _T("mi-NZ"),
-	0x7a, 0x00, _T("arn-CL"),
-	0x4e, 0x01, _T("mr-IN"),
-	0x7c, 0x01, _T("moh-CA"),
-	0x50, 0x00, _T("mn-MN"),
-	0x50, 0x02, _T("mn-CN"),
-	0x61, 0x01, _T("ne-NP"),
-	0x14, 0x01, _T("nb-NO"),
-	0x14, 0x02, _T("nn-NO"),
-	0x82, 0x00, _T("oc-FR"),
-	0x48, 0x01, _T("or-IN"),
-	0x63, 0x00, _T("ps-AF"),
-	0x29, 0x00, _T("fa-IR"),
-	0x15, 0x00, _T("pl-PL"),
-	0x16, 0x00, _T("pt-BR"),
-	0x16, 0x02, _T("pt-PT"),
-	0x46, 0x00, _T("pa-IN"),
-	0x6b, 0x01, _T("quz-BO"),
-	0x6b, 0x02, _T("quz-EC"),
-	0x6b, 0x03, _T("quz-PE"),
-	0x18, 0x00, _T("ro-RO"),
-	0x17, 0x01, _T("rm-CH"),
-	0x19, 0x01, _T("ru-RU"),
-	0x3b, 0x09, _T("smn-FI"),
-	0x3b, 0x04, _T("smj-NO"),
-	0x3b, 0x05, _T("smj-SE"),
-	0x3b, 0x03, _T("se-FI"),
-	0x3b, 0x01, _T("se-NO"),
-	0x3b, 0x02, _T("se-SE"),
-	0x3b, 0x08, _T("sms-FI"),
-	0x3b, 0x06, _T("sma-NO"),
-	0x3b, 0x07, _T("sma-SE"),
-	0x4f, 0x00, _T("sa-IN"),
-	0x1a, 0x07, _T("sr-BA"),
-	0x1a, 0x03, _T("sr-CS"),
-	0x1a, 0x06, _T("sr-BA"),
-	0x1a, 0x02, _T("sr-CS"),
-	0x6c, 0x00, _T("nso-ZA"),
-	0x32, 0x00, _T("tn-ZA"),
-	0x5b, 0x00, _T("si-LK"),
-	0x1b, 0x01, _T("sk-SK"),
-	0x24, 0x00, _T("sl-SI"),
-	0x0a, 0x0b, _T("es-AR"),
-	0x0a, 0x0d, _T("es-CL"),
-	0x0a, 0x09, _T("es-CO"),
-	0x0a, 0x05, _T("es-CR"),
-	0x0a, 0x07, _T("es-DO"),
-	0x0a, 0x0c, _T("es-EC"),
-	0x0a, 0x04, _T("es-GT"),
-	0x0a, 0x02, _T("es-MX"),
-	0x0a, 0x06, _T("es-PA"),
-	0x0a, 0x0f, _T("es-PY"),
-	0x0a, 0x0a, _T("es-PE"),
-	0x0a, 0x03, _T("es-ES"),
-	0x0a, 0x01, _T("es-ES"),
-	0x0a, 0x0e, _T("es-UY"),
-	0x0a, 0x08, _T("es-VE"),
-	0x1d, 0x02, _T("sv-FI"),
-	0x1d, 0x00, _T("sv-SE"),
-	0x5a, 0x01, _T("syr-SY"),
-	0x28, 0x00, _T("tg-TJ"),
-	0x5f, 0x02, _T("tzm-DZ"),
-	0x49, 0x01, _T("ta-IN"),
-	0x44, 0x00, _T("tt-RU"),
-	0x4a, 0x01, _T("te-IN"),
-	0x1e, 0x01, _T("th-TH"),
-	0x51, 0x01, _T("bo-CN"),
-	0x1f, 0x01, _T("tr-TR"),
-	0x42, 0x00, _T("tk-TM"),
-	0x80, 0x00, _T("ug-CN"),
-	0x22, 0x00, _T("uk-UA"),
-	0x2e, 0x00, _T("hsb-DE"),
-	0x20, 0x01, _T("ur-PK"),
-	0x43, 0x02, _T("uz-UZ"),
-	0x43, 0x00, _T("uz-UZ"),
-	0x2a, 0x01, _T("vi-VN"),
-	0x52, 0x00, _T("cy-GB"),
-	0x88, 0x00, _T("wo-SN"),
-	0x85, 0x00, _T("sah-RU"),
-	0x78, 0x01, _T("ii-CN"),
-	0x6a, 0x01, _T("yo-NG"),
-	0x34, 0x00, _T("xh-ZA"),
-	0x35, 0x00, _T("zu-ZA"),
-};
-
-// ----------------------------------------------------------------------------
-LANGID GetLangID(ctstring& locale)
-{
-	LANGID ret = MAKELANGID(0, 0);
-
-	for( int l = 0; l < SIZEOF(langInfos); l++ )
-	{
-		if( _tcsicmp(langInfos[l].locale, locale.c_str()) == 0 )
-		{
-			ret = MAKELANGID(langInfos[l].pid, langInfos[l].sid);
-			break;
-		}
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-tstring GetLocale(LANGID langID)
-{
-	tstring ps     = GetInfo(LOCALE_SISO639LANGNAME,  MAKELCID(langID, SORT_DEFAULT));
-	tstring ss     = GetInfo(LOCALE_SISO3166CTRYNAME, MAKELCID(langID, SORT_DEFAULT));
-	tstring locale = ps + _T("-") + ss;
-	return  locale;
-}
-
-/*
-// ----------------------------------------------------------------------------
-tstring GetLocaleStrings()
-{
-	langInfo lang;
-	tstring  name, ret;
-	tchar    buff[1024];
-	size_t   maxloc = 0, maxnam = 0;
-	size_t   n = 0;
-
-	std::vector<langInfo> locales;
-
-	for( size_t p = 0; p < 256; p++ )
-	{
-		for( size_t s = 0; s < 16; s++ )
-		{
-			lang.locale = GetLocaleTest(MAKELANGID(p, s));
-
-			if( lang.locale.size() )
-			{
-				lang.name = GetLanguage(MAKELANGID(p, s));
-
-				if( lang.name.size() )
-				{
-					lang.pid = p;
-					lang.sid = s;
-					locales.push_back(lang);
-				}
-			}
-		}
-	}
-
-	std::vector<langInfo>::iterator begIt, endIt, it;
-
-	begIt = locales.begin();
-	endIt = locales.end  ();
-
-			std::sort  (begIt, endIt);
-	endIt = std::unique(begIt, endIt);
-
-	n = locales.size();
-
-	for( it = begIt; it != endIt; ++it )
-	{
-		if( maxloc < it->locale.size() )
-			maxloc = it->locale.size();
-	}
-
-	for( it = begIt; it != endIt; ++it )
-	{
-		if( maxnam < it->name.size() )
-			maxnam = it->name.size();
-	}
-
-	maxloc++;
-	maxnam++;
-
-	for( it = begIt; it != endIt; ++it )
-	{
-		name = it->name + _T(":");
-//		_stprintf(buff, _T("%-*.*s\t%-*.*s"),
-//				  maxnam, maxnam, name.c_str(),
-//				  maxloc, maxloc, it->locale.c_str());
-		_stprintf(buff, _T("\t0x%2.2x, 0x%2.2x, _T(\"%s\"),"),
-				  it->pid, it->sid, it->locale.c_str());
-		ret +=    buff;
-		ret += _T("\n");
-	}
-
-	return ret;
-}*/
-
-}; // locale

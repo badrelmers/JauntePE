@@ -158,6 +158,10 @@ LINK32=link.exe
 # PROP Default_Filter "cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\dialog.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\discovery.cpp
 # End Source File
 # Begin Source File
@@ -166,7 +170,15 @@ SOURCE=..\..\..\Source\JauntePE\eresource.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\graphics.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\help.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\locale.cpp
 # End Source File
 # Begin Source File
 
@@ -194,6 +206,10 @@ SOURCE=..\..\..\Source\JauntePE\string.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\support.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\version.cpp
 # End Source File
 # Begin Source File
@@ -210,6 +226,10 @@ SOURCE=..\..\..\Source\JauntePE\config.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\dialog.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\discovery.h
 # End Source File
 # Begin Source File
@@ -222,7 +242,15 @@ SOURCE=..\..\..\Source\JauntePE\frameWork.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\graphics.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\help.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\locale.h
 # End Source File
 # Begin Source File
 
@@ -250,6 +278,10 @@ SOURCE=..\..\..\Source\JauntePE\string.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\support.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\version.h
 # End Source File
 # Begin Source File
@@ -262,103 +294,15 @@ SOURCE=..\..\..\Source\JauntePE\zip.h
 # PROP Default_Filter "ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe"
 # Begin Source File
 
-SOURCE=..\..\..\Source\JauntePE\Resource\about64alf.bmp
+SOURCE=..\..\..\Source\JauntePE\Resource\excluded.ico
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\..\Source\JauntePE\Resource\about64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\builder64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\builder64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\cmdline64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\cmdline64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\cntxthlp32alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\cntxthlp32rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\configure64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\configure64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\desktop64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\desktop64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\discover64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\discover64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\drive64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\drive64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\helpdocs64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\helpdocs64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\home64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\home64rgb.bmp
+SOURCE=..\..\..\Source\JauntePE\Resource\included.ico
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\Resource\install.ico
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\launcher64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\launcher64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\logger64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\logger64rgb.bmp
 # End Source File
 # Begin Source File
 
@@ -370,27 +314,19 @@ SOURCE=..\..\..\Source\JauntePE\Resource\manifest.bin
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\Resource\mergedexc.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\mergedinc.ico
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\Resource\new.ico
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\Resource\open.ico
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\quickie64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\quickie64rgb.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\regger64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\regger64rgb.bmp
 # End Source File
 # Begin Source File
 
@@ -402,23 +338,7 @@ SOURCE=..\..\..\Source\JauntePE\Resource\save.ico
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\..\Source\JauntePE\Resource\snapshot64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\snapshot64rgb.bmp
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\..\Source\JauntePE\Resource\stlport_powered_red.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\tokenizer64alf.bmp
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\Source\JauntePE\Resource\tokenizer64rgb.bmp
 # End Source File
 # Begin Source File
 

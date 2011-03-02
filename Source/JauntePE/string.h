@@ -29,7 +29,7 @@
 namespace string
 {
 
-bool    ciLessThan(ctstring& s1, ctstring& s2);
+bool ciLessThan(ctstring& s1, ctstring& s2);
 
 unsigned int tcshash(ctstring& str);
 unsigned int tcshash(LPCTSTR   str);

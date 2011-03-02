@@ -23,15 +23,20 @@
 #define _main_h_
 
 #include "frameWork.h"
+#include "support.h"
 #include "config.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#define CHILDDIR  _T("\\")
-#define JPESHORT  _T("JPE")
-#define JPEAPPNM  _T("JauntePE")
-#define JPESHPTH   CHILDDIR _T("JPE")
-#define JPEWNDPROC JPEAPPNM _T("WndProc")
+#define CHILDDIR        _T("\\")
+#define JPESHORT        _T("JPE")
+#define JPEAPPNM        _T("JauntePE")
+#define JPESHPTH         CHILDDIR _T("JPE")
+#define JPEWNDPROC       JPEAPPNM _T("WndProc")
+
+#define IDC_CONTENTS     32765
+#define IDC_TOOLBAR      32766
+#define IDC_STATUSBAR    32767
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -75,65 +80,6 @@ struct runtime
 	tstrings deletes;  // launchers marked for deletion
 	bool     appinst;  // true if user in a "select package apps to add from install" loop
 #endif
-};
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-namespace main
-{
-
-bool    BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool create, bool jpepkg, tstring& folder);
-tstring Detokenize   (ctstring& str, LPCTSTR app=NULL);
-tstring Tokenize     (ctstring& str, LPCTSTR app=NULL);
-tstring TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize);
-tstring Tokenize     (ctstring& str, LPCTSTR fnd, LPCTSTR rep);
-int     ErrorMsg(HWND hWnd, LPCTSTR app, int     errID,  bool error, UINT type);
-int     ErrorMsg(HWND hWnd, LPCTSTR app, LPCTSTR errMsg, bool error, UINT type);
-tstring GetDlgCtlText(HWND hDlg, int ctlID);
-void    GetIniSects    (              BYTE* pIni, int nIni, tstrings& keys);
-void    GetIniSects    (              BYTE* pIni, int nIni, LPCTSTR   iniPath, tstrings&  sects);
-void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, keyvals&    kvs);
-void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, jpeKeyVal* jkvs, int       njkvs);
-void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, tstrings&  keys, tstrings& vals);
-tstring GetIniSectVal  (LPCTSTR sect, LPCTSTR key, BYTE* pIni, int nIni);
-void    GetIniSectsVals(              BYTE* pIni, int nIni, iniData&  data);
-tstring GetJPESpecialFolder(int folder);
-int     GetJPESpecialFolder(ctstring& path);
-int     GetJPESpecialFolder(ctstring& path, tstring& subf);
-tstring GetJPESpecialFolderPath(ctstring& path);
-tstring GetJPESpecialFolderSyst(ctstring& path, bool exact=false);
-tstring GetJPESpecialFolderSystSubf(ctstring& path);
-int     GetJPESpecialFolderName(ctstring& name);
-tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly);
-tstring GetSaveFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly);
-tstring GetWndText(HWND hWnd);
-void    SetWndText(HWND hWnd);
-bool    IsAppThemed();
-bool    IsNTBased();
-bool    Is2KPlus();
-bool    IsXPPlus();
-tstring ConvText(ctstring& txt, ctstring* sis, ctstring* sos, int cnt);
-tstring LoadText(LPCTSTR   txt);
-tstring LoadText(ctstring& txt);
-tstring LoadText(UINT      id);
-void    LoadText(HMENU     hMenu);
-void    SetCursor (bool wait);
-void    SetDlgCtlMode(HWND hDlg, UINT ctlID, bool      enable);
-void    SetDlgCtlPath(HWND hDlg, UINT ctlID, ctstring& path);
-void    SetDlgCtlPath(HWND hDlg, UINT ctlID, LPCTSTR   path);
-void    SetStatusText(HWND hDlg, LPCTSTR   text=NULL);
-void    SetStatusText(HWND hDlg, ctstring& text);
-bool    CleanDir (LPCTSTR   path, LPCTSTR  match);
-bool    CopyDir  (LPCTSTR  _from, LPCTSTR _to);
-bool    MoveDir  (LPCTSTR  _from, LPCTSTR _to);
-int64   SizeDir  (LPCTSTR   path);
-bool    FindFiles(LPCTSTR   dirpath, LPCTSTR filter, tstrings& fndpaths);
-bool    FindFiles(LPCTSTR   dirpath, LPCTSTR exts[], int nexts, bool fndsubs, tstrings& fndpaths);
-bool    PathsList(ctstring& pathsQuoted, tstrings& paths);
-BYTE*   ReadFile (ctstring& path,    DWORD&  size);
-tstring QuickDir (bool      predir,  bool    postdir);
-bool    RunUPX   (LPCTSTR   exepath, bool    pack);
-
 };
 
 // ----------------------------------------------------------------------------

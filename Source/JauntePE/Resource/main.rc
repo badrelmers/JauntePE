@@ -32,8 +32,24 @@ IDI_MAIN                ICON    DISCARDABLE     "main.ico"
 IDI_NEW                 ICON    DISCARDABLE     "new.ico"
 IDI_OPEN                ICON    DISCARDABLE     "open.ico"
 IDI_INSTALL             ICON    DISCARDABLE     "install.ico"
+#if defined(APSTUDIO_INVOKED) || defined(VER060X)
+#if defined(APSTUDIO_INVOKED)
+IDI_RUN$(VER060X)       ICON    DISCARDABLE     "run.ico"
+#else
 IDI_RUN                 ICON    DISCARDABLE     "run.ico"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(VER060X)
+#if defined(APSTUDIO_INVOKED)
+IDI_SAVE$(VER060X)      ICON    DISCARDABLE     "save.ico"
+#else
 IDI_SAVE                ICON    DISCARDABLE     "save.ico"
+#endif
+#endif
+IDI_MERGEDINC           ICON    DISCARDABLE     "mergedinc.ico"
+IDI_INCLUDED            ICON    DISCARDABLE     "included.ico"
+IDI_EXCLUDED            ICON    DISCARDABLE     "excluded.ico"
+IDI_MERGEDEXC           ICON    DISCARDABLE     "mergedexc.ico"
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -86,11 +102,11 @@ BEGIN
                     WS_EX_ACCEPTFILES
     CONTROL         "List1",IDC_SETTINGS,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHAREIMAGELISTS | LVS_NOCOLUMNHEADER | 
-                    LVS_NOSORTHEADER,151,22,257,200
+                    LVS_NOSORTHEADER,151,22,257,192
     CONTROL         "Tab1",IDC_TABS,"SysTabControl32",TCS_TOOLTIPS | 
-                    WS_GROUP | WS_TABSTOP,143,4,274,224
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDFRAME,143,232,274,35
-    LTEXT           "Help text.",IDC_HELPTXT,150,237,260,24
+                    WS_GROUP | WS_TABSTOP,143,4,274,216
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDFRAME,143,224,274,43
+    LTEXT           "Help text.",IDC_HELPTXT,150,229,260,32
 END
 #endif
 
@@ -104,7 +120,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110301-002)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110302-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -859,7 +875,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110301-002\0"
+            VALUE "SpecialBuild", "20110302-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -954,6 +970,7 @@ BEGIN
         MENUITEM "&User Profile",               IDC_USERPROF
         MENUITEM "&All Users",                  IDC_ALLUSERS
         MENUITEM "&C Drive",                    IDC_CDRIVE
+        MENUITEM SEPARATOR
         MENUITEM "&Default",                    IDC_DEFAULT
     END
     POPUP "Open"
@@ -997,19 +1014,19 @@ BEGIN
     END
     POPUP "PFSRoot"
     BEGIN
-        MENUITEM "Add Desktop",                 ID_EDIT_NEW_DTOP
+        MENUITEM "Add Desktop Folder",          ID_EDIT_NEW_DTOP
         MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
-        MENUITEM "Add My Documents",            ID_EDIT_NEW_MYDOCS
-        MENUITEM "Add Program Files",           ID_EDIT_NEW_PRGFILES
+        MENUITEM "Add Documents Folder",        ID_EDIT_NEW_MYDOCS
+        MENUITEM "Add Program Files Folder",    ID_EDIT_NEW_PRGFILES
         MENUITEM "Add System Folder",           ID_EDIT_NEW_SYST
         MENUITEM "Add Windows Folder",          ID_EDIT_NEW_WIND
         MENUITEM "Add C Drive Folder",          ID_EDIT_NEW_CDRV
         MENUITEM SEPARATOR
-        MENUITEM "Add New Folder",              ID_EDIT_NEW_FOLDER
+        MENUITEM "Add &New Folder",             ID_EDIT_NEW_FOLDER
         MENUITEM SEPARATOR
-        MENUITEM "Refresh",                     ID_EDIT_REFRESH
+        MENUITEM "&Refresh",                    ID_EDIT_REFRESH
         MENUITEM SEPARATOR
-        MENUITEM "Paste\tCtrl+V",               ID_EDIT_PASTE
+        MENUITEM "&Paste\tCtrl+V",              ID_EDIT_PASTE
     END
     POPUP "PFSApp"
     BEGIN

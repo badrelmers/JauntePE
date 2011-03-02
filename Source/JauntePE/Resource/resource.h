@@ -125,9 +125,13 @@
 #define IDD_MAIN_NEW_PKG5               220
 #define IDR_ACCEL                       220
 #define IDD_MAIN_NEW_PKG6               221
+#define IDI_MERGEDINC                   221
 #define IDD_PREFS                       222
+#define IDI_INCLUDED                    222
 #define IDD_MAIN_ADD_APP3_1             223
+#define IDI_EXCLUDED                    223
 #define IDD_LAUNCH_PREFS                224
+#define IDI_MERGEDEXC                   224
 #define IDD_MAIN_ADD_DAT2               225
 #define IDD_MAIN_ADD_DAT3               226
 #define IDD_MAIN_RUN_APP                227
@@ -293,7 +297,7 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        221
+#define _APS_NEXT_RESOURCE_VALUE        224
 #define _APS_NEXT_COMMAND_VALUE         40052
 #define _APS_NEXT_CONTROL_VALUE         1107
 #define _APS_NEXT_SYMED_VALUE           101
