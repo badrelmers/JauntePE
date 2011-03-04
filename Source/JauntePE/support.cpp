@@ -760,6 +760,23 @@ int main::GetJPESpecialFolder(ctstring& path, tstring& subf)
 }
 
 // ----------------------------------------------------------------------------
+int main::GetJPESpecialFolderName(ctstring& name)
+{
+	int ret = -1;
+
+	for( int f = 0; f < 256; f++ )
+	{
+		if( GetJPESpecialFolder(f) == name )
+		{
+			ret = f;
+			break;
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
 tstring main::GetJPESpecialFolderPath(ctstring& path)
 {
 	tstring fold;
@@ -840,7 +857,7 @@ tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact)
 }
 
 // ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolderSystSubf(ctstring& path)
+tstring main::GetJPESpecialFolderSystSubf(ctstring& path, tstring* tpath)
 {
 	tstring retp = path, subf;
 	int     fold = GetJPESpecialFolder(path, subf);
@@ -848,28 +865,93 @@ tstring main::GetJPESpecialFolderSystSubf(ctstring& path)
 	if( fold != -1 )
 	{
 		tstring spcl = shell::GetSpecialFolderPath(fold);
+
 		if( spcl.size() )
 			retp = spcl + subf;
+
+		if( tpath )
+		{
+			*tpath = string::totstr(fold);
+
+			if( subf.size() )
+				*tpath = _T("%") + *tpath + _T("%") + subf;
+		}
 	}
 
 	return retp;
 }
 
 // ----------------------------------------------------------------------------
-int main::GetJPESpecialFolderName(ctstring& name)
+// ----------------------------------------------------------------------------
+tstring main::GetSpecialFolderPathDetokenize(ctstring& path)
 {
-	int ret = -1;
+	tstring token;
+	tstring ret = path;
 
-	for( int f = 0; f < 256; f++ )
+	if( path.size() )
 	{
-		if( GetJPESpecialFolder(f) == name )
+		for( size_t s = 0; s < 256; s++ )
 		{
-			ret = f;
-			break;
+			token = string::totstr((int)s);
+
+			if( path == token )
+			{
+				ret  =  shell::GetSpecialFolderPath(s);
+				break;
+			}
+			else
+			if( path[0] == _T('%') )
+			{
+				token = _T("%") + token + _T("%");
+
+				if( _tcsnicmp(path.c_str(), token.c_str(), token.size()) == 0 )
+				{
+					ret = shell::GetSpecialFolderPath(s) + path.substr(token.size());
+					break;
+				}
+			}
 		}
 	}
 
 	return ret;
+}
+
+// ----------------------------------------------------------------------------
+tstring main::GetSpecialFolderPathTokenize(ctstring& path)
+{
+	tstring sfp;
+	size_t  slen;
+
+	tstring ret  = path;
+	size_t  plen = path.size();
+
+	if( plen )
+	{
+		for( size_t s = 0; s < 256; s++ )
+		{
+			sfp  = shell::GetSpecialFolderPath(s);
+			slen = sfp.size();
+
+			if( slen && plen >= slen && _tcsnicmp(path.c_str(), sfp.c_str(), slen) == 0 )
+			{
+				ret = string::totstr((int)s);
+
+				if( plen >  slen )
+					ret  = _T("%") + ret + _T("%") + path.substr(slen);
+
+				break;
+			}
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+void main::GetSpecialFolderPaths(tstrings& paths)
+{
+	for( size_t p = 0; p < paths.size(); p++ )
+		paths[p]  = GetSpecialFolderPathDetokenize(paths[p]);
 }
 
 // ----------------------------------------------------------------------------

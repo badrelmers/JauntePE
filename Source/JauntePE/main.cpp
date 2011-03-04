@@ -86,17 +86,19 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 	_tcscpy(modexe, modfnm);
 	_tcscat(modexe, modext);
 
-	gRuntime.hModule =  GetModuleHandle(NULL);
-	gRuntime.appname =  JPEAPPNM;
+	gRuntime.hModule  =  GetModuleHandle(NULL);
+	gRuntime.hFntApps =  NULL;
+	gRuntime.hFntCfgs =  NULL;
+	gRuntime.appname  =  JPEAPPNM;
 
-	gRuntime.apptitl =  gRuntime.appname;
-	gRuntime.profIni = _T("JauntePE.cfg");
-	gRuntime.pkgsz64 =  0;
+	gRuntime.apptitl  =  gRuntime.appname;
+	gRuntime.profIni  = _T("JauntePE.cfg");
+	gRuntime.pkgsz64  =  0;
 
-	HWND    hMine    =  FindWindow(_T("#32770"), gRuntime.apptitl.c_str());
-	tstring muname   =  gRuntime.appname + _T("_OneInstance");
-	HANDLE  hMutex   =  CreateMutex(NULL, TRUE, muname.c_str());
-	bool    twoinst  =  hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
+	HWND    hMine     =  FindWindow(_T("#32770"), gRuntime.apptitl.c_str());
+	tstring muname    =  gRuntime.appname + _T("_OneInstance");
+	HANDLE  hMutex    =  CreateMutex(NULL, TRUE, muname.c_str());
+	bool    twoinst   =  hMutex && GetLastError() == ERROR_ALREADY_EXISTS;
 
 	if( !hMine && twoinst )
 	{
@@ -463,10 +465,19 @@ private:
 #define CURLAUNCHVERS   1
 
 #define LV_FANCY_DRAW
-#define LV_FANCY_HEADER 0x0001
-#define LV_FANCY_BOLD   0x0002
-#define LV_FANCY_ERROR  0x0004
-#define LV_FANCY_EDIT   0x0008
+#define LV_FANCY_HEADER 0x00000001
+#define LV_FANCY_BOLD   0x00000002
+#define LV_FANCY_ERROR  0x00000004
+#define LV_FANCY_EDIT   0x00000008
+
+#define POPUPNEW        0
+#define POPUPOPEN       1
+#define POPUPADD        2
+#define POPUPAPPS       3
+#define POPUPPFSROOT    4
+#define POPUPPFSAPP     5
+#define POPUPPFSDOC     6
+#define POPUPPFSDIR     7
 
 #define SetDlgItemPath  PathSetDlgItemPath
 
@@ -501,6 +512,7 @@ bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 int64 GetPkgsSize(HWND hDlg, bool show);
 bool  IsPathIncluded(ctstring& path);
 bool  IsPathMerged  (ctstring& path);
+void  LoadCfgWFS();
 bool  MergeCfg(ctstring& fromCfg, ctstring& toCfg);
 void  NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool  NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
@@ -600,6 +612,10 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	if( uMsg == WM_DESTROY )
 	{
 //		gJPEBrowser.CloseBrowser();
+		if( gRuntime.hFntApps )
+			DeleteObject(gRuntime.hFntApps);
+		if( gRuntime.hFntCfgs )
+			DeleteObject(gRuntime.hFntCfgs);
 		PostQuitMessage(0);
 		KillTimer(hDlg, 0);
 	}
@@ -754,6 +770,7 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				SetAppsList(hDlg, path.c_str());
 				SetCfgsList(hDlg);
 				SetTitle   (hDlg, false);
+				LoadCfgWFS ();
 			}
 			break;
 
@@ -845,6 +862,21 @@ void MainInit(HWND hDlg)
 	static tstring        tbTxts[SIZEOF(tbBtns)];
 
 	main::LoadText(hMenu);
+
+	{
+		LOGFONT lf;
+		HFONT   hFont     = (HFONT)SendMessage(hApps, WM_GETFONT, 0, 0);
+		int     osz       =  GetObject(hFont, sizeof(lf), &lf);
+		lf.lfWeight       =  FW_BOLD;
+		gRuntime.hFntApps =  CreateFontIndirect(&lf);
+	}
+	{
+		LOGFONT lf;
+		HFONT   hFont     = (HFONT)SendMessage(hCfgs, WM_GETFONT, 0, 0);
+		int     osz       =  GetObject(hFont, sizeof(lf), &lf);
+		lf.lfWeight       =  FW_BOLD;
+		gRuntime.hFntCfgs =  CreateFontIndirect(&lf);
+	}
 
 	{
 		LONG wndProc = GetWindowLong(hApps, GWL_WNDPROC);
@@ -1422,6 +1454,62 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
+/*	case ID_EDIT_MERGE:
+	case ID_EDIT_REDIRECT:
+		{
+			HWND hData =  GetDlgItem(hDlg, IDC_CONTENTS);
+			int  item  =  ListView_GetNextItem(hData, -1, LVNI_SELECTED);
+			if(  item == -1 ) break;
+
+			tchar                                text[1024] = _T("");
+			ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
+
+			tstring   tfp, key;
+			bool      redir   = ctrlID == ID_EDIT_REDIRECT;
+			tstring   cfgp    = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+			tstring   path    = gRuntime.wfscurr + _T("\\") + text;
+			tstring   sfp     = main::GetJPESpecialFolderSystSubf(path);
+			tstring   sect    = redir ? _T("FilesystemInclude") : _T("FilesystemIgnore");
+			bool      erase   = redir ? !IsPathIncluded(sfp)    : !IsPathMerged(sfp);
+			tstrings& wfslist = redir ?  gRuntime.wfsincs       :  gRuntime.wfsigns;
+
+			if( erase )
+			{
+				tstringIt it  = wfslist.begin();
+
+				for( size_t i = 0; i < wfslist.size(); i++, it++ )
+				{
+					if( _tcsicmp(wfslist[i].c_str(), sfp.c_str()) == 0 )
+					{
+						wfslist.erase(it);
+						break;
+					}
+				}
+			}
+			else
+			{
+				wfslist.push_back(sfp);
+			}
+
+			for( size_t i = 0; i < wfslist.size()+1; i++ )
+			{
+				key = string::totstr((int)(i+1));
+				WritePrivateProfileString(sect.c_str(), key.c_str(), NULL, cfgp.c_str());
+			}
+
+			for( size_t i = 0; i < wfslist.size(); i++ )
+			{
+				key = string::totstr((int)(i+1));
+				tfp = main::GetSpecialFolderPathTokenize(wfslist[i]);
+
+				WritePrivateProfileString(sect.c_str(), key.c_str(), tfp.c_str(), cfgp.c_str());
+			}
+
+			SetCfgsList(hDlg);
+			SetTitle(hDlg, true);
+		}
+		break;*/
+
 	case ID_EDIT_NEW_CDRV:
 		{
 			tstring dir = gRuntime.wrkpath + _T("\\JPE\\CDrive");
@@ -1876,13 +1964,13 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 			{
 			case IDC_FILE_NEW:
 				{
-					subMenu = 0;
+					subMenu = POPUPNEW;
 				}
 				break;
 
 			case IDC_FILE_OPEN:
 				{
-					subMenu = 1;
+					subMenu = POPUPOPEN;
 
 					HMENU hSubMenu = GetSubMenu(hMenu, subMenu);
 
@@ -1894,7 +1982,7 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 //			case IDC_FILE_ADD_APP:
 			case IDC_EDIT_ADD:
 				{
-					subMenu = 2;
+					subMenu = POPUPADD;
 				}
 				break;
 			}
@@ -2062,7 +2150,7 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 		if( pLV->iItem  >=  0 )
 		{
 			HMENU hMenu  =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
-			HMENU hPopup =  GetSubMenu(hMenu, 3);
+			HMENU hPopup =  GetSubMenu(hMenu, POPUPAPPS);
 
 			if( hPopup )
 			{
@@ -2096,19 +2184,19 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 				HDC        hDC    =   pNMCD->nmcd.hdc;
 				int        item   =   pNMCD->nmcd.dwItemSpec;
 				HWND       hList  =   pNMCD->nmcd.hdr.hwndFrom;
-				LVITEM     lvi    = { LVIF_IMAGE | LVIF_STATE | LVIF_TEXT, item, 0, 0, LVIS_FOCUSED | LVIS_SELECTED, text, SIZEOF(text), -1 };
+				LVITEM     lvi    = { LVIF_IMAGE | LVIF_PARAM | LVIF_STATE | LVIF_TEXT, item, 0, 0, LVIS_FOCUSED | LVIS_SELECTED, text, SIZEOF(text), -1 };
 
 				ListView_GetItem(hList, &lvi);
 
-				HIMAGELIST hIL    =  ListView_GetImageList(hList, LVSIL_SMALL);
-				bool       focus  = (lvi.state & LVIS_FOCUSED)  == LVIS_FOCUSED;
-				bool       high   = (lvi.state & LVIS_SELECTED) == LVIS_SELECTED;
-				int        bgmode =  SetBkMode(hDC, TRANSPARENT);
-				COLORREF   bgcolr =  GetSysColor(high ? COLOR_HIGHLIGHT : COLOR_WINDOW);
-				COLORREF   fgprev =  SetTextColor(hDC, high ? GetSysColor(COLOR_HIGHLIGHTTEXT) : pNMCD->clrText);
-				HBRUSH     hBrush =  CreateSolidBrush(bgcolr);
-				HFONT      hFont  = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
-				HFONT      hFNew  =  NULL;
+				HIMAGELIST hIL    =   ListView_GetImageList(hList, LVSIL_SMALL);
+				bool       focus  =  (lvi.state & LVIS_FOCUSED)  == LVIS_FOCUSED;
+				bool       high   =  (lvi.state & LVIS_SELECTED) == LVIS_SELECTED;
+				COLORREF   bgclr  =   GetSysColor(high ? COLOR_HIGHLIGHT     : COLOR_WINDOW);
+				COLORREF   fgtxt  =   GetSysColor(high ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT);
+				COLORREF   bgprev =   SetBkColor  (hDC, bgclr);
+				COLORREF   fgprev =   SetTextColor(hDC, fgtxt);
+				int        bgmode =   SetBkMode   (hDC, TRANSPARENT);
+				HBRUSH     hBrush =   CreateSolidBrush(bgclr);
 
 				ListView_GetItemRect(hList, item, &rb, LVIR_BOUNDS);
 				ListView_GetItemRect(hList, item, &ri, LVIR_ICON);
@@ -2120,21 +2208,12 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 				DeleteObject(hBrush);
 
 				if( focus )
-				{
-//					DrawFocusRect(hDC, &rb);
 					FrameRect(hDC, &rb, (HBRUSH)GetStockObject(BLACK_BRUSH));
-				}
 
 				ImageList_Draw(hIL, lvi.iImage, hDC, ri.left, ri.top, ILD_NORMAL);
 
 				if( high )
-				{
-					LOGFONT lf;
-					GetObject(hFont, sizeof(lf), &lf);
-					lf.lfWeight = FW_BOLD;
-					if( hFNew   = CreateFontIndirect(&lf) )
-						SelectObject(hDC, hFNew);
-				}
+					SelectObject(hDC, gRuntime.hFntApps);
 
 				RECT rt = { 0, 0, rl.right, rl.bottom };
 
@@ -2150,15 +2229,7 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 
 				DrawText(hDC, text, -1, &rt, DT_WORDBREAK | DT_WORD_ELLIPSIS);
 
-				if( hFNew )
-				{
-					SelectObject(hDC, hFont);
-					DeleteObject(hFNew);
-				}
-
 				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_SKIPDEFAULT);
-				SetTextColor(hDC, fgprev);
-				SetBkMode(hDC, bgmode);
 			}
 			break;
 		}
@@ -2412,10 +2483,12 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		{
 			NMLISTVIEW* pLV     = (NMLISTVIEW*)pNMH;
 			int         submenu = -1;
+			bool        redird  =  true;
+			bool        merged  =  true;
 
 			if( pLV->iItem == -1 )
 			{
-				submenu = 4;
+				submenu = POPUPPFSROOT;
 			}
 			else
 			{
@@ -2423,16 +2496,22 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				ListView_GetItemText(hCtrl, pLV->iItem, 0, text, SIZEOF(text));
 
 				tstring path = gRuntime.wfscurr + _T("\\") + text;
+				tstring sfp  = main::GetJPESpecialFolderSystSubf(path);
+				redird       = IsPathIncluded(sfp);
+				merged       = IsPathMerged(sfp);
 
 				if( path::IsApp(path) )
-					submenu = 5;
+				{
+					submenu = POPUPPFSAPP;
+				}
 				else
 				if( path::IsDir(path) )
 				{
+					submenu = tstring(text) != _T("..") ? POPUPPFSDIR : submenu;
 				}
 				else
 				{
-					submenu = 6;
+					submenu = POPUPPFSDOC;
 				}
 			}
 
@@ -2443,6 +2522,12 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 				if( hPopup )
 				{
+					CheckMenuItem (hPopup, ID_EDIT_REDIRECT, MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem (hPopup, ID_EDIT_MERGE,    MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
+
+					EnableMenuItem(hPopup, ID_EDIT_REDIRECT, MF_BYCOMMAND | MF_GRAYED);
+					EnableMenuItem(hPopup, ID_EDIT_MERGE,    MF_BYCOMMAND | MF_GRAYED);
+
 					MapWindowPoints(hCtrl, NULL, (POINT*)&pLV->ptAction, 2);
 
 					main::LoadText(hPopup);
@@ -2532,18 +2617,6 @@ BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 	{
 		NMLVCUSTOMDRAW* pNMCD = (NMLVCUSTOMDRAW*)pNMH;
 
-		HWND     hList  = pNMCD->nmcd.hdr.hwndFrom;
-		HDC      hDC    = pNMCD->nmcd.hdc;
-		int      item   = pNMCD->nmcd.dwItemSpec;
-		bool     styled = main::IsAppThemed();
-		COLORREF bgclr  = GetSysColor(styled ? COLOR_WINDOW : COLOR_3DFACE);
-		COLORREF fgtxt  = pNMCD->clrText;
-		COLORREF bgtxt  = pNMCD->clrTextBk;
-		COLORREF erclr  = RGB(255, 0, 0);
-		COLORREF bgprev = SetBkColor  (hDC, bgtxt);
-		COLORREF fgprev = SetTextColor(hDC, fgtxt);
-		int      bgmode = SetBkMode   (hDC, TRANSPARENT);
-
 		switch( pNMCD->nmcd.dwDrawStage )
 		{
 		case CDDS_PREPAINT:
@@ -2560,65 +2633,46 @@ BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 		case CDDS_SUBITEM | CDDS_ITEMPREPAINT:
 			{
-				RECT  r;
-				tchar text[1024];
-				HFONT hFont =  NULL;
-				HFONT hFNew =  NULL;
-				bool  bold  = (pNMCD->nmcd.lItemlParam & LV_FANCY_BOLD)   == LV_FANCY_BOLD;
-				bool  errr  = (pNMCD->nmcd.lItemlParam & LV_FANCY_ERROR)  == LV_FANCY_ERROR;
-				bool  head  = (pNMCD->nmcd.lItemlParam & LV_FANCY_HEADER) == LV_FANCY_HEADER;
+				RECT     r;
+				tchar    text[1024];
+				HDC      hDC    =   pNMCD->nmcd.hdc;
+				int      item   =   pNMCD->nmcd.dwItemSpec;
+				HWND     hList  =   pNMCD->nmcd.hdr.hwndFrom;
+				LVITEM   lvi    = { LVIF_IMAGE | LVIF_PARAM | LVIF_STATE | LVIF_TEXT, item, pNMCD->iSubItem, 0, LVIS_FOCUSED | LVIS_SELECTED, text, SIZEOF(text), -1 };
 
-				ListView_GetItemText(hList, item, pNMCD->iSubItem, text, SIZEOF(text));
+				ListView_GetItem(hList, &lvi);
 
-				if( pNMCD->iSubItem == 0 )
+				bool     col1   =   pNMCD->iSubItem == 0;
+				bool     bold   =   col1 && (lvi.lParam & LV_FANCY_BOLD)   == LV_FANCY_BOLD;
+				bool     errr   =   col1 && (lvi.lParam & LV_FANCY_ERROR)  == LV_FANCY_ERROR;
+				bool     head   =   col1 && (lvi.lParam & LV_FANCY_HEADER) == LV_FANCY_HEADER;
+				COLORREF erclr  =   RGB(255, 0, 0);
+				COLORREF bgclr  =   GetSysColor(COLOR_WINDOW);
+				COLORREF fgtxt  =   errr ? erclr : GetSysColor(COLOR_WINDOWTEXT);
+				COLORREF bgprev =   SetBkColor  (hDC, bgclr);
+				COLORREF fgprev =   SetTextColor(hDC, fgtxt);
+
+				if( col1 )
 					ListView_GetItemRect(hList, item, &r, LVIR_LABEL);
 				else
 					ListView_GetSubItemRect(hList, item, pNMCD->iSubItem, LVIR_LABEL, &r);
 
 				if( bold )
-				{
-					LOGFONT lf;
-					hFont       = (HFONT)GetCurrentObject(hDC, OBJ_FONT);
-					int     osz =  GetObject(hFont, sizeof(lf), &lf);
-					lf.lfWeight =  FW_BOLD;
-					hFNew       =  CreateFontIndirect(&lf);
-
-					if( hFNew )
-						SelectObject(hDC, hFNew);
-				}
+					SelectObject(hDC, gRuntime.hFntCfgs);
 
 				if( head )
 				{
-					if( pNMCD->iSubItem == 0 )
-					{
-						RECT r2;
-						ListView_GetSubItemRect(hList, item, 1, LVIR_LABEL, &r2);
-						r.right += r2.right - r2.left;
-					}
+					RECT r2;
+					ListView_GetSubItemRect(hList, item, 1, LVIR_LABEL, &r2);
+					r.right += r2.right - r2.left;
 				}
-
-				if( errr )
-				SetTextColor(hDC, erclr);
 
 				DrawText(hDC, text, -1, &r, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-
-				if( errr )
-					SetTextColor(hDC, fgtxt);
-
-				if( hFNew )
-				{
-					SelectObject(hDC, hFont);
-					DeleteObject(hFNew);
-				}
 
 				SetWindowLong(hDlg, DWL_MSGRESULT, ret = CDRF_SKIPDEFAULT);
 			}
 			break;
 		}
-
-		SetTextColor(hDC, fgprev);
-		SetBkColor(hDC, bgprev);
-		SetBkMode(hDC, bgmode);
 	}
 #endif // LV_FANCY_DRAW
 
@@ -3230,6 +3284,11 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 	}
 
 	gRuntime.deletes.clear();
+	gRuntime.wfsincs.clear();
+	gRuntime.wfsexcs.clear();
+	gRuntime.wfsigns.clear();
+	gRuntime.wfspcls.clear();
+
 	gRuntime.pkgtype = -1;
 	gRuntime.pkgdata = -1;
 
@@ -3622,13 +3681,97 @@ int64 GetPkgsSize(HWND hDlg, bool show)
 // ----------------------------------------------------------------------------
 bool IsPathIncluded(ctstring& path)
 {
-	return true;
+	size_t plen     =   path.size(), vlen;
+	bool   included = !(gRuntime.wfsexcs.size() == 1 && gRuntime.wfsexcs[0] == _T("*"));
+
+	if( included )
+	{
+		for( size_t v = 0; v < gRuntime.wfsexcs.size(); v++ )
+		{
+			vlen = gRuntime.wfsexcs[v].size();
+
+			if( plen < vlen ) continue;
+			if( _tcsnicmp(gRuntime.wfsexcs[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( plen > vlen && path[vlen] != _T('\\') ) continue;
+
+			included = false;
+			break;
+		}
+	}
+
+	if( !included )
+	{
+		for( size_t v = 0; v < gRuntime.wfsincs.size(); v++ )
+		{
+			vlen = gRuntime.wfsincs[v].size();
+
+			if( plen < vlen ) continue;
+			if( _tcsnicmp(gRuntime.wfsincs[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( plen > vlen && path[vlen] != _T('\\') ) continue;
+
+			included = true;
+			break;
+		}
+	}
+
+	return included;
 }
 
 // ----------------------------------------------------------------------------
 bool IsPathMerged(ctstring& path)
 {
-	return true;
+	bool   merged = true;
+	size_t plen   = path.size(), vlen;
+
+	for( size_t v = 0; v < gRuntime.wfsigns.size(); v++ )
+	{
+		vlen = gRuntime.wfsigns[v].size();
+
+		if( plen < vlen ) continue;
+		if( _tcsnicmp(gRuntime.wfsigns[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+		if( plen > vlen && path[vlen] != _T('\\') ) continue;
+
+		merged = false;
+		break;
+	}
+
+	return merged;
+}
+
+// ----------------------------------------------------------------------------
+void LoadCfgWFS()
+{
+	tstrings keys, vals;
+	tstring  cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+
+	main::GetIniSectVals(_T("FilesystemExclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
+	main::GetSpecialFolderPaths(vals);
+
+	gRuntime.wfsexcs = vals;
+
+	keys.clear();
+	vals.clear();
+
+	main::GetIniSectVals(_T("FilesystemInclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
+	main::GetSpecialFolderPaths(vals);
+
+	gRuntime.wfsincs = vals;
+
+	keys.clear();
+	vals.clear();
+
+	main::GetIniSectVals(_T("FilesystemIgnore"), NULL, NULL, cfgpath.c_str(), keys, vals);
+	main::GetSpecialFolderPaths(vals);
+
+	gRuntime.wfsigns = vals;
+
+	keys.clear();
+	vals.clear();
+
+	main::GetIniSectVals(_T("SpecialFolders"), NULL, NULL, cfgpath.c_str(), keys, vals);
+//	main::GetSpecialFolderPaths(vals);
+
+	gRuntime.wfspcls = vals;
 }
 
 // ----------------------------------------------------------------------------
@@ -3686,6 +3829,7 @@ void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrD
 	SetAppsList(hDlg, _T(""), name);
 	SetCfgsList(hDlg);
 	SetTitle   (hDlg,  false);
+	LoadCfgWFS ();
 
 	if( addapp )
 		SendMessage(hDlg, WM_COMMAND, ID_FILE_ADD_APP, 0);
@@ -4960,10 +5104,10 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 	if( tab == 2 )
 	{
 		int        ovi;
-		bool       dir;
 		SHFILEINFO sfi;
-		tstring    path;
 		tstrings   paths;
+		tstring    path, sfp;
+		bool       dir, merged, included;
 		bool       root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
 
 		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
@@ -4985,12 +5129,15 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			}
 			else
 			{
-				dir  =  path::IsDir(path);
+				dir = path::IsDir(path);
 				if( root && !dir ) continue;
 
 				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
 
-				ovi       = IsPathMerged(path) ? (IsPathIncluded(path) ? 1 : 2) : (IsPathIncluded(path) ? 3 : 4);
+				sfp       = main::GetJPESpecialFolderSystSubf(path);
+				merged    = IsPathMerged(sfp);
+				included  = IsPathIncluded(sfp);
+				ovi       = merged ? (included ? 1 : 2) : (included ? 3 : 4);
 				lvi.state = INDEXTOOVERLAYMASK(ovi);
 /*
 				if( dir )
@@ -5120,6 +5267,14 @@ void SetHelpText(HWND hDlg, int id)
 		text = _T("Allows you to make changes to the selected launcher's settings.");
 		break;
 
+	case ID_EDIT_MERGE:
+//		labl = _T("Merged Contents");
+		text = _T("Toggles whether the selected file or folder's equivalent system object is usable and viewable. ")
+			   _T("If merged, the selected file or folder's equivalent system object is usable and viewable. ")
+			   _T("If not merged, the selected file or folder's equivalent system object is treated as if it doesn't exist, ")
+			   _T("i.e., it is not usable and it is hidden from view.");
+		break;
+
 	case ID_EDIT_NEW_CDRV:
 //		labl = _T("Add C Drive Folder");
 		text = _T("Creates the CDrive folder in the portable file system.");
@@ -5164,6 +5319,14 @@ void SetHelpText(HWND hDlg, int id)
 	case ID_EDIT_PASTE:
 //		labl = _T("Paste");
 		text = _T("Copies Windows Explorer's \"copy\" or \"cut\" selected files and folders to the current portable file system folder.");
+		break;
+
+	case ID_EDIT_REDIRECT:
+//		labl = _T("Portably Stored");
+		text = _T("Toggles whether the selected file or folder is portably stored. ")
+			   _T("If portably stored, changes made to or in the selected file or folder ")
+			   _T("will be stored here. If not portably stored, changes made to or in the ")
+			   _T("selected file or folder will be stored in its normal system location.");
 		break;
 
 	case ID_EDIT_REFRESH:

@@ -78,7 +78,13 @@ struct runtime
 	tstring  pkgname;  // current package's folder name
 	tstrings launchs;  // current package's launchers list
 	tstrings deletes;  // launchers marked for deletion
+	tstrings wfsexcs;  // current package's file system excludes list
+	tstrings wfsincs;  // current package's file system includes list
+	tstrings wfsigns;  // current package's file system ignores list
+	tstrings wfspcls;  // current package's file system special folders list
 	bool     appinst;  // true if user in a "select package apps to add from install" loop
+	HFONT    hFntApps; // second font used for the apps list view
+	HFONT    hFntCfgs; // second font used for the settings list view
 #endif
 };
 

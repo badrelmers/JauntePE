@@ -291,6 +291,8 @@
 #define ID_EDIT_NEW_WIND                40048
 #define ID_EDIT_NEW_FOLDER              40050
 #define ID_EDIT_NEW_CDRV                40051
+#define ID_EDIT_MERGE                   40052
+#define ID_EDIT_REDIRECT                40053
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -298,7 +300,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        224
-#define _APS_NEXT_COMMAND_VALUE         40052
+#define _APS_NEXT_COMMAND_VALUE         40054
 #define _APS_NEXT_CONTROL_VALUE         1107
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
