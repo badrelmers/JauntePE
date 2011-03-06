@@ -1,0 +1,13 @@
+
+As JauntePE is still very much a work-in-progress, only major changes will be
+posted here at this time.
+
+Build 20110306-001 bumps the configuration version due to changes in how
+package configurations are constructed in order to accomodate location changes
+made by Microsoft for a number of the special folders, the changes being
+introduced with Vista.
+
+Upon opening an older versioned package folder, you should see several items
+on the Package tab highlighted in red. The General Type and Data items should
+also be shown as "< not current >". Use the Edit->Upgrade Package feature
+to upgrade the package's configuration to the current version.

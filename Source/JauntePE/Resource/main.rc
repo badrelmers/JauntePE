@@ -120,7 +120,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110304-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110306-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -764,6 +764,30 @@ BEGIN
 END
 #endif
 
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_PACKAGE_PREFS$(VER060) DIALOGEX 0, 0, 284, 202
+#else
+IDD_PACKAGE_PREFS DIALOGEX 0, 0, 284, 202
+#endif
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Package Settings"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "Package &name:",IDC_STATIC,7,7,100,8
+    EDITTEXT        IDC_NAME,17,17,260,12,ES_AUTOHSCROLL
+    LTEXT           "Package path:",IDC_STATIC,7,37,100,8
+    LTEXT           "?",IDC_PATH,17,47,260,8
+    GROUPBOX        "Special &folders",IDC_STATIC,7,65,270,110
+    CONTROL         "List1",IDC_WFS_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | LVS_SORTASCENDING | LVS_NOSORTHEADER | 
+                    WS_BORDER | WS_TABSTOP,17,80,248,85
+    DEFPUSHBUTTON   "OK",IDOK,173,181,50,14,WS_GROUP
+    PUSHBUTTON      "Cancel",IDCANCEL,227,181,50,14
+END
+#endif
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -825,6 +849,14 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 71
     END
+
+    "IDD_PACKAGE_PREFS$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 277
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 195
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -875,7 +907,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110304-001\0"
+            VALUE "SpecialBuild", "20110306-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -942,6 +974,7 @@ BEGIN
         MENUITEM "&Delete Launcher\tDel",       ID_EDIT_DEL_LAUNCHER
         MENUITEM SEPARATOR
         MENUITEM "&Upgrade Package\tCtrl+U",    ID_EDIT_UPGRADERT
+        MENUITEM "&Package Settings...\tCtrl+P", ID_EDIT_PKG_PREFS
         MENUITEM SEPARATOR
         MENUITEM "JauntePE &Settings...",       ID_EDIT_SETTINGS
     END
@@ -1064,6 +1097,7 @@ BEGIN
     "L",            ID_EDIT_LAUNCH_PREFS,   VIRTKEY, CONTROL, NOINVERT
     "N",            ID_FILE_NEW,            VIRTKEY, CONTROL, NOINVERT
     "O",            ID_FILE_OPEN,           VIRTKEY, CONTROL, NOINVERT
+    "P",            ID_EDIT_PKG_PREFS,      VIRTKEY, CONTROL, NOINVERT
     "R",            ID_FILE_RUN_APP,        VIRTKEY, CONTROL, NOINVERT
     "S",            ID_FILE_SAVE,           VIRTKEY, CONTROL, NOINVERT
     "U",            ID_EDIT_UPGRADERT,      VIRTKEY, CONTROL, NOINVERT

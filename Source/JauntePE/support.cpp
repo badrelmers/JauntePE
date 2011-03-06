@@ -171,6 +171,36 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+void main::CreateJPEDirHierarchy(int sfn)
+{
+	if( sfn >=  0 )
+	{
+		tstring sub = GetJPESpecialFolder(sfn);
+
+		if( sub.size() )
+		{
+			tstring dir = gRuntime.wrkpath + _T("\\JPE\\");
+			tstring pfd = dir + sub;
+			size_t  beg = dir.size();
+			size_t  end;
+
+			if( beg < pfd.size() )
+			{
+				while( (end = pfd.find_first_of(_T("\\"), beg)) != tstring::npos )
+				{
+					dir += pfd.substr(beg, end-beg+1);
+					CreateDirectory(dir.c_str(), NULL);
+					beg  = end + 1;
+				}
+
+				CreateDirectory(pfd.c_str(), NULL);
+			}
+		}
+	}
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 bool main::IsAppThemed()
 {
 	return IsXPPlus() && ::IsAppThemed();

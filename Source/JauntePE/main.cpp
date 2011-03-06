@@ -461,7 +461,7 @@ private:
 };*/
 
 // ----------------------------------------------------------------------------
-#define CURPACKAGVERS   1
+#define CURPACKAGVERS   2
 #define CURLAUNCHVERS   1
 
 #define LV_FANCY_DRAW
@@ -498,6 +498,7 @@ bool  AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool
 void  AddRecent(ctstring& path);
 void  ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
 void  ChgLauncherName(ctstring& launchpath, ctstring& name);
+void  ClearWFSLists();
 bool  ClearWork(HWND hDlg, bool save, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
 bool  CopyDroppedFiles(HWND hList, HDROP hDrop);
 bool  ExtractZip(HWND hDlg, ctstring& path);
@@ -513,7 +514,7 @@ int64 GetPkgsSize(HWND hDlg, bool show);
 bool  IsPathIncluded(ctstring& path);
 bool  IsPathMerged  (ctstring& path);
 void  LoadCfgWFS();
-bool  MergeCfg(ctstring& fromCfg, ctstring& toCfg);
+bool  MergeCfg(ctstring& fromCfg, ctstring& toCfg, ctstring& comboSect);
 void  NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool  NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
 void  RemoveRecent(ctstring& path);
@@ -543,6 +544,7 @@ LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 BOOL CALLBACK AboutDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK LaunchDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK PrefsDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK RunAppDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -1010,6 +1012,7 @@ void MainInit(HWND hDlg)
 	SetAppsList(hDlg,  _T(""));
 	SetCfgsList(hDlg,   0);
 	SelApp     (hDlg,   0);
+	LoadCfgWFS ();
 
 	const int maxW = 400;
 	help::Init(hDlg, gRuntime.hModule, maxW, gWndTxts, gHelpers);
@@ -1454,6 +1457,32 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
+	case ID_EDIT_PKG_PREFS:
+		{
+			tstring cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+			int     curcfg  = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgpath.c_str());
+
+			if( curcfg != CURPACKAGVERS )
+			{
+				tstring  msg = _T("The Package Settings Special folders list's storage and ")
+							   _T("merge indicators are invalid if the package is not using ")
+							   _T("the current version configuration.\n\n")
+							   _T("Use Edit->Upgrade Package to upgrade the package's ")
+							   _T("configuration so that it is current.");
+
+				ErrorMsg(hDlg, msg.c_str(), _T(""));
+				break;
+			}
+
+			if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_PACKAGE_PREFS), hDlg, PackageDlgProc, (LPARAM)NULL) == IDOK )
+			{
+				LoadCfgWFS();
+				SetCfgsList(hDlg);
+				SetTitle(hDlg, true);
+			}
+		}
+		break;
+
 /*	case ID_EDIT_MERGE:
 	case ID_EDIT_REDIRECT:
 		{
@@ -1528,7 +1557,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_NEW_SYST:
 	case ID_EDIT_NEW_WIND:
 		{
-			int sfn  = -1;
+			int sfn = -1;
 
 			switch( ctrlID )
 			{
@@ -1540,27 +1569,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			case ID_EDIT_NEW_WIND:     sfn = CSIDL_WINDOWS;       break;
 			}
 
-			if( sfn >=  0 )
+			if( sfn >= 0 )
 			{
-				tstring dir = gRuntime.wrkpath + _T("\\JPE\\");
-				tstring pfd = dir + main::GetJPESpecialFolder(sfn);
-				size_t  beg = dir.size();
-				size_t  end;
-
-				if( beg < pfd.size() )
-				{
-					while( (end = pfd.find_first_of(_T("\\"), beg)) != tstring::npos )
-					{
-						dir += pfd.substr(beg, end-beg+1);
-						CreateDirectory(dir.c_str(), NULL);
-						beg  = end + 1;
-					}
-
-					CreateDirectory(pfd.c_str(), NULL);
-
-					SetCfgsList(hDlg);
-					SetTitle(hDlg, true);
-				}
+				main::CreateJPEDirHierarchy(sfn);
+				SetCfgsList(hDlg);
+				SetTitle(hDlg, true);
 			}
 		}
 		break;
@@ -1741,8 +1754,12 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			{
 				changed = true;
 
-				if( curcfg == -1 )
+				if( curcfg != CURPACKAGVERS )
+				{
 					NewWorkSetup(0, 0, 0, 0);
+					SetWFSCurr(jpeDir);
+					LoadCfgWFS();
+				}
 
 				for( size_t l = 0; l < gRuntime.launchs.size(); l++ )
 				{
@@ -1763,7 +1780,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				}
 
 				GetPkgsSize(hDlg, false);
-				SetCfgsList(hDlg, 0);
+				SetCfgsList(hDlg);
 				SetTitle   (hDlg, changed);
 			}
 			else
@@ -2087,16 +2104,14 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 			tstring  name  = text;
 			HWND     hEdit = ListView_GetEditControl(hCtrl);
 			if(      hEdit )
-				SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
+					 SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
 
 			if( name.find(_T(" *")) == name.size()-2 )
 			{
 				name       = name.substr(0,  name.size()-2);
 				HWND hEdit = ListView_GetEditControl(hCtrl);
 				if(  hEdit )
-				{
-					SetWindowText(hEdit, name.c_str());
-				}
+					 SetWindowText(hEdit, name.c_str());
 			}
 		}
 	}
@@ -2560,14 +2575,10 @@ BOOL MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			{
 				if( (lvi.lParam & LV_FANCY_EDIT) == LV_FANCY_EDIT )
 				{
-					if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 0 ) // package info
-					{
-						ErrorMsg(hDlg, _T("This functionality has not been implemented yet."), _T(""));
-					}
-					else
-					{
-						PostMessage(hDlg, WM_COMMAND, ID_EDIT_LAUNCH_PREFS, 0);
-					}
+					bool pkg   = TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 0;
+					UINT cmdID = pkg ? ID_EDIT_PKG_PREFS : ID_EDIT_LAUNCH_PREFS;
+
+					PostMessage(hDlg, WM_COMMAND, cmdID, 0);
 				}
 			}
 		}
@@ -3235,6 +3246,16 @@ void ChgLauncherName(ctstring& launchpath, ctstring& name)
 }
 
 // ----------------------------------------------------------------------------
+void ClearWFSLists()
+{
+	gRuntime.deletes.clear();
+	gRuntime.wfsincs.clear();
+	gRuntime.wfsexcs.clear();
+	gRuntime.wfsigns.clear();
+	gRuntime.wfspcls.clear();
+}
+
+// ----------------------------------------------------------------------------
 bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd)
 {
 	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
@@ -3283,11 +3304,7 @@ bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int u
 		}
 	}
 
-	gRuntime.deletes.clear();
-	gRuntime.wfsincs.clear();
-	gRuntime.wfsexcs.clear();
-	gRuntime.wfsigns.clear();
-	gRuntime.wfspcls.clear();
+	ClearWFSLists();
 
 	gRuntime.pkgtype = -1;
 	gRuntime.pkgdata = -1;
@@ -3681,6 +3698,8 @@ int64 GetPkgsSize(HWND hDlg, bool show)
 // ----------------------------------------------------------------------------
 bool IsPathIncluded(ctstring& path)
 {
+	if( !gRuntime.wfsredi ) return false;
+
 	size_t plen     =   path.size(), vlen;
 	bool   included = !(gRuntime.wfsexcs.size() == 1 && gRuntime.wfsexcs[0] == _T("*"));
 
@@ -3744,6 +3763,8 @@ void LoadCfgWFS()
 	tstrings keys, vals;
 	tstring  cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
 
+	gRuntime.wfsredi = GetPrivateProfileInt(_T("Filesystem"), _T("Use"), -1, cfgpath.c_str()) == 1;
+
 	main::GetIniSectVals(_T("FilesystemExclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
 	main::GetSpecialFolderPaths(vals);
 
@@ -3775,21 +3796,38 @@ void LoadCfgWFS()
 }
 
 // ----------------------------------------------------------------------------
-bool MergeCfg(ctstring& fromCfg, ctstring& toCfg)
+bool MergeCfg(ctstring& fromCfg, ctstring& toCfg, ctstring& comboSect)
 {
-	tstrings sects, keys, vals;
+	tstrings sects, fkeys, fvals;
 
-	main::GetIniSectVals(NULL, NULL, 0, fromCfg.c_str(), sects, vals);
+	main::GetIniSectVals(NULL, NULL, 0, fromCfg.c_str(), sects, fvals);
 
 	for( size_t s = 0; s < sects.size(); s++ )
 	{
-		keys.clear();
-		vals.clear();
+		fkeys.clear();
+		fvals.clear();
 
-		main::GetIniSectVals(sects[s].c_str(), NULL, 0, fromCfg.c_str(), keys, vals);
+		main::GetIniSectVals(sects[s].c_str(), NULL, 0, fromCfg.c_str(), fkeys, fvals);
 
-		for( size_t k = 0; k < keys.size(); k++ )
-			WritePrivateProfileString(sects[s].c_str(), keys[k].c_str(), vals[k].c_str(), toCfg.c_str());
+		if( sects[s] == comboSect )
+		{
+			tstrings tkeys, tvals, ckeys, cvals;
+			main::GetIniSectVals(sects[s].c_str(), NULL, 0, toCfg.c_str(), tkeys, tvals);
+
+			for( size_t k = 0; k < tkeys.size(); k++ )
+				WritePrivateProfileString(sects[s].c_str(), tkeys[k].c_str(), NULL, toCfg.c_str());
+
+			for( size_t k = 0; k < fkeys.size(); k++ )
+			{
+				if( std::find(tkeys.begin(), tkeys.end(), fkeys[k]) != tkeys.end() )
+					WritePrivateProfileString(sects[s].c_str(), fkeys[k].c_str(), fvals[k].c_str(), toCfg.c_str());
+			}
+		}
+		else
+		{
+			for( size_t k = 0; k < fkeys.size(); k++ )
+				WritePrivateProfileString(sects[s].c_str(), fkeys[k].c_str(), fvals[k].c_str(), toCfg.c_str());
+		}
 	}
 
 	return true;
@@ -3854,10 +3892,6 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 
 	CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE);
 
-//	tstring  cfgCurPath = cfgDir;
-	tstring  cfgCurPath;
-	tstring  cfgNewPath = jpeDir + _T("\\JauntePE_jauntePE.ini");
-
 	if( appDataIsoCmd <= 0 )
 	{
 		switch( gRuntime.pkgtype )
@@ -3893,81 +3927,79 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	bool aign =  appDataIgnCmd == IDC_SANDBOX;
 	bool uign =  usrDataIgnCmd == IDC_SANDBOX;
 
+	tstring appCurPath;
+	tstring usrCurPath;
+	tstring cfgNewPath = jpeDir + _T("\\JauntePE_jauntePE.ini");
+
 	switch( appDataIsoCmd )
 	{
-	case IDC_NONE:     type = 0; cfgCurPath = _T("\\_1None_1None.ini");                break;
-	case IDC_BASIC:    type = 1; cfgCurPath = _T("\\_2Basic_1None.ini");               break;
-	case IDC_SANDBOX:  type = 3; cfgCurPath = _T("\\_4Restricted_1None.ini");          break;
-	case IDC_USERPROF: type = 5; cfgCurPath = _T("\\_UserProf_JauntePE_jauntePE.ini"); break;
-	case IDC_ALLUSERS: type = 6; cfgCurPath = _T("\\_AllUsers_JauntePE_jauntePE.ini"); break;
-	case IDC_CDRIVE:   type = 7; cfgCurPath = _T("\\_CDrive_JauntePE_jauntePE.ini");   break;
-	default:                     cfgCurPath = _T("\\_Default_JauntePE_jauntePE.ini");  break;
+	case IDC_NONE:     type = 0; appCurPath = _T("\\_1None_1None.ini");                break;
+	case IDC_BASIC:    type = 1; appCurPath = _T("\\_2Basic_1None.ini");               break;
+	case IDC_SANDBOX:  type = 3; appCurPath = _T("\\_4Restricted_1None.ini");          break;
+	case IDC_USERPROF: type = 5; appCurPath = _T("\\_UserProf_JauntePE_jauntePE.ini"); break;
+	case IDC_ALLUSERS: type = 6; appCurPath = _T("\\_AllUsers_JauntePE_jauntePE.ini"); break;
+	case IDC_CDRIVE:   type = 7; appCurPath = _T("\\_CDrive_JauntePE_jauntePE.ini");   break;
+	default:                     appCurPath = _T("\\_Default_JauntePE_jauntePE.ini");  break;
 	}
 
-	cfgCurPath = cfgDir + cfgCurPath;
+	if( aign ) type++;
 
-	if( type < 0 || type > 4 )
+	switch( usrDataIsoCmd )
+	{
+	case IDC_NONE:    data =  0;            usrCurPath = _T("\\_1None_1None.ini");       break;
+	case IDC_BASIC:   data = !uign ? 1 : 2; usrCurPath = _T("\\_1None_2Basic.ini");      break;
+	case IDC_SANDBOX: data = !uign ? 3 : 4; usrCurPath = _T("\\_1None_4Restricted.ini"); break;
+	}
+
+	if( data == -1 )
+	{
+		tstring  cfgCurPath = cfgDir + appCurPath;
 		CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
+	}
 	else
 	{
-		tstring appDataPath = cfgCurPath;
-		cfgCurPath          = cfgDir + _T("\\_0Base_0Base.ini");
+		tstring  appNewPath = jpeDir +  appCurPath;
+		tstring  usrNewPath = jpeDir +  usrCurPath;
+		appCurPath          = cfgDir +  appCurPath;
+		usrCurPath          = cfgDir +  usrCurPath;
+		tstring  cfgCurPath = cfgDir + _T("\\_0Base_0Base.ini");
 
 		CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
-		MergeCfg(appDataPath, cfgNewPath);
-	}
+		CopyFile(appCurPath.c_str(), appNewPath.c_str(), FALSE);
+		CopyFile(usrCurPath.c_str(), usrNewPath.c_str(), FALSE);
 
-	if( uign )
-	{
-		WritePrivateProfileString(_T("FilesystemIgnore"), _T("5"),  _T("5"),  cfgNewPath.c_str());
-		tstring path1 = jpeDir + _T("\\") + main::GetJPESpecialFolder(40);
-		CreateDirectory(path1.c_str(), NULL);
-		tstring path2 = jpeDir + _T("\\") + main::GetJPESpecialFolder(5);
-		CreateDirectory(path2.c_str(), NULL);
-	}
+		if( !aign )
+			WritePrivateProfileString(_T("FilesystemIgnore"), NULL, NULL, appNewPath.c_str());
 
-	if( aign )
-	{
-		WritePrivateProfileString(_T("FilesystemIgnore"), _T("38"), _T("38"), cfgNewPath.c_str());
-		tstring path1 = jpeDir + _T("\\") + main::GetJPESpecialFolder(38);
-		CreateDirectory(path1.c_str(), NULL);
-		type++;
-	}
+		if( !uign )
+			WritePrivateProfileString(_T("FilesystemIgnore"), NULL, NULL, usrNewPath.c_str());
 
-	if( type > -1 && type < 5 )
-	{
-		tstring userDataPath = cfgDir;
+		MergeCfg(appNewPath, cfgNewPath, _T(""));
+		MergeCfg(usrNewPath, cfgNewPath, type == 0 ? _T("") : _T("FilesystemExclude"));
 
-		switch( usrDataIsoCmd )
+		DeleteFile(appNewPath.c_str());
+		DeleteFile(usrNewPath.c_str());
+
+		if( aign || uign )
 		{
-		case IDC_NONE:
-			{
-				userDataPath += _T("\\_1None_1None.ini");
-				data = 0;
-			}
-			break;
+			tstrings keys, vals;
+			main::GetIniSectVals(_T("FilesystemIgnore"), NULL, NULL, cfgNewPath.c_str(), keys, vals);
 
-		case IDC_BASIC:
+			for( size_t k = 0; k < keys.size(); k++ )
 			{
-				userDataPath += _T("\\_1None_2Basic.ini");
-				data = !uign ? 1 : 2;
+				int sfn = _ttoi(vals[k].c_str());
+				main::CreateJPEDirHierarchy(sfn);
 			}
-			break;
-
-		case IDC_SANDBOX:
-			{
-				userDataPath += _T("\\_1None_4Restricted.ini");
-				data = !uign ? 3 : 4;
-			}
-			break;
 		}
-
-		MergeCfg(userDataPath, cfgNewPath);
 	}
 
-	WritePrivateProfileString(_T("Package"), _T("Type"), string::totstr(type).c_str(), cfgNewPath.c_str());
-	WritePrivateProfileString(_T("Package"), _T("Data"), string::totstr(data).c_str(), cfgNewPath.c_str());
-	WritePrivateProfileString(_T("Package"), _T("Vers"), string::totstr(vers).c_str(), cfgNewPath.c_str());
+	tstring stype = string::totstr(type);
+	tstring sdata = string::totstr(data);
+	tstring svers = string::totstr(vers);
+
+	WritePrivateProfileString(_T("Package"), _T("Type"), stype.c_str(), cfgNewPath.c_str());
+	WritePrivateProfileString(_T("Package"), _T("Data"), sdata.c_str(), cfgNewPath.c_str());
+	WritePrivateProfileString(_T("Package"), _T("Vers"), svers.c_str(), cfgNewPath.c_str());
 
 	return true;
 }
@@ -4530,13 +4562,13 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		tstring appiso1 =  main::LoadText(_T("The Program Files system folder's contents are not visible."));
 		tstring usrlvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
 		tstring usrlvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
-		tstring usrlvl2 =  main::LoadText(_T("My Documents changes are stored portably.")) + _T(" ");
+		tstring usrlvl2 =  main::LoadText(_T("Documents changes are stored portably.")) + _T(" ");
 		tstring usrlvl3 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
 		tstring usrlvl5 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
 		tstring usrlvl6 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
 		tstring usrlvl7 =  main::LoadText(_T("Almost all changes are stored portably.")) + _T(" ");
 		tstring usriso0 =  main::LoadText(_T("All system folder's contents are visible."));
-		tstring usriso1 =  main::LoadText(_T("The My Documents system folder's contents are not visible."));
+		tstring usriso1 =  main::LoadText(_T("The Documents system folder's contents are not visible."));
 		tstring pkgdir  =  string::split(gRuntime.pkgpath, true, true);
 		tstring jpepath =  gRuntime.wrkpath + _T("\\JPE");
 		tstring cfgpath =  gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
@@ -4598,7 +4630,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			pkgdata += _T(" ") + notcurr;
 		}
 
-		if( curcfg  ==  CURPACKAGVERS )
+		if( curcfg  >   0 )
 		{
 			switch( rtptype )
 			{
@@ -4757,7 +4789,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("Application:"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  applevl != unknown ? 0 : LV_FANCY_ERROR;
+//		lvi.lParam  =  applevl != unknown ? 0 : LV_FANCY_ERROR;
+		lvi.lParam  =  curcfg == CURPACKAGVERS && applevl != unknown ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)applevl.c_str());
 
@@ -4773,7 +4806,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		lvi.iItem++;
 		lvtext      =  lvtab + main::LoadText(_T("User Data:"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  usrlevl != unknown ? 0 : LV_FANCY_ERROR;
+//		lvi.lParam  =  usrlevl != unknown ? 0 : LV_FANCY_ERROR;
+		lvi.lParam  =  curcfg == CURPACKAGVERS && usrlevl != unknown ? 0 : LV_FANCY_ERROR;
 		ListView_InsertItem (hCfgs, &lvi);
 		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)usrlevl.c_str());
 
@@ -4794,7 +4828,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		lvi.iItem++;
 		lvtext      =  main::LoadText(_T("Portability"));
 		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD;
+		lvi.lParam  =  LV_FANCY_HEADER | LV_FANCY_BOLD | LV_FANCY_EDIT;
 		ListView_InsertItem (hCfgs, &lvi);
 
 		lvi.iItem++;
@@ -5321,6 +5355,11 @@ void SetHelpText(HWND hDlg, int id)
 		text = _T("Copies Windows Explorer's \"copy\" or \"cut\" selected files and folders to the current portable file system folder.");
 		break;
 
+	case ID_EDIT_PKG_PREFS:
+//		labl = _T("Package Settings");
+		text = _T("Allows you to make changes to the package's settings.");
+		break;
+
 	case ID_EDIT_REDIRECT:
 //		labl = _T("Portably Stored");
 		text = _T("Toggles whether the selected file or folder is portably stored. ")
@@ -5412,13 +5451,13 @@ void SetHelpText(HWND hDlg, int id)
 	case IDC_IMPORT_DATA:
 //		labl = _T("Add->Data->Import->Files");
 		text = _T("Prompts for a set of \"document\" files you want copied ")
-			   _T("to the package's portable \"My Documents\" folder.");
+			   _T("to the package's portable \"Documents\" folder.");
 		break;
 
 	case IDC_IMPORT_DATADIR:
 //		labl = _T("Add->Data->Import->Folders");
 		text = _T("Prompts for a set of \"document\" folders you want copied ")
-			   _T("to the package's portable \"My Documents\" folder.");
+			   _T("to the package's portable \"Documents\" folder.");
 		break;
 
 	case IDC_IMPORT_DIR:
@@ -5933,6 +5972,175 @@ BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				pPrefs->priority = SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_GETCURSEL, 0, 0);
 				pPrefs->wtype    = SendDlgItemMessage(hDlg, IDC_TYPE,     CB_GETCURSEL, 0, 0);
 			}
+		}
+		break;
+	}
+
+	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+#ifdef _UNICODE
+//	static tchar yes[] = { 0x2022,  _T('\0') };
+	static tchar yes[] = { 0x25CF,  _T('\0') };
+#else
+	static tchar yes[] = { _T('*'), _T('\0') };
+#endif
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
+
+			// set a "reasonable" length limit
+			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 32, 0);
+
+			tstring pkgpath = gRuntime.pkgpath.size() ? gRuntime.pkgpath : main::LoadText(_T("< not given >"));
+
+			SetDlgItemText(hDlg, IDC_NAME, gRuntime.pkgname.c_str());
+			SetDlgItemPath(hDlg, IDC_PATH, pkgpath.c_str());
+
+			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
+			int      fmts[] = {  LVCFMT_LEFT,           LVCFMT_CENTER, LVCFMT_CENTER,  LVCFMT_LEFT,       LVCFMT_CENTER };
+			LPCTSTR  ttls[] = { _T("Portably Stored"), _T("Merged"),  _T("Folder"), _T("System Path"), _T("") };
+			HWND     hList  =    GetDlgItem(hDlg, IDC_WFS_LIST);
+
+			for( int c = 0; c < SIZEOF(ttls); c++ )
+			{
+				tstring  txt =  main::LoadText(ttls[c]);
+				LVCOLUMN lvc = { LVCF_FMT | LVCF_TEXT, fmts[c], 0, (LPTSTR)txt.c_str() };
+
+				ListView_InsertColumn(hList, c, &lvc);
+			}
+
+			ListView_SetExtendedListViewStyle(hList, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT);
+
+			int     item;
+			bool    redird, merged;
+			tstring text,   path, text2, text3;
+
+			for( int s = 0; s < 256; s++ )
+			{
+				if( s == 40 ) continue; // skip the user profile folder
+
+				path = shell::GetSpecialFolderPath(s);
+
+				if( path.size() )
+				{
+					text        =  shell::GetSpecialFolder(s);
+					text        =  main::LoadText(text);
+					lvi.lParam  =  s;
+					lvi.pszText = (LPTSTR)text.c_str();
+					item        =  ListView_InsertItem(hList, &lvi);
+					redird      =  IsPathIncluded(path);
+					merged      =  IsPathMerged  (path);
+					text2       =  merged ? yes : _T("");
+					text3       =  string::totstr(s);
+
+					ListView_SetCheckState(hList, item, redird ? TRUE : FALSE);
+					ListView_SetItemText  (hList, item, 1, (LPTSTR)text2.c_str());
+					ListView_SetItemText  (hList, item, 2, (LPTSTR)text3.c_str());
+					ListView_SetItemText  (hList, item, 3, (LPTSTR)path.c_str());
+				}
+			}
+
+			for( int c = 0; c < SIZEOF(ttls); c++ )
+				ListView_SetColumnWidth(hList, c, c == 0 ? LVSCW_AUTOSIZE: LVSCW_AUTOSIZE_USEHEADER);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == EN_UPDATE && LOWORD(wParam) == IDC_NAME )
+			{
+				size_t  pos;
+				tstring bads = _T("\\/:*?\"<>|");
+				tstring name = main::GetWndText(GetDlgItem(hDlg, LOWORD(wParam)));
+				tstring nbef = name;
+
+				while( (pos  = name.find_first_of(bads)) != tstring::npos )
+					name.replace(pos, 1, _T(""));
+
+				if( name != nbef )
+				{
+					DWORD beg, end;
+					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_GETSEL, (WPARAM)&beg, (LPARAM)&end);
+					SetDlgItemText    (hDlg, LOWORD(wParam), name.c_str());
+					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_SETSEL, (WPARAM) beg-1, (LPARAM) end-1);
+				}
+
+				break;
+			}
+
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
+			{
+				gRuntime.pkgname =   main::GetWndText(GetDlgItem(hDlg, IDC_NAME));
+
+				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+				HWND     hList   =   GetDlgItem(hDlg, IDC_WFS_LIST);
+				int      n       =   ListView_GetItemCount(hList);
+				LVITEM   lvi     = { LVIF_PARAM, 0, 0 };
+
+				for( int i = 0; i < n; i++ )
+				{
+					tchar szmerge[2] = _T("");
+					lvi.iItem        =  i;
+
+					ListView_GetItem(hList, &lvi);
+					ListView_GetItemText(hList, i, 1, szmerge, SIZEOF(szmerge));
+
+					tstring path       = shell::GetSpecialFolderPath(lvi.lParam);
+					bool    oldredird  = IsPathIncluded(path);
+					bool    newredird  = ListView_GetCheckState(hList, i) == TRUE;
+					bool    oldmerged  = IsPathMerged(path);
+					bool    newmerged  = szmerge[0] != _T('\0');
+
+					if( newredird != oldredird )
+					{
+						tstring key    = string::totstr(lvi.lParam);
+						LPCTSTR valexc = newredird ? NULL        : key.c_str();
+						LPCTSTR valinc = newredird ? key.c_str() : NULL;
+
+						WritePrivateProfileString(_T("FilesystemExclude"), key.c_str(), valexc, cfgpath.c_str());
+						WritePrivateProfileString(_T("FilesystemInclude"), key.c_str(), valinc, cfgpath.c_str());
+					}
+
+					if( newmerged != oldmerged )
+					{
+						tstring key    = string::totstr(lvi.lParam);
+						LPCTSTR valign = newmerged ? NULL : key.c_str();
+
+						WritePrivateProfileString(_T("FilesystemIgnore"), key.c_str(), valign, cfgpath.c_str());
+					}
+				}
+
+				break;
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+			if(     pNMH->idFrom != IDC_WFS_LIST ) break;
+			if(     pNMH->code   != NM_CLICK )     break;
+
+			LPNMLISTVIEW pNMLV = (LPNMLISTVIEW)pNMH;
+			if(          pNMLV->iSubItem != 1 )    break;
+
+			tchar szmerge[2] = _T("");
+			ListView_GetItemText(pNMH->hwndFrom, pNMLV->iItem, pNMLV->iSubItem, szmerge, SIZEOF(szmerge));
+			tstring merge    =  szmerge;
+
+			if( merge.size() )
+				merge = _T('\0');
+			else
+				merge = yes;
+
+			ListView_SetItemText(pNMH->hwndFrom, pNMLV->iItem, pNMLV->iSubItem, (LPTSTR)merge.c_str());
 		}
 		break;
 	}
@@ -7148,11 +7356,11 @@ BOOL CALLBACK NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 			wParam =  IDI_NEW;
 
-			if( pData )
-				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
-
 			// set a "reasonable" length limit
 			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 32, 0);
+
+			if( pData )
+				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
 		}
 		break;
 
@@ -7227,7 +7435,8 @@ BOOL CALLBACK NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			pData     = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 			wParam    =  IDI_NEW;
 
-			int cmdID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_STANDARD;
+//			int cmdID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_STANDARD;
+			int cmdID =  IDC_STANDARD;
 
 			CheckDlgButton(hDlg, cmdID, BST_CHECKED);
 
@@ -7439,10 +7648,10 @@ BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			tstring text  = main::LoadText(_T("The isolation level has not been specified yet."));
 			tstring textd = main::LoadText(_T("Most changes are stored portably."));
 			tstring text0 = main::LoadText(_T("No changes are stored portably."));
-			tstring text1 = main::LoadText(_T("My Documents changes are stored portably."));
+			tstring text1 = main::LoadText(_T("Documents changes are stored portably."));
 			tstring text2 = main::LoadText(_T("Almost all changes are stored portably."));
 			tstring text3 = main::LoadText(_T("All system folder's contents are visible."));
-			tstring text4 = main::LoadText(_T("The My Documents system folder's contents are not visible."));
+			tstring text4 = main::LoadText(_T("The Documents system folder's contents are not visible."));
 
 			switch( level )
 			{

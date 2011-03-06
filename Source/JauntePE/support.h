@@ -31,6 +31,7 @@ namespace main
 {
 
 bool    BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool create, bool jpepkg, tstring& folder);
+void    CreateJPEDirHierarchy(int sfn);
 tstring Detokenize   (ctstring& str, LPCTSTR app=NULL);
 tstring Tokenize     (ctstring& str, LPCTSTR app=NULL);
 tstring TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize);

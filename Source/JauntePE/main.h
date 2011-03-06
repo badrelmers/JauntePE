@@ -78,6 +78,7 @@ struct runtime
 	tstring  pkgname;  // current package's folder name
 	tstrings launchs;  // current package's launchers list
 	tstrings deletes;  // launchers marked for deletion
+	bool     wfsredi;  // current package's file system redirection indicator
 	tstrings wfsexcs;  // current package's file system excludes list
 	tstrings wfsincs;  // current package's file system includes list
 	tstrings wfsigns;  // current package's file system ignores list

@@ -47,7 +47,8 @@ bool Init(HWND hPar, HMODULE hMod, int maxW, tstrings& wndTxts, keyvals& helpers
 
 	if( ghHelpTTip == NULL )
 	{
-		ghHelpTTip =  CreateWindow(TOOLTIPS_CLASS, NULL, TTS_ALWAYSTIP | TTS_BALLOON | TTS_NOPREFIX, 0, 0, 0, 0, hPar, NULL, hMod, NULL);
+		DWORD style = TTS_ALWAYSTIP | TTS_BALLOON | TTS_NOPREFIX;
+		ghHelpTTip  = CreateWindow(TOOLTIPS_CLASS, NULL, style, 0, 0, 0, 0, hPar, NULL, hMod, NULL);
 
 		if( ghHelpTTip )
 		{
@@ -87,6 +88,16 @@ BOOL GetHelp(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					{
 						ghHelpCtl   =   hCtl;
 						TOOLINFO ti = { sizeof(ti), TTF_IDISHWND | TTF_SUBCLASS | TTF_TRANSPARENT, hDlg, (UINT)hCtl, 0, 0, 0, 0, NULL, LPSTR_TEXTCALLBACK, NULL };
+
+						if( !main::IsXPPlus() )
+						{
+#ifdef _UNICODE
+							ti.cbSize = TTTOOLINFOW_V2_SIZE;
+#else
+							ti.cbSize = TTTOOLINFOA_V2_SIZE;
+#endif
+						}
+
 						SendMessage(ghHelpTTip, TTM_ADDTOOL, 0, (LPARAM)&ti);
 					}
 				}
@@ -112,7 +123,7 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 	case WM_NOTIFY:
 		{
-			UINT    ctlID = wParam;
+			UINT    ctlID =  wParam;
 		    NMHDR*  pNMH  = (NMHDR*)lParam;
 
 			switch( pNMH->code )
@@ -151,7 +162,12 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 						}
 						else
 						{
-							static LPCTSTR clsss[] = { _T("Combobox"), _T("Edit"), _T("Listbox"), _T("RichEdit"), _T("SysListView32"), _T("SysTreeView32"), _T("msctls_trackbar32") };
+							static LPCTSTR clsss[] =
+							{
+								_T("Combobox"), _T("Edit"),          _T("Listbox"),
+								_T("RichEdit"), _T("SysListView32"), _T("SysTreeView32"),
+								_T("msctls_trackbar32")
+							};
 
 							for( int c = 0; c < SIZEOF(clsss); c++ )
 							{
