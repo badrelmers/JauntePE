@@ -54,9 +54,10 @@ void     LoadProps(props& _props, bool all);
 void     StorProps(props& _props);
 
 void     ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add);
-
 void     SetTextModeText(ctstring& textMode, ctstring& locale, bool apply);
+
 BOOL     CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+DWORD    WINAPI   PFSDirChngsFunc(LPVOID pParam);
 
 #define  PAGECTRLID      _T("PageCtrlID")
 #define  SCROLLBTNPUSHED _T("ScrollBtnPushed")
@@ -70,6 +71,7 @@ tstrings gWndTxts;
 keyvals  gStrings;
 keyvals  gLocales;
 keyvals  gHelpers;
+HANDLE   ghPFSDirChgs = NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -161,6 +163,14 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 
 	if( hDlg )
 	{
+		// moved to here - seems more appropriate than in WM_INITDIALOG handler
+
+		{
+			DWORD tid;
+			ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
+			CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
+		}
+
 		bool xlate;
 		HWND hFocus;
 
@@ -340,17 +350,18 @@ struct pkgLauncher
 {
 	bool operator ==(const pkgLauncher& p) const
 	{
-		return name == p.name && apath == p.apath && parms == p.parms && paths == p.paths &&
+		return name == p.name && lexe == p.lexe && apath == p.apath && parms == p.parms && paths == p.paths &&
 			   priority == p.priority && wtype == p.wtype && ltype == p.ltype && vers == p.vers;
 	}
 
 	bool operator !=(const pkgLauncher& p) const
 	{
-		return name != p.name || apath != p.apath || parms != p.parms || paths != p.paths ||
+		return name != p.name || lexe != p.lexe || apath != p.apath || parms != p.parms || paths != p.paths ||
 			   priority != p.priority || wtype != p.wtype || ltype != p.ltype || vers != p.vers;
 	}
 
 	tstring name;
+	tstring lexe;
 	tstring apath; // same as pkgApp::path
 	tstring parms;
 	tstring paths;
@@ -535,8 +546,8 @@ void  SetTitle(HWND hDlg, bool chgd);
 void  SetWFSCurr(ctstring& path);
 
 // ----------------------------------------------------------------------------
-HANDLE ghPFSDirChgs = NULL;
-DWORD  WINAPI PFSDirChngsFunc(LPVOID pParam);
+//HANDLE ghPFSDirChgs = NULL;
+//DWORD  WINAPI PFSDirChngsFunc(LPVOID pParam);
 DWORD  WINAPI RunAppWatchFunc(LPVOID pParam);
 
 LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -604,11 +615,11 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 //		gJPEBrowser.ShowBrowser(hDlg);
 
-		{
-			DWORD tid;
-			ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
-			CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
-		}
+//		{
+//			DWORD tid;
+//			ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
+//			CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
+//		}
 	}
 	else
 	if( uMsg == WM_DESTROY )
@@ -834,7 +845,7 @@ void MainInit(HWND hDlg)
 	LoadLibrary(uzdll.c_str());
 
 	RECT       cr;
-	SHFILEINFO sfi;
+	SHFILEINFO sfi    = { 0 };
 	HMENU      hMenu  =   GetMenu(hDlg);
 	HWND       hApps  =   GetDlgItem(hDlg, IDC_APPS);
 	HWND       hTabs  =   GetDlgItem(hDlg, IDC_TABS);
@@ -864,6 +875,9 @@ void MainInit(HWND hDlg)
 	static tstring        tbTxts[SIZEOF(tbBtns)];
 
 	main::LoadText(hMenu);
+
+	if( sfi.hIcon )
+		DestroyIcon(sfi.hIcon);
 
 	{
 		LOGFONT lf;
@@ -910,7 +924,7 @@ void MainInit(HWND hDlg)
 
 	for( int i = 0; i < SIZEOF(ovIcos); i++ )
 	{
-		HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ovIcos[i]);
+		HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ovIcos[i], false);
 		int   image = ImageList_AddIcon(hILDA, hIcon);
 		ImageList_SetOverlayImage(hILDA, image, i+1);
 		DestroyIcon(hIcon);
@@ -1446,6 +1460,23 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 						{
 							if( prefsnew != prefsold )
 							{
+								if( prefsnew.lexe != prefsold.lexe && prefsnew.lexe.size() )
+								{
+									tstring  launcho  = gRuntime.launchs[lvi.lParam];
+									tstring  launchn  = string::split(launcho, true,  true,  false, false);
+									launchn          += prefsnew.lexe;
+									launchn          += string::split(launcho, false, false, false, true);
+
+									bool okay =   path::Exists(launcho) && !path::Exists(launchn);
+									okay     |= (_tcsicmp(launcho.c_str(), launchn.c_str()) == 0);
+
+									if( okay )
+									{
+										MoveFile(launcho.c_str(), launchn.c_str());
+										gRuntime.launchs[lvi.lParam] = launchn;
+									}
+								}
+
 								tstring                                                      lpath;
 								SetLauncherCfg(hDlg, gRuntime.launchs[lvi.lParam], prefsnew, lpath);
 								SelApp(hDlg, lpath);
@@ -3598,6 +3629,7 @@ bool GetLauncherCfg(ctstring& lpth, pkgLauncher& settings)
 	tchar   text[1024] = _T("");
 
 	settings.name      = _T("");
+	settings.lexe      =  string::split(lpth, false, false, true, false);
 	settings.apath     = _T("");
 	settings.parms     = _T("");
 	settings.paths     = _T("");
@@ -4533,16 +4565,13 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		return;
 	}
 
-	if( tab < 2 )
-	{
-		SendMessage(hCfgs, WM_SETREDRAW, FALSE, 0);
-		ListView_DeleteAllItems(hCfgs);
-	}
-	else
-	{
-		SendMessage(hData, WM_SETREDRAW, FALSE, 0);
-		ListView_DeleteAllItems(hData);
-	}
+	tchar curText[1024] = _T("");
+	HWND  curList       =  tab < 2 ? hCfgs : hData;
+	int   curItem       =  ListView_GetNextItem(curList, -1, LVNI_SELECTED);
+
+	SendMessage            (curList, WM_SETREDRAW, FALSE, 0);
+	ListView_GetItemText   (curList, curItem, 0, curText, SIZEOF(curText));
+	ListView_DeleteAllItems(curList);
 
 	if( tab == 0 )
 	{
@@ -4898,6 +4927,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		}
 		else
 		{
+			vervals vi;
 			tstring apth;
 			int     type = -1;
 			int     vers = -1;
@@ -4908,6 +4938,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 			int     curcfg  = -1;
 			bool    curlex  =  false;
+			bool    appfnd  =  false;
 			tstring lexpver =  unknown;
 			tstring lexsbld =  unknown;
 			tstring ltype   =  unknown;
@@ -4919,7 +4950,6 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			bool    temp    =  ldir == gRuntime.wrkpath + _T("\\");
 			tstring lloc    =  temp ?  _T("Work folder") : _T("Package folder");
 
-//			GetLauncherCfg(lpth, type, vers, apth);
 			pkgLauncher          lset;
 			GetLauncherCfg(lpth, lset);
 
@@ -4931,9 +4961,10 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 			tstring fpth    =  main::Detokenize(apth);
 			fpth            =  path::RelPathToAbs(gRuntime.wrkpath, fpth);
+			appfnd          =  path::Exists(fpth);
 
-			vervals                   vi;
-			version::GetAllInfo(fpth, vi);
+			if( appfnd )
+				version::GetAllInfo(fpth, vi);
 
 			switch( type )
 			{
@@ -5049,13 +5080,14 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			lvi.iItem++;
 			lvtext      =  lvtab + main::LoadText(_T("Executable:"));
 			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
+			lvi.lParam  =  appfnd ? 0 : LV_FANCY_ERROR;
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)aexe.c_str());
 
 			lvi.iItem++;
 			lvtext      =  lvtab + main::LoadText(_T("Location:"));
 			lvi.pszText = (LPTSTR)lvtext.c_str();
+			lvi.lParam  =  0;
 			ListView_InsertItem (hCfgs, &lvi);
 			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)adir.c_str());
 
@@ -5140,8 +5172,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		int        ovi;
 		SHFILEINFO sfi;
 		tstrings   paths;
-		tstring    path, sfp;
-		bool       dir, merged, included;
+		tstring    path,  sfp;
+		bool       dir,   merged,  included;
 		bool       root = gRuntime.wfscurr == (gRuntime.wrkpath + _T("\\JPE"));
 
 		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
@@ -5155,6 +5187,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		for( tstringIt it = paths.begin(); it != paths.end(); ++it )
 		{
 			path = *it;
+			sfi.hIcon = 0;
 
 			if( *it == _T("..") )
 			{
@@ -5188,16 +5221,35 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			lvtext        =  string::split(path, false, false, true, true);
 			lvi.pszText   = (LPTSTR)lvtext.c_str();
 			ListView_InsertItem(hData, &lvi);
+
+			if( sfi.hIcon )
+				DestroyIcon(sfi.hIcon);
 		}
 	}
 
 	if( tab < 2 )
-	{
 		ListView_SetColumnWidth(hCfgs, 1, LVSCW_AUTOSIZE);
-		SendMessage(hCfgs, WM_SETREDRAW, TRUE, 0);
+
+	if( curItem != -1 )
+	{
+		tchar                                      text[1024] = _T("");
+		ListView_GetItemText (curList, curItem, 0, text, SIZEOF(text));
+
+		if( *text && *curText && _tcscmp(text, curText) == 0 )
+		{
+			ListView_SetItemState(curList, curItem, LVNI_SELECTED, LVNI_SELECTED);
+		}
+		else
+		{
+			LVFINDINFO fi   = { LVFI_STRING, curText };
+			int        item =   ListView_FindItem(curList, -1, &fi);
+
+			if( item != -1 )
+				ListView_SetItemState(curList, item, LVNI_SELECTED, LVNI_SELECTED);
+		}
 	}
-	else
-		SendMessage(hData, WM_SETREDRAW, TRUE, 0);
+
+	SendMessage(curList, WM_SETREDRAW, TRUE, 0);
 }
 
 // ----------------------------------------------------------------------------
@@ -5667,18 +5719,71 @@ void SetWFSCurr(ctstring& path)
 	Sleep(100);
 }
 
+#pragma comment(lib, "mpr.lib")
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 DWORD WINAPI PFSDirChngsFunc(LPVOID pParam)
 {
+	bool init =  true;
 	HWND hDlg = (HWND)pParam;
 
-	while( IsWindow(hDlg) )
+	WaitForInputIdle(GetCurrentProcess(), 5000);
+
+//	MessageBox(NULL, _T("PFSDirChngsFunc - past wait for input idle."), JPEAPPNM, MB_OK);
+
+	while( IsWindow(hDlg) || init )
 	{
-		tstring path  = gRuntime.wfscurr;
+		tstring path = gRuntime.wfscurr;
+//		tstring root = string::split(path, true) + _T("\\");
+//
+//		if( GetDriveType(root.c_str()) == DRIVE_REMOTE )
+//		{
+//			tchar   buff[4096] = _T("");
+//			DWORD   size       =  SIZEOF(buff);
+//			tstring drive      =  string::split(path, true);
+//
+//			if( WNetGetConnection(drive.c_str(), buff, &size) == NO_ERROR )
+//			{
+//				path = tstring(buff) + string::split(path, false, true, true, true);
+//
+//				tstring msg = _T("PFSDirChngsFunc - portable dir is on a mapped network drive.\n\n")
+//							  _T("Local drive:\t") + root          + _T("\n")
+//							  _T("Remote path:\t") + tstring(buff) + _T("\n")
+//							  _T("Watchd path:\t") + path;
+//
+//				MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
+//			}
+//		}
+
+//		if( init )
+//		{
+//			tstring msg = _T("PFSDirChngsFunc - within main loop - watched path:\n") + path;
+//			MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
+//		}
+
+		init =  false;
+//		tstring path  = gRuntime.wfscurr;
 		DWORD   flags = FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME;
 		HANDLE  hChg  = FindFirstChangeNotification(path.c_str(), FALSE, flags);
-		if(     hChg == INVALID_HANDLE_VALUE ) break;
+		if(     hChg == INVALID_HANDLE_VALUE )
+		{
+/*			DWORD   le  = GetLastError();
+			LPTSTR  buf = NULL;
+
+			FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+						  NULL, le, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&buf, 0, NULL);
+
+			tstring msg = _T("PFSDirChngsFunc - FindFirstChangeNotification call failed - last error:\n") + tstring(buf);
+
+			LocalFree(buf);
+
+			MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);*/
+			break;
+		}
+
+//		tstring msg   = _T("PFSDirChngsFunc - watched path:\n") + path;
+//		MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
 
 		while( true )
 		{
@@ -5689,6 +5794,7 @@ DWORD WINAPI PFSDirChngsFunc(LPVOID pParam)
 
 			if( wait == WAIT_OBJECT_0 )
 			{
+//				MessageBox(NULL, _T("PFSDirChngsFunc - change notification triggered."), JPEAPPNM, MB_OK);
 				PostMessage(hDlg, WM_COMMAND, ID_EDIT_REFRESH, 0);
 				FindNextChangeNotification(hChg);
 			}
@@ -5943,10 +6049,11 @@ BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			if( pPrefs )
 			{
-				SetDlgItemPath(hDlg, IDC_NAME,   pPrefs->name.c_str());
-				SetDlgItemPath(hDlg, IDC_PATH,   pPrefs->apath.c_str());
-				SetDlgItemText(hDlg, IDC_PARAMS, pPrefs->parms.c_str());
-				SetDlgItemText(hDlg, IDC_RTPATH, pPrefs->paths.c_str());
+				SetDlgItemPath(hDlg, IDC_NAME,    pPrefs->name.c_str());
+				SetDlgItemPath(hDlg, IDC_EXENAME, pPrefs->lexe.c_str());
+				SetDlgItemPath(hDlg, IDC_PATH,    pPrefs->apath.c_str());
+				SetDlgItemText(hDlg, IDC_PARAMS,  pPrefs->parms.c_str());
+				SetDlgItemText(hDlg, IDC_RTPATH,  pPrefs->paths.c_str());
 
 				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, pPrefs->priority, 0);
 				SendDlgItemMessage(hDlg, IDC_TYPE,     CB_SETCURSEL, pPrefs->wtype,    0);
@@ -5962,12 +6069,15 @@ BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 				tchar text[1024];
 
-				GetDlgItemText(hDlg, IDC_NAME,   text, SIZEOF(text));
+				GetDlgItemText(hDlg, IDC_NAME,    text, SIZEOF(text));
 				pPrefs->name     = text;
-				GetDlgItemText(hDlg, IDC_PARAMS, text, SIZEOF(text));
+				GetDlgItemText(hDlg, IDC_PARAMS,  text, SIZEOF(text));
 				pPrefs->parms    = text;
-				GetDlgItemText(hDlg, IDC_RTPATH, text, SIZEOF(text));
+				GetDlgItemText(hDlg, IDC_RTPATH,  text, SIZEOF(text));
 				pPrefs->paths    = text;
+
+				GetDlgItemText(hDlg, IDC_EXENAME, text, SIZEOF(text));
+				pPrefs->lexe     = text;
 
 				pPrefs->priority = SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_GETCURSEL, 0, 0);
 				pPrefs->wtype    = SendDlgItemMessage(hDlg, IDC_TYPE,     CB_GETCURSEL, 0, 0);
@@ -6626,8 +6736,11 @@ BOOL CALLBACK AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			if( pExes && pExes->size() )
 			{
-				SHFILEINFO sfi;
+				SHFILEINFO sfi = { 0 };
 				HIMAGELIST hIL = (HIMAGELIST)SHGetFileInfo(_T("C:\\"), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
+
+				if( sfi.hIcon )
+					DestroyIcon(sfi.hIcon);
 
 				ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT);
 				ListView_SetImageList(hList, hIL, LVSIL_SMALL);

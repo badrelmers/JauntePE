@@ -120,7 +120,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110306-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110307-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -669,15 +669,17 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     LTEXT           "Launcher &name:",IDC_STATIC,7,7,100,8
     EDITTEXT        IDC_NAME,17,17,260,12,ES_AUTOHSCROLL
-    LTEXT           "Launched app path:",IDC_STATIC,7,37,100,8
-    LTEXT           "?",IDC_PATH,17,47,260,8
-    LTEXT           "&Command line parameters:",IDC_STATIC,7,61,100,8
-    EDITTEXT        IDC_PARAMS,17,71,260,12,ES_AUTOHSCROLL
-    LTEXT           "&Run priority:",IDC_STATIC,7,91,100,8
-    COMBOBOX        IDC_PRIORITY,17,101,100,100,CBS_DROPDOWNLIST | 
+    LTEXT           "Launcher &file name:",IDC_STATIC,7,37,100,8
+    EDITTEXT        IDC_EXENAME,17,47,260,12,ES_AUTOHSCROLL
+    LTEXT           "Launched app path:",IDC_STATIC,7,67,100,8
+    LTEXT           "?",IDC_PATH,17,77,260,8
+    LTEXT           "&Command line parameters:",IDC_STATIC,7,91,100,8
+    EDITTEXT        IDC_PARAMS,17,101,260,12,ES_AUTOHSCROLL
+    LTEXT           "&Run priority:",IDC_STATIC,7,121,100,8
+    COMBOBOX        IDC_PRIORITY,17,131,100,100,CBS_DROPDOWNLIST | 
                     WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Run &window type:",IDC_STATIC,7,121,100,8
-    COMBOBOX        IDC_TYPE,17,131,100,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    LTEXT           "Run &window type:",IDC_STATIC,167,121,100,8
+    COMBOBOX        IDC_TYPE,177,131,100,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
                     WS_TABSTOP
     LTEXT           "Runtime &paths:",IDC_STATIC,7,151,100,8
     EDITTEXT        IDC_RTPATH,17,161,260,12,ES_AUTOHSCROLL
@@ -907,7 +909,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110306-001\0"
+            VALUE "SpecialBuild", "20110307-001\0"
         END
     END
     BLOCK "VarFileInfo"

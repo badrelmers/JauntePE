@@ -181,6 +181,7 @@
 #define IDC_EGG                         1043
 #define IDC_PKGNAME                     1044
 #define IDC_APPNAME                     1045
+#define IDC_EXENAME                     1045
 #define IDC_APPDIR                      1046
 #define IDC_CFGLIST                     1047
 #define IDC_JOBRUNS                     1048
@@ -304,7 +305,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        224
 #define _APS_NEXT_COMMAND_VALUE         40055
-#define _APS_NEXT_CONTROL_VALUE         1108
+#define _APS_NEXT_CONTROL_VALUE         1109
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif
