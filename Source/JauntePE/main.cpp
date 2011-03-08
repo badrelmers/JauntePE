@@ -1462,17 +1462,23 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 							{
 								if( prefsnew.lexe != prefsold.lexe && prefsnew.lexe.size() )
 								{
-									tstring  launcho  = gRuntime.launchs[lvi.lParam];
-									tstring  launchn  = string::split(launcho, true,  true,  false, false);
-									launchn          += prefsnew.lexe;
-									launchn          += string::split(launcho, false, false, false, true);
+									tstring  launcho = gRuntime.launchs[lvi.lParam];
+									tstring  launchn = gRuntime.wrkpath + _T("\\") + prefsnew.lexe;
+									launchn         += string::split(launcho, false, false, false, true);
 
-									bool okay =   path::Exists(launcho) && !path::Exists(launchn);
-									okay     |= (_tcsicmp(launcho.c_str(), launchn.c_str()) == 0);
+									bool newf =  path::Exists(launcho) && !path::Exists(launchn);
+									bool same = _tcsicmp(launcho.c_str(), launchn.c_str()) == 0;
 
-									if( okay )
+									if( newf || same )
 									{
-										MoveFile(launcho.c_str(), launchn.c_str());
+										if( newf )
+										{
+											gRuntime.deletes.push_back(launcho);
+											CopyFile(launcho.c_str(),  launchn.c_str(), FALSE);
+										}
+										else
+											MoveFile(launcho.c_str(),  launchn.c_str());
+
 										gRuntime.launchs[lvi.lParam] = launchn;
 									}
 								}
