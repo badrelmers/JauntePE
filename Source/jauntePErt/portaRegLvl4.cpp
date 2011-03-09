@@ -19,6 +19,7 @@
 
 // 4th-level support functions (ini file functions)
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 DWORD GetIniString(castring& sect, LPCSTR key, LPCSTR def, LPSTR ret, DWORD retsize)
@@ -49,7 +50,9 @@ DWORD GetIniString(castring& sect, LPCSTR key, LPCSTR def, LPSTR ret, DWORD rets
 
 	return ssz && key ? retsize - 1 : retsize - 2;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 DWORD GetIniString(cwstring& sect, LPCWSTR key, LPCWSTR def, LPWSTR ret, DWORD retsize)
 {
@@ -79,7 +82,9 @@ DWORD GetIniString(cwstring& sect, LPCWSTR key, LPCWSTR def, LPWSTR ret, DWORD r
 
 	return ssz && key ? retsize - 1 : retsize - 2;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL SetIniString(castring& sect, LPCSTR key, LPCSTR val)
@@ -127,7 +132,9 @@ BOOL SetIniString(castring& sect, LPCSTR key, LPCSTR val)
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 BOOL SetIniString(cwstring& sect, LPCWSTR key, LPCWSTR val)
 {
@@ -174,7 +181,9 @@ BOOL SetIniString(cwstring& sect, LPCWSTR key, LPCWSTR val)
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL SetIniSection(castring& sect, LPCSTR val)
@@ -194,7 +203,9 @@ BOOL SetIniSection(castring& sect, LPCSTR val)
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 BOOL SetIniSection(cwstring& sect, LPCWSTR val)
 {
@@ -213,3 +224,4 @@ BOOL SetIniSection(cwstring& sect, LPCWSTR val)
 
 	return ret;
 }
+#endif

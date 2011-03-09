@@ -315,6 +315,7 @@ wstring QKey(LPCWSTR key)
 	return sqky;
 }
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool GetSZ(castring& sect, LPCSTR key, BYTE* data, DWORD* size)
@@ -398,7 +399,9 @@ bool GetSZ(castring& sect, LPCSTR key, BYTE* data, DWORD* size)
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 bool GetSZ(cwstring& sect, LPCWSTR key, BYTE* data, DWORD* size)
 {
@@ -481,7 +484,9 @@ bool GetSZ(cwstring& sect, LPCWSTR key, BYTE* data, DWORD* size)
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool GetBINARY(castring& sect, LPCSTR key, BYTE* data, DWORD* size, DWORD* type, LONG& sret)
@@ -628,7 +633,9 @@ bool GetBINARY(castring& sect, LPCSTR key, BYTE* data, DWORD* size, DWORD* type,
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 bool GetBINARY(cwstring& sect, LPCWSTR key, BYTE* data, DWORD* size, DWORD* type, LONG& sret)
 {
@@ -775,7 +782,9 @@ bool GetBINARY(cwstring& sect, LPCWSTR key, BYTE* data, DWORD* size, DWORD* type
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool SetBINARY(castring& sect, LPCSTR key, DWORD type, CONST BYTE* data, DWORD size, bool nullIt)
@@ -863,7 +872,9 @@ bool SetBINARY(castring& sect, LPCSTR key, DWORD type, CONST BYTE* data, DWORD s
 
 	return ret;
 }
+#endif
 
+#ifdef CONFIGREG
 // ----------------------------------------------------------------------------
 bool SetBINARY(cwstring& sect, LPCWSTR key, DWORD type, CONST BYTE* data, DWORD size, bool nullIt)
 {
@@ -932,3 +943,4 @@ bool SetBINARY(cwstring& sect, LPCWSTR key, DWORD type, CONST BYTE* data, DWORD 
 
 	return ret;
 }
+#endif

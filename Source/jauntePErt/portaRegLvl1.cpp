@@ -75,19 +75,25 @@ bool IsPortable(castring& sect)
 	bool fnd;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		fnd = MemRegHasKey(sect);
 		UnlockMemReg();
 	}
+#ifdef CONFIGREG
 	else
 #endif
+#endif
+#ifdef CONFIGREG
 	{
 		CHAR  str[32];
 		GetIniString(sect, REG_DEFAULTSZA, "hex(" BAD_TYPE_STRA  "):", str, SIZEOF(str));
 		fnd = atoi(&str[4]) != BAD_TYPE;
 	}
+#endif
 
 #ifdef _LOGREG
 	if(  fnd ) LOGREG("IsPortable: is portable",    NULL, (LPCSTR)NULL, true);
@@ -103,19 +109,25 @@ bool IsPortable(cwstring& sect)
 	bool fnd;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		fnd = MemRegHasKey(sect);
 		UnlockMemReg();
 	}
+#ifdef CONFIGREG
 	else
 #endif
+#endif
+#ifdef CONFIGREG
 	{
 		WCHAR str[32];
 		GetIniString(sect, REG_DEFAULTSZW, L"hex(" BAD_TYPE_STRW L"):", str, SIZEOF(str));
 		fnd = _wtoi(&str[4]) != BAD_TYPE;
 	}
+#endif
 
 #ifdef _LOGREG
 	if(  fnd ) LOGREG("IsPortable: is portable",    NULL, (LPCSTR)NULL, true);
@@ -167,7 +179,9 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 			LPCWSTR wclss  = sclss.c_str();
 			int     lclss  = sclss.size () + 1;
 #ifdef INMEMREG
+#ifdef CONFIGREG
 			if( gPipeData.memReg )
+#endif
 			{
 				bool temp = TmpDotRegKey(it->pathW) || ((opts & REG_OPTION_VOLATILE) == REG_OPTION_VOLATILE);
 				updini    = gPipeData.memReg == 1 && !temp;
@@ -187,6 +201,7 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 				LOGREG("AddRegKey: created key section & default in in-memory ini", NULL, (LPCSTR)NULL, true);
 			}
 #endif
+#ifdef CONFIGREG
 			if( updini )
 			{
 				if( sclss.size() )
@@ -194,7 +209,7 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 				SetBINARY(it->pathW, (LPCWSTR)REG_DEFAULT, REG_SZ, (BYTE*)L"",         sizeof(WCHAR),  true);
 				LOGREG("AddRegKey: created key section & default in ini", NULL, (LPCSTR)NULL, true);
 			}
-
+#endif
 			if( gPipeData.regIgnDel )
 			{
 				CHAR    akey[MAXPATH*2];
@@ -631,19 +646,24 @@ bool GetRegVal(HKEY hKey, LPCSTR subKey, LPCSTR value, DWORD* type, BYTE* data, 
 	if(    !fnd )  return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		astring sval = QKey(value);
 		okay         = MemRegGetVal(sect, sval, data, size, type, ret);
 		UnlockMemReg();
 	}
+#ifdef CONFIGREG
 	else
 #endif
+#endif
+#ifdef CONFIGREG
 	{
 		okay = GetBINARY(sect, value, data, size, type, ret);
 	}
-
+#endif
 	return okay;
 }
 
@@ -658,19 +678,24 @@ bool GetRegVal2(castring& sect, LPCSTR value, DWORD* type, BYTE* data, DWORD* si
 	if( !fnd )  return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		astring sval = QKey(value);
 		okay         = MemRegGetVal(sect, sval, data, size, type, ret);
 		UnlockMemReg();
 	}
+#ifdef CONFIGREG
 	else
 #endif
+#endif
+#ifdef CONFIGREG
 	{
 		okay = GetBINARY(sect, value, data, size, type, ret);
 	}
-
+#endif
 	return okay;
 }
 
@@ -686,19 +711,24 @@ bool GetRegVal(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD* type, BYTE* data
 	if(    !fnd )  return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		wstring sval = QKey(value);
 		okay         = MemRegGetVal(sect, sval, data, size, type, ret);
 		UnlockMemReg();
 	}
+#ifdef CONFIGREG
 	else
 #endif
+#endif
+#ifdef CONFIGREG
 	{
 		okay = GetBINARY(sect, value, data, size, type, ret);
 	}
-
+#endif
 	return okay;
 }
 
@@ -713,19 +743,24 @@ bool GetRegVal2(cwstring& sect, LPCWSTR value, DWORD* type, BYTE* data, DWORD* s
 	if( !fnd )  return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		wstring sval = QKey(value);
 		okay         = MemRegGetVal(sect, sval, data, size, type, ret);
 		UnlockMemReg();
 	}
+#ifdef CONFIGREG
 	else
 #endif
+#endif
+#ifdef CONFIGREG
 	{
 		okay = GetBINARY(sect, value, data, size, type, ret);
 	}
-
+#endif
 	return okay;
 }
 
@@ -762,7 +797,9 @@ bool SetRegVal(HKEY hKey, LPCSTR subKey, LPCSTR value, DWORD type, CONST BYTE* d
 	if( token ) bytes = token;
 #endif
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		bool    okay  = MemRegHasKey(sect);
@@ -770,18 +807,22 @@ bool SetRegVal(HKEY hKey, LPCSTR subKey, LPCSTR value, DWORD type, CONST BYTE* d
 		bool    upd   = MemRegSetVal(sect, sval, bytes, size,  type);
 		UnlockMemReg();
 
+#ifdef CONFIGREG
 		if( gPipeData.memReg > 1 || !upd )
+#endif
 		{
 			if( token ) delete [] token;
 			return true;
 		}
 	}
 #endif
+#ifdef CONFIGREG
 	bool nullIt = str1l  || type  == REG_MULTI_SZ;
 	bool ret    = SetBINARY(sect, value, type, bytes, size, nullIt);
 	if(  token )  delete [] token;
 
 	return ret;
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -805,7 +846,9 @@ bool SetRegVal2(castring& sect, LPCSTR value, DWORD type, CONST BYTE* data, DWOR
 	if( token ) bytes = token;
 #endif
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		bool    okay  = MemRegHasKey(sect);
@@ -813,18 +856,22 @@ bool SetRegVal2(castring& sect, LPCSTR value, DWORD type, CONST BYTE* data, DWOR
 		bool    upd   = MemRegSetVal(sect, sval, bytes, size,  type);
 		UnlockMemReg();
 
+#ifdef CONFIGREG
 		if( gPipeData.memReg > 1 || !upd )
+#endif
 		{
 			if( token ) delete [] token;
 			return true;
 		}
 	}
 #endif
+#ifdef CONFIGREG
 	bool nullIt = str1l  || type  == REG_MULTI_SZ;
 	bool ret    = SetBINARY(sect, value, type, bytes, size, nullIt);
 	if(  token )  delete [] token;
 
 	return ret;
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -849,7 +896,9 @@ bool SetRegVal(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD type, CONST BYTE*
 	if( token ) bytes = token;
 #endif
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		bool    okay  = MemRegHasKey(sect);
@@ -857,18 +906,22 @@ bool SetRegVal(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD type, CONST BYTE*
 		bool    upd   = MemRegSetVal(sect, sval, bytes, size,  type);
 		UnlockMemReg();
 
+#ifdef CONFIGREG
 		if( gPipeData.memReg > 1 || !upd )
+#endif
 		{
 			if( token ) delete [] token;
 			return true;
 		}
 	}
 #endif
+#ifdef CONFIGREG
 	bool nullIt = str1l  || type  == REG_MULTI_SZ;
 	bool ret    = SetBINARY(sect, value, type, bytes, size, nullIt);
 	if(  token )  delete [] token;
 
 	return ret;
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -892,7 +945,9 @@ bool SetRegVal2(cwstring& sect, LPCWSTR value, DWORD type, CONST BYTE* data, DWO
 	if( token ) bytes = token;
 #endif
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		bool    okay  = MemRegHasKey(sect);
@@ -900,18 +955,22 @@ bool SetRegVal2(cwstring& sect, LPCWSTR value, DWORD type, CONST BYTE* data, DWO
 		bool    upd   = MemRegSetVal(sect, sval, bytes, size,  type);
 		UnlockMemReg();
 
+#ifdef CONFIGREG
 		if( gPipeData.memReg > 1 || !upd )
+#endif
 		{
 			if( token ) delete [] token;
 			return true;
 		}
 	}
 #endif
+#ifdef CONFIGREG
 	bool nullIt = str1l  || type  == REG_MULTI_SZ;
 	bool ret    = SetBINARY(sect, value, type, bytes, size, nullIt);
 	if(  token )  delete [] token;
 
 	return ret;
+#endif
 }
 
 #ifndef _FUNCSAW
@@ -956,16 +1015,22 @@ bool DelRegKey(HKEY hKey, LPCSTR subKey)
 	if( !IsPortable(sect) ) return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		bool upd = MemRegDelKey(sect);
 		UnlockMemReg();
-		if( gPipeData.memReg > 1 || !upd ) return true;
+#ifdef CONFIGREG
+		if( gPipeData.memReg > 1 || !upd )
+#endif
+			return true;
 	}
 #endif
-
+#ifdef CONFIGREG
 	return SetIniSection(sect.c_str(), NULL) == TRUE;
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -998,16 +1063,22 @@ bool DelRegKey(HKEY hKey, LPCWSTR subKey)
 	if( !IsPortable(sect) ) return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		bool upd = MemRegDelKey(sect);
 		UnlockMemReg();
-		if( gPipeData.memReg > 1 || !upd ) return true;
+#ifdef CONFIGREG
+		if( gPipeData.memReg > 1 || !upd )
+#endif
+			return true;
 	}
 #endif
-
+#ifdef CONFIGREG
 	return SetIniSection(sect.c_str(), NULL) == TRUE;
+#endif
 }
 
 #else // _FUNCSAW
@@ -1063,16 +1134,22 @@ bool DelRegKey(HKEY hKey, LPCVOID subKey, bool ansi)
 	if( !IsPortable(sect) ) return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		bool upd = MemRegDelKey(sect);
 		UnlockMemReg();
-		if( gPipeData.memReg > 1 || !upd ) return true;
+#ifdef CONFIGREG
+		if( gPipeData.memReg > 1 || !upd )
+#endif
+			return true;
 	}
 #endif
-
+#ifdef CONFIGREG
 	return SetIniSection(sect.c_str(), NULL) == TRUE;
+#endif
 }
 
 #endif // _FUNCSAW
@@ -1086,18 +1163,25 @@ bool DelRegVal(HKEY hKey, LPCSTR value)
 	if( !skey.size() ) return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		astring sval = QKey(value);
 		bool    upd  = MemRegDelVal(skey, sval);
 		UnlockMemReg();
-		if( gPipeData.memReg > 1 || !upd ) return true;
+#ifdef CONFIGREG
+		if( gPipeData.memReg > 1 || !upd )
+#endif
+			return true;
 	}
 #endif
+#ifdef CONFIGREG
 	astring sky = value ? QKey(value) : "";
 	LPCSTR  qky = value ? sky.c_str() : value;
 	return  SetIniString(skey.c_str(), qky, NULL) == TRUE;
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -1107,18 +1191,25 @@ bool DelRegVal(HKEY hKey, LPCWSTR value)
 	if( !skey.size() ) return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		wstring sval = QKey(value);
 		bool    upd  = MemRegDelVal(skey, sval);
 		UnlockMemReg();
-		if( gPipeData.memReg > 1 || !upd ) return true;
+#ifdef CONFIGREG
+		if( gPipeData.memReg > 1 || !upd )
+#endif
+			return true;
 	}
 #endif
+#ifdef CONFIGREG
 	wstring sky = value ? QKey(value) : L"";
 	LPCWSTR qky = value ? sky.c_str() : value;
 	return  SetIniString(skey.c_str(), qky, NULL) == TRUE;
+#endif
 }
 
 #else // _FUNCSAW
@@ -1149,18 +1240,25 @@ bool DelRegVal(HKEY hKey, LPCVOID value, bool ansi)
 	if( !skey.size() ) return false;
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		wstring sval = QKey(valueW);
 		bool    upd  = MemRegDelVal(skey, sval);
 		UnlockMemReg();
-		if( gPipeData.memReg > 1 || !upd ) return true;
+#ifdef CONFIGREG
+		if( gPipeData.memReg > 1 || !upd )
+#endif
+			return true;
 	}
 #endif
+#ifdef CONFIGREG
 	wstring sky = valueW ? QKey(valueW) : L"";
 	LPCWSTR qky = valueW ? sky.c_str()  : valueW;
 	return  SetIniString (skey.c_str(), qky, NULL) == TRUE;
+#endif
 }
 
 #endif // _FUNCSAW
@@ -1182,14 +1280,19 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 		kIt->ekeys->clear();
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 	if( gPipeData.memReg )
+#endif
 	{
 		LockMemReg();
 		MemRegGetKeys(*kIt->ekeys);
 		UnlockMemReg();
 	}
+#ifdef CONFIGREG
 	else
 #endif
+#endif
+#ifdef CONFIGREG
 	{
 		DWORD szbuff = 0;
 		GetSZ(astring(""), (LPCSTR)NULL, NULL, &szbuff); // get the buffer size required for all section names
@@ -1214,6 +1317,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 			delete [] buffer;
 		}
 	}
+#endif
 
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
@@ -1607,7 +1711,9 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 			kIt->evals->clear();
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 		if( gPipeData.memReg )
+#endif
 		{
 			LockMemReg();
 //			snames = MemRegGetKeyVals(skey, REG_CLASSNMSZW);
@@ -1628,8 +1734,11 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 //					snames.remove(L"@");
 //			}
 		}
+#ifdef CONFIGREG
 		else
 #endif
+#endif
+#ifdef CONFIGREG
 		{
 			DWORD szbuff = 0;
 //			GetSZ(skey, NULL, NULL, &szbuff); // get the buffer size required for all value names
@@ -1681,7 +1790,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 
 			delete [] buffer;
 		}
-
+#endif
 		// add in any system registry subvals
 
 //		if( gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY )
@@ -1845,7 +1954,9 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 			kIt->evals->clear();
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 		if( gPipeData.memReg )
+#endif
 		{
 			LockMemReg();
 //			snames = MemRegGetKeyVals(skey, REG_CLASSNMSZW);
@@ -1866,8 +1977,11 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 //					snames.remove(L"@");
 //			}
 		}
+#ifdef CONFIGREG
 		else
 #endif
+#endif
+#ifdef CONFIGREG
 		{
 			DWORD szbuff = 0;
 //			GetSZ(skey, NULL, NULL, &szbuff); // get the buffer size required for all value names
@@ -1919,7 +2033,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 
 			delete [] buffer;
 		}
-
+#endif
 		// add in any system registry subvals
 
 //		if( gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY )
@@ -2083,7 +2197,9 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 			kIt->evals->clear();
 
 #ifdef INMEMREG
+#ifdef CONFIGREG
 		if( gPipeData.memReg )
+#endif
 		{
 			LockMemReg();
 			snames = MemRegGetKeyVals(skey, REG_CLASSNMSZW);
@@ -2101,8 +2217,11 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 //					snames.remove(L"@");
 //			}
 		}
+#ifdef CONFIGREG
 		else
 #endif
+#endif
+#ifdef CONFIGREG
 		{
 			DWORD szbuff = 0;
 			GetSZ(skey, NULL, NULL, &szbuff); // get the buffer size required for all value names
@@ -2152,7 +2271,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 
 			delete [] buffer;
 		}
-
+#endif
 		// add in any system registry subvals
 
 		if( gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY )

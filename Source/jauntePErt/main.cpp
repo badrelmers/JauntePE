@@ -85,6 +85,7 @@
 // Build switches that define what extra functionality gets included/excluded
 
 #define  INMEMREG    // in-memory portable registry usage
+#define  CONFIGREG   // ini (config) portable registry usage
 #define  REGNOTIFY   // portable reg chg notifications - usable, but doesn't handle all cases yet
 #undef   INMEMWFS    // in-memory portable wfs ala in-memory portable reg - not finished
 #undef   WFSNOTIFY   // portable wfs chg notifications - not fully tested
@@ -102,6 +103,8 @@
 #if     _JPEBUILD == 0x00060000
 #undef  _TGT9x                      // drop 9x support
 #undef  _JPEANSI                    // unicode internal primary lists and output logs
+#undef   CONFIGREG                  // ini (config) portable registry usage
+#undef   REDIRPRF                   // comment out to get an idea of how much ini profile hooking costs
 #define _USENTDLL                   // hook some of the ntdll api functions
 #define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
 #define _USENTHOOKENGINE            // open sourced "replacement" for MadCodeHook functionality
@@ -277,6 +280,7 @@
 
 #ifndef  REGPLUGIN
 #undef   INMEMREG
+#define  CONFIGREG
 #undef   REGNOTIFY
 #endif
 
@@ -858,7 +862,9 @@ BOOL ProcessAttach(HMODULE hDLL)
 		gMapdMemReg    =  regmap;
 
 		#ifdef INMEMREG
+		#ifdef CONFIGREG
 		if( gPipeData.memReg )
+		#endif
 		{
 			LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - before .reg memory loading *************************", false);
 

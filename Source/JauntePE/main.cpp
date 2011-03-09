@@ -522,6 +522,7 @@ bool  GetFonts(HWND hDlg, tstrings& paths);
 bool  GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 int64 GetPkgsSize(HWND hDlg, bool show);
+tstring GetJPESpecialFolder(int folder);
 bool  IsPathIncluded(ctstring& path);
 bool  IsPathMerged  (ctstring& path);
 void  LoadCfgWFS();
@@ -3289,7 +3290,8 @@ void ClearWFSLists()
 	gRuntime.wfsincs.clear();
 	gRuntime.wfsexcs.clear();
 	gRuntime.wfsigns.clear();
-	gRuntime.wfspcls.clear();
+	gRuntime.wfspclk.clear();
+	gRuntime.wfspclv.clear();
 }
 
 // ----------------------------------------------------------------------------
@@ -3734,6 +3736,22 @@ int64 GetPkgsSize(HWND hDlg, bool show)
 }
 
 // ----------------------------------------------------------------------------
+tstring GetJPESpecialFolder(int folder)
+{
+	tstring   sfold = string::totstr(folder);
+	tstringIt kIt   = gRuntime.wfspclk.begin();
+	tstringIt vIt   = gRuntime.wfspclv.begin();
+
+	for( ; kIt != gRuntime.wfspclk.end(); ++kIt, ++vIt )
+	{
+		if( _tcsicmp(kIt->c_str(), sfold.c_str()) == 0 )
+			return *vIt;
+	}
+
+	return main::GetJPESpecialFolder(folder);
+}
+
+// ----------------------------------------------------------------------------
 bool IsPathIncluded(ctstring& path)
 {
 	if( !gRuntime.wfsredi ) return false;
@@ -3830,7 +3848,8 @@ void LoadCfgWFS()
 	main::GetIniSectVals(_T("SpecialFolders"), NULL, NULL, cfgpath.c_str(), keys, vals);
 //	main::GetSpecialFolderPaths(vals);
 
-	gRuntime.wfspcls = vals;
+	gRuntime.wfspclk = keys;
+	gRuntime.wfspclv = vals;
 }
 
 // ----------------------------------------------------------------------------
@@ -4737,7 +4756,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			version ver(dllpath);
 
 			wstring dlldesc = ver.GetFileDescription();
-			wstring dllpver = ver.GetProductVersion();
+//			wstring dllpver = ver.GetProductVersion();
+			wstring dllpver = ver.GetFileVersion();
 			wstring dllsbld = ver.GetSpecialBuild();
 #ifdef _UNICODE
 			prttype         = dlldesc;
@@ -6120,8 +6140,8 @@ BOOL CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			SetDlgItemPath(hDlg, IDC_PATH, pkgpath.c_str());
 
 			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
-			int      fmts[] = {  LVCFMT_LEFT,           LVCFMT_CENTER, LVCFMT_CENTER,  LVCFMT_LEFT,       LVCFMT_CENTER };
-			LPCTSTR  ttls[] = { _T("Portably Stored"), _T("Merged"),  _T("Folder"), _T("System Path"), _T("") };
+			int      fmts[] = {  LVCFMT_LEFT,           LVCFMT_CENTER, LVCFMT_CENTER, LVCFMT_LEFT,         LVCFMT_LEFT };
+			LPCTSTR  ttls[] = { _T("Portably Stored"), _T("Merged"),  _T("Folder"),  _T("Portable Path"), _T("System Path") };
 			HWND     hList  =    GetDlgItem(hDlg, IDC_WFS_LIST);
 
 			for( int c = 0; c < SIZEOF(ttls); c++ )
@@ -6136,30 +6156,33 @@ BOOL CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			int     item;
 			bool    redird, merged;
-			tstring text,   path, text2, text3;
+			tstring ppath, spath, text1, text2, text3;
 
 			for( int s = 0; s < 256; s++ )
 			{
 				if( s == 40 ) continue; // skip the user profile folder
 
-				path = shell::GetSpecialFolderPath(s);
+				ppath = GetJPESpecialFolder(s);
+//				ppath = main::GetJPESpecialFolder(s);
+				spath = shell::GetSpecialFolderPath(s);
 
-				if( path.size() )
+				if( ppath.size() && spath.size() )
 				{
-					text        =  shell::GetSpecialFolder(s);
-					text        =  main::LoadText(text);
+					text1       =  shell::GetSpecialFolder(s);
+					text1       =  main::LoadText(text1);
 					lvi.lParam  =  s;
-					lvi.pszText = (LPTSTR)text.c_str();
+					lvi.pszText = (LPTSTR)text1.c_str();
 					item        =  ListView_InsertItem(hList, &lvi);
-					redird      =  IsPathIncluded(path);
-					merged      =  IsPathMerged  (path);
+					redird      =  IsPathIncluded(spath);
+					merged      =  IsPathMerged  (spath);
 					text2       =  merged ? yes : _T("");
 					text3       =  string::totstr(s);
 
 					ListView_SetCheckState(hList, item, redird ? TRUE : FALSE);
 					ListView_SetItemText  (hList, item, 1, (LPTSTR)text2.c_str());
 					ListView_SetItemText  (hList, item, 2, (LPTSTR)text3.c_str());
-					ListView_SetItemText  (hList, item, 3, (LPTSTR)path.c_str());
+					ListView_SetItemText  (hList, item, 3, (LPTSTR)ppath.c_str());
+					ListView_SetItemText  (hList, item, 4, (LPTSTR)spath.c_str());
 				}
 			}
 

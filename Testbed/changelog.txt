@@ -2,10 +2,29 @@
 As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
+--------------------------------------------------------------------------------
+Build 20110309-001 bumps the runtime's file version to 0.6.1. Please see the
+information given below in the Build 20110306-001 section on how to upgrade an
+existing JauntePE package so that it makes use of this new runtime version.
+
+The runtime was modified to remove code that never gets executed with package's
+built via the JauntePE gui. This code was for package configurations using the
+[Redirection] MemRegistry setting of 0 or 1. These setting values are no longer
+supported.
+
+The runtime was also modified to remove high level code that was previously
+made redundant. This code was responsible for portably storing and retrieving
+requests made against standard Windows initialization (ini) files, also known
+as profile files. These types of requests are still handled, just at a lower
+more generic level. A Samples TestProfPort app was added to the distribution
+that may be used to test that this functionality still works. A "Portable Ini
+Profile Use Test" web page was also added to the JauntePE web site at
+http://jauntepe.sourceforge.net/testprofport.html.
+
+--------------------------------------------------------------------------------
 Build 20110306-001 bumps the configuration version due to changes in how
 package configurations are constructed in order to accomodate location changes
-made by Microsoft for a number of the special folders, the changes being
-introduced with Vista.
+made by Microsoft, starting with Vista, for a number of the special folders.
 
 Upon opening an older versioned package folder, you should see several items
 on the Package tab highlighted in red. The General Type and Data items should

@@ -7232,6 +7232,7 @@ BOOL __stdcall hookSetVolumeLabelW(LPCWSTR rootPathName, LPCWSTR volName)
 	return ret;
 }
 
+#ifdef  REDIRPRF
 #ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -7936,6 +7937,8 @@ BOOL __stdcall hookWritePrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* p
 	SetLastError(err);
 	return ret;
 }
+
+#endif // REDIRPRF
 
 #ifdef _TGTVista
 // ----------------------------------------------------------------------------

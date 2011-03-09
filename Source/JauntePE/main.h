@@ -82,7 +82,8 @@ struct runtime
 	tstrings wfsexcs;  // current package's file system excludes list
 	tstrings wfsincs;  // current package's file system includes list
 	tstrings wfsigns;  // current package's file system ignores list
-	tstrings wfspcls;  // current package's file system special folders list
+	tstrings wfspclk;  // current package's file system special folders key list
+	tstrings wfspclv;  // current package's file system special folders val list
 	bool     appinst;  // true if user in a "select package apps to add from install" loop
 	HFONT    hFntApps; // second font used for the apps list view
 	HFONT    hFntCfgs; // second font used for the settings list view

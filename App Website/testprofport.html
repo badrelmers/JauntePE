@@ -1,0 +1,67 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta name="description" content="JauntePE" />
+<link rel="stylesheet" type="text/css" href="files/main.css" />
+<link rel="shortcut icon" href="files/main.ico" type="image/ico" />
+<title>JauntePE - Testing Portable Ini Profile Use</title>
+</head>
+
+<body>
+<div id="container">
+<div id="head"><h1>Testing Portable Ini Profile Use with JauntePE</h1></div>
+
+<div id="content">
+<p>
+This test verifies that JauntePE provides portably packaged apps with the means to use portable standard Windows initialization (ini) files, also known as profile files, via the standard set of win32 api functions provided for reading from and writing to files of this type.
+</p>
+<p>
+Before beginning with the test steps given below, make sure you have the latest <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">nightly build version of JauntePE</a>.
+<ul>
+<li>Start JauntePE.</li>
+<li>Left click on the <b>Package Contents</b> tab.</li>
+<li>Right click and select <b>Add Program Files Folder</b> somewhere within the inner contents box.</li>
+<li>Left click on the <b>ProgramFiles</b> icon. You can also left double click for faster browsing.</li>
+<li>Open an explorer or similar file system browsing window.</li>
+<li>Browse to the JauntePE Samples\TestProfPort folder.</li>
+<li>Drag-n-drop the TestProfPort.exe file to JauntePE's <b>Package Contents</b> window.</li>
+<li>Make the JauntePE window your active working window.</li>
+<li>Right click on the TestProfPort.exe icon and select <b>Add Launcher</b>.</li>
+<li>Left click on the TestProfPort.exe icon.</li>
+<li>Verify that you get a <b>Test Profile Portablization</b> popup message that indicates that the <b>Test app's configuration ini path is</b> <b>C:\Program Files\TestProfPort.ini</b>.
+<li>Select the <b>Yes</b> button to continue with the test.
+<li>Verify that you get a <b>Test succeeded</b> popup message. Close it.</li>
+<li>Verify that the <b>Package Contents</b> window's content area now contains a <b>TestProfPort.ini</b> file.</li>
+<li>Left click on the <b>..</b> folder icon.</li>
+<li>Verify that the <b>Package Contents</b> window's content area now contains a <b>Windows</b> folder icon in addition to the folder icon for the previously added <b>ProgramFiles</b> folder.
+<li>Left click on the <b>Windows</b> folder icon.</li>
+<li>Verify that the <b>Package Contents</b> window's content area contains a <b>win.ini</b> file.
+<li>Close JauntePE.</li>
+</ul>
+</p>
+<p>
+<center>jpe icon &copy; lance lueloff aka kundalini</center>
+<center>site css &copy; plastic of <a href="http://virtualplastic.net">virtual plastic</a></center>
+<br>
+</p>
+</div>
+
+<div id="menu">
+<ul>
+<li class="cat active_cat">
+	<ul class="active">
+	<li><a href="index.html">Home</a></li>
+	<li><a href="getstart.html">Getting Started</a></li>
+	<li><a href="testdlluse.html">Portable DLL Use Test</a></li>
+	<li><a href="testcdriveuse.html">Portable C Drive Use Test</a></li>
+	<li class="active">Portable Ini Profile Use Test</li>
+	</ul>
+</li>
+</ul> 
+<center><a href="http://sourceforge.net/projects/jauntepe"><img src="http://sflogo.sourceforge.net/sflogo.php?group_id=373205&amp;type=13" width="120" height="30" alt="Get JauntePE at SourceForge.net. Fast, secure and Free Open Source software downloads" /></a></center>
+</div>
+
+</div>
+</body>
+</html>
