@@ -5,7 +5,8 @@
 <meta name="description" content="JauntePE" />
 <link rel="stylesheet" type="text/css" href="files/main.css" />
 <link rel="shortcut icon" href="files/main.ico" type="image/ico" />
-<title>JauntePE News</title>
+<link rel="alternate" type="application/rss+xml" title="JauntePE Recent News" href="jauntepe.xml" />
+<title>JauntePE - Home</title>
 </head>
 
 <body>
@@ -15,47 +16,18 @@
 <div id="content">
 <p>
 Welcome to the new official JauntePE (aka JPE) end-user site, home of the completely open source 0.6.0 and newer versions of the project.
-The site and the app are still under heavy development, so please take this into account.
+As the project progresses, major project milestones will be posted in <a href="news.html">News</a>.
 </p>
-<h2>News</h2>
-
-<span class="date">2011.03.09</span>
-<p class="newsheader">Testing Portable Ini Profile Use Page Added</p>
 <p>
-A <a href="testprofport.html">Testing Portable Ini Profile Use</a> page has been added to the site.
-This page verifies that JauntePE provides portably packaged apps with the means to use portable standard Windows initialization (ini) files, also known as profile files, via the standard set of win32 api functions provided for reading from and writing to files of this type.</p>
-
-<span class="date">2011.03.01</span>
-<p class="newsheader">Testing Portable C Drive Use Page Added</p>
-<p>
-A <a href="testcdriveuse.html">Testing Portable C Drive Use</a> page has been added to the site.
-This page serves several purposes.
-It shows you how to setup a portable package for <a href="http://support.xmplay.com/">xmplay</a>, a great little portable music player that unfortunately stores its playlist information in a non-portable manner that JPE can't auto-magically portablize via its special folder registry path tokenization feature.
-It also provides a simple introduction to the new portable file system browsing feature of the JPE gui.
-And it verifies that JPE provides portably packaged apps with the means to use portable data even when the app makes use of non-portable folder paths stored in text files.
+If you're new to JPE, or new to this version of JPE, please see the <a href="about.html">About</a> section for a general overview of the app and where it stands at this point in time.
+There you'll also find information on the latest version's <a href="features.html">feature set</a>, some <a href="screens.html">screenshots</a> of its user interface, and a simple <a href="getstart.html">getting started</a> walkthrough to get you familiar with the basics.
 </p>
-
-<span class="date">2011.02.22</span>
-<p class="newsheader">Testing Portable DLL Use Page Added</p>
 <p>
-A <a href="testdlluse.html">Testing Portable DLL Use</a> page has been added to the site.
-This page serves several purposes.
-It shows you how to and where to manually add portable app dlls using JPE.
-It also provides a simple introduction to the new portable file system browsing feature of the JPE gui.
-And it verifies that JPE provides portably packaged apps with the means to use portable dlls at app startup.
+A <a href="tests.hmtl">Testing</a> section is also available which contains small tests for you perform to ensure JPE works as expected.
 </p>
-
-<span class="date">2011.02.15</span>
-<p class="newsheader">Getting Started Page Added</p>
 <p>
-A <a href="getstart.html">Getting Started</a> page has been added to the site.
-This page is a simple introduction to the new 0.6.0 JPE gui and walks you through the few steps needed to create your very own 7-Zip portable app package folder.
-</p>
-
-<span class="date">2011.02.13</span>
-<p class="newsheader">0.6.0 Version Nightly Builds Now Available</p>
-<p>
-"Nightly" builds of the 0.6.0 version of JPE are now being made available via the SourceForge project site's <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">mirrored downloads</a> feature.
+Although it's getting close, there currently is no stable build of this version of JPE.
+The latest work-in-progress "nightly" build is always available via a  <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">mirrored download</a> from <a href="http://sourceforge.net/projects/jauntepe">JPE's SourceForge project site</a>.
 </p>
 <p>
 The launcher and runtime in the builds are fairly stable at this point.
@@ -70,23 +42,26 @@ A package of successfully portablized apps and data may then be saved off to a p
 <p>
 If you need help, please use the new <a href="http://sourceforge.net/apps/phpbb/jauntepe/index.php">official JPE end-user forums</a>.
 These are the only forums in which you are likely to get a response to your questions.
+crownixx has also begun to post pre-made packages there.
 </p>
 <p>
 <center>jpe icon &copy; lance lueloff aka kundalini</center>
 <center>site css &copy; plastic of <a href="http://virtualplastic.net">virtual plastic</a></center>
-<br>
 </p>
 </div>
 
 <div id="menu">
 <ul>
-<li class="cat active_cat">
+<li class="cat active_cat">Home
 	<ul class="active">
-	<li class="active">Home</li>
-	<li><a href="getstart.html">Getting Started</a></li>
-	<li><a href="testdlluse.html">Portable DLL Use Test</a></li>
-	<li><a href="testcdriveuse.html">Portable C Drive Use Test</a></li>
-	<li><a href="testprofport.html">Portable Ini Profile Use Test</a></li>
+	<li class="active">Overview</li>
+	<li><a href="news.html">News</a></li>
+	</ul>
+</li>
+<li class="cat">
+	<ul>
+	<li><a href="about.html">About</a></li>
+	<li><a href="tests.html">Testing</a></li>
 	</ul>
 </li>
 </ul> 

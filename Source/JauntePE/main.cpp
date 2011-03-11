@@ -3159,6 +3159,10 @@ bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool 
 	if(       pIni )    delete [] pIni;
 	if(      !discard ) DeleteFile(cfgNewPath.c_str());
 
+	tstringIt dIt  = std::find(gRuntime.deletes.begin(), gRuntime.deletes.end(), jplNewPath);
+	if(       dIt != gRuntime.deletes.end() )
+		gRuntime.deletes.erase(dIt);
+
 	GetPkgsSize(hDlg, false);
 	SetAppsList(hDlg);
 	SetCfgsList(hDlg);
