@@ -49,44 +49,44 @@ struct props
 		config   = _T("");
 	};
 
-	tstring  textMode; // mode for displaying text
-	tstring  htmPath;  // app relative path to html viewer app
-	tstring  config;   // default jpe launch/runtime config
+	tstring   textMode; // mode for displaying text
+	tstring   htmPath;  // app relative path to html viewer app
+	tstring   config;   // default jpe launch/runtime config
 #ifdef VER060
-	tstring  locale;   // user's selected locale
-	tstring  pkgpath;  // last package worked with
-	tstrings recents;  // previously opened packages list
+	tstring   locale;   // user's selected locale
+	tstring   pkgpath;  // last package worked with
+	tstrings  recents;  // previously opened packages list
 #endif
 };
 
 struct runtime
 {
-	HMODULE  hModule;
-	tstring  appname;
-	tstring  apptitl;
-	tstring  profIni;
-	tstring  profile;
-	tstring  dir;
+	HMODULE   hModule;
+	tstring   appname;
+	tstring   apptitl;
+	tstring   profIni;
+	tstring   profile;
+	tstring   dir;
 #ifdef VER060
-	tstring  wrkpath;  // current package's contents are worked on here
-	tstring  wfscurr;  // current package's current "contents" navigation parent folder
-	bool     pkgchgd;  // current package's edited indicator
-	int      pkgtype;  // current package's type (none, basic, sandbox, ...)
-	int      pkgdata;  // current package's user data type (none, basic, sandbox, ...)
-	int64    pkgsz64;  // current package's file system work storage used bytes
-	tstring  pkgpath;  // current package being worked on
-	tstring  pkgname;  // current package's folder name
-	tstrings launchs;  // current package's launchers list
-	tstrings deletes;  // launchers marked for deletion
-	bool     wfsredi;  // current package's file system redirection indicator
-	tstrings wfsexcs;  // current package's file system excludes list
-	tstrings wfsincs;  // current package's file system includes list
-	tstrings wfsigns;  // current package's file system ignores list
-	tstrings wfspclk;  // current package's file system special folders key list
-	tstrings wfspclv;  // current package's file system special folders val list
-	bool     appinst;  // true if user in a "select package apps to add from install" loop
-	HFONT    hFntApps; // second font used for the apps list view
-	HFONT    hFntCfgs; // second font used for the settings list view
+	tstring   wrkpath;  // current package's contents are worked on here
+	tstring   wfscurr;  // current package's current "contents" navigation parent folder
+	bool      pkgchgd;  // current package's edited indicator
+	int       pkgtype;  // current package's type (none, basic, sandbox, ...)
+	int       pkgdata;  // current package's user data type (none, basic, sandbox, ...)
+	int64     pkgsz64;  // current package's file system work storage used bytes
+	tstring   pkgpath;  // current package being worked on
+	tstring   pkgname;  // current package's folder name
+	tstringsi launchs;  // current package's launchers list
+	tstringsi deletes;  // launchers marked for deletion
+	bool      wfsredi;  // current package's file system redirection indicator
+	tstrings  wfsexcs;  // current package's file system excludes list
+	tstrings  wfsincs;  // current package's file system includes list
+	tstrings  wfsigns;  // current package's file system ignores list
+	tstrings  wfspclk;  // current package's file system special folders key list
+	tstrings  wfspclv;  // current package's file system special folders val list
+	bool      appinst;  // true if user in a "select package apps to add from install" loop
+	HFONT     hFntApps; // second font used for the apps list view
+	HFONT     hFntCfgs; // second font used for the settings list view
 #endif
 };
 

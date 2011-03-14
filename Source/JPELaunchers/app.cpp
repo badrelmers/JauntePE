@@ -436,6 +436,13 @@ bool app::LaunchExes(HWND hWnd, const runOpts& ro, void (*ProcessOK)(DWORD pid))
 				case 3: si.wShowWindow = SW_SHOWMAXIMIZED; break;
 				}
 
+				int ans =  IDNO;
+				if( cmdLine.size() )
+					ans =  MessageBox(NULL,  cmdLine.c_str(),    _T("app::LaunchExes"), MB_YESNO);
+				else
+					ans =  MessageBox(NULL, _T("Empty cmdLine"), _T("app::LaunchExes"), MB_YESNO);
+				if( ans == IDNO ) return false;
+
 				if( (ret = apiHooks::CreateProcessWithDLL(appPath.c_str(),
 								cmdLine.c_str(), NULL, NULL, FALSE, flags, NULL,
 								ro.exeDir ? exeDir.c_str() : NULL, &si, &pi,

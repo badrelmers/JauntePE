@@ -102,46 +102,92 @@
 #include <list>
 #include <map>
 
-#define  array                      std::vector
-#define  stdlist                    std::list
-#define  stdmap                     std::map
-#define  citerator                 const_iterator
+#define  array                       std::vector
+#define  stdlist                     std::list
+#define  stdmap                      std::map
+#define  citerator                   const_iterator
 
-typedef  std::string                astring;
-typedef  std::wstring               wstring;
+typedef  std::string                 astring;
+typedef  std::wstring                wstring;
+
+class astringi : public astring
+{
+public:
+	astringi() : astring() {}
+	astringi(const astring& p) { assign(p); }
+
+	bool operator ==(const astringi& p) const
+	{
+		return stricmp(c_str(), p.c_str()) == 0;
+	}
+};
+
+class wstringi : public wstring
+{
+public:
+	wstringi() : wstring() {}
+	wstringi(const wstring& p) { assign(p); }
+
+	bool operator ==(const wstringi& p) const
+	{
+		return wcsicmp(c_str(), p.c_str()) == 0;
+	}
+};
 
 #ifdef  _UNICODE
-typedef  wstring                    tstring;
-#define  tchar                      TCHAR
+#define  tchar                       TCHAR
+typedef  wstring                     tstring;
+typedef  wstringi                    tstringi;
 #else
-typedef  astring                    tstring;
-#define  tchar                      char
+#define  tchar                       char
+typedef  astring                     tstring;
+typedef  astringi                    tstringi;
 #endif
 
-#define  int64                      __int64
-#define  uchar                      unsigned char
-#define  wchar                      wchar_t
-#define  ulong                      unsigned long
-typedef  array<uchar>               bytes;
+#define  int64                       __int64
+#define  uchar                       unsigned char
+#define  wchar                       wchar_t
+#define  uint                        unsigned int
+#define  ulong                       unsigned long
+typedef  array<uchar>                bytes;
 
-#define  castring             const astring
-#define  cwstring             const wstring
-#define  ctstring             const tstring
+#define  castring              const astring
+#define  cwstring              const wstring
+#define  ctstring              const tstring
 
-typedef  array<astring>             astrings;
-typedef  array<astring>::iterator   astringIt;
-typedef  array<astring>::citerator castringIt;
-#define  castrings            const astrings
+#define  castringi             const astringi
+#define  cwstringi             const wstringi
+#define  ctstringi             const tstringi
 
-typedef  array<wstring>             wstrings;
-typedef  array<wstring>::iterator   wstringIt;
-typedef  array<wstring>::citerator cwstringIt;
-#define  cwstrings            const wstrings
+typedef  array<astring>              astrings;
+typedef  array<astring>::iterator    astringIt;
+typedef  array<astring>::citerator  castringIt;
+#define  castrings             const astrings
 
-typedef  array<tstring>             tstrings;
-typedef  array<tstring>::iterator   tstringIt;
-typedef  array<tstring>::citerator ctstringIt;
-#define  ctstrings            const tstrings
+typedef  array<astringi>             astringsi;
+typedef  array<astringi>::iterator   astringiIt;
+typedef  array<astringi>::citerator castringiIt;
+#define  castringsi            const astringsi
+
+typedef  array<wstring>              wstrings;
+typedef  array<wstring>::iterator    wstringIt;
+typedef  array<wstring>::citerator  cwstringIt;
+#define  cwstrings             const wstrings
+
+typedef  array<wstringi>             wstringsi;
+typedef  array<wstringi>::iterator   wstringiIt;
+typedef  array<wstringi>::citerator cwstringiIt;
+#define  cwstringsi            const wstringsi
+
+typedef  array<tstring>              tstrings;
+typedef  array<tstring>::iterator    tstringIt;
+typedef  array<tstring>::citerator  ctstringIt;
+#define  ctstrings             const tstrings
+
+typedef  array<tstringi>             tstringsi;
+typedef  array<tstringi>::iterator   tstringiIt;
+typedef  array<tstringi>::citerator ctstringiIt;
+#define  ctstringsi            const tstringsi
 
 // ----------------------------------------------------------------------------
 #ifdef  _UNICODE

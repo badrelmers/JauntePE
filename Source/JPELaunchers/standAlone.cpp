@@ -123,6 +123,11 @@ void standAlone::DoCmdLine(LPCTSTR cmdLine)
 //	app::DoCmdLine(cmdLine);
 //#else
 
+	if( cmdLine && *cmdLine )
+		MessageBox(NULL,  cmdLine,            _T("standAlone::DoCmdLine (bef)"), MB_OK);
+	else
+		MessageBox(NULL, _T("Empty cmdLine"), _T("standAlone::DoCmdLine (bef)"), MB_OK);
+
 	if( cmdLine )
 	{
 		while( *cmdLine && (*cmdLine == _T(' ') || *cmdLine == _T('\t')) )
@@ -136,14 +141,22 @@ void standAlone::DoCmdLine(LPCTSTR cmdLine)
 				cmdLine++;
 
 			if( *cmdLine == _T('"') )
-			{
 				cmdLine++;
-
-				while( *cmdLine && (*cmdLine == _T(' ') || *cmdLine == _T('\t')) )
-					cmdLine++;
-			}
 		}
+		else
+		{
+			while( *cmdLine && *cmdLine != _T(' ') && *cmdLine != _T('\t') )
+				cmdLine++;
+		}
+
+		while( *cmdLine && (*cmdLine == _T(' ') || *cmdLine == _T('\t')) )
+			cmdLine++;
 	}
+
+	if( cmdLine && *cmdLine )
+		MessageBox(NULL,  cmdLine,            _T("standAlone::DoCmdLine (aft)"), MB_OK);
+	else
+		MessageBox(NULL, _T("Empty cmdLine"), _T("standAlone::DoCmdLine (aft)"), MB_OK);
 
 	cmds.push_back(cmdLine);
 	app::DoCmdLine(cmdLine);
@@ -708,7 +721,19 @@ void standAlone::GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts)
 	if( runopts.injectOnly )
 		ro.injector  = 0;
 
-	if( params.size() )  cmds[0]   = params;
+//	if( params.size() )  cmds[0]   = params;
+	if( params.size() )
+	{
+		size_t token = params.find(_T("%1"));
+
+		if( token   == tstring::npos )
+			cmds[0]  = params;
+		else
+			cmds[0]  = params.replace(token, 2, cmds[0]);
+
+		cmds[0] = Detokenize(apps[0].c_str(), cmds[0]);
+	}
+
 //	if( startin.size() ) runopts.? = startin;
 
 	if( !runopts.injectOnly )
@@ -923,20 +948,20 @@ tstring standAlone::Detokenize(LPCTSTR app, tstring& str)
 	static  TCHAR   ldrv[_MAX_DRIVE], ldir[_MAX_DIR], lfnm[_MAX_FNAME], sdir[MAX_PATH], sbas[MAX_PATH];
 	static  TCHAR   edrv[_MAX_DRIVE], edir[_MAX_DIR], efnm[_MAX_FNAME], adir[MAX_PATH], abas[MAX_PATH];
 	static  LPCTSTR jpetok = _T("%jauntePE%");
-	static  bool    frst   =  true;
-	static  bool    chek   =  true;
+	static  bool    first  =  true;
+	static  bool    check  =  true;
 
-	if( frst )
+	if( first )
 	{
-		frst = false;
+		first = false;
 		DetokenizeInit(launcher, ldrv, ldir, lfnm, sdir, sbas, SIZEOF(sbas));
 		DetokenizeInit(app,      edrv, edir, efnm, adir, abas, SIZEOF(abas));
 	}
 
-	if( chek && (str.find(jpetok) != tstring::npos) )
+	if( check && (str.find(jpetok) != tstring::npos) )
 	{
-		chek = false;
-		jpe  = GetJauntePE();
+		check = false;
+		jpe   = GetJauntePE();
 	}
 
 	int     l, p;
