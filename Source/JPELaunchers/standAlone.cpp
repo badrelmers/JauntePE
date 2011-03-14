@@ -123,10 +123,10 @@ void standAlone::DoCmdLine(LPCTSTR cmdLine)
 //	app::DoCmdLine(cmdLine);
 //#else
 
-	if( cmdLine && *cmdLine )
+/*	if( cmdLine && *cmdLine )
 		MessageBox(NULL,  cmdLine,            _T("standAlone::DoCmdLine (bef)"), MB_OK);
 	else
-		MessageBox(NULL, _T("Empty cmdLine"), _T("standAlone::DoCmdLine (bef)"), MB_OK);
+		MessageBox(NULL, _T("Empty cmdLine"), _T("standAlone::DoCmdLine (bef)"), MB_OK);*/
 
 	if( cmdLine )
 	{
@@ -153,10 +153,10 @@ void standAlone::DoCmdLine(LPCTSTR cmdLine)
 			cmdLine++;
 	}
 
-	if( cmdLine && *cmdLine )
+/*	if( cmdLine && *cmdLine )
 		MessageBox(NULL,  cmdLine,            _T("standAlone::DoCmdLine (aft)"), MB_OK);
 	else
-		MessageBox(NULL, _T("Empty cmdLine"), _T("standAlone::DoCmdLine (aft)"), MB_OK);
+		MessageBox(NULL, _T("Empty cmdLine"), _T("standAlone::DoCmdLine (aft)"), MB_OK);*/
 
 	cmds.push_back(cmdLine);
 	app::DoCmdLine(cmdLine);
