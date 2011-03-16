@@ -297,6 +297,8 @@
 #define ID_EDIT_MERGE                   40052
 #define ID_EDIT_REDIRECT                40053
 #define ID_EDIT_PKG_PREFS               40054
+#define ID_EDIT_DELETE                  40055
+#define ID_EDIT_RENAME                  40056
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -304,7 +306,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        224
-#define _APS_NEXT_COMMAND_VALUE         40055
+#define _APS_NEXT_COMMAND_VALUE         40057
 #define _APS_NEXT_CONTROL_VALUE         1109
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
