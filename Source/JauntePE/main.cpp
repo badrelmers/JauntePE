@@ -2759,8 +2759,9 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 				tstring path = ContentsPathGet() + _T("\\") + text;
 				tstring sfp  = main::GetJPESpecialFolderSystSubf(path);
-				redird       = IsPathIncluded(sfp);
-				merged       = IsPathMerged(sfp);
+
+				redird = IsPathIncluded(sfp);
+				merged = IsPathMerged(sfp);
 
 				if( path::IsApp(path) )
 				{
@@ -4084,6 +4085,34 @@ bool IsPathIncluded(ctstring& path)
 
 			included = true;
 			break;
+		}
+	}
+
+	if( included )
+	{
+		included = false;
+
+		for( size_t v = 0; v < gRuntime.wfspclk.size(); v++ )
+		{
+			vlen = gRuntime.wfspclk[v].size();
+
+			if( plen >= vlen )
+			{
+				if( _tcsnicmp(gRuntime.wfspclk[v].c_str(), path.c_str(), vlen) == 0 )
+				{
+//					if( plen == vlen || (plen > vlen && path[vlen] == _T('\\')) )
+					{
+						included = true;
+						break;
+					}
+				}
+			}
+		}
+
+		if( !included )
+		{
+			int sf   = shell::GetSpecialFolder(path);
+			included = sf != -1 && sf != 40;
 		}
 	}
 

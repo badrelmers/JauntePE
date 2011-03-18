@@ -907,6 +907,37 @@ tstring main::GetJPESpecialFolderSystSubf(ctstring& path, tstring* tpath)
 				*tpath = _T("%") + *tpath + _T("%") + subf;
 		}
 	}
+	else
+	{
+		tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
+
+		if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
+		{
+			subf           = path.substr(jpep.size());
+			size_t    slen = subf.size(), vlen;
+			tstringIt kit  = gRuntime.wfspclk.begin();
+			tstringIt vit  = gRuntime.wfspclv.begin();
+
+			for( ; kit != gRuntime.wfspclk.end(); ++kit, ++vit )
+			{
+				vlen = vit->size();
+
+				if( slen >= vlen )
+				{
+					if( _tcsnicmp(subf.c_str(), vit->c_str(), vlen) == 0 )
+					{
+						if( slen == vlen )
+							retp = *kit;
+						else
+						if( slen >  vlen && subf[vlen] == _T('\\') )
+							retp = *kit + subf.substr(vlen+1);
+
+						break;
+					}
+				}
+			}
+		}
+	}
 
 	return retp;
 }

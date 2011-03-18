@@ -25,12 +25,7 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-namespace shell
-{
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-bool FileOps(SHFILEOPSTRUCT& fo)
+bool shell::FileOps(SHFILEOPSTRUCT& fo)
 {
 	tchar curdir[MAX_PATH];
 
@@ -54,7 +49,7 @@ bool FileOps(SHFILEOPSTRUCT& fo)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring GetSpecialFolder(int s)
+tstring shell::GetSpecialFolder(int s)
 {
 //	tstring ret = _T("<unknown>");
 	tstring ret = _T("");
@@ -127,7 +122,7 @@ tstring GetSpecialFolder(int s)
 }
 
 // ----------------------------------------------------------------------------
-int GetSpecialFolder(ctstring& path)
+int shell::GetSpecialFolder(ctstring& path)
 {
 	tstring fold;
 	size_t  size,  len = 0;
@@ -152,7 +147,7 @@ int GetSpecialFolder(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
-int GetSpecialFolder(ctstring& path, tstring& subfold)
+int shell::GetSpecialFolder(ctstring& path, tstring& subfold)
 {
 	int fold  =  GetSpecialFolder(path);
 	if( fold != -1 )
@@ -165,7 +160,7 @@ int GetSpecialFolder(ctstring& path, tstring& subfold)
 }
 
 // ----------------------------------------------------------------------------
-int GetSpecialFolderName(ctstring& name)
+int shell::GetSpecialFolderName(ctstring& name)
 {
 	int ret = -1;
 
@@ -182,7 +177,7 @@ int GetSpecialFolderName(ctstring& name)
 }
 
 // ----------------------------------------------------------------------------
-tstring GetSpecialFolderPath(int s)
+tstring shell::GetSpecialFolderPath(int s)
 {
 	tchar                        folder[MAX_PATH] = _T("");
 	SHGetSpecialFolderPath(NULL, folder, s, FALSE);
@@ -202,7 +197,7 @@ static COUNINITIALIZE pCoUninitialize = NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void StartLinks(bool internal)
+void shell::StartLinks(bool internal)
 {
 	if( !started )
 	{
@@ -222,7 +217,7 @@ void StartLinks(bool internal)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void StopLinks(bool internal)
+void shell::StopLinks(bool internal)
 {
 	if( started && hOle && byme == internal )
 	{
@@ -241,7 +236,7 @@ void StopLinks(bool internal)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void GetLinkInfo(ctstring& pathLink, tstring* pathExe, tstring* pathWork, tstring* pathArgs, tstring* linkDesc, tstring* pathIco, int* icon)
+void shell::GetLinkInfo(ctstring& pathLink, tstring* pathExe, tstring* pathWork, tstring* pathArgs, tstring* linkDesc, tstring* pathIco, int* icon)
 {
 	if( !pathLink.size() ) return;
 
@@ -313,5 +308,3 @@ void GetLinkInfo(ctstring& pathLink, tstring* pathExe, tstring* pathWork, tstrin
 
 	StopLinks();
 }
-
-}; // shell namespace

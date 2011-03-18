@@ -1136,7 +1136,7 @@ void MemRegLoadTokens(memRegKeyIt& mkIt, memRegID& id, memRegVal& mv, size_t len
 	}
 #endif
 }
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool MemRegUnloadBinary(FILE* file, const wstrings& lines);
@@ -1212,14 +1212,159 @@ bool MemRegUnload()
 		}
 	}
 
+	fflush(file);
 	fclose(file);
 
 	return true;
-}
+}*/
 
 // ----------------------------------------------------------------------------
-bool MemRegUnloadBinary(FILE* file, const wstrings& lines)
+// ----------------------------------------------------------------------------
+//bool MemRegUnloadBinary(HANDLE file, const wstrings& lines);
+void MemRegUnloadBinaryWrite(HANDLE file, BYTE& type, const wstring& wname, const wstring& whexval);
+
+// ----------------------------------------------------------------------------
+bool MemRegUnload()
 {
+	if( !gMemKeysChgd && !gMemKeysSave ) return true;
+
+	wchar_t pid[64];
+//	FILE*   file = NULL;
+	HANDLE  file = NULL;
+	wstring prfp = GetPrfW();
+	wstring tmp1 = prfp + L"." + _ultow(GetCurrentProcessId(), pid, 10);
+	wstring tmp2 = prfp + L".bak";
+	bool    bino = gPipeData.memReg == 3 || gPipeData.memReg == 5;
+
+//	if( (file = _wfopen(tmpp.c_str(), L"wb")) == NULL )
+//	if( (file = _wfopen(prfp.c_str(), L"wb")) == NULL )
+	if( (file = CreateFileW(tmp1.c_str(), GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, 0)) == INVALID_HANDLE_VALUE )
+	{
+		LOGTOINI("MemRegUnload: ***** FAILED TO OPEN .REG FILE *****", true);
+		LOGTOINI(GetPrfA(), true);
+		LOGTOINI("MemRegUnload: ************************************", true);
+		return false;
+	}
+
+	DWORD    writ;
+	astring  aline;
+	wstring  wline;
+//	wstrings wlines;
+	astring  eol = "\x0d\x0a";
+
+	BYTE     md5sum[16];
+	LPCSTR   filhdr = "JPE";
+	BYTE     sechdr = 0xFF;
+	BYTE     keyhdr = REG_NONE;
+	wstring  nul    = L"";
+
+	if( bino )
+	{
+//		lines.push_back(L"Windows Registry Editor Version 5.00");
+//		lines.push_back(L"");
+
+		ZeroMemory(md5sum, sizeof(md5sum));
+
+//		fwrite(filhdr, strlen(filhdr)+1, 1, file);
+//		fwrite(md5sum, sizeof(md5sum),   1, file);
+		WriteFile(file, filhdr, strlen(filhdr)+1, &writ, 0);
+		WriteFile(file, md5sum, sizeof(md5sum),   &writ, 0);
+	}
+	else
+	{
+		aline = "Windows Registry Editor Version 5.00\x0d\x0a\x0d\x0a";
+//		fwrite(aline.c_str(), aline.size(), 1, file);
+		WriteFile(file, aline.c_str(), aline.size(), &writ, 0);
+	}
+
+	LockMemReg();
+
+	cmemRegKeyIt begs = gMemKeys.begin();
+	cmemRegKeyIt ends = gMemKeys.end();
+#ifdef WFSPLUGIN
+	bool         toks = gRegTokens == 1 && gPipeData.redirWFS, tokn;
+#endif
+
+	for( cmemRegKeyIt sit = begs; sit != ends; ++sit )
+	{
+		if( sit->first.wname.empty() ) continue; // temp fix for [] output - will mask bug
+
+		wline = L"[" + sit->first.wname + L"]";
+
+		if( bino )
+		{
+//			wlines.push_back(wline);
+			MemRegUnloadBinaryWrite(file, sechdr, wline, nul);
+		}
+		else
+		{
+			aline = WCharToChar(wline);
+//			fwrite(aline.c_str(), aline.size(), 1, file);
+//			fwrite("\x0d\x0a", 2, 1, file);
+			WriteFile(file, aline.c_str(), aline.size(), &writ, 0);
+			WriteFile(file, eol.c_str(),   eol.size(),   &writ, 0);
+		}
+
+		cmemRegValIt begv = sit->second.vals.begin();
+		cmemRegValIt endv = sit->second.vals.end();
+
+		for( cmemRegValIt vit = begv; vit != endv; ++vit )
+		{
+#ifdef WFSPLUGIN
+			tokn  = toks && (vit->second.type == REG_SZ || vit->second.type == REG_EXPAND_SZ) && TokensRegKey(sit->first.aname, vit->first.aname);
+			wline = MemRegGetStr(sit, vit, true, tokn);
+#else
+			wline = MemRegGetStr(sit, vit, true);
+#endif
+			if( bino )
+			{
+//				wlines.push_back(wline);
+
+				int     eqsn = wline.rfind(L"=");
+				wstring key  = wline.substr(0, eqsn);
+				wstring typ  = wline.substr(eqsn+5, 1);
+				wstring val  = wline.substr(eqsn+8);
+
+				if( key.size() && typ.size() && val.size() )
+				{
+					keyhdr = _wtoi(typ.c_str());
+					MemRegUnloadBinaryWrite(file, keyhdr, key, val);
+				}
+			}
+			else
+			{
+				aline = WCharToChar(wline);
+//				fwrite(aline.c_str(), aline.size(), 1, file);
+//				fwrite("\x0d\x0a", 2, 1, file);
+				WriteFile(file, aline.c_str(), aline.size(), &writ, 0);
+				WriteFile(file, eol.c_str(),   eol.size(),   &writ, 0);
+			}
+		}
+	}
+
+	UnlockMemReg();
+
+//	if( bino )
+//		MemRegUnloadBinary(file, wlines);
+
+//	fflush(file);
+//	fclose(file);
+
+	CloseHandle(file);
+	MoveFileW  (prfp.c_str(), tmp2.c_str());
+	MoveFileW  (tmp1.c_str(), prfp.c_str());
+	DeleteFileW(tmp2.c_str());
+
+//	ReplaceFileW(prfp.c_str(), tmpp.c_str(), NULL, REPLACEFILE_WRITE_THROUGH, 0, 0);
+
+	return true;
+}
+/*
+// ----------------------------------------------------------------------------
+//bool MemRegUnloadBinary(FILE* file, const wstrings& lines)
+bool MemRegUnloadBinary(HANDLE file, const wstrings& lines)
+{
+	DWORD   writ;
 	BYTE    md5sum[16];
 	LPCSTR  filhdr = "JPE";
 	BYTE    sechdr = 0xFF;
@@ -1228,8 +1373,10 @@ bool MemRegUnloadBinary(FILE* file, const wstrings& lines)
 
 	ZeroMemory(md5sum, sizeof(md5sum));
 
-	fwrite(filhdr, strlen(filhdr)+1, 1, file);
-	fwrite(md5sum, sizeof(md5sum),   1, file);
+//	fwrite(filhdr, strlen(filhdr)+1, 1, file);
+//	fwrite(md5sum, sizeof(md5sum),   1, file);
+	WriteFile(file, filhdr, strlen(filhdr)+1, &writ, 0);
+	WriteFile(file, md5sum, sizeof(md5sum),   &writ, 0);
 
 	cwstringIt begl = lines.begin();
 	cwstringIt endl = lines.end();
@@ -1261,11 +1408,13 @@ bool MemRegUnloadBinary(FILE* file, const wstrings& lines)
 	}
 
 	return true;
-}
+}*/
 
 // ----------------------------------------------------------------------------
-void MemRegUnloadBinaryWrite(FILE* file, BYTE& type, const wstring& wname, const wstring& whexval)
+//void MemRegUnloadBinaryWrite(FILE* file, BYTE& type, const wstring& wname, const wstring& whexval)
+void MemRegUnloadBinaryWrite(HANDLE file, BYTE& type, const wstring& wname, const wstring& whexval)
 {
+	DWORD   writ;
 	astring aname   = WCharToChar(wname);
 //	astring aname   = WCharToChar(wname, aname);
 	LPCSTR  namep   = aname.c_str();
@@ -1273,9 +1422,12 @@ void MemRegUnloadBinaryWrite(FILE* file, BYTE& type, const wstring& wname, const
 
 	if( namelen )
 	{
-		fwrite(&type,    1,       1, file);
-		fwrite(&namelen, 4,       1, file);
-		fwrite(namep,    namelen, 1, file);
+//		fwrite(&type,    1,       1, file);
+//		fwrite(&namelen, 4,       1, file);
+//		fwrite(namep,    namelen, 1, file);
+		WriteFile(file, &type,    1,       &writ, 0);
+		WriteFile(file, &namelen, 4,       &writ, 0);
+		WriteFile(file, namep,    namelen, &writ, 0);
 	}
 
 	astring ahexval   = WCharToChar(whexval);
@@ -1296,8 +1448,10 @@ void MemRegUnloadBinaryWrite(FILE* file, BYTE& type, const wstring& wname, const
 			num++;
 		}
 
-		fwrite(&num, 4,   1, file);
-		fwrite(val,  num, 1, file);
+//		fwrite(&num, 4,   1, file);
+//		fwrite(val,  num, 1, file);
+		WriteFile(file, &num, 4,   &writ, 0);
+		WriteFile(file, val,  num, &writ, 0);
 
 		delete [] val;
 	}
