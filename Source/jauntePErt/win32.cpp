@@ -1980,8 +1980,9 @@ void InitMakeListW(castringsA& lstA, wstringsA& lstW)
 // ----------------------------------------------------------------------------
 bool IsDevicePath(LPCSTR path)
 {
-	static LPCSTR nonfile[] = { "\\\\.\\physicaldrive", "\\\\?\\volume{", "\\\\.\\pipe\\", "\\\\.\\mailslot\\", "\\\\.\\tape", "com1", "com2", "com3", "conin$", "conout$" };
-	static int    nflen  [] = { 17,                     11,               9,               13,                  8,             4,      4,      4,      6,        7         };
+	static LPCSTR nonfile[] = { "\\device\\", "\\\\.\\mountpointmanager", "\\\\.\\scsi#", "\\\\.\\storage#", "\\\\.\\physicaldrive", "\\\\?\\volume{", "\\\\.\\pipe\\", "\\\\.\\mailslot\\", "\\\\.\\tape", "com1", "com2", "com3", "conin$", "conout$" };
+	static int    nflen  [] = { 8,            21,                         9,              12,                17,                     11,               9,               13,                  8,             4,      4,      4,      6,        7         };
+//	static bool   ntdll  [] = { true,         false,                      true,           true,              false,                  false,            false,           false,               false,         false,  false,  false,  false,    false     };
 
 	bool ret = false;
 
@@ -2023,8 +2024,9 @@ bool IsDevicePath(LPCSTR path)
 // ----------------------------------------------------------------------------
 bool IsDevicePath(LPCWSTR path)
 {
-	static LPCWSTR nonfile[] = { L"\\\\.\\physicaldrive", L"\\\\?\\volume{", L"\\\\.\\pipe\\", L"\\\\.\\mailslot\\", L"\\\\.\\tape", L"com1", L"com2", L"com3", L"conin$", L"conout$" };
-	static int     nflen  [] = { 17,                      11,                9,                13,                   8,              4,       4,       4,       6,         7          };
+	static LPCWSTR nonfile[] = { L"\\device\\", L"\\\\.\\mountpointmanager", L"\\\\.\\scsi#", L"\\\\.\\storage#", L"\\\\.\\physicaldrive", L"\\\\?\\volume{", L"\\\\.\\pipe\\", L"\\\\.\\mailslot\\", L"\\\\.\\tape", L"com1", L"com2", L"com3", L"conin$", L"conout$" };
+	static int     nflen  [] = { 8,             21,                          9,               12,                 17,                      11,                9,                13,                   8,              4,       4,       4,       6,         7          };
+//	static bool    ntdll  [] = { true,          false,                       true,            true,               false,                   false,             false,            false,                false,          false,   false,   false,   false,     false      };
 
 	bool ret = false;
 

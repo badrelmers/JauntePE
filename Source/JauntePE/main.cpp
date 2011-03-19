@@ -1475,45 +1475,72 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					{
 						if( OpenClipboard(hDlg) )
 						{
-							uint    flags   =  GMEM_MOVEABLE | GMEM_DDESHARE;
-							uint    mbytes  =  sizeof(DROPFILES)+pbytes+sizeof(tchar);
-							HGLOBAL hGlobal =  GlobalAlloc(flags, mbytes);
-							BYTE*   pData   = (BYTE*)GlobalLock(hGlobal);
-
-							if( hGlobal )
+							if( EmptyClipboard() )
 							{
-								if( pData )
+								uint    flags   =  GMEM_MOVEABLE | GMEM_DDESHARE;
+								uint    mbytes  =  sizeof(DROPFILES)+pbytes+sizeof(tchar);
+								HGLOBAL hGlobal =  GlobalAlloc(flags, mbytes);
+								BYTE*   pData   = (BYTE*)GlobalLock(hGlobal);
+
+								if( hGlobal )
 								{
-									FillMemory(pData, mbytes, 0);
-
-									DROPFILES* pDF = (DROPFILES*)pData;
-									pDF->pFiles    =  sizeof(DROPFILES);
-									pDF->pt.x      =  0;
-									pDF->pt.y      =  0;
-									pDF->fNC       =  TRUE;
-#ifdef _UNICODE
-									pDF->fWide     =  TRUE;
-#else
-									pDF->fWide     =  FALSE;
-#endif
-									BYTE* pPath    =  pData + pDF->pFiles;
-
-									for( size_t p  =  0; p < paths.size(); p++ )
+									if( pData )
 									{
-										pbytes =  (paths[p].size()+1)*sizeof(tchar);
-										CopyMemory(pPath, paths[p].c_str(), pbytes);
-										pPath +=   pbytes;
-									}
-								}
+										FillMemory(pData, mbytes, 0);
 
-								GlobalUnlock(hGlobal);
-								SetClipboardData(CF_HDROP, hGlobal);
+										DROPFILES* pDF = (DROPFILES*)pData;
+										pDF->pFiles    =  sizeof(DROPFILES);
+										pDF->pt.x      =  0;
+										pDF->pt.y      =  0;
+										pDF->fNC       =  TRUE;
+#ifdef _UNICODE
+										pDF->fWide     =  TRUE;
+#else
+										pDF->fWide     =  FALSE;
+#endif
+										BYTE* pPath    =  pData + pDF->pFiles;
+
+										for( size_t p  =  0; p < paths.size(); p++ )
+										{
+											pbytes =  (paths[p].size()+1)*sizeof(tchar);
+											CopyMemory(pPath, paths[p].c_str(), pbytes);
+											pPath +=   pbytes;
+										}
+									}
+
+									GlobalUnlock(hGlobal);
+									SetClipboardData(CF_HDROP, hGlobal);
+								}
 							}
 
 							CloseClipboard();
 						}
 					}
 				}
+			}
+		}
+		break;
+
+	case ID_EDIT_DEL_LAUNCHER:
+		{
+			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
+			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			if(  item == -1 ) break;
+
+			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+
+			if( !ListView_GetItem(hApps, &lvi) ) break;
+
+			size_t launcher = lvi.lParam & ~LV_FANCY_MASK;
+			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
+
+			if( path::Exists(gRuntime.launchs[launcher]) )
+			{
+				gRuntime.deletes.push_back(gRuntime.launchs[launcher]);
+
+				SetAppsList(hDlg);
+				SetCfgsList(hDlg);
+				SetTitle   (hDlg, true);
 			}
 		}
 		break;
@@ -1565,60 +1592,6 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 						SetTitle   (hDlg, true);
 					}
 				}
-			}
-		}
-		break;
-
-	case ID_EDIT_RENAME:
-		{
-			HWND hData = GetDlgItem(hDlg, IDC_CONTENTS);
-
-			if( GetFocus() == hData )
-			{
-				if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 2 )
-				{
-					if( ListView_GetSelectedCount(hData) == 1 )
-					{
-						int item =   ListView_GetNextItem(hData, -1, LVNI_SELECTED);
-						if( item != -1 )
-						{
-							tchar                                text[1024] = _T("");
-							ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
-
-							if( *text && _tcscmp(text, _T("..")) != 0 )
-							{
-								tstring path = ContentsPathGet() + _T("\\") + text;
-
-								if( path::Exists(path) )
-								   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
-							}
-						}
-					}
-				}
-			}
-		}
-		break;
-
-	case ID_EDIT_DEL_LAUNCHER:
-		{
-			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-			if(  item == -1 ) break;
-
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
-
-			if( !ListView_GetItem(hApps, &lvi) ) break;
-
-			size_t launcher = lvi.lParam & ~LV_FANCY_MASK;
-			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
-
-			if( path::Exists(gRuntime.launchs[launcher]) )
-			{
-				gRuntime.deletes.push_back(gRuntime.launchs[launcher]);
-
-				SetAppsList(hDlg);
-				SetCfgsList(hDlg);
-				SetTitle   (hDlg, true);
 			}
 		}
 		break;
@@ -1876,6 +1849,36 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			int  item   =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
 			if(  item  != -1 )
 				 ListView_EditLabel(hApps, item);
+		}
+		break;
+
+	case ID_EDIT_RENAME:
+		{
+			HWND hData = GetDlgItem(hDlg, IDC_CONTENTS);
+
+			if( GetFocus() == hData )
+			{
+				if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 2 )
+				{
+					if( ListView_GetSelectedCount(hData) == 1 )
+					{
+						int item =   ListView_GetNextItem(hData, -1, LVNI_SELECTED);
+						if( item != -1 )
+						{
+							tchar                                text[1024] = _T("");
+							ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
+
+							if( *text && _tcscmp(text, _T("..")) != 0 )
+							{
+								tstring path = ContentsPathGet() + _T("\\") + text;
+
+								if( path::Exists(path) )
+								   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
+							}
+						}
+					}
+				}
+			}
 		}
 		break;
 
@@ -5708,9 +5711,19 @@ void SetHelpText(HWND hDlg, int id)
 		text = _T("Opens a wizard that allows you to add fonts to the package.");
 		break;
 
+	case ID_EDIT_COPY:
+//		labl = _T("Copy");
+		text = _T("Copies the selected files and folders from the portable file system to the clipboard.");
+		break;
+
 	case ID_EDIT_DEL_LAUNCHER:
 //		labl = _T("Delete Launcher");
 		text = _T("Allows you to mark the selected launcher for deletion from the package.");
+		break;
+
+	case ID_EDIT_DELETE:
+//		labl = _T("Delete");
+		text = _T("Deletes the selected files and folders from the portable file system.");
 		break;
 
 	case ID_EDIT_LAUNCH_PREFS:
@@ -5769,7 +5782,7 @@ void SetHelpText(HWND hDlg, int id)
 
 	case ID_EDIT_PASTE:
 //		labl = _T("Paste");
-		text = _T("Copies Windows Explorer's \"copy\" or \"cut\" selected files and folders to the current portable file system folder.");
+		text = _T("Copies any clipboard files and folders to the current portable file system folder.");
 		break;
 
 	case ID_EDIT_PKG_PREFS:
@@ -5793,6 +5806,11 @@ void SetHelpText(HWND hDlg, int id)
 	case ID_EDIT_REN_LAUNCHER:
 //		labl = _T("Rename Launcher");
 		text = _T("Allows you to change the display name of the selected launcher.");
+		break;
+
+	case ID_EDIT_RENAME:
+//		labl = _T("Rename");
+		text = _T("Allows you to rename the selected portable file system's file or folder.");
 		break;
 
 	case ID_EDIT_SET_DEF:
