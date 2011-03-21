@@ -875,11 +875,11 @@ void MainInit(HWND hDlg)
 	HWND       hCfgs  =   GetDlgItem(hDlg, IDC_SETTINGS);
 	UINT       color  =   main::IsXPPlus() ? ILC_COLOR32 : ILC_COLOR24;
 	HIMAGELIST hILAP  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-	HIMAGELIST hILDA  =  (HIMAGELIST)SHGetFileInfo(_T("C:\\"), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
-//	HIMAGELIST hILDA  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
+//	HIMAGELIST hILDA  =  (HIMAGELIST)SHGetFileInfo(_T("C:\\"), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
+	HIMAGELIST hILDA  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
 	HIMAGELIST hILTB  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SHAREIMAGELISTS | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
-//	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
+//	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SHAREIMAGELISTS | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
+	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
 	HWND       hTBar  =   CreateWindowEx(0, TOOLBARCLASSNAME, NULL, CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE | TBSTYLE_FLAT | WS_CHILD | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR, gRuntime.hModule, NULL);
 	HWND       hSBar  =   CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
 
@@ -2674,7 +2674,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 					if( it  != gRuntime.launchs.end() )
 					{
-						path = main::GetJPESpecialFolderSystSubf(path);
+						path = _T("\"") + main::GetJPESpecialFolderSystSubf(path) + _T("\"");
 
 						int item  =  SelApp(hDlg, *it);
 						if( item != -1 )
@@ -5539,18 +5539,22 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		int        ovi;
 		SHFILEINFO sfi;
 		tstrings   paths;
-		tstring    path,  sfp;
-		bool       dir,   merged,  included;
-		tstring    curr = ContentsPathGet();
-		bool       root = curr == (gRuntime.wrkpath + _T("\\JPE"));
+		tstring    path,   sfp;
+		bool       dir,    merged,  included;
+		tstring    curr  = ContentsPathGet();
+		HIMAGELIST hILDA = ListView_GetImageList(hData, LVSIL_NORMAL);
+		bool       root  = curr == (gRuntime.wrkpath + _T("\\JPE"));
 
 		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
-		lvi.iImage = 0;
+//		lvi.iImage = 0;
+		lvi.iImage = 3;
 
 		if( !root )
 			paths.push_back(_T(".."));
 
 		main::FindFiles(curr.c_str(), _T("*.*"), paths);
+
+		ImageList_SetImageCount(hILDA, 4+paths.size());
 
 		for( tstringIt it = paths.begin(); it != paths.end(); ++it )
 		{
@@ -5559,7 +5563,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 			if( *it == _T("..") )
 			{
-				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
+//				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
+				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
 				lvi.state = INDEXTOOVERLAYMASK(0);
 			}
 			else
@@ -5567,7 +5572,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 				dir = path::IsDir(path);
 				if( root && !dir ) continue;
 
-				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
+//				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
+				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
 
 				sfp       = main::GetJPESpecialFolderSystSubf(path);
 				merged    = IsPathMerged(sfp);
@@ -5583,8 +5589,11 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 				}*/
 			}
 
+			ImageList_ReplaceIcon(hILDA, lvi.iImage+1, sfi.hIcon);
+
 			lvi.iItem++;
-			lvi.iImage    =  sfi.iIcon;
+//			lvi.iImage    =  sfi.iIcon;
+			lvi.iImage++;
 			lvi.stateMask =  LVIS_OVERLAYMASK;
 			lvtext        =  string::split(path, false, false, true, true);
 			lvi.pszText   = (LPTSTR)lvtext.c_str();
