@@ -111,8 +111,9 @@ void dlg::Init(HWND hDlg)
 }
 
 // ----------------------------------------------------------------------------
-void dlg::Quit(HWND hDlg)
+void dlg::Quit(HWND hDlg, int thread)
 {
+	Hook(thread, false, hDlg, 0, 0);
 }
 
 // ----------------------------------------------------------------------------
@@ -198,7 +199,7 @@ RECT dlg::CtlPos(HWND hDlg, UINT ctrl)
 }
 
 // ----------------------------------------------------------------------------
-void dlg::SetIcon(HWND hDlg, UINT icoID)
+void dlg::SetIcon(HWND hDlg, UINT icoID, int thread)
 {
 	static  int    szs[] = { SM_CXSMICON, SM_CXICON };
 	static  WPARAM wps[] = { ICON_SMALL,  ICON_BIG  };
@@ -207,12 +208,12 @@ void dlg::SetIcon(HWND hDlg, UINT icoID)
 
 	for( int s = 0; s < SIZEOF(szs); s++ )
 	{
-		size   = GetSystemMetrics(szs[s]);
+		size   =  GetSystemMetrics(szs[s]);
 		his[s] = (HICON)LoadImage(ghModule, MAKEINTRESOURCE(icoID), IMAGE_ICON, size, size, LR_SHARED);
 		SendMessage(hDlg, WM_SETICON, wps[s], (LPARAM)his[s]);
 	}
 
-	Hook(0, true, hDlg, his[0], his[1]);
+	Hook(thread, true, hDlg, his[0], his[1]);
 }
 
 // ----------------------------------------------------------------------------

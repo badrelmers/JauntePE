@@ -381,6 +381,8 @@ struct runAppData
 	tstring parms;  // parameters passed to the app launcher
 	bool    unpkgd; // true if the launcher is in the working storage folder
 	bool    quit;   // app sets this to true to terminate the running apps
+	int     rc;     // high level return code - 0 is for a good run
+	DWORD   le;     // last error for failed api call (when rc > 1)
 };
 
 // ----------------------------------------------------------------------------
@@ -524,7 +526,7 @@ bool    AddFonts(HWND hDlg, ctstrings& paths);
 bool    AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool nooverride, tstring& jplRetPath);
 void    AddRecent(ctstring& path);
 void    ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
-void    ChgLauncherName(ctstring& launchpath, ctstring& name);
+void    ChgLauncherName(ctstring& launchpath, ctstring& name, bool namechk);
 void    ClearWFSLists();
 bool    ClearWork(HWND hDlg, bool save, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
 void    ContentsLockBeg();
@@ -553,7 +555,7 @@ bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, in
 void    RemoveRecent(ctstring& path);
 void    RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
 bool    RunAppWatch(runAppData& rad);
-bool    RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, bool unpkgd, const bool& quit);
+bool    RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, bool unpkgd, const bool& quit, int& rc, DWORD& le);
 bool    SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs);
 bool    SavePkgAs(HWND hDlg, ctstring& wrkdir);
 bool    SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
@@ -623,7 +625,7 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		dlg::Init(gRuntime.hModule, gRuntime.appname);
 
 		dlg::Init(NULL);
-		dlg::SetIcon(hDlg, IDI_MAIN);
+		dlg::SetIcon(hDlg, IDI_MAIN, 0);
 
 		SetTimer(hDlg, 0, 1000, NULL);
 
@@ -1521,6 +1523,50 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
+	case ID_EDIT_CPY_LAUNCHER:
+		{
+			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
+			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			if(  item == -1 ) break;
+
+			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+
+			if( !ListView_GetItem(hApps, &lvi) ) break;
+
+			size_t launcher = lvi.lParam & ~LV_FANCY_MASK;
+			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
+
+			if( path::Exists(gRuntime.launchs[launcher]) )
+			{
+				int     numb = 0;
+				tstring name = string::split(gRuntime.launchs[launcher], false, false, true,  false);
+				tstring fext = string::split(gRuntime.launchs[launcher], false, false, false, true);
+				tstring post, newp;
+
+				pkgLauncher                                lcfg;
+				GetLauncherCfg(gRuntime.launchs[launcher], lcfg);
+
+				do
+				{
+					post = _T(" (") + string::totstr(++numb) + _T(")");
+					newp = gRuntime.wrkpath + _T("\\") + name + post + fext;
+				}
+				while( path::Exists(newp) );
+
+				CopyFile(gRuntime.launchs[launcher].c_str(), newp.c_str(), FALSE);
+
+				name = lcfg.name + post;
+
+				ChgLauncherName(newp, name, false);
+
+				SetAppsList(hDlg);
+				SelApp     (hDlg, newp);
+				SetCfgsList(hDlg, 1);
+				SetTitle   (hDlg, true);
+			}
+		}
+		break;
+
 	case ID_EDIT_DEL_LAUNCHER:
 		{
 			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
@@ -2390,7 +2436,7 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 
 						if( okay )
 						{
-							ChgLauncherName(launch, name);
+							ChgLauncherName(launch, name, true);
 							SetAppsList(hDlg);
 							SelApp     (hDlg, launch);
 							SetCfgsList(hDlg, 1);
@@ -3490,7 +3536,7 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 }
 
 // ----------------------------------------------------------------------------
-void ChgLauncherName(ctstring& launchpath, ctstring& name)
+void ChgLauncherName(ctstring& launchpath, ctstring& name, bool namechk)
 {
 	eresource jplres;
 	bool      discard = false;
@@ -3507,8 +3553,13 @@ void ChgLauncherName(ctstring& launchpath, ctstring& name)
 			wstring pno = jplres.GetProductName();
 			wstring pdo = jplres.GetDescription();
 
-			if( pnn.size() > pno.size() ) pnn.resize(pno.size());
-			if( pdn.size() > pdo.size() ) pdn.resize(pdo.size());
+			if( namechk )
+			{
+				if( pnn.size() > pno.size() )
+					pnn.resize(pno.size());
+				if( pdn.size() > pdo.size() )
+					pdn.resize(pdo.size());
+			}
 
 			bool updOk1 = jplres.ChgProductName(pnn);
 			bool updOk2 = jplres.ChgDescription(pdn); // added since XP Explorer displays this
@@ -4451,6 +4502,8 @@ void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 		rad.parms  = parms;
 		rad.unpkgd = unpkgd;
 		rad.quit   = false;
+		rad.rc     = 0;
+		rad.le     = 0;
 
 		pkgLauncher            lcfg;
 		GetLauncherCfg(launch, lcfg);
@@ -4546,27 +4599,44 @@ BOOL CALLBACK RunAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // ----------------------------------------------------------------------------
 DWORD WINAPI RunAppWatchFunc(LPVOID pParam)
 {
+	DWORD       rc   =  pParam != NULL ? 0 : 1;
 	runAppData* pRAD = (runAppData*)pParam;
 
-	if( !RunAppWatchJob(pRAD->hDlg, pRAD->hMsg, pRAD->launch, pRAD->parms, pRAD->unpkgd, pRAD->quit) )
-		return 1;
+	if( pRAD )
+	{
+		dlg::SetIcon(pRAD->hDlg, IDI_MAIN, 1);
 
-	return 0;
+		if( !RunAppWatchJob(pRAD->hDlg, pRAD->hMsg, pRAD->launch, pRAD->parms, pRAD->unpkgd, pRAD->quit, pRAD->rc, pRAD->le) )
+		{
+			if( IsWindow (pRAD->hMsg) )
+				EndDialog(pRAD->hMsg,  IDOK);
+
+			if( pRAD->rc == 1 )
+				ErrorMsg (pRAD->hDlg, _T("The app launcher failed to start."), _T(""));
+
+			rc = pRAD->rc;
+		}
+	}
+
+	dlg::Quit(pRAD->hDlg, 1);
+
+	return rc;
 }
 // ----------------------------------------------------------------------------
-bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, bool unpkgd, const bool& quit)
+bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, bool unpkgd, const bool& quit, int& rc, DWORD& le)
 {
-	DWORD               le;
 	STARTUPINFO         si;
 	PROCESS_INFORMATION pi;
-	bool                err     = true;
-	tstring             cmdline = launch;
+	bool                err     =  true;
+//	tstring             cmdline =  launch;
+	tstring             cmdline = _T("\"") + launch + _T("\"");
 
 	if( parms.size() )
 		cmdline += _T(" ") + parms;
 
 	ZeroMemory(&si, sizeof(si));
 	ZeroMemory(&pi, sizeof(pi));
+
 	si.cb = sizeof(si);
 
 #ifdef _DEBUG
@@ -4617,20 +4687,32 @@ bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, boo
 						}
 
 						if( err )
+						{
 							le = GetLastError();
+							rc = 6;
+						}
 
 						main::SetStatusText(hDlg);
 					}
 					else
+					{
 						le = GetLastError();
+						rc = 5;
+					}
 				}
 				else
+				{
 					le = GetLastError();
+					rc = 4;
+				}
 
 				CloseHandle(hCompPort);
 			}
 			else
+			{
 				le = GetLastError();
+				rc = 3;
+			}
 
 			if( err )
 				TerminateJobObject(hJob, 0);
@@ -4638,10 +4720,16 @@ bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, boo
 			CloseHandle(hJob);
 		}
 		else
+		{
 			le = GetLastError();
+			rc = 2;
+		}
 	}
 	else
+	{
 		le = GetLastError();
+		rc = 1;
+	}
 
 	if( err )
 	{
@@ -5546,7 +5634,6 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		bool       root  = curr == (gRuntime.wrkpath + _T("\\JPE"));
 
 		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
-//		lvi.iImage = 0;
 		lvi.iImage = 3;
 
 		if( !root )
@@ -5563,7 +5650,6 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 			if( *it == _T("..") )
 			{
-//				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
 				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
 				lvi.state = INDEXTOOVERLAYMASK(0);
 			}
@@ -5572,8 +5658,60 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 				dir = path::IsDir(path);
 				if( root && !dir ) continue;
 
-//				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
-				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+				if( string::split(path, false, false, false, true) == _T(".lnk") )
+				{
+					tstring exep, wdir, icop, jpep;
+					tchar   exef[1024] = _T("");
+					int     icon       = -1;
+
+					shell::GetLinkInfo(path, &exep, &wdir, NULL, NULL, &icop, &icon);
+
+					if( !icop.size() && exep.size() && wdir.size() )
+					{
+						int sfne  =  shell::GetSpecialFolder(exep, exep);
+						if( sfne != -1 )
+						{
+							jpep  =  main::GetJPESpecialFolder(sfne);
+							exep  =  gRuntime.wrkpath + _T("\\JPE\\") + jpep + exep;
+						}
+
+						int sfnd  =  shell::GetSpecialFolder(wdir, wdir);
+						if( sfnd != -1 )
+						{
+							jpep  =  main::GetJPESpecialFolder(sfnd);
+							wdir  =  gRuntime.wrkpath + _T("\\JPE\\") + jpep + wdir;
+						}
+
+						if( path::IsApp(exep) && path::IsDir(wdir) )
+						{
+							FindExecutable(exep.c_str(), wdir.c_str(), exef);
+							icop  =  exef;
+							icon  =  0;
+						}
+					}
+
+					if( icop.size() && icon != -1 )
+					{
+						icop = main::GetJPESpecialFolderSystSubf(icop);
+
+						if( path::Exists(icop) )
+						{
+							sfi.hIcon = ExtractIcon(gRuntime.hModule, icop.c_str(), icon);
+						}
+						else
+						{
+							SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+						}
+					}
+					else
+					{
+						SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+					}
+				}
+				else
+				{
+					SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+				}
 
 				sfp       = main::GetJPESpecialFolderSystSubf(path);
 				merged    = IsPathMerged(sfp);
@@ -5723,6 +5861,11 @@ void SetHelpText(HWND hDlg, int id)
 	case ID_EDIT_COPY:
 //		labl = _T("Copy");
 		text = _T("Copies the selected files and folders from the portable file system to the clipboard.");
+		break;
+
+	case ID_EDIT_CPY_LAUNCHER:
+//		labl = _T("Copy Launcher");
+		text = _T("Allows you to make a copy of the selected launcher.");
 		break;
 
 	case ID_EDIT_DEL_LAUNCHER:

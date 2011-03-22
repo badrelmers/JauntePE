@@ -120,7 +120,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110320-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110321-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -753,7 +753,7 @@ IDD_MAIN_RUN_APP$(VER060) DIALOG DISCARDABLE  0, 0, 260, 78
 #else
 IDD_MAIN_RUN_APP DIALOG DISCARDABLE  0, 0, 260, 78
 #endif
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "JauntePE - App Running"
 FONT 8, "MS Shell Dlg"
 BEGIN
@@ -908,7 +908,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110320-001\0"
+            VALUE "SpecialBuild", "20110321-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -970,9 +970,10 @@ BEGIN
         MENUITEM "Install &Fonts...\tCtrl+F",   ID_EDIT_ADDFONT
         MENUITEM "Import &Documents...\tCtrl+D", ID_EDIT_ADDDOC
         MENUITEM SEPARATOR
-        MENUITEM "&Launcher Settings...\tCtrl+L", ID_EDIT_LAUNCH_PREFS
-        MENUITEM "Re&name Launcher",            ID_EDIT_REN_LAUNCHER
+        MENUITEM "&Copy Launcher",              ID_EDIT_CPY_LAUNCHER
         MENUITEM "&Delete Launcher\tDel",       ID_EDIT_DEL_LAUNCHER
+        MENUITEM "Re&name Launcher",            ID_EDIT_REN_LAUNCHER
+        MENUITEM "&Launcher Settings...\tCtrl+L", ID_EDIT_LAUNCH_PREFS
         MENUITEM SEPARATOR
         MENUITEM "&Upgrade Package\tCtrl+U",    ID_EDIT_UPGRADERT
         MENUITEM "&Package Settings...\tCtrl+P", ID_EDIT_PKG_PREFS
@@ -1041,8 +1042,9 @@ BEGIN
     BEGIN
         MENUITEM "&Run",                        ID_FILE_RUN_APP
         MENUITEM SEPARATOR
-        MENUITEM "Re&name",                     ID_EDIT_REN_LAUNCHER
+        MENUITEM "&Copy",                       ID_EDIT_CPY_LAUNCHER
         MENUITEM "&Delete",                     ID_EDIT_DEL_LAUNCHER
+        MENUITEM "Re&name",                     ID_EDIT_REN_LAUNCHER
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_EDIT_LAUNCH_PREFS
     END
