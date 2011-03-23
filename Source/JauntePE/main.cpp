@@ -62,6 +62,7 @@ DWORD    WINAPI   PFSDirChngsFunc(LPVOID pParam);
 #define  PAGECTRLID      _T("PageCtrlID")
 #define  SCROLLBTNPUSHED _T("ScrollBtnPushed")
 
+#define  JPE_USER_DATA    0x4A504531
 #define  WM_APP_COMMAND  (WM_APP+1)
 #define  WM_APP_LVRENAME (WM_APP+2)
 
@@ -79,14 +80,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 {
 	InitCommonControls();
 
-	tchar modpth[MAX_PATH], moddrv[_MAX_DRIVE], moddir[_MAX_DIR], modfnm[_MAX_FNAME], modext[_MAX_EXT], modexe[MAX_PATH];
+	tchar modpth[MAX_PATH], moddrv[_MAX_DRIVE], moddir[_MAX_DIR], modfnm[_MAX_FNAME], modext[_MAX_EXT];
 
 	GetModuleFileName(NULL, modpth, SIZEOF(modpth));
 
 	string::split(modpth, moddrv, moddir, modfnm, modext);
-
-	_tcscpy(modexe, modfnm);
-	_tcscat(modexe, modext);
 
 	gRuntime.hModule  =  GetModuleHandle(NULL);
 	gRuntime.hFntApps =  NULL;
@@ -106,17 +104,18 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 	{
 		CloseHandle(hMutex);
 
-		tstring text;
-		HWND    hDBox = NULL;
-
-		while(  hDBox = FindWindowEx(NULL, hDBox, _T("#32770"), NULL) )
+		HWND   hDBox = NULL;
+		while( hDBox = FindWindowEx(NULL, hDBox, _T("#32770"), NULL) )
 		{
-			text = main::GetWndText(hDBox);
+			tstring text = main::GetWndText(hDBox);
 
 			if( text.find(gRuntime.apptitl) != tstring::npos )
 			{
-				hMine = hDBox;
-				break;
+				if( GetWindowLong(hDBox, GWL_USERDATA) == JPE_USER_DATA )
+				{
+					hMine = hDBox;
+					break;
+				}
 			}
 		}
 	}
@@ -147,12 +146,6 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 	gProps.locale    = locale::GetLocale();
 #endif
 
-//#ifdef _DEBUG
-//	tstring locales  = locale::GetLocaleStrings();
-//
-//	MessageBox(NULL, locales.c_str(), _T("Locales"), MB_OK);
-//#endif
-
 	SetCurrentDirectory(gRuntime.dir.c_str());
 
 	LoadProps(gProps, true);
@@ -163,16 +156,14 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 
 	if( hDlg )
 	{
-		// moved to here - seems more appropriate than in WM_INITDIALOG handler
+		DWORD tid;
+		bool  xlate;
+		HWND  hFocus;
 
-		{
-			DWORD tid;
-			ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
-			CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
-		}
+		SetWindowLong(hDlg, GWL_USERDATA, JPE_USER_DATA);
 
-		bool xlate;
-		HWND hFocus;
+		ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
+		CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
 
 		while( GetMessage(&msg, NULL, NULL, NULL) )
 		{
@@ -570,9 +561,7 @@ void    SetTitle(HWND hDlg, bool chgd);
 void    SetWFSCurr(ctstring& path);
 
 // ----------------------------------------------------------------------------
-//HANDLE ghPFSDirChgs = NULL;
-//DWORD  WINAPI PFSDirChngsFunc(LPVOID pParam);
-DWORD  WINAPI RunAppWatchFunc(LPVOID pParam);
+DWORD   WINAPI   RunAppWatchFunc(LPVOID pParam);
 
 LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -633,18 +622,11 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 		if( !main::IsNTBased() || !main::Is2KPlus() )
 		{
-			ErrorMsg (hDlg, JPEAPPNM _T(" 0.6.0 only supports MS Windows 2000 or newer."), _T(""));
-//			EndDialog(hDlg, IDCANCEL);
+			ErrorMsg(hDlg, JPEAPPNM _T(" 0.6.0 only supports MS Windows 2000 or newer."), _T(""));
 			DestroyWindow(hDlg);
 		}
 
 //		gJPEBrowser.ShowBrowser(hDlg);
-
-//		{
-//			DWORD tid;
-//			ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
-//			CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
-//		}
 	}
 	else
 	if( uMsg == WM_DESTROY )
@@ -1541,7 +1523,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				int     numb = 0;
 				tstring name = string::split(gRuntime.launchs[launcher], false, false, true,  false);
 				tstring fext = string::split(gRuntime.launchs[launcher], false, false, false, true);
-				tstring post, newp;
+				tstring post,  newp;
 
 				pkgLauncher                                lcfg;
 				GetLauncherCfg(gRuntime.launchs[launcher], lcfg);
@@ -1553,11 +1535,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				}
 				while( path::Exists(newp) );
 
-				CopyFile(gRuntime.launchs[launcher].c_str(), newp.c_str(), FALSE);
+				lcfg.name += post;
 
-				name = lcfg.name + post;
-
-				ChgLauncherName(newp, name, false);
+				SetLauncherCfg(hDlg, newp, lcfg, newp);
 
 				SetAppsList(hDlg);
 				SelApp     (hDlg, newp);

@@ -120,19 +120,19 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110321-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.0 Beta (build 20110323-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
     ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
-                    IDC_STATIC,7,37,246,8
+                    IDC_STATIC,7,41,246,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
-                    IDC_STATIC,7,45,246,8
+                    IDC_STATIC,7,49,246,8
     CTEXT           "Main JauntePE icon provided by and copyright © 2007 Lance Lueloff aka Kundalini",
-                    IDC_STATIC,34,61,190,16
+                    IDC_STATIC,34,65,190,16
     CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003 Jean-loup Gaily and Mark Adler (http://www.zlib.net)",
-                    IDC_STATIC,24,84,210,16
+                    IDC_STATIC,24,88,210,16
     CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
                     IDC_STATIC,24,118,175,24
     CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,208,111,45,42
@@ -908,7 +908,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110321-001\0"
+            VALUE "SpecialBuild", "20110323-001\0"
         END
     END
     BLOCK "VarFileInfo"
