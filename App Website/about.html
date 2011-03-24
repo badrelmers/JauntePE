@@ -25,9 +25,45 @@ Some apps are written this way - to be portable.
 A large number of useful apps, however, are not.
 Which is where JPE comes in.
 It attempts to make a non-portable app behave as if it were written to be portable.
-It does this through the use of an app launcher and a runtime code library.
-To portably run the app, you run the app launcher, which in turn runs the app using the runtime library.
+It does this through the use of three major components: an <a href="#jpelauncher">app launcher</a>, a <a href="#jperuntime">runtime code library</a>, and the <a href="#jpegui">JauntePE app</a> itself.
 </p>
+<p>
+?
+</p>
+<br>
+
+<h2 id="jpelauncher">JPE App Launcher</h2>
+<p>
+To portably run an app, you run an app launcher, which in turn runs its associated app using the JPE runtime library.
+You create app launchers using the <a href="#jpegui">JauntePE app</a>, which places the launchers into the root directory of a saved portable package folder.
+</p>
+<p>
+If you're familiar with how Windows shortcuts work, then you're familiar with how a JPE app launcher works.
+There are technical and usage differences, but conceptually they are the same thing.
+</p>
+<p>
+?
+</p>
+<br>
+
+<h2 id="jperuntime">JPE Runtime Library</h2>
+<p>
+The heart of the JPE portablization effort is its runtime library.
+</p>
+<p>
+?
+</p>
+<br>
+
+<h2 id="jpegui">JauntePE</h2>
+<p>
+The final major component of JPE is the JauntePE app itself (the gui), which is used to create JPE package folders containing all of the files necessary to portably run one or more apps, including one or more <a href="#jpelauncher">app launchers</a> and the <a href="#jperuntime">runtime library</a>.
+</p>
+<p>
+?
+</p>
+<br>
+
 <p>
 To be continued.
 </p>

@@ -544,6 +544,7 @@ bool    MergeCfg(ctstring& fromCfg, ctstring& toCfg, ctstring& comboSect);
 void    NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
 void    RemoveRecent(ctstring& path);
+void    RunApp(HWND hDlg, HWND hFocus, int item, HDROP     hDrop);
 void    RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
 bool    RunAppWatch(runAppData& rad);
 bool    RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, bool unpkgd, const bool& quit, int& rc, DWORD& le);
@@ -848,6 +849,22 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // ----------------------------------------------------------------------------
 void MainInit(HWND hDlg)
 {
+	static TCITEM         tci1     = { TCIF_TEXT, 0,  0, _T("Package"),          0, 0, 0 };
+	static TCITEM         tci2     = { TCIF_TEXT, 0,  0, _T("Launcher"),         0, 0, 0 };
+	static TCITEM         tci3     = { TCIF_TEXT, 0,  0, _T("Package Contents"), 0, 0, 0 };
+	static LVCOLUMN       lvc      = { LVCF_SUBITEM,  0, 0, 0, 0, 0, 0,  0 };
+	static LVGROUP        lvg1     = { sizeof(lvg1),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Available Launchers",    0, NULL, 0, 0, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
+	static LVGROUP        lvg2     = { sizeof(lvg2),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"New/Modified Launchers", 0, NULL, 0, 1, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
+	static LVTILEVIEWINFO lvtvi    = { sizeof(lvtvi), LVTVIM_TILESIZE | LVTVIM_COLUMNS | LVTVIM_LABELMARGIN, LVTVIF_AUTOSIZE, 100, 1, 0, 0, 100, 100 };
+	static int            ovIcos[] = { IDI_MERGEDINC,    IDI_MERGEDEXC,    IDI_INCLUDED,     IDI_EXCLUDED };
+	static int            tbIcos[] = { IDI_NEW,          IDI_OPEN,         IDI_INSTALL,      IDI_RUN };
+//	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_FILE_ADD_APP, IDC_FILE_RUN_APP };
+	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_EDIT_ADD,     IDC_FILE_RUN_APP };
+	static LPCTSTR        tbStrs[] = { _T("&New"),       _T("&Open"),      _T("&Add"),       _T("&Run") };
+	static BYTE           tbTyps[] = { TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, 0 };
+	static TBBUTTON       tbBtns[3]; // only new, open, and add for now
+	static tstring        tbTxts[SIZEOF(tbBtns)];
+
 	tstring     uzdll =   gRuntime.dir + _T("\\Runtime\\unzip32.dll");
 	LoadLibrary(uzdll.c_str());
 
@@ -866,22 +883,6 @@ void MainInit(HWND hDlg)
 	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
 	HWND       hTBar  =   CreateWindowEx(0, TOOLBARCLASSNAME, NULL, CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE | TBSTYLE_FLAT | WS_CHILD | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR, gRuntime.hModule, NULL);
 	HWND       hSBar  =   CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
-
-	static TCITEM         tci1     = { TCIF_TEXT, 0,  0, _T("Package"),          0, 0, 0 };
-	static TCITEM         tci2     = { TCIF_TEXT, 0,  0, _T("Launcher"),         0, 0, 0 };
-	static TCITEM         tci3     = { TCIF_TEXT, 0,  0, _T("Package Contents"), 0, 0, 0 };
-	static LVCOLUMN       lvc      = { LVCF_SUBITEM,  0, 0, 0, 0, 0, 0,  0 };
-	static LVGROUP        lvg1     = { sizeof(lvg1),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Available Launchers",    0, NULL, 0, 0, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
-	static LVGROUP        lvg2     = { sizeof(lvg2),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"New/Modified Launchers", 0, NULL, 0, 1, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
-	static LVTILEVIEWINFO lvtvi    = { sizeof(lvtvi), LVTVIM_TILESIZE | LVTVIM_COLUMNS | LVTVIM_LABELMARGIN, LVTVIF_AUTOSIZE, 100, 1, 0, 0, 100, 100 };
-	static int            ovIcos[] = { IDI_MERGEDINC,    IDI_MERGEDEXC,    IDI_INCLUDED,     IDI_EXCLUDED };
-	static int            tbIcos[] = { IDI_NEW,          IDI_OPEN,         IDI_INSTALL,      IDI_RUN };
-//	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_FILE_ADD_APP, IDC_FILE_RUN_APP };
-	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_EDIT_ADD,     IDC_FILE_RUN_APP };
-	static LPCTSTR        tbStrs[] = { _T("&New"),       _T("&Open"),      _T("&Add"),       _T("&Run") };
-	static BYTE           tbTyps[] = { TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, 0 };
-	static TBBUTTON       tbBtns[3]; // only new, open, and add for now
-	static tstring        tbTxts[SIZEOF(tbBtns)];
 
 	main::LoadText(hMenu);
 
@@ -1813,9 +1814,31 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case ID_EDIT_PASTE:
 		{
-			HWND hData = GetDlgItem(hDlg, IDC_CONTENTS);
+			HWND hFocus = GetFocus();
+			HWND hApps  = GetDlgItem(hDlg, IDC_APPS);
+			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
 
-			if( GetFocus() == hData )
+			if( hFocus == hApps )
+			{
+				int item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+				if( item != -1 )
+				{
+					if( OpenClipboard(hDlg) )
+					{
+						HDROP hDrop = (HDROP)GetClipboardData(CF_HDROP);
+
+						if( hDrop )
+						{
+							RunApp(hDlg, hDlg, item, hDrop);
+
+							CloseClipboard();
+							break;
+						}
+					}
+				}
+			}
+			else
+			if( hFocus == hData )
 			{
 				if( TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == 2 )
 				{
@@ -4433,6 +4456,29 @@ void RemoveRecent(ctstring& path)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+void RunApp(HWND hDlg, HWND hFocus, int item, HDROP hDrop)
+{
+	tchar   pathsz [1024];
+	tstring spath,  pathstr;
+	uint    nDrop = DragQueryFile(hDrop, 0xFFFFFFFF, NULL, 0);
+	if(     nDrop < 1 ) return;
+
+	for( uint p = 0; p < nDrop; p++ )
+	{
+		if( DragQueryFile(hDrop, p, pathsz, SIZEOF(pathsz)) )
+		{
+			spath    =  main::GetJPESpecialFolderSystSubf(pathsz);
+			pathstr +=  p ? _T(" ") : _T("");
+			pathstr += _T("\"") + spath + _T("\"");
+		}
+	}
+
+	DragFinish(hDrop);
+
+	RunApp(hDlg, hFocus, item, pathstr);
+}
+
+// ----------------------------------------------------------------------------
 void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 {
 	size_t launcher;
@@ -6363,27 +6409,11 @@ LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 	case WM_DROPFILES:
 		{
-			tstrings       paths;
-			tstring        pathstr;
-			tchar          path[1024];
 			LVHITTESTINFO  hti;
 			HDROP          hDrop = (HDROP)wParam;
-			uint           nDrop =  DragQueryFile(hDrop, 0xFFFFFFFF, NULL, 0);
-			if(            nDrop <  1 ) break;
+			if(           !hDrop )  break;
 
 			DragQueryPoint(hDrop, &hti.pt);
-
-			for( uint p = 0; p < nDrop; p++ )
-			{
-				if( DragQueryFile(hDrop, p, path, SIZEOF(path)) )
-				{
-					if( p ) pathstr += _T(" ");
-					pathstr         += _T("\"") + tstring(path) + _T("\"");
-					paths.push_back(path);
-				}
-			}
-
-			DragFinish(hDrop);
 
 			int item =   ListView_HitTest(hWnd, &hti);
 			if( item == -1 )
@@ -6402,9 +6432,7 @@ LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 				ListView_SetItemState (hWnd,  item, state, state);
 				ListView_EnsureVisible(hWnd,  item, FALSE);
 
-//				if( MessageBox(hDlg, pathstr.c_str(), _T("JauntePE::WM_DROPFILES"), MB_YESNO) == IDNO ) break;
-
-				RunApp(hDlg, hDlg, item, pathstr);
+				RunApp(hDlg, hDlg, item, hDrop);
 			}
 		}
 		break;
