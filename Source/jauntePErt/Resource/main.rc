@@ -162,7 +162,7 @@ VS_VERSION_INFO$(_MINBUILD) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,1,0
+ FILEVERSION 0,6,2,0
  PRODUCTVERSION 0,6,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -181,7 +181,7 @@ BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "Registry and file system portablizer (min)\0"
-            VALUE "FileVersion", "0.6.1\0"
+            VALUE "FileVersion", "0.6.2\0"
             VALUE "InternalName", "jauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
@@ -189,7 +189,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110319-001\0"
+            VALUE "SpecialBuild", "20110330-001\0"
         END
     END
     BLOCK "VarFileInfo"

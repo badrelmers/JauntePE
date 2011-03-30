@@ -15,3 +15,6 @@
     - lib directory for May 2002 MS Platform SDK
     - lib directory for August 2004 MS Platform SDK
     - the normal VC++ 6.0 lib directories
+  - gringoloco has indicated that it's also possible to just use the Microsoft
+    Platform SDK for Windows Server 2003 R2, which is still available from
+    Microsoft as of this writing, instead of the above 2 mentioned SDKs

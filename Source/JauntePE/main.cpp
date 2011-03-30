@@ -480,7 +480,7 @@ private:
 };*/
 
 // ----------------------------------------------------------------------------
-#define CURPACKAGVERS   2
+#define CURPACKAGVERS   3
 #define CURLAUNCHVERS   1
 
 #define LV_FANCY_DRAW

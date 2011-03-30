@@ -3,6 +3,28 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
+Build 20110330-001 bumps the runtime's file version to 0.6.2. The build also
+bumps the configuration version due to a change to each of the base package
+configurations. Please see the information given below in the Build 20110306-001
+section on how to upgrade an existing JauntePE package so that it makes use of
+this new runtime version and package configuration.
+
+The runtime was modified slightly in an attempt to further ensure that a JPEized
+app does not know it is working within a portable file system. Technically, the
+hook functions for the GetFullPathNameA and GetFullPathNameW win32 api functions
+were enhanced.
+
+The runtime was also modified to prevent the possibility of the portable
+registry's contents getting deleted or corrupted due to the termination of a
+JPEized app while the JPE runtime was in the process of dumping the portable
+registry's in-memory contents to its associated disk file.
+
+Each of the base package configurations were modified in an attempt to ensure
+that an app's direct use of a portable file system path would not result in a
+doubly redirected path. Technically, a [FilesystemExclude]100=.\ entry was added
+to each base package configuration currently in use.
+
+--------------------------------------------------------------------------------
 Build 20110309-001 bumps the runtime's file version to 0.6.1. Please see the
 information given below in the Build 20110306-001 section on how to upgrade an
 existing JauntePE package so that it makes use of this new runtime version.

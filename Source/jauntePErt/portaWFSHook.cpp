@@ -4617,6 +4617,19 @@ DWORD __stdcall hookGetFullPathNameA(LPCSTR fileName, DWORD buflen, LPSTR fpath,
 
 	LOGWFS("system ret", fpath, true);
 
+	if( ret )
+	{
+		if( UnChangePath(fpath, false, buflen, ret) )
+		{
+			CALLREDIRD();
+			LOGWFS("***** Changing path *****", fpath, true);
+#ifdef DISCOVER
+			if( gPipeData.discovery )
+				DiscoverIt(hash, path, szGetFullPathNameA, WFSACCESS, true);
+#endif
+		}
+	}
+
 	LOGRET(ret);
 	ENDSERIALIZE(szGetFullPathNameA);
 	SetLastError(err);
@@ -4683,6 +4696,19 @@ DWORD __stdcall hookGetFullPathNameW(LPCWSTR fileName, DWORD buflen, LPWSTR fpat
 	WFSAPICALL(ret, err, GetFullPathNameW(path, buflen, fpath, filePart));
 
 	LOGWFS("system ret", fpath, true);
+
+	if( ret )
+	{
+		if( UnChangePath(fpath, false, buflen, ret) )
+		{
+			CALLREDIRD();
+			LOGWFS("***** Changing path *****", fpath, true);
+#ifdef DISCOVER
+			if( gPipeData.discovery )
+				DiscoverIt(hash, path, szGetFullPathNameA, WFSACCESS, true);
+#endif
+		}
+	}
 
 	LOGRET(ret);
 	ENDSERIALIZE(szGetFullPathNameW);
