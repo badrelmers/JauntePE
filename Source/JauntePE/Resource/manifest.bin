@@ -6,6 +6,7 @@
     name="Desktop.Software.App"
     type="win32"
 />
+<description>JauntePE</description>
 <dependency>
     <dependentAssembly>
         <assemblyIdentity

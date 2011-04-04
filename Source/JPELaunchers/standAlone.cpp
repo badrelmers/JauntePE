@@ -42,9 +42,11 @@ TCHAR   standAlone::efnm    [_MAX_FNAME];
 tstring standAlone::exe;
 tstring standAlone::jpe;
 tstring standAlone::reg;
+#if _JPEBUILD < 0x00060000
 bool    standAlone::delExe;
 bool    standAlone::delJPE;
 bool    standAlone::delReg;
+#endif
 HANDLE  standAlone::hIniMap;
 DWORD   standAlone::sIniMap;
 HANDLE  standAlone::hRegMap;
@@ -263,10 +265,11 @@ bool standAlone::LaunchExes(const runOpts& runopts)
 	bool  ret = false;
 
 	ro     = runopts;
+#if _JPEBUILD < 0x00060000
 	delExe = false;
 	delJPE = false;
 	delReg = false;
-
+#endif
 	SearchPathEx(DLLFILE, dllPath, ro, iniRelDir);
 
 	dlls.push_back(dllPath);
@@ -287,6 +290,7 @@ bool standAlone::LaunchExes(const runOpts& runopts)
 
 	if( ret && procs.size() )
 	{
+#if _JPEBUILD < 0x00060000
 		if( delExe || delJPE || delReg )
 		{
 			system::ResetMemUsage();
@@ -296,7 +300,7 @@ bool standAlone::LaunchExes(const runOpts& runopts)
 			if( delExe ) DeleteFile(exe.c_str());
 			CloseHandle(procs[0]);
 		}
-
+#endif
 		ret = true;
 	}
 
@@ -492,6 +496,7 @@ bool standAlone::SearchPathEx(LPCTSTR file, LPTSTR pathOut, runOpts& runopts, LP
 	return system::PathExists(pathOut);
 }
 
+#if _JPEBUILD < 0x00060000
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool standAlone::ExtractExecutable(DWORD pid)
@@ -499,8 +504,8 @@ bool standAlone::ExtractExecutable(DWORD pid)
 	int  file = 1;
 	bool ret  = eresource::Extract(file++, exe, false, delExe);
 
-	TCHAR    name[32];
-	wsprintf(name, DLLNAME _T("%s%lu"), _T("ini"), pid);
+	TCHAR     name[32];
+	_stprintf(name, DLLNAME _T("%s%lu"), _T("ini"), pid);
 
 	bool imap = hIniMap != NULL;
 	bool retj = hIniMap == NULL ? eresource::Extract(file, name, &hIniMap) : true;
@@ -537,7 +542,7 @@ bool standAlone::ExtractExecutable(DWORD pid)
 	}
 	else
 	{
-		wsprintf(name, DLLNAME _T("%s%lu"), _T("reg"), pid);
+		_stprintf(name, DLLNAME _T("%s%lu"), _T("reg"), pid);
 
 		bool retr = eresource::Extract(file++, name, &hRegMap);
 		delReg    = false;
@@ -545,6 +550,7 @@ bool standAlone::ExtractExecutable(DWORD pid)
 
 	return ret;
 }
+#endif // _JPEBUILD < 0x00060000
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -905,7 +911,7 @@ bool GetModule2(DWORD pid, LPCTSTR module, MODULEENTRY32& me32)
 void DetokenizeInit(LPCTSTR path, LPTSTR pdrv, LPTSTR pdir, LPTSTR pfnm, LPTSTR fdir, LPTSTR base, int bmax)
 {
 	_tsplitpath (path, pdrv, pdir, pfnm, NULL);
-	wsprintf    (fdir, _T("%s%s"), pdrv, pdir);
+	_stprintf   (fdir, _T("%s%s"), pdrv, pdir);
 	fdir[lstrlen(fdir)-1] = _T('\0'); // get rid of trailing slash
 
 	if( *pdrv )

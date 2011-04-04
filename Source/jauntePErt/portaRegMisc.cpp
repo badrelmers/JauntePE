@@ -1495,7 +1495,8 @@ bool RegProfileSet(bool& userMemReg)
 		binary = true;
 		fread(buf, sizeof(buf), 1, file);
 
-		for( int b = 0; b < sizeof(buf); b++ )
+//		for( int b = 0; b < sizeof(buf); b++ )
+		for( int b = 0; b < sizeof(buf)-1; b++ ) // ignore version # for now
 		{
 			if( buf[b] != filhdr[b] )
 			{

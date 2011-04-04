@@ -26,6 +26,8 @@
 
 #if _JPEBUILD == 0x00060000
 #undef  _INJECTAPP
+//#define _INJECTAPP
+//HANDLE ElevatedAccessOn (bool& aon);
 #else
 #define _INJECTAPP
 #endif
@@ -314,6 +316,12 @@ bool app::LaunchExes(HWND hWnd, const runOpts& ro, void (*ProcessOK)(DWORD pid))
 {
 	int ret = 0;
 	procs.clear();
+
+//	bool   aon    = false;
+//	HANDLE hToken = ElevatedAccessOn(aon);
+
+//	if( !hToken )
+//		MessageBox(hWnd, _T("Couldn't elevate access."), _T("JPEPortable"), MB_OK);
 
 	for( size_t a = 0; a < apps.size(); a++ )
 	{
@@ -717,14 +725,14 @@ int app::SndPipe(const pipeData& pd, HANDLE hProc, HANDLE hPipe, HANDLE& hData)
 // ----------------------------------------------------------------------------
 HANDLE app::SetPipe(const pipeData& pd, DWORD pid, HANDLE& hData)
 {
-	TCHAR    name[32];
-	wsprintf(name,  PIPENAME _T("%lu"), pid);
+	TCHAR     name[32];
+	_stprintf(name,  PIPENAME _T("%lu"), pid);
 
-	HANDLE   hMap = system::CreateInMemoryFile(name, (const BYTE*)&pd, PIPESIZE);
+	HANDLE    hMap = system::CreateInMemoryFile(name, (const BYTE*)&pd, PIPESIZE);
 
 	if( hMap )
 	{
-		wsprintf(name, DLLNAME _T("Data%lu"), pid);
+		_stprintf(name, DLLNAME _T("Data%lu"), pid);
 		hData = CreateEvent(NULL, TRUE, FALSE, name);
 	}
 
@@ -763,7 +771,6 @@ bool   GetModule(DWORD pid, LPCTSTR module, MODULEENTRY32& me32);
 
 HANDLE ElevatedAccessOn (bool& aon);
 void   ElevatedAccessOff(bool  aon, HANDLE hToken);
-
 
 // ----------------------------------------------------------------------------
 int app::InjectApp(LPCTSTR appName, const tstrings& dllPaths, const pipeData& pd, BYTE injector)

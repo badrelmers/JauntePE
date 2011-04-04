@@ -3,11 +3,38 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
-Build 20110330-001 bumps the runtime's file version to 0.6.2. The build also
-bumps the configuration version due to a change to each of the base package
-configurations. Please see the information given below in the Build 20110306-001
-section on how to upgrade an existing JauntePE package so that it makes use of
-this new runtime version and package configuration.
+Build 20110404-001 bumps the runtime's file version to 0.6.3, bumps the
+launcher's file version to 0.6.2, and bumps the package configuration version.
+Use JauntePE's Edit->Upgrade Package feature to upgrade an existing JauntePE
+package to make use of these new runtime, launcher, and package configuration
+versions.
+
+The runtime was modified to add a new binary portable registry file version
+format that stores its keys and value names in Unicode. It was also modified to
+reduce the time taken to dump the in-memory registry data to disk.
+
+The launcher's manifest resource was modified to include a security execution
+level tag. The gui was modified to build app launchers using the to-be-launched
+app's requested execution level. This allows UAC enabled admin user accounts on
+Vista and newer to launch "admin" apps - such as regedit - directly, without
+having to explicitly run the launcher via a "Run as administrator" option. You
+will still need to run the JauntePE gui as admin for some uses however, since
+it has not yet been modified to properly elevate its security level access to
+work properly when UAC is enabled. This is apparent when a launcher is started
+but it immediately stops, or when you get a "Failed to start the application"
+error popup from the launcher. Launcher error popups titlebars start with a
+JauntePE prefix followed by the launcher's file name, e.g., JauntePE::regedit.
+
+Each base package configuration was modified to make the switch from an end-of-
+app-write text based portable registry to an end-of-app-write binary portable
+registry. Any existing text based portable registry should be auto-converted to
+the new binary version format on use.
+
+--------------------------------------------------------------------------------
+Build 20110330-001 bumps the runtime's file version to 0.6.2 and bumps the
+package configuration version. Use JauntePE's Edit->Upgrade Package feature to
+upgrade an existing JauntePE package to make use of these new runtime and
+package configuration versions.
 
 The runtime was modified slightly in an attempt to further ensure that a JPEized
 app does not know it is working within a portable file system. Technically, the
@@ -19,15 +46,15 @@ registry's contents getting deleted or corrupted due to the termination of a
 JPEized app while the JPE runtime was in the process of dumping the portable
 registry's in-memory contents to its associated disk file.
 
-Each of the base package configurations were modified in an attempt to ensure
-that an app's direct use of a portable file system path would not result in a
-doubly redirected path. Technically, a [FilesystemExclude]100=.\ entry was added
-to each base package configuration currently in use.
+Each base package configuration was modified in an attempt to ensure that an
+app's direct use of a portable file system path would not result in a doubly
+redirected path. Technically, a [FilesystemExclude]100=.\ entry was added to
+each base package configuration currently in use.
 
 --------------------------------------------------------------------------------
-Build 20110309-001 bumps the runtime's file version to 0.6.1. Please see the
-information given below in the Build 20110306-001 section on how to upgrade an
-existing JauntePE package so that it makes use of this new runtime version.
+Build 20110309-001 bumps the runtime's file version to 0.6.1. Use JauntePE's
+Edit->Upgrade Package feature to upgrade an existing JauntePE package to make
+use of this new runtime version.
 
 The runtime was modified to remove code that never gets executed with package's
 built via the JauntePE gui. This code was for package configurations using the
@@ -50,5 +77,6 @@ made by Microsoft, starting with Vista, for a number of the special folders.
 
 Upon opening an older versioned package folder, you should see several items
 on the Package tab highlighted in red. The General Type and Data items should
-also be shown as "< not current >". Use the Edit->Upgrade Package feature
-to upgrade the package's configuration to the current version.
+also be shown as "< not current >". Use the Edit->Upgrade Package feature to
+upgrade the package's configuration to the current version. Any "not current"
+launchers, plus the package runtime, will also be updated at that time.

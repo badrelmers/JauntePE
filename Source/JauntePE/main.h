@@ -78,10 +78,20 @@ struct runtime
 	tstring   pkgname;  // current package's folder name
 	tstringsi launchs;  // current package's launchers list
 	tstringsi deletes;  // launchers marked for deletion
+	bool      regredi;  // current package's registry redirection indicator
+	tstrings  regexck;  // current package's registry excludes key list
+	tstrings  regexcv;  // current package's registry excludes val list
+	tstrings  reginck;  // current package's registry includes key list
+	tstrings  regincv;  // current package's registry includes val list
+	tstrings  regignk;  // current package's registry ignores key list
+	tstrings  regignv;  // current package's registry ignores val list
 	bool      wfsredi;  // current package's file system redirection indicator
-	tstrings  wfsexcs;  // current package's file system excludes list
-	tstrings  wfsincs;  // current package's file system includes list
-	tstrings  wfsigns;  // current package's file system ignores list
+	tstrings  wfsexck;  // current package's file system excludes key list
+	tstrings  wfsexcv;  // current package's file system excludes val list
+	tstrings  wfsinck;  // current package's file system includes key list
+	tstrings  wfsincv;  // current package's file system includes val list
+	tstrings  wfsignk;  // current package's file system ignores key list
+	tstrings  wfsignv;  // current package's file system ignores val list
 	tstrings  wfspclk;  // current package's file system special folders key list
 	tstrings  wfspclv;  // current package's file system special folders val list
 	bool      appinst;  // true if user in a "select package apps to add from install" loop

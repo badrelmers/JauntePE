@@ -45,6 +45,7 @@ tstring totstr (int       nbr);
 tstring totstr (float     nbr);
 tstring totstr (castring& str);
 tstring totstr (cwstring& str);
+astring toastr (ctstring& str);
 
 astring astrlwr(castring& str);
 wstring wstrlwr(cwstring& str);

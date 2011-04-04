@@ -179,7 +179,7 @@ void eresource::ChgEnd()
 }
 
 // ----------------------------------------------------------------------------
-bool eresource::ChgDescription(cwstring&  description)
+bool eresource::ChgDescription(cwstring& description)
 {
 	return ChgVersionInfo(L"FileDescription", description);
 }
@@ -188,6 +188,26 @@ bool eresource::ChgDescription(cwstring&  description)
 bool eresource::ChgProductName(cwstring& productName)
 {
 	return ChgVersionInfo(L"ProductName", productName);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool eresource::ChgManifest(castring& manifest)
+{
+	bool ret = false;
+
+	if( hUpdate )
+	{
+		LPCTSTR type   =  MAKEINTRESOURCE(24);
+		LPCTSTR name   =  MAKEINTRESOURCE(1);
+		WORD    langID =  MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US);
+		LPVOID  data   = (LPVOID)manifest.c_str();
+		DWORD   size   =  manifest.size();
+
+		ret            =  UpdateResource(hUpdate, type, name, langID, data, size) == TRUE;
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -225,7 +245,8 @@ wstring eresource::GetInternalName()
 }
 
 // ----------------------------------------------------------------------------
-astring eresource::GetManifest(HMODULE hModule)
+//astring eresource::GetManifest(HMODULE hModule)
+tstring eresource::GetManifest(HMODULE hModule)
 {
 //	HMODULE hResMod  = hModule ? hModule : resPath.size() ? LoadLibrary(resPath.c_str()) : NULL;
 	HMODULE hResMod  = hModule ? hModule : resPath.size() ? LoadLibraryEx(resPath.c_str(), NULL, LOAD_LIBRARY_AS_DATAFILE) : NULL;
@@ -233,18 +254,21 @@ astring eresource::GetManifest(HMODULE hModule)
 	HGLOBAL hResData = hResMod ? LoadResource  (hResMod, hResInfo) : NULL;
 	DWORD   size     = hResMod ? SizeofResource(hResMod, hResInfo) : 0;
 	LPCSTR  data     = (LPCSTR)(hResData ? LockResource (hResData) : NULL);
-	astring ret;
+//	astring ret;
+	tstring ret;
 
 	if( data && size )
 	{
-		tchar* str = new tchar[size+1];
+//		tchar* str = new tchar[size+1];
+		char*  str = new  char[size+1];
 		memcpy(str, data, size);
 		str[size]  = '\0';
-#ifdef _UNICODE
-		ret =     string::WCharToChar(str);
-#else
-		ret =     str;
-#endif
+//#ifdef _UNICODE
+//		ret =     string::WCharToChar(str);
+//#else
+//		ret =     str;
+//#endif
+		ret =     string::totstr(str);
 		delete [] str;
 	}
 

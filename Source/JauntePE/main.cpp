@@ -80,6 +80,98 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine
 {
 	InitCommonControls();
 
+/*	{
+		tchar     path[] = _T("C:\\Users\\me\\Desktop\\test.bat"),  exep[1024] = _T(""), fext[] = _T(".cmd");
+//		tchar     path[] = _T("C:\\Users\\me\\Desktop\\test.cmd"),  exep[1024] = _T(""), fext[] = _T(".cmd");
+//		tchar     path[] = _T("C:\\Users\\me\\Desktop\\test.exe"),  exep[1024] = _T(""), fext[] = _T(".exe");
+//		tchar     path[] = _T("C:\\Users\\me\\Desktop\\test.htm"),  exep[1024] = _T(""), fext[] = _T(".htm");
+//		tchar     path[] = _T("C:\\Users\\me\\Desktop\\test.html"), exep[1024] = _T(""), fext[] = _T(".html");
+//		tchar     path[] = _T("C:\\Users\\me\\Desktop\\test.txt"),  exep[1024] = _T(""), fext[] = _T(".txt");
+//		HINSTANCE hInst  =  FindExecutable(path, 0, exep);
+		DWORD     size   =  SIZEOF(exep);
+		HRESULT   hres   =  AssocQueryString(ASSOCF_INIT_DEFAULTTOSTAR | ASSOCF_VERIFY | ASSOCF_NOFIXUPS, ASSOCSTR_EXECUTABLE, fext, _T("open"), exep, &size);
+		DWORD     type   =  0;
+		bool      okay   =  true;
+
+		if( hres != S_OK || _tcscmp(exep, _T("%1")) == 0 )
+		{
+			*exep           = _T('\0');
+			HINSTANCE hInst =  FindExecutable(path, 0, exep);
+		}
+
+		if( type = SHGetFileInfo(exep, 0, 0, 0, SHGFI_EXETYPE) )
+		{
+			if( HIWORD(type) ) // windows executable check if it's 32 bit
+			{
+				type = 0;
+				if( !GetBinaryType(exep, &type) )                        okay = false;
+				if( type != SCS_32BIT_BINARY && type != SCS_WOW_BINARY ) okay = false;
+			}
+			else
+			{
+				tstring fext = string::split(exep, false, false, false, true);
+
+				if( _tcsicmp(fext.c_str(), _T(".cmd")) == 0 || _tcsicmp(fext.c_str(), _T(".bat")) == 0 )
+				{
+					tchar cexe[1024] = _T("");
+
+					if( GetEnvironmentVariable(_T("ComSpec"), cexe, SIZEOF(cexe)) && *cexe )
+						MessageBox(NULL, cexe, _T("ComSpec"), MB_OK);
+
+					if( GetSystemDirectory(cexe, SIZEOF(cexe)) )
+					{
+						_tcscat(cexe, _T("\\cmd.exe"));
+
+						type = 0;
+						if( !GetBinaryType(cexe, &type) )                        okay = false;
+						if( type != SCS_32BIT_BINARY && type != SCS_WOW_BINARY ) okay = false;
+					}
+					else
+						okay = false;
+				}
+			}
+
+			if( okay )
+			{
+				STARTUPINFO         si = { sizeof(si), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+				PROCESS_INFORMATION pi = { 0, 0, 0, 0 };
+				si.dwFlags             =   STARTF_USESHOWWINDOW;
+				si.wShowWindow         =   SW_HIDE;
+
+				okay = CreateProcess(exep, 0, 0, 0, FALSE, CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM, 0, 0, &si, &pi) == TRUE;
+
+				if( pi.hProcess )
+					TerminateProcess(pi.hProcess, 0);
+
+				CloseHandle(pi.hThread);
+				CloseHandle(pi.hProcess);
+
+				if( okay )
+				{
+					tstring msg = tstring(exep) + _T(" was successfully started suspended.");
+					MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
+				}
+				else
+				{
+					tstring msg = tstring(exep) + _T(" could not be started suspended.");
+					MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
+				}
+			}
+			else
+			{
+				tstring msg = tstring(exep) + _T(" cannot be portablized by ") JPEAPPNM + _T(".");
+				MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
+			}
+		}
+		else
+		{
+			tstring msg = tstring(exep) + _T(" is not an executable.");
+			MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
+		}
+
+		return 0;
+	}*/
+
 	tchar modpth[MAX_PATH], moddrv[_MAX_DRIVE], moddir[_MAX_DIR], modfnm[_MAX_FNAME], modext[_MAX_EXT];
 
 	GetModuleFileName(NULL, modpth, SIZEOF(modpth));
@@ -480,7 +572,7 @@ private:
 };*/
 
 // ----------------------------------------------------------------------------
-#define CURPACKAGVERS   3
+#define CURPACKAGVERS   4
 #define CURLAUNCHVERS   1
 
 #define LV_FANCY_DRAW
@@ -537,6 +629,7 @@ bool    GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 //bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 int64   GetPkgsSize(HWND hDlg, bool show);
 tstring GetJPESpecialFolder(int folder);
+bool    IsBinaryJPEReg(ctstring& path, HWND hDlg=NULL);
 bool    IsPathIncluded(ctstring& path);
 bool    IsPathMerged  (ctstring& path);
 void    LoadCfgWFS();
@@ -1695,7 +1788,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			tstring   sfp     = main::GetJPESpecialFolderSystSubf(path);
 			tstring   sect    = redir ? _T("FilesystemInclude") : _T("FilesystemIgnore");
 			bool      erase   = redir ? !IsPathIncluded(sfp)    : !IsPathMerged(sfp);
-			tstrings& wfslist = redir ?  gRuntime.wfsincs       :  gRuntime.wfsigns;
+			tstrings& wfslist = redir ?  gRuntime.wfsincv       :  gRuntime.wfsignv;
 
 			if( erase )
 			{
@@ -1966,6 +2059,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			tstring hkcrval3 = _T("hex(2):") +  string::tohext(exeregp);
 			tstring hkcukey1 = _T("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.") + docext;
 
+			if( IsBinaryJPEReg(jpereg, hDlg) ) break;
+
 			if( !path::Exists(jpereg) )
 			{
 				LPCSTR hdr   = "Windows Registry Editor Version 5.00\n\n";
@@ -2035,11 +2130,63 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				if( curcfg != CURPACKAGVERS )
 				{
+					tstrings regexck = gRuntime.regexck;
+					tstrings regexcv = gRuntime.regexcv;
+					tstrings reginck = gRuntime.reginck;
+					tstrings regincv = gRuntime.regincv;
+					tstrings regignk = gRuntime.regignk;
+					tstrings regignv = gRuntime.regignv;
+					tstrings wfsexck = gRuntime.wfsexck;
+					tstrings wfsexcv = gRuntime.wfsexcv;
+					tstrings wfsinck = gRuntime.wfsinck;
+					tstrings wfsincv = gRuntime.wfsincv;
+					tstrings wfsignk = gRuntime.wfsignk;
+					tstrings wfsignv = gRuntime.wfsignv;
+					tstrings wfspclk = gRuntime.wfspclk;
+					tstrings wfspclv = gRuntime.wfspclv;
+
 					gContents.Lock();
 					NewWorkSetup(0, 0, 0, 0);
 					SetWFSCurr(curDir);
 					LoadCfgWFS();
 					gContents.Unlock();
+
+					for( size_t i = 0; i < regexck.size(); i++ )
+						WritePrivateProfileString(_T("RegistryExclude"), regexck[i].c_str(), regexcv[i].c_str(), cfgNewPath.c_str());
+
+					for( size_t i = 0; i < reginck.size(); i++ )
+						WritePrivateProfileString(_T("RegistryInclude"), reginck[i].c_str(), regincv[i].c_str(), cfgNewPath.c_str());
+
+					for( size_t i = 0; i < regignk.size(); i++ )
+						WritePrivateProfileString(_T("RegistryIgnore"),  regignk[i].c_str(), regignv[i].c_str(), cfgNewPath.c_str());
+
+					if( curcfg == 1 && wfsexcv.size() == 1 && wfsexcv[0] == _T("*") )
+					{
+						// skip excs and incs since they'll conflict with new method
+					}
+					else
+					{
+						for( size_t i = 0; i < wfsexck.size(); i++ )
+						{
+							tstring path = main::GetSpecialFolderPathTokenize(wfsexcv[i]);
+							WritePrivateProfileString(_T("FilesystemExclude"), wfsexck[i].c_str(), path.c_str(), cfgNewPath.c_str());
+						}
+
+						for( size_t i = 0; i < wfsinck.size(); i++ )
+						{
+							tstring path = main::GetSpecialFolderPathTokenize(wfsincv[i]);
+							WritePrivateProfileString(_T("FilesystemInclude"), wfsinck[i].c_str(), path.c_str(), cfgNewPath.c_str());
+						}
+					}
+
+					for( size_t i = 0; i < wfsignk.size(); i++ )
+					{
+						tstring path = main::GetSpecialFolderPathTokenize(wfsignv[i]);
+						WritePrivateProfileString(_T("FilesystemIgnore"), wfsignk[i].c_str(), path.c_str(), cfgNewPath.c_str());
+					}
+
+					for( size_t i = 0; i < wfspclk.size(); i++ )
+						WritePrivateProfileString(_T("SpecialFolders"), wfspclk[i].c_str(), wfspclv[i].c_str(), cfgNewPath.c_str());
 				}
 
 				version cver(jplCurPath);
@@ -2640,6 +2787,8 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			tstring jpereg    =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 			docext            =  string::split(text, false, false, false, true);
 
+			if( IsBinaryJPEReg(jpereg, hDlg) ) break;
+
 			while( true )
 			{
 				gotapp = false;
@@ -3207,7 +3356,8 @@ public:
 // ----------------------------------------------------------------------------
 void AddAppsList(HWND hDlg, ctstring& path, int group, ctstring& cbld)
 {
-	HICON         hIco;
+//	HICON         hIco;
+	SHFILEINFO    sfi;
 	tstrings      exes;
 	tstring       inam, lbld, pnam, ename, fname, iname;
 	appsListItem  eitem;
@@ -3233,7 +3383,8 @@ void AddAppsList(HWND hDlg, ctstring& path, int group, ctstring& cbld)
 
 		if( inam.compare(0, jpeTag.size(), jpeTag) == 0 )
 		{
-			hIco         = NULL;
+//			hIco         = NULL;
+			sfi.hIcon    = NULL;
 			pnam         = string::totstr(ver.GetProductName());
 			ename        = string::split (eIt->c_str(), false, false, true, false);
 			fname        = string::split (eIt->c_str(), false, false, true, true);
@@ -3246,8 +3397,12 @@ void AddAppsList(HWND hDlg, ctstring& path, int group, ctstring& cbld)
 			if( lbld != cbld )
 				eitem.launch |= LV_FANCY_ERROR;
 
-			if( !ExtractIconEx(eIt->c_str(), 0, &hIco, NULL, 1) )
-				hIco = LoadIcon(NULL, IDI_APPLICATION);
+//			if( !ExtractIconEx(eIt->c_str(), 0, &hIco, NULL, 1) )
+			if( !SHGetFileInfo(eIt->c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS) )
+			{
+//				hIco = LoadIcon(NULL, IDI_APPLICATION);
+				sfi.hIcon = LoadIcon(NULL, IDI_APPLICATION);
+			}
 
 			if( work )
 			{
@@ -3270,9 +3425,13 @@ void AddAppsList(HWND hDlg, ctstring& path, int group, ctstring& cbld)
 							lvig.iItem    =   item1 != -1 ? item1 : item2;
 
 							if( ListView_GetItem(hApps, &lvig) )
-								ImageList_ReplaceIcon(hIL, lvig.iImage, hIco);
+							{
+//								ImageList_ReplaceIcon(hIL, lvig.iImage, hIco);
+								ImageList_ReplaceIcon(hIL, lvig.iImage, sfi.hIcon);
+							}
 
 							lvis.iItem    =   lvig.iItem;
+//							lvis.iImage   =   lvig.iImage;
 							lvis.pszText  =  (LPTSTR)eitem.name.c_str();
 							lvis.lParam   =   i;
 							lvis.iGroupId =   eitem.type;
@@ -3288,15 +3447,18 @@ void AddAppsList(HWND hDlg, ctstring& path, int group, ctstring& cbld)
 
 				if( modd )
 				{
-					DestroyIcon(hIco);
+//					DestroyIcon(hIco);
+					DestroyIcon(sfi.hIcon);
 					continue;
 				}
 			}
 
 			alist.push_back(eitem);
 			gRuntime.launchs.push_back(*eIt);
-			ImageList_AddIcon(hIL, hIco);
-			DestroyIcon(hIco);
+//			ImageList_AddIcon(hIL, hIco);
+			ImageList_AddIcon(hIL, sfi.hIcon);
+//			DestroyIcon(hIco);
+			DestroyIcon(sfi.hIcon);
 		}
 	}
 
@@ -3518,6 +3680,32 @@ void ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, 
 				}
 			}
 
+			if( !discard )
+			{
+				tstring manstr = jplres.GetManifest(hModApp);
+				size_t  pos1   = manstr.find(_T("highestAvailable"));
+				size_t  pos2   = manstr.find(_T("requireAdministrator"));
+
+				if( pos1 != tstring::npos || pos2 != tstring::npos )
+				{
+					tstring oldstr  = _T("level=\"asInvoker\"           ");
+					tstring newstr1 = _T("level=\"highestAvailable\"    ");
+					tstring newstr2 = _T("level=\"requireAdministrator\"");
+					tstring manstr  = jplres.GetManifest(hModJPL);
+					size_t  pos     = manstr.find(oldstr);
+
+					if( pos != tstring::npos )
+					{
+						if( pos1 != tstring::npos )
+							manstr.replace(pos, oldstr.size(), newstr1);
+						else
+							manstr.replace(pos, oldstr.size(), newstr2);
+						astring manifest = string::toastr(manstr);
+						jplres.ChgManifest(manifest);
+					}
+				}
+			}
+
 			if( !discard && loop == 0 )
 			{
 				bool updOk1 = jplres.DelIcons(hModJPL);
@@ -3578,9 +3766,18 @@ void ChgLauncherName(ctstring& launchpath, ctstring& name, bool namechk)
 void ClearWFSLists()
 {
 	gRuntime.deletes.clear();
-	gRuntime.wfsincs.clear();
-	gRuntime.wfsexcs.clear();
-	gRuntime.wfsigns.clear();
+	gRuntime.regexck.clear();
+	gRuntime.regexcv.clear();
+	gRuntime.reginck.clear();
+	gRuntime.regincv.clear();
+	gRuntime.regignk.clear();
+	gRuntime.regignv.clear();
+	gRuntime.wfsexck.clear();
+	gRuntime.wfsexcv.clear();
+	gRuntime.wfsinck.clear();
+	gRuntime.wfsincv.clear();
+	gRuntime.wfsignk.clear();
+	gRuntime.wfsignv.clear();
 	gRuntime.wfspclk.clear();
 	gRuntime.wfspclv.clear();
 }
@@ -3726,26 +3923,43 @@ bool CopyDroppedFiles(HWND hList, HDROP hDrop)
 		}
 		else
 		{
-			tstring path, newp;
+			int     nbr;
+			tstring path, name, next, newp;
 
 			main::SetStatusText(hDlg, main::LoadText(_T("Importing...")));
 
 			for( size_t p = 0; p < paths.size(); p++ )
 			{
+				nbr  = 1;
 				path = paths[p];
-				newp = curr + _T("\\") + string::split(path, false, false, true, true);
+				name = string::split(path, false, false, true,  false);
+				next = string::split(path, false, false, false, true);
+				newp = curr + _T("\\") + name + next;
 
-				if( path::IsDir(path) )
+				if( newp == path )
 				{
-					CreateDirectory(newp.c_str(), NULL);
+					while( path::Exists(newp) )
+					{
+						newp = curr + _T("\\") + name + _T(" (") + string::totstr(nbr++) + _T(")") + next;
+					}
 
-					if( !main::CopyDir(path.c_str(), newp.c_str()) )
+					if( !CopyFile(path.c_str(), newp.c_str(), FALSE) )
 						okay = false;
 				}
 				else
 				{
-					if( !CopyFile(path.c_str(), newp.c_str(), FALSE) )
-						okay = false;
+					if( path::IsDir(path) )
+					{
+						CreateDirectory(newp.c_str(), NULL);
+
+						if( !main::CopyDir(path.c_str(), newp.c_str()) )
+							okay = false;
+					}
+					else
+					{
+						if( !CopyFile(path.c_str(), newp.c_str(), FALSE) )
+							okay = false;
+					}
 				}
 			}
 
@@ -4108,21 +4322,48 @@ tstring GetJPESpecialFolder(int folder)
 }
 
 // ----------------------------------------------------------------------------
+bool IsBinaryJPEReg(ctstring& path, HWND hDlg)
+{
+	char   hdrr[36] = "";
+	LPCSTR hdrs     = "Windows Registry Editor Version 5.00";
+	HANDLE hFile    =  CreateFile(path.c_str(), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+	bool   ret      =  true;
+
+	if( hFile      !=  INVALID_HANDLE_VALUE )
+	{
+		DWORD hdrl  =  sizeof(hdrr);
+		DWORD read  =  0;
+		BOOL  okay1 =  ReadFile(hFile, hdrr, hdrl, &read, NULL);
+		BOOL  okay2 =  CloseHandle(hFile);
+
+		if( okay1 )
+			ret = !(read == hdrl && memcmp(hdrr, hdrs, hdrl) == 0);
+	}
+
+	if( ret && hDlg && path::Exists(path) )
+		ErrorMsg(hDlg, _T("This feature is not yet available for use with ")
+					   _T("binary based portable registry files. ")
+					   _T("A fix is in the works."), _T(""));
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
 bool IsPathIncluded(ctstring& path)
 {
 	if( !gRuntime.wfsredi ) return false;
 
 	size_t plen     =   path.size(), vlen;
-	bool   included = !(gRuntime.wfsexcs.size() == 1 && gRuntime.wfsexcs[0] == _T("*"));
+	bool   included = !(gRuntime.wfsexcv.size() == 1 && gRuntime.wfsexcv[0] == _T("*"));
 
 	if( included )
 	{
-		for( size_t v = 0; v < gRuntime.wfsexcs.size(); v++ )
+		for( size_t v = 0; v < gRuntime.wfsexcv.size(); v++ )
 		{
-			vlen = gRuntime.wfsexcs[v].size();
+			vlen = gRuntime.wfsexcv[v].size();
 
 			if( plen < vlen ) continue;
-			if( _tcsnicmp(gRuntime.wfsexcs[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( _tcsnicmp(gRuntime.wfsexcv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
 			if( plen > vlen && path[vlen] != _T('\\') ) continue;
 
 			included = false;
@@ -4132,12 +4373,12 @@ bool IsPathIncluded(ctstring& path)
 
 	if( !included )
 	{
-		for( size_t v = 0; v < gRuntime.wfsincs.size(); v++ )
+		for( size_t v = 0; v < gRuntime.wfsincv.size(); v++ )
 		{
-			vlen = gRuntime.wfsincs[v].size();
+			vlen = gRuntime.wfsincv[v].size();
 
 			if( plen < vlen ) continue;
-			if( _tcsnicmp(gRuntime.wfsincs[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( _tcsnicmp(gRuntime.wfsincv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
 			if( plen > vlen && path[vlen] != _T('\\') ) continue;
 
 			included = true;
@@ -4182,12 +4423,12 @@ bool IsPathMerged(ctstring& path)
 	bool   merged = true;
 	size_t plen   = path.size(), vlen;
 
-	for( size_t v = 0; v < gRuntime.wfsigns.size(); v++ )
+	for( size_t v = 0; v < gRuntime.wfsignv.size(); v++ )
 	{
-		vlen = gRuntime.wfsigns[v].size();
+		vlen = gRuntime.wfsignv[v].size();
 
 		if( plen < vlen ) continue;
-		if( _tcsnicmp(gRuntime.wfsigns[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+		if( _tcsnicmp(gRuntime.wfsignv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
 		if( plen > vlen && path[vlen] != _T('\\') ) continue;
 
 		merged = false;
@@ -4203,35 +4444,51 @@ void LoadCfgWFS()
 	tstrings keys, vals;
 	tstring  cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
 
+	gRuntime.regredi = GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, cfgpath.c_str()) == 1;
+
+	main::GetIniSectVals(_T("RegistryExclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
+	gRuntime.regexck = keys;
+	gRuntime.regexcv = vals;
+	keys.clear();
+	vals.clear();
+
+	main::GetIniSectVals(_T("RegistryInclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
+	gRuntime.reginck = keys;
+	gRuntime.regincv = vals;
+	keys.clear();
+	vals.clear();
+
+	main::GetIniSectVals(_T("RegistryIgnore"), NULL, NULL, cfgpath.c_str(), keys, vals);
+	gRuntime.regignk = keys;
+	gRuntime.regignv = vals;
+	keys.clear();
+	vals.clear();
+
 	gRuntime.wfsredi = GetPrivateProfileInt(_T("Filesystem"), _T("Use"), -1, cfgpath.c_str()) == 1;
 
 	main::GetIniSectVals(_T("FilesystemExclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
 	main::GetSpecialFolderPaths(vals);
-
-	gRuntime.wfsexcs = vals;
-
+	gRuntime.wfsexck = keys;
+	gRuntime.wfsexcv = vals;
 	keys.clear();
 	vals.clear();
 
 	main::GetIniSectVals(_T("FilesystemInclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
 	main::GetSpecialFolderPaths(vals);
-
-	gRuntime.wfsincs = vals;
-
+	gRuntime.wfsinck = keys;
+	gRuntime.wfsincv = vals;
 	keys.clear();
 	vals.clear();
 
 	main::GetIniSectVals(_T("FilesystemIgnore"), NULL, NULL, cfgpath.c_str(), keys, vals);
 	main::GetSpecialFolderPaths(vals);
-
-	gRuntime.wfsigns = vals;
-
+	gRuntime.wfsignk = keys;
+	gRuntime.wfsignv = vals;
 	keys.clear();
 	vals.clear();
 
 	main::GetIniSectVals(_T("SpecialFolders"), NULL, NULL, cfgpath.c_str(), keys, vals);
 //	main::GetSpecialFolderPaths(vals);
-
 	gRuntime.wfspclk = keys;
 	gRuntime.wfspclv = vals;
 }
@@ -4648,6 +4905,10 @@ DWORD WINAPI RunAppWatchFunc(LPVOID pParam)
 
 	return rc;
 }
+
+//HANDLE ElevatedAccessOn (bool& aon);
+//void   ElevatedAccessOff(bool  aon, HANDLE hToken);
+
 // ----------------------------------------------------------------------------
 bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, bool unpkgd, const bool& quit, int& rc, DWORD& le)
 {
@@ -4664,6 +4925,15 @@ bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, boo
 	ZeroMemory(&pi, sizeof(pi));
 
 	si.cb = sizeof(si);
+
+//	bool   aon    = false;
+//	HANDLE hToken = ElevatedAccessOn(aon);
+//
+//	if( !hToken )
+//	{
+//		MessageBox(hDlg, _T("Couldn't elevate access."), JPEAPPNM, MB_OK);
+//		return false;
+//	}
 
 #ifdef _DEBUG
 	if( CreateProcess(launch.c_str(), (LPTSTR)cmdline.c_str(), NULL, NULL, FALSE, CREATE_SUSPENDED | NORMAL_PRIORITY_CLASS | CREATE_BREAKAWAY_FROM_JOB, NULL, NULL, &si, &pi) )
@@ -4778,8 +5048,161 @@ bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, boo
 	if( pi.hProcess )
 		CloseHandle(pi.hProcess);
 
+//	if( aon && hToken )
+//		ElevatedAccessOff(aon, hToken);
+
 	return !err;
 }
+/*
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+typedef BOOL (__stdcall *tdOpenThreadToken)(HANDLE hThread, DWORD access, BOOL asSelf, PHANDLE hToken);
+typedef BOOL (__stdcall *tdImpersonateSelf)(SECURITY_IMPERSONATION_LEVEL ImpersonationLevel);
+typedef BOOL (__stdcall *tdGetTokenInformation)(HANDLE hToken, TOKEN_INFORMATION_CLASS tic, LPVOID pTI, DWORD tiLen, PDWORD retLen);
+typedef BOOL (__stdcall *tdLookupPrivilegeValueA)(LPCSTR sysName, LPCSTR name, PLUID pLUID);
+typedef BOOL (__stdcall *tdAdjustTokenPrivileges)(HANDLE hToken, BOOL disableAll, PTOKEN_PRIVILEGES pNew, DWORD bufLen, PTOKEN_PRIVILEGES pOld, PDWORD retLen);
+
+bool SetPrivilege(tdLookupPrivilegeValueA& pLookupPrivilegeValueA, tdAdjustTokenPrivileges& pAdjustTokenPrivileges, HANDLE hToken, LPCSTR privilege, bool enable);
+
+#define SE_ELEVATEA "SeDebugPrivilege"
+//#define SE_ELEVATEA "SeImpersonatePrivilege"
+//#define SE_ELEVATEA "SeTcbPrivilege"
+
+// ----------------------------------------------------------------------------
+HMODULE GetAccessAddrs(tdOpenThreadToken& pOpenThreadToken, tdImpersonateSelf& pImpersonateSelf, tdGetTokenInformation& pGetTokenInformation, tdLookupPrivilegeValueA& pLookupPrivilegeValueA, tdAdjustTokenPrivileges& pAdjustTokenPrivileges)
+{
+	HMODULE ret            = LoadLibrary(_T("advapi32.dll"));
+	pOpenThreadToken       = ret ? (tdOpenThreadToken)      GetProcAddress(ret, "OpenThreadToken")       : NULL;
+	pImpersonateSelf       = ret ? (tdImpersonateSelf)      GetProcAddress(ret, "ImpersonateSelf")       : NULL;
+	pGetTokenInformation   = ret ? (tdGetTokenInformation)  GetProcAddress(ret, "GetTokenInformation")   : NULL;
+	pLookupPrivilegeValueA = ret ? (tdLookupPrivilegeValueA)GetProcAddress(ret, "LookupPrivilegeValueA") : NULL;
+	pAdjustTokenPrivileges = ret ? (tdAdjustTokenPrivileges)GetProcAddress(ret, "AdjustTokenPrivileges") : NULL;
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+HANDLE ElevatedAccessOn(bool& aon)
+{
+	tdOpenThreadToken       pOpenThreadToken       = NULL;
+	tdImpersonateSelf       pImpersonateSelf       = NULL;
+	tdGetTokenInformation   pGetTokenInformation   = NULL;
+	tdLookupPrivilegeValueA pLookupPrivilegeValueA = NULL;
+	tdAdjustTokenPrivileges pAdjustTokenPrivileges = NULL;
+
+	HMODULE hLib    = GetAccessAddrs(pOpenThreadToken, pImpersonateSelf, pGetTokenInformation, pLookupPrivilegeValueA, pAdjustTokenPrivileges);
+	HANDLE  hToken  = NULL;
+	HANDLE  hThread = GetCurrentThread();
+	DWORD   access  = TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY;
+	DWORD   len     = 0;
+
+	aon = false; // already on flag
+
+	if( !hLib ) return NULL;
+
+	if( !pOpenThreadToken(hThread, access, FALSE, &hToken) )
+	{
+		if( (GetLastError() != ERROR_NO_TOKEN)       ||
+			!pImpersonateSelf(SecurityImpersonation) ||
+			!pOpenThreadToken(hThread, access, FALSE, &hToken) )
+		{
+			FreeLibrary(hLib);
+			return NULL;
+		}
+     }
+
+	pGetTokenInformation(hToken, TokenPrivileges, NULL, 0, &len);
+
+	if( len )
+	{
+		BYTE* pBuf = new BYTE[len];
+
+		if( pGetTokenInformation(hToken, TokenPrivileges, pBuf, len, &len) )
+		{
+			LUID luid;
+			luid.LowPart = luid.HighPart = 0;
+
+			if( pLookupPrivilegeValueA(NULL, SE_ELEVATEA, &luid) )
+			{
+				TOKEN_PRIVILEGES* tp = (TOKEN_PRIVILEGES*)pBuf;
+
+				for( size_t p = 0; p < tp->PrivilegeCount; p++ )
+				{
+					if( (tp->Privileges[p].Luid.LowPart  == luid.LowPart ) &&
+						(tp->Privileges[p].Luid.HighPart == luid.HighPart) )
+					{
+						aon = ((tp->Privileges[p].Attributes & SE_PRIVILEGE_ENABLED_BY_DEFAULT) == SE_PRIVILEGE_ENABLED_BY_DEFAULT) ||
+							  ((tp->Privileges[p].Attributes & SE_PRIVILEGE_ENABLED)            == SE_PRIVILEGE_ENABLED);
+						break;
+					}
+				}
+			}
+		}
+
+		delete [] pBuf;
+	}
+
+	if( !aon && !SetPrivilege(pLookupPrivilegeValueA, pAdjustTokenPrivileges, hToken, SE_ELEVATEA, TRUE) )
+	{
+		CloseHandle(hToken);
+		FreeLibrary(hLib);
+		return NULL;
+	}
+
+	FreeLibrary(hLib);
+
+	return hToken;
+}
+
+// ----------------------------------------------------------------------------
+void ElevatedAccessOff(bool aon, HANDLE hToken)
+{
+	tdOpenThreadToken       pOpenThreadToken       = NULL;
+	tdImpersonateSelf       pImpersonateSelf       = NULL;
+	tdGetTokenInformation   pGetTokenInformation   = NULL;
+	tdLookupPrivilegeValueA pLookupPrivilegeValueA = NULL;
+	tdAdjustTokenPrivileges pAdjustTokenPrivileges = NULL;
+
+	HMODULE hLib = GetAccessAddrs(pOpenThreadToken, pImpersonateSelf, pGetTokenInformation, pLookupPrivilegeValueA, pAdjustTokenPrivileges);
+
+	if( !hLib ) return;
+	if( !aon )  SetPrivilege(pLookupPrivilegeValueA, pAdjustTokenPrivileges, hToken, SE_ELEVATEA, FALSE);
+
+	CloseHandle(hToken);
+	FreeLibrary(hLib);
+}
+
+// ----------------------------------------------------------------------------
+bool SetPrivilege(tdLookupPrivilegeValueA& pLookupPrivilegeValueA, tdAdjustTokenPrivileges& pAdjustTokenPrivileges, HANDLE hToken, LPCSTR privilege, bool enable)
+{
+	TOKEN_PRIVILEGES tp;
+	LUID             luid;
+	TOKEN_PRIVILEGES tpPrevious;
+	DWORD            cbPrevious = sizeof(TOKEN_PRIVILEGES);
+
+	if( !pLookupPrivilegeValueA(NULL, privilege, &luid) ) return false;
+
+	tp.PrivilegeCount           = 1;
+	tp.Privileges[0].Luid       = luid;
+	tp.Privileges[0].Attributes = 0;
+
+	pAdjustTokenPrivileges(hToken, FALSE, &tp, sizeof(TOKEN_PRIVILEGES), &tpPrevious, &cbPrevious);
+
+	if( GetLastError() != ERROR_SUCCESS ) return false;
+
+	tpPrevious.PrivilegeCount     = 1;
+	tpPrevious.Privileges[0].Luid = luid;
+
+	if( enable )
+		tpPrevious.Privileges[0].Attributes |= (SE_PRIVILEGE_ENABLED);
+	else
+		tpPrevious.Privileges[0].Attributes ^= (SE_PRIVILEGE_ENABLED & tpPrevious.Privileges[0].Attributes);
+
+	pAdjustTokenPrivileges(hToken, FALSE, &tpPrevious, cbPrevious, NULL, NULL);
+
+	if( GetLastError() != ERROR_SUCCESS ) return false;
+
+	return true;
+}*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -4934,11 +5357,23 @@ int SelApp(HWND hDlg, ctstring& path)
 	{
 		if( _tcsicmp(gRuntime.launchs[i].c_str(), path.c_str()) == 0 )
 		{
-			LVFINDINFO lvfi = { LVFI_PARAM, NULL, i, 0, 0, 0 };
+/*			LVFINDINFO lvfi = { LVFI_PARAM, NULL, i, 0, 0, 0 };
 			if( (item = ListView_FindItem(hApps, -1, &lvfi)) != -1 )
 			{
 				SelApp(hDlg, item);
+			}*/
+
+			LVFINDINFO lvfi1  = { LVFI_PARAM, NULL, i,                   0, 0, 0 };
+			LVFINDINFO lvfi2  = { LVFI_PARAM, NULL, i | LV_FANCY_ERROR,  0, 0, 0 };
+			int        item1  =   ListView_FindItem(hApps, -1, &lvfi1);
+			int        item2  =   ListView_FindItem(hApps, -1, &lvfi2);
+
+			if( item1  != -1 ||   item2 != -1 )
+			{
+				item          =   item1 != -1 ? item1 : item2;
+				SelApp(hDlg, item);
 			}
+
 			break;
 		}
 	}
@@ -5676,7 +6111,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 			if( *it == _T("..") )
 			{
-				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
 				lvi.state = INDEXTOOVERLAYMASK(0);
 			}
 			else
@@ -5726,17 +6161,17 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 						}
 						else
 						{
-							SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+							SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
 						}
 					}
 					else
 					{
-						SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+						SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
 					}
 				}
 				else
 				{
-					SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON);
+					SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
 				}
 
 				sfp       = main::GetJPESpecialFolderSystSubf(path);

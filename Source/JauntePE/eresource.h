@@ -40,7 +40,8 @@ public:
 	void End(bool discard);
 
 	wstring GetInternalName();
-	astring GetManifest    (HMODULE hModule);
+//	astring GetManifest    (HMODULE hModule);
+	tstring GetManifest    (HMODULE hModule);
 	wstring GetProductName ();
 	wstring GetDescription ();
 
@@ -51,6 +52,7 @@ public:
 	void ChgEnd();
 	bool ChgDescription(cwstring& description);
 	bool ChgProductName(cwstring& productName);
+	bool ChgManifest   (castring& manifest);
 	bool ChgIcon (HMODULE hModule, UINT iconid);
 	bool DelIcons(HMODULE hModule);
 

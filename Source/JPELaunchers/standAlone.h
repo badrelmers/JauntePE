@@ -38,7 +38,9 @@ public:
 private:
 	static bool LaunchExes(const runOpts& runopts);
 	static bool SearchPathEx(LPCTSTR file, LPTSTR pathOut, runOpts& runopts, LPTSTR iniRelDir);
-//	static bool ExtractExecutable(const runOpts& runopts, bool& delExe, bool& delJPE, bool& delReg);
+#if _JPEBUILD < 0x00060000
+	static bool ExtractExecutable(const runOpts& runopts, bool& delExe, bool& delJPE, bool& delReg);
+#endif
 	static bool ExtractExecutable(DWORD pid);
 	static void GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts);
 
@@ -48,7 +50,9 @@ private:
 	static TCHAR   launcher[MAX_PATH];
 	static TCHAR   edrv[_MAX_DRIVE], edir[_MAX_DIR], efnm[_MAX_FNAME];
 	static tstring exe,    jpe,    reg;
+#if _JPEBUILD < 0x00060000
 	static bool    delExe, delJPE, delReg;
+#endif
 	static HANDLE  hIniMap;
 	static DWORD   sIniMap;
 	static HANDLE  hRegMap;

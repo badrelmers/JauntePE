@@ -524,8 +524,8 @@ int apiHooks::CreateProcessWithDLL(LPCTSTR appName, LPCTSTR cmdLine,
 
 		#ifdef _DEBUG
 		{
-			TCHAR* msg = new TCHAR[npath.size()+1024];
-			wsprintf(msg, _T("apiHooks::CreateProcessWithDLL: Path=\"%s\"\n"), npath.c_str());
+			TCHAR*    msg = new TCHAR[npath.size()+1024];
+			_stprintf(msg, _T("apiHooks::CreateProcessWithDLL: Path=\"%s\"\n"), npath.c_str());
 			OutputDebugString(msg);
 			delete [] msg;
 		}
@@ -1093,8 +1093,8 @@ static tstring HexLine(DWORD baseAddr, int line, int npl, int left, LPCTSTR pByt
 // ----------------------------------------------------------------------------
 static void LogHex(LPVOID pBase, LPVOID pBuffer, DWORD size)
 {
-	TCHAR    msg[80];
-	wsprintf(msg, _T("HEX DUMP OF %d BYTES\n"), (int)size);
+	TCHAR     msg[80];
+	_stprintf(msg, _T("HEX DUMP OF %d BYTES\n"), (int)size);
 
 	OutputDebugString(_T("--------------------------------------------\n"));
 	OutputDebugString(msg);
@@ -1130,9 +1130,9 @@ static tstring HexLine(DWORD baseAddr, int line, int npl, int left, LPCTSTR pByt
 //	WORD    type;
 	int     b10;
 
-	wsprintf(hex, _T("%8.8X"), baseAddr+line*npl);
-	ret +=   hex;
-	ret +=  _T("  ");
+	_stprintf(hex, _T("%8.8X"), baseAddr+line*npl);
+	ret +=    hex;
+	ret +=   _T("  ");
 
 	int n = min(npl, left);
 

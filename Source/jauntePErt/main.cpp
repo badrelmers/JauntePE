@@ -1050,7 +1050,7 @@ BOOL ProcessDetach(HMODULE hDLL)
 #if defined(REGPLUGIN) && defined(INMEMREG)
 	if( gUseHooks && gPipeData.redirReg )
 	{
-		reg::MemRegClearOutTemps();
+//		reg::MemRegClearOutTemps();
 
 		if( gPipeData.memReg == 2 || gPipeData.memReg == 3 || reg::gMemKeysSave )
 		{
@@ -1262,7 +1262,7 @@ BOOL ProcessDetach(HMODULE hDLL)
 #if defined(REGPLUGIN) && defined(INMEMREG)
 	if( gUseHooks && gPipeData.redirReg )
 	{
-		reg::MemRegClearOutTemps();
+//		reg::MemRegClearOutTemps();
 
 		if( gPipeData.memReg == 2 || gPipeData.memReg == 3 || reg::gMemKeysSave )
 		{
