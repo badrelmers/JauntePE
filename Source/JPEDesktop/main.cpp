@@ -109,7 +109,11 @@ BOOL CALLBACK GetFirstWndProc(HWND hWnd, LPARAM lParam)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine, int showCmd)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
+#endif
 {
 	InitCommonControls(); // gotta have this now for XP
 

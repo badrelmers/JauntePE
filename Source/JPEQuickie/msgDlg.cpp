@@ -151,7 +151,8 @@ BOOL CALLBACK MsgBoxProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				IDNO,     NULL, MB_YESNOCANCEL,      _T("&No")
 			};
 
-			for( int b = 0; b < SIZEOF(btns); b++ )
+			int  b;
+			for( b = 0; b < SIZEOF(btns); b++ )
 			{
 				if( (gType &0xF) == btns[b].type )
 					btns[b].hCtl =  GetDlgItem(hDlg, uBtns[numb++]);

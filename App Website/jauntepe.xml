@@ -16,6 +16,23 @@
 		</image>
 
 		<item>
+			<title>Full Unicode Portable Registry Now Supported</title>
+			<link>http://jauntepe.sf.net/news.html</link>
+			<guid>http://jauntepe.sf.net/news.html</guid>
+			<pubDate>Mon, 05 Apr 2011 03:00:00 GMT</pubDate>
+			<description>
+<![CDATA[
+<p>
+With today's "nightly" build, JPE now supports Unicode key and value names in its portable registry. This came at the cost of moving from a user editable text based file to a binary based file that's only editable via portablized apps. But I think it was worth it.
+</p>
+<p>
+Please see the build's changelog for specifics and for how to upgrade your existing packages to make use of this new feature.
+</p>
+			]]>
+			</description>
+		</item>
+
+		<item>
 			<title>Testing Portable Ini Profile Use Page Added</title>
 			<link>http://jauntepe.sf.net/news.html</link>
 			<guid>http://jauntepe.sf.net/testprofport.html</guid>

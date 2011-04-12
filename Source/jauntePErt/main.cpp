@@ -108,6 +108,9 @@
 #define _USENTDLL                   // hook some of the ntdll api functions
 #define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
 #define _USENTHOOKENGINE            // open sourced "replacement" for MadCodeHook functionality
+#undef   USENEWSFSEARCH1            // new algo using binary search to find the best match special folder (not complete)
+#undef   USENEWSFSEARCH2            // new algo using std::map list to find the best match special folder (not complete)
+#define  USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
 
 #elif   _JPEBUILD == 0x00050201
 #undef  _TGT9x                      // drop 9x support

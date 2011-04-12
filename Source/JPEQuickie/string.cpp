@@ -103,8 +103,8 @@ BYTE* hextobytes(LPCTSTR str)
 
 	for( size_t  b = 0; b < siz; b++ )
 	{
-		byt[b] = HtoBT(str);
-		str   += 3;
+		byt[b] = (BYTE)HtoBT(str);
+		str   +=  3;
 	}
 
 	return ret;
@@ -176,8 +176,8 @@ tstring totstr(ulong nbr)
 // ----------------------------------------------------------------------------
 astring astrlwr(castring& str)
 {
-	LPSTR   tmp = strdup(str.c_str());
-	strlwr (tmp);
+	LPSTR   tmp = _strdup(str.c_str());
+	_strlwr(tmp);
 	astring ret = tmp;
 	free   (tmp);
 	return  ret;
@@ -186,8 +186,8 @@ astring astrlwr(castring& str)
 // ----------------------------------------------------------------------------
 wstring wstrlwr(cwstring& str)
 {
-	LPWSTR  tmp = wcsdup(str.c_str());
-	wcslwr (tmp);
+	LPWSTR  tmp = _wcsdup(str.c_str());
+	_wcslwr(tmp);
 	wstring ret = tmp;
 	free   (tmp);
 	return  ret;

@@ -1305,14 +1305,6 @@ INT __stdcall hookGetExpandedNameA(LPSTR source, LPSTR buffer)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetExpandedNameA(path, buffer);
-#else
-		ret = drv::hookGetExpandedNameA(path, buffer);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetExpandedNameA(path, buffer));
 
 		if( ret == LZERROR_BADVALUE )
@@ -1352,14 +1344,6 @@ INT __stdcall hookGetExpandedNameW(LPWSTR source, LPWSTR buffer)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetExpandedNameW(path, buffer);
-#else
-		ret = drv::hookGetExpandedNameW(path, buffer);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetExpandedNameW(path, buffer));
 
 		if( ret == LZERROR_BADVALUE )
@@ -1400,14 +1384,6 @@ INT __stdcall hookLZOpenFileA(LPSTR fileName, OFSTRUCT* OFStruct, WORD style)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifLZOpenFileA(path, OFStruct, style);
-#else
-		ret = drv::hookLZOpenFileA(path, OFStruct, style);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, LZOpenFileA(path, OFStruct, style));
 
 		if( ret == LZERROR_BADINHANDLE )
@@ -1447,14 +1423,6 @@ INT __stdcall hookLZOpenFileW(LPWSTR fileName, OFSTRUCT* OFStruct, WORD style)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifLZOpenFileW(path, OFStruct, style);
-#else
-		ret = drv::hookLZOpenFileW(path, OFStruct, style);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, LZOpenFileW(path, OFStruct, style));
 
 		if( ret == LZERROR_BADINHANDLE )
@@ -1495,14 +1463,6 @@ BOOL __stdcall hookGetFileVersionInfoA(LPSTR fileName, DWORD handle, DWORD len, 
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileVersionInfoA(path, handle, len, data);
-#else
-		ret = drv::hookGetFileVersionInfoA(path, handle, len, data);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileVersionInfoA(path, handle, len, data));
 
 		if( ret == FALSE )
@@ -1542,14 +1502,6 @@ BOOL __stdcall hookGetFileVersionInfoW(LPWSTR fileName, DWORD handle, DWORD len,
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileVersionInfoW(path, handle, len, data);
-#else
-		ret = drv::hookGetFileVersionInfoW(path, handle, len, data);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileVersionInfoW(path, handle, len, data));
 
 		if( ret == FALSE )
@@ -1590,14 +1542,6 @@ BOOL __stdcall hookDecryptFileA(LPCSTR fileName, DWORD resv)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifDecryptFileA(path, resv);
-#else
-		ret = drv::hookDecryptFileA(path, resv);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, DecryptFileA(path, resv));
 
 		if( ret == FALSE )
@@ -1637,14 +1581,6 @@ BOOL __stdcall hookDecryptFileW(LPCWSTR fileName, DWORD resv)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifDecryptFileW(path, resv);
-#else
-		ret = drv::hookDecryptFileW(path, resv);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, DecryptFileW(path, resv));
 
 		if( ret == FALSE )
@@ -1685,14 +1621,6 @@ BOOL __stdcall hookEncryptFileA(LPCSTR fileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifEncryptFileA(path);
-#else
-		ret = drv::hookEncryptFileA(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, EncryptFileA(path));
 
 		if( ret == FALSE )
@@ -1732,14 +1660,6 @@ BOOL __stdcall hookEncryptFileW(LPCWSTR fileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifEncryptFileW(path);
-#else
-		ret = drv::hookEncryptFileW(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, EncryptFileW(path));
 
 		if( ret == FALSE )
@@ -1784,14 +1704,6 @@ BOOL __stdcall hookSetEnvironmentVariableA(LPCSTR name, LPCSTR value)
 		vval = newval;
 	}
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifSetEnvironmentVariableA(name, vval);
-#else
-	BOOL  ret = drv::hookSetEnvironmentVariableA(name, vval);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, SetEnvironmentVariableA(name, vval));
@@ -1832,14 +1744,6 @@ BOOL __stdcall hookSetEnvironmentVariableW(LPCWSTR name, LPCWSTR value)
 		vval = newval;
 	}
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifSetEnvironmentVariableW(name, vval);
-#else
-	BOOL  ret = drv::hookSetEnvironmentVariableW(name, vval);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, SetEnvironmentVariableW(name, vval));
@@ -1864,31 +1768,24 @@ HFILE __stdcall hook_lcreat(LPCSTR fileName, int attr)
 	LOGWFS(sz_lcreat, fileName, false);
 	LogCaller();
 
+	bool   ignoreIt;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	HFILE  ret  = HFILE_ERROR;
 	DWORD  err  = ERROR_FILE_NOT_FOUND;
 	LPCSTR path = fileName;
-	CHAR   newpath[MAXPATH];
-	bool   ignoreIt;
 
-	if( RedirectPath(sz_lcreat, fileName, newpath, ignoreIt, false, WFSCREATE) )
+	if( RedirectPath(sz_lcreat, fileName, newpath, dirpath, ignoreIt, false, WFSCREATE) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
 		path = newpath;
 
-		CreateDirHierarchy(path, NULL);
+		CreateDirHierarchy(dirpath, NULL);
 	}
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apif_lcreat(path, attr);
-#else
-		ret = drv::hook_lcreat(path, attr);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, _lcreat(path, attr));
 
 		if( ret == HFILE_ERROR )
@@ -1915,16 +1812,17 @@ HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
 	LOGWFS(sz_lopen, fileName, false);
 	LogCaller();
 
+	bool   ignoreIt;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	HFILE  ret    = HFILE_ERROR;
 	DWORD  err    = ERROR_FILE_NOT_FOUND;
 	LPCSTR path   = fileName;
 	bool   modify = (access & OF_READWRITE) == OF_READWRITE ||
 					(access & OF_WRITE)     == OF_WRITE;
 	int    action = modify  ? WFSMODIFY : WFSACCESS;
-	CHAR   newpath[MAXPATH];
-	bool   ignoreIt;
 
-	if( RedirectPath(sz_lopen, fileName, newpath, ignoreIt, false, action) )
+	if( RedirectPath(sz_lopen, fileName, newpath, dirpath, ignoreIt, false, action) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
@@ -1938,7 +1836,7 @@ HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
 
 			if( !oisdir ) // ignore directory access attempts
 			{
-				CreateDirHierarchy(path, NULL); // redirected directory doesn't exist - do its ancestors exist?
+				CreateDirHierarchy(dirpath, NULL); // redirected directory doesn't exist - do its ancestors exist?
 
 				if( oexists && !IgnorePath(fileName) )
 				{
@@ -1953,14 +1851,6 @@ HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apif_lopen(path, access);
-#else
-		ret = drv::hook_lopen(path, access);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, _lopen(path, access));
 
 		if( ret == HFILE_ERROR )
@@ -1990,10 +1880,11 @@ BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIf
 	LOGWFS(" ",         newFileName, false);
 	LogCaller();
 
+	CHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL   ret      = FALSE;
 	DWORD  err      = ERROR_FILE_NOT_FOUND;
 	LPCSTR opath    = oldFileName, npath = newFileName;
-	CHAR   onewpath[MAXPATH] = "", nnewpath[MAXPATH] = "";
 	bool   ignoreIt = false;
 
 #ifdef DISCOVER
@@ -2008,7 +1899,7 @@ BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIf
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -2024,7 +1915,7 @@ BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIf
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -2035,7 +1926,7 @@ BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIf
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -2049,14 +1940,6 @@ BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIf
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifCopyFileA(opath, npath, failIfExists);
-#else
-		ret = drv::hookCopyFileA(opath, npath, failIfExists);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, CopyFileA(opath, npath, failIfExists));
 
 		if( ret == FALSE )
@@ -2082,10 +1965,11 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 	LOGWFS(" ",         newFileName, false);
 	LogCaller();
 
+	WCHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL    ret      = FALSE;
 	DWORD   err      = ERROR_FILE_NOT_FOUND;
 	LPCWSTR opath    = oldFileName,  npath = newFileName;
-	WCHAR   onewpath[MAXPATH] = L"", nnewpath[MAXPATH] = L"";
 	bool    ignoreIt = false;
 
 #ifdef DISCOVER
@@ -2100,7 +1984,7 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -2116,7 +2000,7 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -2127,7 +2011,7 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -2141,14 +2025,6 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifCopyFileW(opath, npath, failIfExists);
-#else
-		ret = drv::hookCopyFileW(opath, npath, failIfExists);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, CopyFileW(opath, npath, failIfExists));
 
 		if( ret == FALSE )
@@ -2175,10 +2051,11 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 	LOGWFS(" ",           newFileName, false);
 	LogCaller();
 
+	CHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL   ret      = FALSE;
 	DWORD  err      = ERROR_FILE_NOT_FOUND;
 	LPCSTR opath    = oldFileName, npath = newFileName;
-	CHAR   onewpath[MAXPATH] = "", nnewpath[MAXPATH] = "";
 	bool   ignoreIt = false;
 
 #ifdef DISCOVER
@@ -2193,7 +2070,7 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -2209,7 +2086,7 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -2220,7 +2097,7 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -2234,14 +2111,6 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifCopyFileExA(opath, npath, progRoutine, data, cancel, flags);
-#else
-		ret = drv::hookCopyFileExA(opath, npath, progRoutine, data, cancel, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, CopyFileExA(opath, npath, progRoutine, data, cancel, flags));
 
 		if( ret == FALSE )
@@ -2267,10 +2136,11 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 	LOGWFS(" ",           newFileName, false);
 	LogCaller();
 
+	WCHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL    ret      = FALSE;
 	DWORD   err      = ERROR_FILE_NOT_FOUND;
 	LPCWSTR opath    = oldFileName,  npath = newFileName;
-	WCHAR   onewpath[MAXPATH] = L"", nnewpath[MAXPATH] = L"";
 	bool    ignoreIt = false;
 
 #ifdef DISCOVER
@@ -2285,7 +2155,7 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -2301,7 +2171,7 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -2312,7 +2182,7 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -2326,14 +2196,6 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifCopyFileExW(opath, npath, progRoutine, data, cancel, flags);
-#else
-		ret = drv::hookCopyFileExW(opath, npath, progRoutine, data, cancel, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, CopyFileExW(opath, npath, progRoutine, data, cancel, flags));
 
 		if( ret == FALSE )
@@ -2359,9 +2221,10 @@ BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 	LOGWFS(szCreateDirectoryA, pathName, false);
 	LogCaller();
 
-	LPCSTR path             = pathName;
-	CHAR   newpath[MAXPATH] = "";
-	bool   ignoreIt         = false;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
+	LPCSTR path     = pathName;
+	bool   ignoreIt = false;
 
 #ifdef DISCOVER
 	DWORD hash;
@@ -2374,7 +2237,7 @@ BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(pathName, newpath, false, true) )
+		if( ValidatePath(pathName, newpath, dirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path *****", newpath, true);
@@ -2385,21 +2248,13 @@ BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 			path = newpath;
 
 			if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(path, sa);
+				CreateDirHierarchy(dirpath, sa);
 		}
 	}
 #ifdef DISCOVER
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifCreateDirectoryA(path, sa);
-#else
-	BOOL  ret = drv::hookCreateDirectoryA(path, sa);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryA(path, sa));
@@ -2422,9 +2277,10 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 	LOGWFS(szCreateDirectoryW, pathName, false);
 	LogCaller();
 
-	LPCWSTR path             = pathName;
-	WCHAR   newpath[MAXPATH] = L"";
-	bool    ignoreIt         = false;
+	WCHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
+	LPCWSTR path     = pathName;
+	bool    ignoreIt = false;
 
 #ifdef DISCOVER
 	DWORD hash;
@@ -2437,7 +2293,7 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(pathName, newpath, false, true) )
+		if( ValidatePath(pathName, newpath, dirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path *****", newpath, true);
@@ -2448,21 +2304,13 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 			path = newpath;
 
 			if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(path, sa);
+				CreateDirHierarchy(dirpath, sa);
 		}
 	}
 #ifdef DISCOVER
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifCreateDirectoryW(path, sa);
-#else
-	BOOL  ret = drv::hookCreateDirectoryW(path, sa);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryW(path, sa));
@@ -2486,9 +2334,10 @@ BOOL __stdcall hookCreateDirectoryExA(LPCSTR tmpltDir, LPCSTR pathName, SECURITY
 	LOGWFS(szCreateDirectoryExA, pathName, false);
 	LogCaller();
 
-	LPCSTR path             = pathName;
-	CHAR   newpath[MAXPATH] = "";
-	bool   ignoreIt         = false;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
+	LPCSTR path     = pathName;
+	bool   ignoreIt = false;
 
 #ifdef DISCOVER
 	DWORD hash;
@@ -2501,7 +2350,7 @@ BOOL __stdcall hookCreateDirectoryExA(LPCSTR tmpltDir, LPCSTR pathName, SECURITY
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(pathName, newpath, false, true) )
+		if( ValidatePath(pathName, newpath, dirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path *****", newpath, true);
@@ -2512,21 +2361,13 @@ BOOL __stdcall hookCreateDirectoryExA(LPCSTR tmpltDir, LPCSTR pathName, SECURITY
 			path = newpath;
 
 			if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(path, sa);
+				CreateDirHierarchy(dirpath, sa);
 		}
 	}
 #ifdef DISCOVER
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifCreateDirectoryExA(tmpltDir, path, sa);
-#else
-	BOOL  ret = drv::hookCreateDirectoryExA(tmpltDir, path, sa);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryExA(tmpltDir, path, sa));
@@ -2549,9 +2390,10 @@ BOOL __stdcall hookCreateDirectoryExW(LPCWSTR tmpltDir, LPCWSTR pathName, SECURI
 	LOGWFS(szCreateDirectoryExW, pathName, false);
 	LogCaller();
 
-	LPCWSTR path             = pathName;
-	WCHAR   newpath[MAXPATH] = L"";
-	bool    ignoreIt         = false;
+	WCHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
+	LPCWSTR path     = pathName;
+	bool    ignoreIt = false;
 
 #ifdef DISCOVER
 	DWORD hash;
@@ -2564,7 +2406,7 @@ BOOL __stdcall hookCreateDirectoryExW(LPCWSTR tmpltDir, LPCWSTR pathName, SECURI
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(pathName, newpath, false, true) )
+		if( ValidatePath(pathName, newpath, dirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path *****", newpath, true);
@@ -2575,21 +2417,13 @@ BOOL __stdcall hookCreateDirectoryExW(LPCWSTR tmpltDir, LPCWSTR pathName, SECURI
 			path = newpath;
 
 			if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(path, sa);
+				CreateDirHierarchy(dirpath, sa);
 		}
 	}
 #ifdef DISCOVER
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifCreateDirectoryExW(tmpltDir, path, sa);
-#else
-	BOOL  ret = drv::hookCreateDirectoryExW(tmpltDir, path, sa);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryExW(tmpltDir, path, sa));
@@ -2655,7 +2489,8 @@ HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SEC
 	}
 #endif
 
-	CHAR   newpath[MAXPATH];
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	HANDLE ret      = INVALID_HANDLE_VALUE;
 	DWORD  err      = ERROR_FILE_NOT_FOUND;
 	LPCSTR path     = fileName;
@@ -2668,7 +2503,7 @@ HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SEC
 					  create;
 	int    action   = create   ? WFSCREATE : (modify ? WFSMODIFY : WFSACCESS);
 
-	if( RedirectPath(szCreateFileA, fileName, newpath, ignoreIt, false, action) )
+	if( RedirectPath(szCreateFileA, fileName, newpath, dirpath, ignoreIt, false, action) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
@@ -2682,7 +2517,7 @@ HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SEC
 
 			if( !oisdir ) // ignore directory access attempts
 			{
-				CreateDirHierarchy(path, sa); // redirected directory doesn't exist - do its ancestors exist?
+				CreateDirHierarchy(dirpath, sa); // redirected directory doesn't exist - do its ancestors exist?
 
 				if( oexists && !IgnorePath(fileName) )
 				{
@@ -2697,14 +2532,6 @@ HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SEC
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifCreateFileA(path, access, share, sa, disp, attrs, hTemplate);
-#else
-		ret = drv::hookCreateFileA(path, access, share, sa, disp, attrs, hTemplate);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, CreateFileA(path, access, share, sa, disp, attrs, hTemplate));
 
 		if( ret == INVALID_HANDLE_VALUE )
@@ -2771,7 +2598,8 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 	}
 #endif
 
-	WCHAR   newpath[MAXPATH];
+	WCHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	HANDLE  ret      = INVALID_HANDLE_VALUE;
 	DWORD   err      = ERROR_FILE_NOT_FOUND;
 	LPCWSTR path     = fileName;
@@ -2784,7 +2612,7 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 					   create;
 	int     action   = create   ? WFSCREATE : (modify ? WFSMODIFY : WFSACCESS);
 
-	if( RedirectPath(szCreateFileW, fileName, newpath, ignoreIt, false, action) )
+	if( RedirectPath(szCreateFileW, fileName, newpath, dirpath, ignoreIt, false, action) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
@@ -2798,7 +2626,7 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 
 			if( !oisdir ) // ignore directory access attempts
 			{
-				CreateDirHierarchy(path, sa); // redirected directory doesn't exist - do its ancestors exist?
+				CreateDirHierarchy(dirpath, sa); // redirected directory doesn't exist - do its ancestors exist?
 
 				if( oexists && !IgnorePath(fileName) )
 				{
@@ -2813,14 +2641,6 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifCreateFileW(path, access, share, sa, disp, attrs, hTemplate);
-#else
-		ret = drv::hookCreateFileW(path, access, share, sa, disp, attrs, hTemplate);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, CreateFileW(path, access, share, sa, disp, attrs, hTemplate));
 
 		if( ret == INVALID_HANDLE_VALUE )
@@ -2944,14 +2764,7 @@ BOOL __stdcall hookDeleteFileA(LPCSTR fileName)
 	{
 		if( gSecureDelete )
 			PathSecure(path);
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifDeleteFileA(path);
-#else
-		ret = drv::hookDeleteFileA(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
+
 		WFSAPICALL(ret, err, DeleteFileA(path));
 
 		if( ret == FALSE )
@@ -3001,14 +2814,7 @@ BOOL __stdcall hookDeleteFileW(LPCWSTR fileName)
 	{
 		if( gSecureDelete )
 			PathSecure(path);
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifDeleteFileW(path);
-#else
-		ret = drv::hookDeleteFileW(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
+
 		WFSAPICALL(ret, err, DeleteFileW(path));
 
 		if( ret == FALSE )
@@ -3051,14 +2857,6 @@ HANDLE __stdcall hookFindFirstChangeNotificationA(LPCSTR pathName, BOOL watchTre
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifFindFirstChangeNotificationA(path, watchTree, filter);
-#else
-		ret = drv::hookFindFirstChangeNotificationA(path, watchTree, filter);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, FindFirstChangeNotificationA(path, watchTree, filter));
 	}
 
@@ -3095,14 +2893,6 @@ HANDLE __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTr
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifFindFirstChangeNotificationW(path, watchTree, filter);
-#else
-		ret = drv::hookFindFirstChangeNotificationW(path, watchTree, filter);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, FindFirstChangeNotificationW(path, watchTree, filter));
 	}
 
@@ -3477,14 +3267,6 @@ HANDLE __stdcall hookFindFirstFileA(LPCSTR fileName, WIN32_FIND_DATAA* findFileD
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifFindFirstFileA(path, findFileData);
-#else
-		ret = drv::hookFindFirstFileA(path, findFileData);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, FindFirstFileA(path, findFileData));
 
 		ret = FindFilePrepList(fileName, path, findFileData, ret, path == newpath);
@@ -3526,14 +3308,6 @@ HANDLE __stdcall hookFindFirstFileW(LPCWSTR fileName, WIN32_FIND_DATAW* findFile
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifFindFirstFileW(path, findFileData);
-#else
-		ret = drv::hookFindFirstFileW(path, findFileData);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, FindFirstFileW(path, findFileData));
 
 		ret = FindFilePrepList(fileName, path, findFileData, ret, path == newpath);
@@ -3576,14 +3350,6 @@ HANDLE __stdcall hookFindFirstFileExA(LPCSTR fileName, FINDEX_INFO_LEVELS fiil, 
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifFindFirstFileExA(path, fiil, findFileData, fiso, searchFilter, addFlags);
-#else
-		ret = drv::hookFindFirstFileExA(path, fiil, findFileData, fiso, searchFilter, addFlags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, FindFirstFileExA(path, fiil, findFileData, fiso, searchFilter, addFlags));
 
 		if( fiil == FindExInfoStandard )
@@ -3626,14 +3392,6 @@ HANDLE __stdcall hookFindFirstFileExW(LPCWSTR fileName, FINDEX_INFO_LEVELS fiil,
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifFindFirstFileExW(path, fiil, findFileData, fiso, searchFilter, addFlags);
-#else
-		ret = drv::hookFindFirstFileExW(path, fiil, findFileData, fiso, searchFilter, addFlags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, FindFirstFileExW(path, fiil, findFileData, fiso, searchFilter, addFlags));
 
 		if( fiil == FindExInfoStandard )
@@ -3895,14 +3653,6 @@ BOOL __stdcall hookGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetBinaryTypeA(path, fileType);
-#else
-		ret = drv::hookGetBinaryTypeA(path, fileType);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetBinaryTypeA(path, fileType));
 
 		if( ret == FALSE )
@@ -3942,14 +3692,6 @@ BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetBinaryTypeW(path, fileType);
-#else
-		ret = drv::hookGetBinaryTypeW(path, fileType);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetBinaryTypeW(path, fileType));
 
 		if( ret == FALSE )
@@ -3990,14 +3732,6 @@ DWORD __stdcall hookGetCompressedFileSizeA(LPCSTR fileName, DWORD* fileSizeHigh)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetCompressedFileSizeA(path, fileSizeHigh);
-#else
-		ret = drv::hookGetCompressedFileSizeA(path, fileSizeHigh);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetCompressedFileSizeA(path, fileSizeHigh));
 
 		if( ret == 0xFFFFFFFF )
@@ -4037,14 +3771,6 @@ DWORD __stdcall hookGetCompressedFileSizeW(LPCWSTR fileName, DWORD* fileSizeHigh
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetCompressedFileSizeW(path, fileSizeHigh);
-#else
-		ret = drv::hookGetCompressedFileSizeW(path, fileSizeHigh);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetCompressedFileSizeW(path, fileSizeHigh));
 
 		if( ret == 0xFFFFFFFF )
@@ -4071,14 +3797,6 @@ DWORD __stdcall hookGetCurrentDirectoryA(DWORD buflen, LPSTR buffer)
 	LOGWFS(szGetCurrentDirectoryA, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifGetCurrentDirectoryA(buflen, buffer);
-#else
-	DWORD ret = drv::hookGetCurrentDirectoryA(buflen, buffer);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, GetCurrentDirectoryA(buflen, buffer));
 
@@ -4131,14 +3849,6 @@ DWORD __stdcall hookGetCurrentDirectoryW(DWORD buflen, LPWSTR buffer)
 	LOGWFS(szGetCurrentDirectoryW, (LPCWSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifGetCurrentDirectoryW(buflen, buffer);
-#else
-	DWORD ret = drv::hookGetCurrentDirectoryW(buflen, buffer);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, GetCurrentDirectoryW(buflen, buffer));
 
@@ -4207,14 +3917,6 @@ BOOL __stdcall hookGetDiskFreeSpaceExA(LPCSTR dirName, ULARGE_INTEGER* freeBytes
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetDiskFreeSpaceExA(path, freeBytes, totalBytes, totalFree);
-#else
-		ret = drv::hookGetDiskFreeSpaceExA(path, freeBytes, totalBytes, totalFree);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetDiskFreeSpaceExA(path, freeBytes, totalBytes, totalFree));
 	}
 
@@ -4251,14 +3953,6 @@ BOOL __stdcall hookGetDiskFreeSpaceExW(LPCWSTR dirName, ULARGE_INTEGER* freeByte
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetDiskFreeSpaceExW(path, freeBytes, totalBytes, totalFree);
-#else
-		ret = drv::hookGetDiskFreeSpaceExW(path, freeBytes, totalBytes, totalFree);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetDiskFreeSpaceExW(path, freeBytes, totalBytes, totalFree));
 	}
 
@@ -4297,14 +3991,6 @@ DWORD __stdcall hookGetFileAttributesA(LPCSTR fileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileAttributesA(path);
-#else
-		ret = drv::hookGetFileAttributesA(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileAttributesA(path));
 
 		if( ret == 0xFFFFFFFF )
@@ -4344,14 +4030,6 @@ DWORD __stdcall hookGetFileAttributesW(LPCWSTR fileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileAttributesW(path);
-#else
-		ret = drv::hookGetFileAttributesW(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileAttributesW(path));
 
 		if( ret == 0xFFFFFFFF )
@@ -4392,14 +4070,6 @@ BOOL __stdcall hookGetFileAttributesExA(LPCSTR fileName, GET_FILEEX_INFO_LEVELS 
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileAttributesExA(path, gfil, fi);
-#else
-		ret = drv::hookGetFileAttributesExA(path, gfil, fi);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileAttributesExA(path, gfil, fi));
 
 		if( ret == FALSE )
@@ -4439,14 +4109,6 @@ BOOL __stdcall hookGetFileAttributesExW(LPCWSTR fileName, GET_FILEEX_INFO_LEVELS
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileAttributesExW(path, gfil, fi);
-#else
-		ret = drv::hookGetFileAttributesExW(path, gfil, fi);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileAttributesExW(path, gfil, fi));
 
 		if( ret == FALSE )
@@ -4487,14 +4149,6 @@ BOOL __stdcall hookGetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileSecurityA(path, si, sd, length, lenNeeded);
-#else
-		ret = drv::hookGetFileSecurityA(path, si, sd, length, lenNeeded);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileSecurityA(path, si, sd, length, lenNeeded));
 
 		if( ret == FALSE )
@@ -4534,14 +4188,6 @@ BOOL __stdcall hookGetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetFileSecurityW(path, si, sd, length, lenNeeded);
-#else
-		ret = drv::hookGetFileSecurityW(path, si, sd, length, lenNeeded);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetFileSecurityW(path, si, sd, length, lenNeeded));
 
 		if( ret == FALSE )
@@ -4605,14 +4251,6 @@ DWORD __stdcall hookGetFullPathNameA(LPCSTR fileName, DWORD buflen, LPSTR fpath,
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	ret = apifGetFullPathNameA(path, buflen, fpath, filePart);
-#else
-	ret = drv::hookGetFullPathNameA(path, buflen, fpath, filePart);
-#endif
-	err = GetLastError();
-	ByPassWFSEnd();*/
 	WFSAPICALL(ret, err, GetFullPathNameA(path, buflen, fpath, filePart));
 
 	LOGWFS("system ret", fpath, true);
@@ -4685,14 +4323,6 @@ DWORD __stdcall hookGetFullPathNameW(LPCWSTR fileName, DWORD buflen, LPWSTR fpat
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	ret = apifGetFullPathNameW(path, buflen, fpath, filePart);
-#else
-	ret = drv::hookGetFullPathNameW(path, buflen, fpath, filePart);
-#endif
-	err = GetLastError();
-	ByPassWFSEnd();*/
 	WFSAPICALL(ret, err, GetFullPathNameW(path, buflen, fpath, filePart));
 
 	LOGWFS("system ret", fpath, true);
@@ -4744,14 +4374,6 @@ DWORD __stdcall hookGetLongPathNameA(LPCSTR shortPath, LPSTR longPath, DWORD buf
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetLongPathNameA(path, longPath, buflen);
-#else
-		ret = drv::hookGetLongPathNameA(path, longPath, buflen);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetLongPathNameA(path, longPath, buflen));
 
 		if( ret == 0 )
@@ -4813,14 +4435,6 @@ DWORD __stdcall hookGetLongPathNameW(LPCWSTR shortPath, LPWSTR longPath, DWORD b
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetLongPathNameW(path, longPath, buflen);
-#else
-		ret = drv::hookGetLongPathNameW(path, longPath, buflen);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetLongPathNameW(path, longPath, buflen));
 
 		if( ret == 0 )
@@ -4868,14 +4482,6 @@ DWORD __stdcall hookGetModuleFileNameA(HMODULE hModule, LPSTR fileName, DWORD si
 	LOGWFS(szGetModuleFileNameA, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifGetModuleFileNameA(hModule, fileName, size);
-#else
-	DWORD ret = drv::hookGetModuleFileNameA(hModule, fileName, size);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, GetModuleFileNameA(hModule, fileName, size));
 
@@ -4928,14 +4534,6 @@ DWORD __stdcall hookGetModuleFileNameW(HMODULE hModule, LPWSTR fileName, DWORD s
 	LOGWFS(szGetModuleFileNameW, (LPCWSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifGetModuleFileNameW(hModule, fileName, size);
-#else
-	DWORD ret = drv::hookGetModuleFileNameW(hModule, fileName, size);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, GetModuleFileNameW(hModule, fileName, size));
 
@@ -5004,14 +4602,6 @@ HMODULE __stdcall hookGetModuleHandleA(LPCSTR moduleName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetModuleHandleA(path);
-#else
-		ret = drv::hookGetModuleHandleA(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetModuleHandleA(path));
 	}
 
@@ -5048,14 +4638,6 @@ HMODULE __stdcall hookGetModuleHandleW(LPCWSTR moduleName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetModuleHandleW(path);
-#else
-		ret = drv::hookGetModuleHandleW(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetModuleHandleW(path));
 	}
 
@@ -5093,14 +4675,6 @@ DWORD __stdcall hookGetShortPathNameA(LPCSTR longPath, LPSTR shortPath, DWORD bu
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetShortPathNameA(path, shortPath, buflen);
-#else
-		ret = drv::hookGetShortPathNameA(path, shortPath, buflen);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetShortPathNameA(path, shortPath, buflen));
 
 		if( ret == 0 )
@@ -5162,14 +4736,6 @@ DWORD __stdcall hookGetShortPathNameW(LPCWSTR longPath, LPWSTR shortPath, DWORD 
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetShortPathNameW(path, shortPath, buflen);
-#else
-		ret = drv::hookGetShortPathNameW(path, shortPath, buflen);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetShortPathNameW(path, shortPath, buflen));
 
 		if( ret == 0 )
@@ -5233,14 +4799,6 @@ HINSTANCE __stdcall hookLoadLibraryA(LPCSTR fileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifLoadLibraryA(path);
-#else
-		ret = drv::hookLoadLibraryA(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, LoadLibraryA(path));
 	}
 
@@ -5277,14 +4835,6 @@ HINSTANCE __stdcall hookLoadLibraryW(LPCWSTR fileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifLoadLibraryW(path);
-#else
-		ret = drv::hookLoadLibraryW(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, LoadLibraryW(path));
 	}
 
@@ -5322,14 +4872,6 @@ HINSTANCE __stdcall hookLoadLibraryExA(LPCSTR fileName, HANDLE hFile, DWORD flag
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifLoadLibraryExA(path, hFile, flags);
-#else
-		ret = drv::hookLoadLibraryExA(path, hFile, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, LoadLibraryExA(path, hFile, flags));
 	}
 
@@ -5366,14 +4908,6 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifLoadLibraryExW(path, hFile, flags);
-#else
-		ret = drv::hookLoadLibraryExW(path, hFile, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, LoadLibraryExW(path, hFile, flags));
 	}
 
@@ -5397,10 +4931,11 @@ BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 	LOGWFS(" ",         newFileName, false);
 	LogCaller();
 
+	CHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL   ret      = FALSE;
 	DWORD  err      = ERROR_FILE_NOT_FOUND;
 	LPCSTR opath    = oldFileName, npath = newFileName;
-	CHAR   onewpath[MAXPATH] = "", nnewpath[MAXPATH] = "";
 	bool   ignoreIt = false;
 
 #ifdef DISCOVER
@@ -5415,7 +4950,7 @@ BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -5431,7 +4966,7 @@ BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -5442,7 +4977,7 @@ BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -5456,14 +4991,6 @@ BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifMoveFileA(opath, npath);
-#else
-		ret = drv::hookMoveFileA(opath, npath);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, MoveFileA(opath, npath));
 
 		if( ret == FALSE )
@@ -5489,10 +5016,11 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 	LOGWFS(" ",         newFileName, false);
 	LogCaller();
 
+	WCHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL    ret      = FALSE;
 	DWORD   err      = ERROR_FILE_NOT_FOUND;
 	LPCWSTR opath    = oldFileName,  npath = newFileName;
-	WCHAR   onewpath[MAXPATH] = L"", nnewpath[MAXPATH] = L"";
 	bool    ignoreIt = false;
 
 #ifdef DISCOVER
@@ -5507,7 +5035,7 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -5523,7 +5051,7 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -5534,7 +5062,7 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -5548,14 +5076,6 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifMoveFileW(opath, npath);
-#else
-		ret = drv::hookMoveFileW(opath, npath);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, MoveFileW(opath, npath));
 
 		if( ret == FALSE )
@@ -5582,10 +5102,11 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 	LOGWFS(" ",           newFileName, false);
 	LogCaller();
 
+	CHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL   ret      = FALSE;
 	DWORD  err      = ERROR_FILE_NOT_FOUND;
 	LPCSTR opath    = oldFileName, npath = newFileName;
-	CHAR   onewpath[MAXPATH] = "", nnewpath[MAXPATH] = "";
 	bool   ignoreIt = false;
 
 #ifdef DISCOVER
@@ -5600,7 +5121,7 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -5616,7 +5137,7 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -5627,7 +5148,7 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -5641,14 +5162,6 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifMoveFileExA(opath, npath, flags);
-#else
-		ret = drv::hookMoveFileExA(opath, npath, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, MoveFileExA(opath, npath, flags));
 
 		if( ret == FALSE )
@@ -5674,10 +5187,11 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 	LOGWFS(" ",           newFileName, false);
 	LogCaller();
 
+	WCHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL    ret      = FALSE;
 	DWORD   err      = ERROR_FILE_NOT_FOUND;
 	LPCWSTR opath    = oldFileName,  npath = newFileName;
-	WCHAR   onewpath[MAXPATH] = L"", nnewpath[MAXPATH] = L"";
 	bool    ignoreIt = false;
 
 #ifdef DISCOVER
@@ -5692,7 +5206,7 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -5708,7 +5222,7 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -5719,7 +5233,7 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -5733,14 +5247,6 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifMoveFileExW(opath, npath, flags);
-#else
-		ret = drv::hookMoveFileExW(opath, npath, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, MoveFileExW(opath, npath, flags));
 
 		if( ret == FALSE )
@@ -5767,10 +5273,11 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 	LOGWFS(" ",                     newFileName, false);
 	LogCaller();
 
+	CHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL   ret      = FALSE;
 	DWORD  err      = ERROR_FILE_NOT_FOUND;
 	LPCSTR opath    = oldFileName, npath = newFileName;
-	CHAR   onewpath[MAXPATH] = "", nnewpath[MAXPATH] = "";
 	bool   ignoreIt = false;
 
 #ifdef DISCOVER
@@ -5785,7 +5292,7 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -5801,7 +5308,7 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -5812,7 +5319,7 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -5826,14 +5333,6 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifMoveFileWithProgressA(opath, npath, progRoutine, data, flags);
-#else
-		ret = drv::hookMoveFileWithProgressA(opath, npath, progRoutine, data, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, MoveFileWithProgressA(opath, npath, progRoutine, data, flags));
 
 		if( ret == FALSE )
@@ -5859,10 +5358,11 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 	LOGWFS(" ",                     newFileName, false);
 	LogCaller();
 
+	WCHAR   onewpath[MAXPATH], nnewpath[MAXPATH], odirpath[MAXPATH], ndirpath[MAXPATH];
+
 	BOOL    ret      = FALSE;
 	DWORD   err      = ERROR_FILE_NOT_FOUND;
 	LPCWSTR opath    = oldFileName,  npath = newFileName;
-	WCHAR   onewpath[MAXPATH] = L"", nnewpath[MAXPATH] = L"";
 	bool    ignoreIt = false;
 
 #ifdef DISCOVER
@@ -5877,7 +5377,7 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 #endif
 	if( !ByPassModule() )
 	{
-		if( ValidatePath(oldFileName, onewpath, false, false) )
+		if( ValidatePath(oldFileName, onewpath, odirpath, false, false) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of old file *****", onewpath, true);
@@ -5893,7 +5393,7 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 				ignoreIt = true;
 		}
 
-		if( ValidatePath(newFileName, nnewpath, false, true) )
+		if( ValidatePath(newFileName, nnewpath, ndirpath, false, true) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path of new file *****", nnewpath, true);
@@ -5904,7 +5404,7 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 			npath = nnewpath;
 
 			if( !PathExists(npath) ) // redirected directory doesn't exist - do its ancestors exist?
-				CreateDirHierarchy(npath, NULL);
+				CreateDirHierarchy(ndirpath, NULL);
 		}
 		else
 		{
@@ -5918,14 +5418,6 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifMoveFileWithProgressW(opath, npath, progRoutine, data, flags);
-#else
-		ret = drv::hookMoveFileWithProgressW(opath, npath, progRoutine, data, flags);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, MoveFileWithProgressW(opath, npath, progRoutine, data, flags));
 
 		if( ret == FALSE )
@@ -5964,6 +5456,9 @@ HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 	}
 #endif
 
+	bool   ignoreIt;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	HFILE  ret    = HFILE_ERROR;
 	DWORD  err    = ERROR_FILE_NOT_FOUND;
 	LPCSTR path   = fileName;
@@ -5973,10 +5468,8 @@ HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 					((style & OF_READWRITE) == OF_READWRITE) ||
 					((style & OF_WRITE)     == OF_WRITE);
 	int    action = modify  ? WFSMODIFY : WFSACCESS;
-	CHAR   newpath[MAXPATH];
-	bool   ignoreIt;
 
-	if( RedirectPath(szOpenFile, fileName, newpath, ignoreIt, false, action) )
+	if( RedirectPath(szOpenFile, fileName, newpath, dirpath, ignoreIt, false, action) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
@@ -5990,7 +5483,7 @@ HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 
 			if( !oisdir ) // ignore directory access attempts
 			{
-				CreateDirHierarchy(path, NULL); // redirected directory doesn't exist - do its ancestors exist?
+				CreateDirHierarchy(dirpath, NULL); // redirected directory doesn't exist - do its ancestors exist?
 
 				if( oexists && !IgnorePath(fileName) )
 				{
@@ -6005,14 +5498,6 @@ HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifOpenFile(path, ofs, style);
-#else
-		ret = drv::hookOpenFile(path, ofs, style);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, OpenFile(path, ofs, style));
 
 		if( ret == HFILE_ERROR )
@@ -6054,14 +5539,6 @@ BOOL __stdcall hookRemoveDirectoryA(LPCSTR pathName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifRemoveDirectoryA(path);
-#else
-		ret = drv::hookRemoveDirectoryA(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, RemoveDirectoryA(path));
 	}
 
@@ -6098,14 +5575,6 @@ BOOL __stdcall hookRemoveDirectoryW(LPCWSTR pathName)
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifRemoveDirectoryW(path);
-#else
-		ret = drv::hookRemoveDirectoryW(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, RemoveDirectoryW(path));
 	}
 
@@ -6216,14 +5685,6 @@ DWORD __stdcall hookSearchPathA(LPCSTR path, LPCSTR fileName, LPCSTR ext, DWORD 
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSearchPathA(srch, file, ext, buflen, buffer, filePart);
-#else
-		ret = drv::hookSearchPathA(srch, file, ext, buflen, buffer, filePart);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SearchPathA(srch, file, ext, buflen, buffer, filePart));
 
 		if( ret && UnChangePath(buffer, false, buflen, ret) )
@@ -6280,14 +5741,6 @@ DWORD __stdcall hookSearchPathW(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWO
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSearchPathW(srch, file, ext, buflen, buffer, filePart);
-#else
-		ret = drv::hookSearchPathW(srch, file, ext, buflen, buffer, filePart);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SearchPathW(srch, file, ext, buflen, buffer, filePart));
 
 		if( ret && UnChangePath(buffer, false, buflen, ret) )
@@ -6321,32 +5774,25 @@ BOOL __stdcall hookSetCurrentDirectoryA(LPCSTR pathName)
 	LOGWFS(szSetCurrentDirectoryA, pathName, false);
 	LogCaller();
 
+	bool   ignoreIt;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	BOOL   ret  = FALSE;
 	DWORD  err  = ERROR_PATH_NOT_FOUND;
 	LPCSTR path = pathName;
-	CHAR   newpath[MAXPATH];
-	bool   ignoreIt;
 
-	if( RedirectPath(szSetCurrentDirectoryA, pathName, newpath, ignoreIt, false, WFSACCESS) )
+	if( RedirectPath(szSetCurrentDirectoryA, pathName, newpath, dirpath, ignoreIt, false, WFSACCESS) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
 		path = newpath;
 
 		if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-			CreateDirHierarchy(path, NULL);
+			CreateDirHierarchy(dirpath, NULL);
 	}
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSetCurrentDirectoryA(path);
-#else
-		ret = drv::hookSetCurrentDirectoryA(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SetCurrentDirectoryA(path));
 	}
 
@@ -6367,33 +5813,26 @@ BOOL __stdcall hookSetCurrentDirectoryW(LPCWSTR pathName)
 	BEGSERIALIZE(szSetCurrentDirectoryW, hookSetCurrentDirectoryW);
 	LOGWFS(szSetCurrentDirectoryW, pathName, false);
 	LogCaller();
+	
+	bool    ignoreIt;
+	WCHAR   newpath[MAXPATH], dirpath[MAXPATH];
 
 	BOOL    ret  = FALSE;
 	DWORD   err  = ERROR_PATH_NOT_FOUND;
 	LPCWSTR path = pathName;
-	WCHAR   newpath[MAXPATH];
-	bool    ignoreIt;
 
-	if( RedirectPath(szSetCurrentDirectoryW, pathName, newpath, ignoreIt, false, WFSACCESS) )
+	if( RedirectPath(szSetCurrentDirectoryW, pathName, newpath, dirpath, ignoreIt, false, WFSACCESS) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
 		path = newpath;
 
 		if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-			CreateDirHierarchy(path, NULL);
+			CreateDirHierarchy(dirpath, NULL);
 	}
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSetCurrentDirectoryW(path);
-#else
-		ret = drv::hookSetCurrentDirectoryW(path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SetCurrentDirectoryW(path));
 	}
 
@@ -6417,32 +5856,25 @@ BOOL __stdcall hookSetFileAttributesA(LPCSTR fileName, DWORD fileAttrs)
 	LOGWFS(szSetFileAttributesA, fileName, false);
 	LogCaller();
 
+	bool   ignoreIt;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	BOOL   ret  = FALSE;
 	DWORD  err  = ERROR_FILE_NOT_FOUND;
 	LPCSTR path = fileName;
-	CHAR   newpath[MAXPATH];
-	bool   ignoreIt;
 
-	if( RedirectPath(szSetFileAttributesA, fileName, newpath, ignoreIt, false, WFSMODIFY) )
+	if( RedirectPath(szSetFileAttributesA, fileName, newpath, dirpath, ignoreIt, false, WFSMODIFY) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
 		path = newpath;
 
 		if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-			CreateDirHierarchy(path, NULL);
+			CreateDirHierarchy(dirpath, NULL);
 	}
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSetFileAttributesA(path, fileAttrs);
-#else
-		ret = drv::hookSetFileAttributesA(path, fileAttrs);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SetFileAttributesA(path, fileAttrs));
 
 		if( ret == FALSE )
@@ -6467,32 +5899,25 @@ BOOL __stdcall hookSetFileAttributesW(LPCWSTR fileName, DWORD fileAttrs)
 	LOGWFS(szSetFileAttributesW, fileName, false);
 	LogCaller();
 
+	bool    ignoreIt;
+	WCHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	BOOL    ret  = FALSE;
 	DWORD   err  = ERROR_FILE_NOT_FOUND;
 	LPCWSTR path = fileName;
-	WCHAR   newpath[MAXPATH];
-	bool    ignoreIt;
 
-	if( RedirectPath(szSetFileAttributesW, fileName, newpath, ignoreIt, false, WFSMODIFY) )
+	if( RedirectPath(szSetFileAttributesW, fileName, newpath, dirpath, ignoreIt, false, WFSMODIFY) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
 		path = newpath;
 
 		if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-			CreateDirHierarchy(path, NULL);
+			CreateDirHierarchy(dirpath, NULL);
 	}
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSetFileAttributesW(path, fileAttrs);
-#else
-		ret = drv::hookSetFileAttributesW(path, fileAttrs);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SetFileAttributesW(path, fileAttrs));
 
 		if( ret == FALSE )
@@ -6518,32 +5943,25 @@ BOOL __stdcall hookSetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 	LOGWFS(szSetFileSecurityA, fileName, false);
 	LogCaller();
 
+	bool   ignoreIt;
+	CHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	BOOL   ret  = FALSE;
 	DWORD  err  = ERROR_FILE_NOT_FOUND;
 	LPCSTR path = fileName;
-	CHAR   newpath[MAXPATH];
-	bool   ignoreIt;
 
-	if( RedirectPath(szSetFileSecurityA, fileName, newpath, ignoreIt, false, WFSMODIFY) )
+	if( RedirectPath(szSetFileSecurityA, fileName, newpath, dirpath, ignoreIt, false, WFSMODIFY) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
 		path = newpath;
 
 		if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-			CreateDirHierarchy(path, NULL);
+			CreateDirHierarchy(dirpath, NULL);
 	}
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSetFileSecurityA(path, si, sd);
-#else
-		ret = drv::hookSetFileSecurityA(path, si, sd);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SetFileSecurityA(path, si, sd));
 
 		if( ret == FALSE )
@@ -6568,32 +5986,25 @@ BOOL __stdcall hookSetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 	LOGWFS(szSetFileSecurityW, fileName, false);
 	LogCaller();
 
+	bool    ignoreIt;
+	WCHAR   newpath[MAXPATH], dirpath[MAXPATH];
+
 	BOOL    ret  = FALSE;
 	DWORD   err  = ERROR_FILE_NOT_FOUND;
 	LPCWSTR path = fileName;
-	WCHAR   newpath[MAXPATH];
-	bool    ignoreIt;
 
-	if( RedirectPath(szSetFileSecurityW, fileName, newpath, ignoreIt, false, WFSMODIFY) )
+	if( RedirectPath(szSetFileSecurityW, fileName, newpath, dirpath, ignoreIt, false, WFSMODIFY) )
 	{
 		CALLREDIRD();
 		LOGWFS("***** Changing path *****", newpath, true);
 		path = newpath;
 
 		if( !PathExists(path) ) // redirected directory doesn't exist - do its ancestors exist?
-			CreateDirHierarchy(path, NULL);
+			CreateDirHierarchy(dirpath, NULL);
 	}
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifSetFileSecurityW(path, si, sd);
-#else
-		ret = drv::hookSetFileSecurityW(path, si, sd);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, SetFileSecurityW(path, si, sd));
 
 		if( ret == FALSE )
@@ -6869,14 +6280,6 @@ UINT __stdcall hookGetPrivateProfileIntA(LPCSTR sect, LPCSTR key, INT def, LPCST
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileIntA(sect, key, def, path);
-#else
-		ret = drv::hookGetPrivateProfileIntA(sect, key, def, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileIntA(sect, key, def, path));
 	}
 
@@ -6909,14 +6312,6 @@ UINT __stdcall hookGetPrivateProfileIntW(LPCWSTR sect, LPCWSTR key, INT def, LPC
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileIntW(sect, key, def, path);
-#else
-		ret = drv::hookGetPrivateProfileIntW(sect, key, def, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileIntW(sect, key, def, path));
 	}
 
@@ -6950,14 +6345,6 @@ DWORD __stdcall hookGetPrivateProfileSectionA(LPCSTR sect, LPSTR str, DWORD size
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileSectionA(sect, str, size, path);
-#else
-		ret = drv::hookGetPrivateProfileSectionA(sect, str, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileSectionA(sect, str, size, path));
 
 		if( ret == 0 )
@@ -6993,14 +6380,6 @@ DWORD __stdcall hookGetPrivateProfileSectionW(LPCWSTR sect, LPWSTR str, DWORD si
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileSectionW(sect, str, size, path);
-#else
-		ret = drv::hookGetPrivateProfileSectionW(sect, str, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileSectionW(sect, str, size, path));
 
 		if( ret == 0 )
@@ -7037,14 +6416,6 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesA(LPSTR str, DWORD size, LPCSTR
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileSectionNamesA(str, size, path);
-#else
-		ret = drv::hookGetPrivateProfileSectionNamesA(str, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileSectionNamesA(str, size, path));
 
 		if( ret == 0 )
@@ -7080,14 +6451,6 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesW(LPWSTR str, DWORD size, LPCWS
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileSectionNamesW(str, size, path);
-#else
-		ret = drv::hookGetPrivateProfileSectionNamesW(str, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileSectionNamesW(str, size, path));
 
 		if( ret == 0 )
@@ -7124,14 +6487,6 @@ DWORD __stdcall hookGetPrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR def
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileStringA(sect, key, def, str, size, path);
-#else
-		ret = drv::hookGetPrivateProfileStringA(sect, key, def, str, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileStringA(sect, key, def, str, size, path));
 
 		if( ret == 0 )
@@ -7167,14 +6522,6 @@ DWORD __stdcall hookGetPrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR 
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileStringW(sect, key, def, str, size, path);
-#else
-		ret = drv::hookGetPrivateProfileStringW(sect, key, def, str, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileStringW(sect, key, def, str, size, path));
 
 		if( ret == 0 )
@@ -7211,14 +6558,6 @@ BOOL __stdcall hookGetPrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pStru
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileStructA(sect, key, pStruct, size, path);
-#else
-		ret = drv::hookGetPrivateProfileStructA(sect, key, pStruct, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileStructA(sect, key, pStruct, size, path));
 
 		if( ret == FALSE )
@@ -7254,14 +6593,6 @@ BOOL __stdcall hookGetPrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* pSt
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifGetPrivateProfileStructW(sect, key, pStruct, size, path);
-#else
-		ret = drv::hookGetPrivateProfileStructW(sect, key, pStruct, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, GetPrivateProfileStructW(sect, key, pStruct, size, path));
 
 		if( ret == FALSE )
@@ -7298,14 +6629,6 @@ BOOL __stdcall hookWritePrivateProfileSectionA(LPCSTR sect, LPCSTR str, LPCSTR i
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifWritePrivateProfileSectionA(sect, str, path);
-#else
-		ret = drv::hookWritePrivateProfileSectionA(sect, str, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, WritePrivateProfileSectionA(sect, str, path));
 
 		if( ret == FALSE )
@@ -7341,14 +6664,6 @@ BOOL __stdcall hookWritePrivateProfileSectionW(LPCWSTR sect, LPCWSTR str, LPCWST
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifWritePrivateProfileSectionW(sect, str, path);
-#else
-		ret = drv::hookWritePrivateProfileSectionW(sect, str, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, WritePrivateProfileSectionW(sect, str, path));
 
 		if( ret == FALSE )
@@ -7385,14 +6700,6 @@ BOOL __stdcall hookWritePrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR st
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifWritePrivateProfileStringA(sect, key, str, path);
-#else
-		ret = drv::hookWritePrivateProfileStringA(sect, key, str, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, WritePrivateProfileStringA(sect, key, str, path));
 
 		if( ret == FALSE )
@@ -7428,14 +6735,6 @@ BOOL __stdcall hookWritePrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifWritePrivateProfileStringW(sect, key, str, path);
-#else
-		ret = drv::hookWritePrivateProfileStringW(sect, key, str, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, WritePrivateProfileStringW(sect, key, str, path));
 
 		if( ret == FALSE )
@@ -7472,14 +6771,6 @@ BOOL __stdcall hookWritePrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pSt
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifWritePrivateProfileStructA(sect, key, pStruct, size, path);
-#else
-		ret = drv::hookWritePrivateProfileStructA(sect, key, pStruct, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, WritePrivateProfileStructA(sect, key, pStruct, size, path));
 
 		if( ret == FALSE )
@@ -7515,14 +6806,6 @@ BOOL __stdcall hookWritePrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* p
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifWritePrivateProfileStructW(sect, key, pStruct, size, path);
-#else
-		ret = drv::hookWritePrivateProfileStructW(sect, key, pStruct, size, path);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, WritePrivateProfileStructW(sect, key, pStruct, size, path));
 
 		if( ret == FALSE )
@@ -7831,14 +7114,6 @@ HANDLE __stdcall hookFindFirstChangeNotificationA(LPCSTR pathName, BOOL watchTre
 	LOGWFS(szFindFirstChangeNotificationA, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	HANDLE ret = apifFindFirstChangeNotificationA(pathName, watchTree, filter);
-#else
-	HANDLE ret = drv::hookFindFirstChangeNotificationA(pathName, watchTree, filter);
-#endif
-	DWORD  err = GetLastError();
-	ByPassWFSEnd();*/
 	HANDLE     ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, FindFirstChangeNotificationA(pathName, watchTree, filter));
@@ -7860,14 +7135,6 @@ HANDLE __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTr
 	LOGWFS(szFindFirstChangeNotificationW, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	HANDLE ret = apifFindFirstChangeNotificationW(pathName, watchTree, filter);
-#else
-	HANDLE ret = drv::hookFindFirstChangeNotificationW(pathName, watchTree, filter);
-#endif
-	DWORD  err = GetLastError();
-	ByPassWFSEnd();*/
 	HANDLE     ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, FindFirstChangeNotificationW(pathName, watchTree, filter));
@@ -7890,14 +7157,6 @@ BOOL __stdcall hookFindNextChangeNotification(HANDLE hHandle)
 	LOGWFS(szFindNextChangeNotification, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifFindNextChangeNotification(hHandle);
-#else
-	BOOL  ret = drv::hookFindNextChangeNotification(hHandle);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, FindNextChangeNotification(hHandle));
@@ -7920,14 +7179,6 @@ BOOL __stdcall hookFindCloseChangeNotification(HANDLE hHandle)
 	LOGWFS(szFindCloseChangeNotification, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifFindCloseChangeNotification(hHandle);
-#else
-	BOOL  ret = drv::hookFindCloseChangeNotification(hHandle);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, FindCloseChangeNotification(hHandle));
@@ -7950,14 +7201,6 @@ DWORD __stdcall hookMsgWaitForMultipleObjects(DWORD count, LPHANDLE pHandles, BO
 	LOGWFS(szMsgWaitForMultipleObjects, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifMsgWaitForMultipleObjects(count, pHandles, waitAll, msecs, wakeMask);
-#else
-	DWORD ret = drv::hookMsgWaitForMultipleObjects(count, pHandles, waitAll, msecs, wakeMask);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, MsgWaitForMultipleObjects(count, pHandles, waitAll, msecs, wakeMask));
 
@@ -7979,14 +7222,6 @@ DWORD __stdcall hookMsgWaitForMultipleObjectsEx(DWORD count, LPHANDLE pHandles, 
 	LOGWFS(szMsgWaitForMultipleObjectsEx, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifMsgWaitForMultipleObjectsEx(count, pHandles, msecs, wakeMask, flags);
-#else
-	DWORD ret = drv::hookMsgWaitForMultipleObjectsEx(count, pHandles, msecs, wakeMask, flags);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, MsgWaitForMultipleObjectsEx(count, pHandles, msecs, wakeMask, flags));
 
@@ -8008,14 +7243,6 @@ DWORD __stdcall hookSignalObjectAndWait(HANDLE hSignal, HANDLE hWaitOn, DWORD ms
 	LOGWFS(szSignalObjectAndWait, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifSignalObjectAndWait(hSignal, hWaitOn, msecs, alert);
-#else
-	DWORD ret = drv::hookSignalObjectAndWait(hSignal, hWaitOn, msecs, alert);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, SignalObjectAndWait(hSignal, hWaitOn, msecs, alert));
 
@@ -8037,14 +7264,6 @@ DWORD __stdcall hookWaitForMultipleObjects(DWORD count, CONST HANDLE *pHandles, 
 	LOGWFS(szWaitForMultipleObjects, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifWaitForMultipleObjects(count, pHandles, waitAll, msecs);
-#else
-	DWORD ret = drv::hookWaitForMultipleObjects(count, pHandles, waitAll, msecs);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForMultipleObjects(count, pHandles, waitAll, msecs));
 
@@ -8066,14 +7285,6 @@ DWORD __stdcall hookWaitForMultipleObjectsEx(DWORD count, CONST HANDLE *pHandles
 	LOGWFS(szWaitForMultipleObjectsEx, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifWaitForMultipleObjectsEx(count, pHandles, waitAll, msecs, alert);
-#else
-	DWORD ret = drv::hookWaitForMultipleObjectsEx(count, pHandles, waitAll, msecs, alert);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForMultipleObjectsEx(count, pHandles, waitAll, msecs, alert));
 
@@ -8095,14 +7306,6 @@ DWORD __stdcall hookWaitForSingleObject(HANDLE hHandle, DWORD msecs)
 	LOGWFS(szWaitForSingleObject, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifWaitForSingleObject(hHandle, msecs);
-#else
-	DWORD ret = drv::hookWaitForSingleObject(hHandle, msecs);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForSingleObject(hHandle, msecs));
 
@@ -8124,14 +7327,6 @@ DWORD __stdcall hookWaitForSingleObjectEx(HANDLE hHandle, DWORD msecs, BOOL aler
 	LOGWFS(szWaitForSingleObjectEx, (LPCSTR)NULL, false);
 	LogCaller();
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	DWORD ret = apifWaitForSingleObjectEx(hHandle, msecs, alert);
-#else
-	DWORD ret = drv::hookWaitForSingleObjectEx(hHandle, msecs, alert);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForSingleObjectEx(hHandle, msecs, alert));
 
@@ -8188,14 +7383,6 @@ BOOL __stdcall hookCreateDirectoryTransactedA(LPCSTR tmpltDir, LPCSTR pathName, 
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifCreateDirectoryTransactedA(tmpltDir, path, sa, hTransaction);
-#else
-	BOOL  ret = drv::hookCreateDirectoryTransactedA(tmpltDir, path, sa, hTransaction);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryTransactedA(tmpltDir, path, sa, hTransaction));
@@ -8250,14 +7437,6 @@ BOOL __stdcall hookCreateDirectoryTransactedW(LPCWSTR tmpltDir, LPCWSTR pathName
 	}
 #endif
 
-/*	ByPassWFSBeg();
-#ifndef MERGEDRV
-	BOOL  ret = apifCreateDirectoryTransactedW(tmpltDir, path, sa, hTransaction);
-#else
-	BOOL  ret = drv::hookCreateDirectoryTransactedW(tmpltDir, path, sa, hTransaction);
-#endif
-	DWORD err = GetLastError();
-	ByPassWFSEnd();*/
 	BOOL       ret;
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryTransactedW(tmpltDir, path, sa, hTransaction));
@@ -8295,14 +7474,6 @@ BOOL __stdcall hookRemoveDirectoryTransactedA(LPCSTR pathName, HANDLE hTransacti
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifRemoveDirectoryTransactedA(path, hTransaction);
-#else
-		ret = drv::hookRemoveDirectoryTransactedA(path, hTransaction);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, RemoveDirectoryTransactedA(path, hTransaction));
 	}
 
@@ -8338,14 +7509,6 @@ BOOL __stdcall hookRemoveDirectoryTransactedW(LPCWSTR pathName, HANDLE hTransact
 
 	if( !ignoreIt )
 	{
-/*		ByPassWFSBeg();
-#ifndef MERGEDRV
-		ret = apifRemoveDirectoryTransactedW(path, hTransaction);
-#else
-		ret = drv::hookRemoveDirectoryTransactedW(path, hTransaction);
-#endif
-		err = GetLastError();
-		ByPassWFSEnd();*/
 		WFSAPICALL(ret, err, RemoveDirectoryTransactedW(path, hTransaction));
 	}
 

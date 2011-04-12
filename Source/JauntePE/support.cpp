@@ -1345,9 +1345,9 @@ tstring main::ConvText(ctstring& txt, ctstring* sis, ctstring* sos, int cnt)
 // ----------------------------------------------------------------------------
 tstring main::LoadText(LPCTSTR txt)
 {
-	static ctstring sis[] = { _T("\\n"), _T("\\N"), _T("\\r"), _T("\\R") };
-	static ctstring sos[] = { _T("\n"),  _T("\n"),  _T("\r"),  _T("\r")  };
-	static const    cnt   =   SIZEOF(sis);
+	static ctstring  sis[] = { _T("\\n"), _T("\\N"), _T("\\r"), _T("\\R") };
+	static ctstring  sos[] = { _T("\n"),  _T("\n"),  _T("\r"),  _T("\r")  };
+	static const int cnt   =   SIZEOF(sis);
 
 	tstring  ret = ConvText(txt, sos, sis, cnt);
 	keyvalIt it  = gLocales.find(ret);
@@ -1376,12 +1376,12 @@ tstring main::LoadText(UINT tid)
 		ret = it->second;
 	else
 	{
-		const  len = 32767;
-		tchar* str = new tchar[len+1];
-		*str       = _T('\0');
-		bool   ok1 = LoadString(gRuntime.hModule, tid, str, len) > 0;
-		ret        = str;
-		delete []    str;
+		const int len = 32767;
+		tchar*    str = new tchar[len+1];
+		*str          = _T('\0');
+		bool      ok1 = LoadString(gRuntime.hModule, tid, str, len) > 0;
+		ret           = str;
+		delete []       str;
 	}
 
 	return LoadText(ret);

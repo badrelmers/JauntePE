@@ -69,7 +69,9 @@ tstring shell::GetSpecialFolder(int s)
 	case CSIDL_SENDTO:                  typ = _T("User SendTo"); break;
 	case CSIDL_BITBUCKET:               typ = _T("Recycle Bin"); break;
 	case CSIDL_STARTMENU:               typ = _T("Start Menu"); break;
+#if _MSC_VER == 1200
 	case CSIDL_MYDOCUMENTS:             typ = _T("User Documents (icon)"); break;
+#endif
 	case CSIDL_MYMUSIC:                 typ = _T("User Music"); break;
 	case CSIDL_MYVIDEO:                 typ = _T("User Videos"); break;
 	case CSIDL_DESKTOPDIRECTORY:        typ = _T("User Desktop"); break;

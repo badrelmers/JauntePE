@@ -73,6 +73,9 @@
 #pragma  warning(disable:4530)
 #pragma  warning(disable:4786)
 
+#define _CRT_SECURE_NO_WARNINGS       //
+#define _CRT_NON_CONFORMING_SWPRINTFS //
+
 #include <windows.h>
 //#include <winerror.h> to easily get at error codes
 #include <shlobj.h>
@@ -81,6 +84,12 @@
 #include <algorithm>
 #include <vector>
 #include <string>
+
+// workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
+
+#if _MSC_VER == 1200
+#define for if(0);else for
+#endif
 
 //#include "jauntePE.h"             // ADD THIS TO TEST JPE STATIC LIB USE
 //#pragma  comment(lib, "jauntePE") // ADD THIS TO TEST JPE STATIC LIB USE
@@ -150,7 +159,11 @@ TCHAR* tgets(TCHAR* string, int n, FILE* stream)
 // Call each of the JauntePE hookable api functions at least once, so they all
 // show up as being called in the log output's "Hooked API" table
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, int cmdShow)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
+#endif
 {
 	// ------------------------------------------------------------------------
 	if( !GetModuleHandle(_T("jauntePE.dll")) )

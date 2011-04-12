@@ -25,7 +25,7 @@ class TxtFile
 public:
 	TxtFile();
 	TxtFile(LPCTSTR path);
-	Init   (LPCTSTR path);
+	void Init(LPCTSTR path);
 
 	bool GetType();
 	bool PutType();

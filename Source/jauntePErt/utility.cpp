@@ -129,6 +129,21 @@ unsigned int tcshash(const char* string)
 }
 
 // ----------------------------------------------------------------------------
+unsigned int tcshash(const char* string, unsigned int cnt, unsigned int ret)
+{
+	if( string && cnt > 0 )
+	{
+		while( *string && cnt-- )
+		{
+			ret = 5*ret + tolower(*string);
+			string++;
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
 unsigned int tcshash(const wchar_t* string)
 {
 	unsigned int ret = 0;
@@ -136,6 +151,21 @@ unsigned int tcshash(const wchar_t* string)
 	if( string )
 	{
 		while( *string )
+		{
+			ret = 5*ret + towlower(*string);
+			string++;
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+unsigned int tcshash(const wchar_t* string, unsigned int cnt, unsigned int ret)
+{
+	if( string && cnt > 0 )
+	{
+		while( *string && cnt-- )
 		{
 			ret = 5*ret + towlower(*string);
 			string++;

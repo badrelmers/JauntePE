@@ -392,15 +392,17 @@ void AppLog::LogLines(FILE* file)
 #ifdef _JPEANSI
 	for( size_t l = 0; l < n; l++ )
 	{
-		logLines[l].pop_back();
-		logLines[l] += "\r\n";
+//		logLines[l].pop_back();
+//		logLines[l] += "\r\n";
+		logLines[l].replace(logLines[l].size()-1, 1, "\r\n");
 		fputs(logLines[l].c_str(), file);
 	}
 #else
 	for( size_t l = 0; l < n; l++ )
 	{
-		logLines[l].pop_back();
-		logLines[l] += L"\r\n";
+//		logLines[l].pop_back();
+//		logLines[l] += L"\r\n";
+		logLines[l].replace(logLines[l].size()-1, 1, L"\r\n");
 		fputws(logLines[l].c_str(), file);
 	}
 #endif

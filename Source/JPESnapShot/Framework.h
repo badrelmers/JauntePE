@@ -80,14 +80,22 @@
 #pragma warning(disable:4530) // due to disabling of handling of C++ exceptions
 #pragma warning(disable:4786) // due to long var names in stl templates
 
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
+#define _CRT_SECURE_NO_WARNINGS       //
+#define _CRT_NON_CONFORMING_SWPRINTFS //
+
 #include <windows.h>
 #include <windowsx.h>
 #include <tchar.h>
 //#include <fstream>
+#include <stdio.h>
 #include <string>
 #include <vector>
+
+// workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
+
+#if _MSC_VER == 1200
+#define for if(0);else for
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

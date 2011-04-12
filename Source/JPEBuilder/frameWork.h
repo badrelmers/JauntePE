@@ -83,8 +83,17 @@
 #pragma  warning(disable:4530)
 #pragma  warning(disable:4786)
 
+#define _CRT_SECURE_NO_WARNINGS       //
+#define _CRT_NON_CONFORMING_SWPRINTFS //
+
 #include <windows.h>
 #include <tchar.h>
+
+// workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
+
+#if _MSC_VER == 1200
+#define for if(0);else for
+#endif
 
 // ----------------------------------------------------------------------------
 #include <algorithm>

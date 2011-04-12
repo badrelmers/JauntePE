@@ -17,14 +17,24 @@
 #define _WIN32_WINNT   0x0501
 #define _WIN32_WINDOWS 0x0501
 
+#define _CRT_SECURE_NO_WARNINGS       //
+#define _CRT_NON_CONFORMING_SWPRINTFS //
+
 #include <windows.h>
-#include <tchar.h>
 #include <commctrl.h>
+#include <tchar.h>
+
+// workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
+
+#if _MSC_VER == 1200
+#define for if(0);else for
+#endif
+
 #include "resource.h"
 
 #define  SIZEOF(a) sizeof(a)/sizeof(a[0])
 
-WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow);
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow);
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -68,7 +78,7 @@ HINSTANCE ghInstance = NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
 {
 	HWND hStart = FindWindowEx(FindWindow(_T("Shell_TrayWnd"), NULL), NULL, _T("Button"), NULL);
 	if( !hStart ) return 1;

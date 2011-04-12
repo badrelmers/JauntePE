@@ -221,6 +221,7 @@ BOOL CALLBACK PortDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			if( HIWORD(lParam) ) break; // window menu
 			if( LOWORD(lParam) ) break; // only mucking with File menu for now
 
+			int      i;
 			tstrings cfgs;
 			UINT     citem   =   CFGITEMS;
 			HMENU    hMenu   =  (HMENU)wParam;
@@ -229,7 +230,7 @@ BOOL CALLBACK PortDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			UINT     cflags  =   MF_STRING    | state;
 			UINT     items[] = { ID_NO_RUNNING, IDC_PACKAGE, ID_RUN_NORMALLY, ID_RUN_OPTIMIZED, ID_NO_DISCOVERY, ID_FILE_RUN_DEFAULT };
 
-			for( int i = 0; i < SIZEOF(items); i++ )
+			for( i = 0; i < SIZEOF(items); i++ )
 				EnableMenuItem(hMenu, items[i], enable);
 
 			if( apppath.size() )

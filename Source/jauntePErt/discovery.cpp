@@ -1004,7 +1004,13 @@ void DumpLog()
 
 		for( sIt = sbIt; sIt != seIt; ++sIt )
 		{
-			line = wstring(_itow(sIt->number, nbr, 10)) + L"=" + sIt->longPathW;
+#ifdef USENEWSFSEARCH2
+			if( !(sIt->second.flgs & wfs::sysFolderD::LongForm) ) continue;
+//			line = wstring(_itow(sIt->second.fold, nbr, 10)) + L"=" + sIt->second.path;
+			line = wstring(_itow(sIt->first.fold,  nbr, 10)) + L"=" + sIt->second.path;
+#else
+			line = wstring(_itow(sIt->number,      nbr, 10)) + L"=" + sIt->longPathW;
+#endif
 			DumpLogLine();
 		}
 
@@ -1013,7 +1019,13 @@ void DumpLog()
 
 		for( sIt = sbIt; sIt != seIt; ++sIt )
 		{
-			line = wstring(_itow(sIt->number, nbr, 10)) + L"=" + sIt->shrtPathW;
+#ifdef USENEWSFSEARCH2
+			if( !(sIt->second.flgs & wfs::sysFolderD::ShortForm) ) continue;
+//			line = wstring(_itow(sIt->second.fold, nbr, 10)) + L"=" + sIt->second.path;
+			line = wstring(_itow(sIt->first.fold,  nbr, 10)) + L"=" + sIt->second.path;
+#else
+			line = wstring(_itow(sIt->number,      nbr, 10)) + L"=" + sIt->shrtPathW;
+#endif
 			DumpLogLine();
 		}
 

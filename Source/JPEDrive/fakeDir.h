@@ -75,7 +75,7 @@ public:
 	BOOL   FindNext  (HANDLE  hFile, WIN32_FIND_DATAW* wfd);
 	BOOL   FindClose (HANDLE  hFile);
 
-private:
+protected:
 
 	// ------------------------------------------------------------------------
 	struct dirhead

@@ -41,7 +41,7 @@ void TxtFile::Init()
 }
 
 // ----------------------------------------------------------------------------
-TxtFile::Init(LPCTSTR path)
+void TxtFile::Init(LPCTSTR path)
 {
 	Init();
 	file = path;

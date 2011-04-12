@@ -30,8 +30,8 @@ namespace string
 // ----------------------------------------------------------------------------
 astring astrlwr(castring& str)
 {
-	LPSTR   tmp = strdup(str.c_str());
-	strlwr (tmp);
+	LPSTR   tmp = _strdup(str.c_str());
+	_strlwr(tmp);
 	astring ret = tmp;
 	free   (tmp);
 	return  ret;
@@ -40,8 +40,8 @@ astring astrlwr(castring& str)
 // ----------------------------------------------------------------------------
 wstring wstrlwr(cwstring& str)
 {
-	LPWSTR  tmp = wcsdup(str.c_str());
-	wcslwr (tmp);
+	LPWSTR  tmp = _wcsdup(str.c_str());
+	_wcslwr(tmp);
 	wstring ret = tmp;
 	free   (tmp);
 	return  ret;

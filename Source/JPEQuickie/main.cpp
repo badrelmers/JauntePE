@@ -70,7 +70,11 @@ lockStrs gInstDirs;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine, int showCmd)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
+#endif
 {
 	InitCommonControls(); // gotta have this now for XP
 
@@ -790,7 +794,8 @@ void GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, tstring
 			}
 			else
 			{
-				for( int b = 0; b < size; b++ )
+				int  b;
+				for( b = 0; b < size; b++ )
 				{
 					if( text[b] < ' ' )
 						text[b] = '\0';
@@ -883,7 +888,8 @@ void GetIniSects(BYTE* pIni, int nIni, tstrings& keys)
 	LPSTR  text = (LPSTR)(new BYTE[nIni]);
 	memcpy(text, pIni, nIni);
 
-	for( int b = 0; b < nIni; b++ )
+	int  b;
+	for( b = 0; b < nIni; b++ )
 	{
 		if( text[b] < ' ' )
 			text[b] = '\0';
@@ -929,7 +935,8 @@ void GetIniSectsVals(BYTE* pIni, int nIni, iniData& data)
 	LPTSTR text = (LPTSTR)(new TCHAR[nIni]);
 	memcpy(text, pIni, nIni*sizeof(TCHAR));
 
-	for( int p = 0; p < nIni; p++ )
+	int  p;
+	for( p = 0; p < nIni; p++ )
 	{
 		if( text[p] < _T(' ') )
 			text[p] = _T('\0');
@@ -1194,12 +1201,12 @@ tstring LoadText(UINT tid)
 		ret = it->second;
 	else
 	{
-		const  len = 32767;
-		tchar* str = new tchar[len+1];
-		*str       = _T('\0');
-		bool   ok1 = LoadString(GetModuleHandle(NULL), tid, str, len) > 0;
-		ret        = str;
-		delete []    str;
+		const int len = 32767;
+		tchar*    str = new tchar[len+1];
+		*str          = _T('\0');
+		bool      ok1 = LoadString(GetModuleHandle(NULL), tid, str, len) > 0;
+		ret           = str;
+		delete []       str;
 	}
 
 	return LoadText(ret.c_str());
@@ -1208,9 +1215,9 @@ tstring LoadText(UINT tid)
 // ----------------------------------------------------------------------------
 tstring LoadText(LPCTSTR txt)
 {
-	static ctstring sis[] = { _T("\\n"), _T("\\N"), _T("\\r"), _T("\\R") };
-	static ctstring sos[] = { _T("\n"),  _T("\n"),  _T("\r"),  _T("\r")  };
-	static const    cnt   =   SIZEOF(sis);
+	static ctstring  sis[] = { _T("\\n"), _T("\\N"), _T("\\r"), _T("\\R") };
+	static ctstring  sos[] = { _T("\n"),  _T("\n"),  _T("\r"),  _T("\r")  };
+	static const int cnt   =   SIZEOF(sis);
 
 	tstring  ret = ConvText(txt, sos, sis, cnt);
 	keyvalIt it  = gLocales.find(ret);

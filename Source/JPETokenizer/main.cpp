@@ -25,10 +25,24 @@
 #define _WINNT
 #define _WIN32_IE      0x0600
 
+#pragma  warning(disable:4251)
+#pragma  warning(disable:4530)
+#pragma  warning(disable:4786)
+
+#define _CRT_SECURE_NO_WARNINGS       //
+#define _CRT_NON_CONFORMING_SWPRINTFS //
+
 #include <windows.h>
 #include <shlobj.h>
 #include <tchar.h>
 #include <stdio.h>
+
+// workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
+
+#if _MSC_VER == 1200
+#define for if(0);else for
+#endif
+
 #include "resource.h"
 
 #pragma  comment(lib, "comctl32")
@@ -77,7 +91,11 @@ LPTSTR GetIniData(BYTE* bytes, DWORD nbyts, LPCTSTR sect=NULL);
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine, int showCmd)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
+#endif
 {
 	InitCommonControls(); // gotta have this now for XP message boxes
 

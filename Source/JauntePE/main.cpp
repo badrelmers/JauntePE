@@ -44,9 +44,11 @@
 #pragma  comment(lib,    "shell32")
 #pragma  comment(lib,    "shlwapi")
 #pragma  comment(lib,    "uxtheme")
+#if _MSC_VER == 1200
 #pragma  comment(lib,    "delayimp")
 #pragma  comment(linker, "/DELAYLOAD:comdlg32.dll")
 #pragma  comment(linker, "/DELAYLOAD:uxtheme.dll")
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -76,7 +78,11 @@ HANDLE   ghPFSDirChgs = NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine, int showCmd)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
+#endif
 {
 	InitCommonControls();
 
@@ -611,7 +617,7 @@ void    AddRecent(ctstring& path);
 void    ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
 void    ChgLauncherName(ctstring& launchpath, ctstring& name, bool namechk);
 void    ClearWFSLists();
-bool    ClearWork(HWND hDlg, bool save, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
+bool    ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
 void    ContentsLockBeg();
 void    ContentsLockEnd();
 tstring ContentsPathGet();
@@ -864,7 +870,7 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					break;
 				}
 
-				if( !ClearWork(hDlg, true) ) break;
+				if( !ClearWork(hDlg, true, false) ) break;
 
 				main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
 
@@ -1125,7 +1131,7 @@ void MainInit(HWND hDlg)
 	gRuntime.pkgdata = -1;
 	gRuntime.appinst =  false;
 
-	ClearWork  (hDlg,   false);
+	ClearWork  (hDlg,   false, false);
 	SetAppsList(hDlg,  _T(""));
 	SetCfgsList(hDlg,   0);
 	SelApp     (hDlg,   0);
@@ -1154,7 +1160,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 //	case IDCANCEL:
 	case ID_APP_EXIT:
 		{
-			if( !ClearWork(hDlg, true) ) break;
+			if( !ClearWork(hDlg, true, true) ) break;
 
 //			EndDialog(hDlg, IDOK);
 			DestroyWindow(hDlg);
@@ -1273,7 +1279,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_FILE_OPEN:
 	case IDC_FILE_OPEN:
 		{
-//			if( !ClearWork(hDlg, true) ) break;
+//			if( !ClearWork(hDlg, true, false) ) break;
 
 			tstring path;
 			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath + _T("\\..") : _T("");
@@ -1281,7 +1287,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, true, path);
 			if(    !gotp )  break;
 
-			if( !ClearWork(hDlg, true) ) break;
+			if( !ClearWork(hDlg, true, false) ) break;
 
 			main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
 
@@ -3812,15 +3818,17 @@ void ContentsPathSet(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
-bool ClearWork(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd)
+bool ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd)
 {
 	tstring boxDir = gRuntime.dir + _T("\\Toolbox");
 	tstring cfgDir = boxDir       + _T("\\Configs");
 	tstring qwkDir = boxDir       +  main::QuickDir(true, false);
 	tstring jpeDir = qwkDir       + _T("\\JPE");
 
-	if( path::Exists(boxDir) == false ) return false;
-	if( path::Exists(cfgDir) == false ) return false;
+//	if( !path::Exists(boxDir) ) return false;
+//	if( !path::Exists(cfgDir) ) return false;
+	if( !path::Exists(boxDir) ) return exit;
+	if( !path::Exists(cfgDir) ) return exit;
 
 //	gContents.Lock();
 
@@ -4534,7 +4542,7 @@ bool MergeCfg(ctstring& fromCfg, ctstring& toCfg, ctstring& comboSect)
 // ----------------------------------------------------------------------------
 void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name)
 {
-	if( !ClearWork(hDlg, save, appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd) ) return;
+	if( !ClearWork(hDlg, save, false, appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd) ) return;
 
 	switch( appDataIsoCmd )
 	{

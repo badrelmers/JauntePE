@@ -1399,7 +1399,8 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 	kIt->ekeys->clear();
 	kIt->ekeys->reserve(tnames.size());
 
-	for( cwstringSIt it = tnames.begin(); it != tnames.end(); ++it )
+//	for( cwstringSIt it = tnames.begin(); it != tnames.end(); ++it )
+	for( cwstringSIIt it = tnames.begin(); it != tnames.end(); ++it )
 		kIt->ekeys->push_back(*it);
 
 	#ifdef _LOGREG
@@ -1908,9 +1909,9 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 	{
 	CHAR     typ[16], siz[16];
 	sprintf (msg, "EnmRegVal: found value #%d, name=%s, type=%s, size=%s", index,
-			 snm.size() ? snm.c_str()            : "<null>",
-			 type       ? itoa(*type,   typ, 10) : "<n/a>",
-			 szdata     ? itoa(*szdata, siz, 10) : "<n/a>");
+			 snm.size() ?  snm.c_str()            : "<null>",
+			 type       ? _itoa(*type,   typ, 10) : "<n/a>",
+			 szdata     ? _itoa(*szdata, siz, 10) : "<n/a>");
 	LogToIni(msg, true);
 	}
 	#endif

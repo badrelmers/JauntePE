@@ -1204,6 +1204,7 @@ bool TokensRegKey(cwstring& key, cwstring& val)
 	return token;
 }
 
+#ifdef USENEWSFSEARCH2
 // ----------------------------------------------------------------------------
 BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size)
 {
@@ -1212,7 +1213,219 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 	CHAR              pth[MAXPATH], tok[16];
 	astring           str = (LPCSTR)data, lwr;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
-	size_t            pos = astring::npos;
+	size_t            pos = 0;
+	bool              chg = false;
+
+	CHAR*     tmp = new CHAR[str.size()+1];
+	strcpy   (tmp,  str.c_str());
+	_strlwr  (tmp);
+	lwr =     tmp;
+	delete [] tmp;
+
+	for( it = bIt; it != eIt; ++it )
+	{
+		strcpy (pth,  WCharToChar(it->second.path).c_str());
+		_strlwr(pth);
+//		sprintf(tok,  "%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
+		sprintf(tok,  "%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
+
+		pos = 0;
+		while( (pos = lwr.find(pth, pos)) != astring::npos )
+		{
+			#ifdef _LOGREG
+			if( !chg )
+			LOGREG("TokenizeRegVal: detokenized string",         NULL, (LPCSTR)data, true);
+			LOGREG("TokenizeRegVal: special folder number path", NULL, pth,          true);
+			#endif
+			lwr.replace(pos, it->second.plen, tok);
+			str.replace(pos, it->second.plen, tok);
+			chg = true;
+		}
+	}
+
+	BYTE* ret = NULL;
+
+	if( chg )
+	{
+		size = (str.size()+1)*sizeof(CHAR);
+		ret  =  new BYTE[size];
+		memcpy (ret, str.c_str(), size);
+		LOGREG ("TokenizeRegVal: tokenized string", NULL, (LPCSTR)ret, true);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size)
+{
+	if( !key.size() || !val.size() || !TokensRegKey(key, val) ) return NULL;
+
+	WCHAR             pth[MAXPATH],  tok[16];
+	wstring           str = (LPCWSTR)data, lwr;
+	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
+	size_t            pos = 0;
+	bool              chg = false;
+
+	WCHAR*    tmp = new WCHAR[str.size()+1];
+	wcscpy   (tmp, str.c_str());
+	_wcslwr  (tmp);
+	lwr =     tmp;
+	delete [] tmp;
+
+	for( it = bIt; it != eIt; ++it )
+	{
+		wcscpy  (pth,  it->second.path.c_str());
+		_wcslwr (pth);
+//		swprintf(tok,  L"%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
+		swprintf(tok,  L"%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
+
+		pos = 0;
+		while( (pos = lwr.find(pth, pos)) != wstring::npos )
+		{
+			#ifdef _LOGREG
+			if( !chg )
+			LOGREG("TokenizeRegVal: detokenized string",         NULL, (LPCWSTR)data, true);
+			LOGREG("TokenizeRegVal: special folder number path", NULL, pth,           true);
+			#endif
+			lwr.replace(pos, it->second.plen, tok);
+			str.replace(pos, it->second.plen, tok);
+			chg = true;
+		}
+	}
+
+	BYTE* ret = NULL;
+
+	if( chg )
+	{
+		size = (str.size()+1)*sizeof(WCHAR);
+		ret  =  new BYTE[size];
+		memcpy (ret, str.c_str(), size);
+		LOGREG ("TokenizeRegVal: tokenized string", NULL, (LPCWSTR)ret, true);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, DWORD osiz, DWORD& size)
+{
+	astring ret;
+	if( !key.size() || !val.size() || !data || size <= 9 ) return ret;
+
+	bool              lng;
+	size_t            fld;
+	size_t            pos = 0;
+	astring           str = data;
+	astring           itp;
+	castring*         pth;
+	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
+
+	while( (pos = str.find("%JPE", pos)) != astring::npos )
+	{
+		if( str[pos+4] <  '0' || str[pos+4] >  '9'  ||
+			str[pos+5] <  '0' || str[pos+5] >  '9'  ||
+		   (str[pos+6] != 'L' && str[pos+6] != 'S') || str[pos+7] != '%' ) break;
+
+		fld = atoi(&str[pos+4]);
+		lng = str[pos+6] == 'L';
+
+		for( it = bIt; it != eIt; ++it )
+		{
+//			if(  it->second.fold != fld ) continue;
+			if(  it->first.fold != fld ) continue;
+			if(  lng && !(it->second.flgs && wfs::sysFolderD::LongForm)  ) continue;
+			if( !lng && !(it->second.flgs && wfs::sysFolderD::ShortForm) ) continue;
+
+			itp = WCharToChar(it->second.path);
+			pth = &itp;
+
+			#ifdef _LOGREG
+			if( !ret.size() )
+			LOGREG("DeTokenizeRegVal: tokenized string",           NULL, data,         true);
+			LOGREG("DeTokenizeRegVal: special folder number path", NULL, pth->c_str(), true);
+			#endif
+
+			str.replace(pos,  8, *pth);
+//			size = max(bsiz,  str.size());
+			size = str.size() + 1;
+			ret  = str;
+		}
+	}
+
+	if( ret.size() && osiz > size )
+	{
+		strcpy(data, str.c_str());
+		LOGREG("DeTokenizeRegVal: detokenized string", NULL, data, true);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, DWORD osiz, DWORD& size)
+{
+	wstring ret;
+	if( !key.size() || !val.size() || !data || size <= 9*sizeof(WCHAR) ) return ret;
+
+	bool              lng;
+	size_t            fld;
+	size_t            pos = 0;
+	wstring           str = data;
+	cwstring*         pth;
+	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
+
+	while( (pos = str.find(L"%JPE", pos)) != wstring::npos )
+	{
+		if( str[pos+4] <  L'0' || str[pos+4] >  L'9'  ||
+			str[pos+5] <  L'0' || str[pos+5] >  L'9'  ||
+		   (str[pos+6] != L'L' && str[pos+6] != L'S') || str[pos+7] != L'%' ) break;
+
+		fld = _wtoi(&str[pos+4]);
+		lng = str[pos+6] == L'L';
+
+		for( it = bIt; it != eIt; ++it )
+		{
+//			if(  it->second.fold != fld ) continue;
+			if(  it->first.fold != fld ) continue;
+			if(  lng && !(it->second.flgs && wfs::sysFolderD::LongForm)  ) continue;
+			if( !lng && !(it->second.flgs && wfs::sysFolderD::ShortForm) ) continue;
+
+			pth = &it->second.path;
+
+			#ifdef _LOGREG
+			if( !ret.size() )
+			LOGREG("DeTokenizeRegVal: tokenized string",           NULL, data,         true);
+			LOGREG("DeTokenizeRegVal: special folder number path", NULL, pth->c_str(), true);
+			#endif
+
+			str.replace(pos,   8, *pth);
+//			size =  max(bsiz,  str.size());
+			size = (str.size() + 1)*sizeof(WCHAR);
+			ret  =  str;
+		}
+	}
+
+	if( ret.size() && osiz > size )
+	{
+		wcscpy(data, str.c_str());
+		LOGREG("DeTokenizeRegVal: detokenized string", NULL, data, true);
+	}
+
+	return ret;
+}
+
+#else // USENEWSFSEARCH2
+
+// ----------------------------------------------------------------------------
+BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size)
+{
+	if( !key.size() || !val.size() || !TokensRegKey(key, val) ) return NULL;
+
+	CHAR              pth[MAXPATH], tok[16];
+	astring           str = (LPCSTR)data, lwr;
+	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
+	size_t            pos = 0;
 	bool              chg = false;
 
 	CHAR*     tmp = new CHAR[str.size()+1];
@@ -1226,7 +1439,9 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 		strcpy (pth,  it->longPathA.c_str());
 		_strlwr(pth);
 		sprintf(tok,  "%%JPE%02d%c%%", it->number, 'L');
-		while( (pos = lwr.find(pth)) != astring::npos )
+
+		pos = 0;
+		while( (pos = lwr.find(pth, pos)) != astring::npos )
 		{
 			#ifdef _LOGREG
 			if( !chg )
@@ -1241,7 +1456,9 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 		strcpy (pth,  it->shrtPathA.c_str());
 		_strlwr(pth);
 		sprintf(tok,  "%%JPE%02d%c%%", it->number, 'S');
-		while( (pos = lwr.find(pth)) != astring::npos )
+
+		pos = 0;
+		while( (pos = lwr.find(pth, pos)) != astring::npos )
 		{
 			#ifdef _LOGREG
 			if( !chg )
@@ -1275,7 +1492,7 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 	WCHAR             pth[MAXPATH],  tok[16];
 	wstring           str = (LPCWSTR)data, lwr;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
-	size_t            pos = wstring::npos;
+	size_t            pos = 0;
 	bool              chg = false;
 
 	WCHAR*    tmp = new WCHAR[str.size()+1];
@@ -1290,7 +1507,8 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 		_wcslwr (pth);
 		swprintf(tok,  L"%%JPE%02d%c%%", it->number, L'L');
 
-		while(  (pos = lwr.find(pth)) != wstring::npos )
+		pos = 0;
+		while( (pos = lwr.find(pth, pos)) != wstring::npos )
 		{
 			#ifdef _LOGREG
 			if( !chg )
@@ -1306,7 +1524,8 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 		_wcslwr (pth);
 		swprintf(tok,  L"%%JPE%02d%c%%", it->number, L'S');
 
-		while(  (pos = lwr.find(pth)) != wstring::npos )
+		pos = 0;
+		while( (pos = lwr.find(pth, pos)) != wstring::npos )
 		{
 			#ifdef _LOGREG
 			if( !chg )
@@ -1339,12 +1558,12 @@ astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, D
 	if( !key.size() || !val.size() || !data || size <= 9 ) return ret;
 
 	size_t            fld;
-	size_t            pos = astring::npos;
+	size_t            pos = 0;
 	astring           str = data;
 	castring*         pth;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
 
-	while( (pos = str.find("%JPE")) != astring::npos )
+	while( (pos = str.find("%JPE", pos)) != astring::npos )
 	{
 		if( str[pos+4] <  '0' || str[pos+4] >  '9'  ||
 			str[pos+5] <  '0' || str[pos+5] >  '9'  ||
@@ -1387,12 +1606,12 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 	if( !key.size() || !val.size() || !data || size <= 9*sizeof(WCHAR) ) return ret;
 
 	size_t            fld;
-	size_t            pos = wstring::npos;
+	size_t            pos = 0;
 	wstring           str = data;
 	cwstring*         pth;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
 
-	while( (pos = str.find(L"%JPE")) != wstring::npos )
+	while( (pos = str.find(L"%JPE", pos)) != wstring::npos )
 	{
 		if( str[pos+4] <  L'0' || str[pos+4] >  L'9'  ||
 			str[pos+5] <  L'0' || str[pos+5] >  L'9'  ||
@@ -1427,6 +1646,8 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 
 	return ret;
 }
+
+#endif // USENEWSFSEARCH2
 #endif // WFSPLUGIN
 
 // ----------------------------------------------------------------------------

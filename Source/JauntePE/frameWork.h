@@ -116,9 +116,9 @@ public:
 	astringi() : astring() {}
 	astringi(const astring& p) { assign(p); }
 
-	bool operator ==(const astringi& p) const
+	int compare(const astringi& p) const
 	{
-		return stricmp(c_str(), p.c_str()) == 0;
+		return _stricmp(c_str(), p.c_str());
 	}
 };
 
@@ -128,22 +128,21 @@ public:
 	wstringi() : wstring() {}
 	wstringi(const wstring& p) { assign(p); }
 
-	bool operator ==(const wstringi& p) const
+	int compare(const wstringi& p) const
 	{
-		return wcsicmp(c_str(), p.c_str()) == 0;
+		return _wcsicmp(c_str(), p.c_str());
 	}
 };
 
 #ifdef  _UNICODE
-#define  tchar                       TCHAR
 typedef  wstring                     tstring;
 typedef  wstringi                    tstringi;
 #else
-#define  tchar                       char
 typedef  astring                     tstring;
 typedef  astringi                    tstringi;
 #endif
 
+#define  tchar                       TCHAR
 #define  int64                       __int64
 #define  uchar                       unsigned char
 #define  wchar                       wchar_t

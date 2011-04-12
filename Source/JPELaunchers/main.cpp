@@ -38,7 +38,11 @@ tstring gTestModPath;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, int cmdShow)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
+#endif
 {
 #ifdef _TIMELAUNCH
 	DWORD begTime = app::TimeFuncTime();

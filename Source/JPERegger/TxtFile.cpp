@@ -17,6 +17,7 @@
 #include "Framework.h"
 #include "TxtFile.h"
 #include "System.h"
+#include <stdio.h>
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -41,7 +42,7 @@ void TxtFile::Init()
 }
 
 // ----------------------------------------------------------------------------
-TxtFile::Init(LPCTSTR path)
+void TxtFile::Init(LPCTSTR path)
 {
 	Init();
 	file = path;

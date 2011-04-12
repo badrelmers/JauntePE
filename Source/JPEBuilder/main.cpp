@@ -365,7 +365,11 @@ void _tsplit(LPCTSTR path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine, int showCmd)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
+#endif
 {
 	InitCommonControls(); // gotta have this now for XP
 
@@ -1106,13 +1110,13 @@ BOOL CALLBACK PortDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // ----------------------------------------------------------------------------
 void CheckPortable(HWND hDlg, int ptype, LPCTSTR newpth, tstring& jplpth, tstring& apppth, tstring& jpldir, portData& portnfo, pipeData& pipenfo)
 {
-	static   errB4 = 0;
+	static int errB4 = 0;
 
-	portData portdat;
-	pipeData pipedat;
-	tstring  title = GetWindowText(GetParent(hDlg));
-	int      errID = CheckPortable(newpth, &portdat, &pipedat);
-	bool     okay  = errID == 0;
+	portData   portdat;
+	pipeData   pipedat;
+	tstring    title = GetWindowText(GetParent(hDlg));
+	int        errID = CheckPortable(newpth, &portdat, &pipedat);
+	bool       okay  = errID == 0;
 
 	if( errID )
 	{
@@ -3558,12 +3562,12 @@ tstring LoadText(UINT tid)
 		ret = it->second;
 	else
 	{
-		const  len = 32767;
-		tchar* str = new tchar[len+1];
-		*str       = _T('\0');
-		bool   ok1 = LoadString(GetModuleHandle(NULL), tid, str, len) > 0;
-		ret        = str;
-		delete []    str;
+		const int len = 32767;
+		tchar*    str = new tchar[len+1];
+		*str          = _T('\0');
+		bool      ok1 = LoadString(GetModuleHandle(NULL), tid, str, len) > 0;
+		ret           = str;
+		delete []       str;
 	}
 
 	return LoadText(ret.c_str());
@@ -3572,9 +3576,9 @@ tstring LoadText(UINT tid)
 // ----------------------------------------------------------------------------
 tstring LoadText(LPCTSTR txt)
 {
-	static ctstring sis[] = { _T("\\n"), _T("\\N"), _T("\\r"), _T("\\R") };
-	static ctstring sos[] = { _T("\n"),  _T("\n"),  _T("\r"),  _T("\r")  };
-	static const    cnt   =   SIZEOF(sis);
+	static ctstring  sis[] = { _T("\\n"), _T("\\N"), _T("\\r"), _T("\\R") };
+	static ctstring  sos[] = { _T("\n"),  _T("\n"),  _T("\r"),  _T("\r")  };
+	static const int cnt   =   SIZEOF(sis);
 
 	tstring  ret = ConvText(txt, sos, sis, cnt);
 	keyvalIt it  = gLocales.find(ret);

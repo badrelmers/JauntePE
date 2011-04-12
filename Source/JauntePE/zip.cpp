@@ -24,8 +24,10 @@
 #pragma comment(lib, "unzip32")
 
 //#ifdef _DELAYLOAD
+#if _MSC_VER == 1200
 	#pragma comment(lib,    "delayimp")
 	#pragma comment(linker, "/DELAYLOAD:unzip32.dll")
+#endif
 //#endif
 
 // ----------------------------------------------------------------------------

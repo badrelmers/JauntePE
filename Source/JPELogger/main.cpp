@@ -25,6 +25,9 @@
 //#define  UNICODE
 //#undef  _MBCS
 
+#define _CRT_SECURE_NO_WARNINGS       //
+#define _CRT_NON_CONFORMING_SWPRINTFS //
+
 #include <windows.h>
 #include <shlobj.h>
 #include <stdio.h>
@@ -32,6 +35,12 @@
 #include <string>
 #include <vector>
 #include <set>
+
+// workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
+
+#if _MSC_VER == 1200
+#define for if(0);else for
+#endif
 
 #include "resource.h"
 
@@ -151,7 +160,11 @@ captTIDs  gTIDs;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR cmdLine, int showCmd)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
+#endif
 {
 	HWND hMine = FindWindow(MAINWNDCLASS, MAINWNDTITLE);
 	if(  hMine )

@@ -211,6 +211,9 @@ struct wstriless : public std::binary_function<wstring, wstring, bool>
 class astringsSI : public std::set<astring, astriless> {};
 class wstringsSI : public std::set<wstring, wstriless> {};
 
+typedef astringsSI::const_iterator castringSIIt;
+typedef wstringsSI::const_iterator cwstringSIIt;
+
 /*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

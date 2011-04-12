@@ -20,6 +20,7 @@
 
 #include <commctrl.h>
 #include <afxres.h>
+#include <stdio.h>
 
 #define  USERICHEDIT
 #define  WNDTITLE _T("JPE Regger")
@@ -50,7 +51,11 @@ static RegFile gReg;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, int cmdShow)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
+#endif
 {
 	#pragma comment(lib, "comctl32")
 	#pragma comment(lib, "comdlg32")
@@ -743,7 +748,7 @@ static bool FindNext(LPCTSTR str, HWND hWnd, HWND hEdit, HWND hFind, UINT flags,
 		CHARRANGE cr;
 		SendMessage(hEdit, EM_EXGETSEL, 0, (LPARAM)&cr);
 
-		LONG     loc = flags & FR_DOWN == FR_DOWN ? cr.cpMax : cr.cpMin;
+		LONG     loc = (flags  &  FR_DOWN) == FR_DOWN ? cr.cpMax : cr.cpMin;
 		FINDTEXT ft  = { loc, -1, str };
 		int      pos = SendMessage(hEdit, EM_FINDTEXT, flags, (LPARAM)&ft);
 
@@ -882,7 +887,7 @@ static void EditFile(LPCTSTR file, HWND hWnd, HWND hEdit, bool onlyJPE)
 
 			for( it = bit; it != eit; ++it )
 			{
-				SendMessage(hEdit, EM_EXSETSEL,      0,             (LPARAM)it);
+				SendMessage(hEdit, EM_EXSETSEL,      0,             (LPARAM)&*it);
 				SendMessage(hEdit, EM_SETCHARFORMAT, SCF_SELECTION, (LPARAM)&cf);
 			}
 		}

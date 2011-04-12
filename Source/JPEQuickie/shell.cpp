@@ -71,7 +71,9 @@ tstring GetSpecialFolder(int s)
 	case CSIDL_SENDTO:                  typ = _T("Users SendTo"); break;
 	case CSIDL_BITBUCKET:               typ = _T("Recycle Bin (virtual)"); break;
 	case CSIDL_STARTMENU:               typ = _T("Start Menu"); break;
+#if _MSC_VER == 1200
 	case CSIDL_MYDOCUMENTS:             typ = _T("Users My Documents"); break;
+#endif
 	case CSIDL_MYMUSIC:                 typ = _T("Users My Music"); break;
 	case CSIDL_MYVIDEO:                 typ = _T("Users My Videos"); break;
 	case CSIDL_DESKTOPDIRECTORY:        typ = _T("Users Desktop"); break;

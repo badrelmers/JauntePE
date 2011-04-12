@@ -997,8 +997,8 @@ BOOL fakeDir::FileCopy(LPCWSTR fpath, LPCWSTR npath, BOOL errIfFound)
 
 		if( !err )
 		{
-			if( lstrlenW(npath)                              >= (int)_pdir.size() &&
-				wcsnicmp(npath, _pdir.c_str(), _pdir.size()) ==  0 )
+			if( lstrlenW(npath)                               >= (int)_pdir.size() &&
+				_wcsnicmp(npath, _pdir.c_str(), _pdir.size()) ==  0 )
 			{
 				if( lstrlenW(npath) == (int)_pdir.size() )
 				{
@@ -1356,8 +1356,8 @@ BOOL fakeDir::FileMove(LPCWSTR fpath, LPCWSTR npath)
 
 		if( !err && pWFD )
 		{
-			if( lstrlenW(npath)                              >= (int)_pdir.size() &&
-				wcsnicmp(npath, _pdir.c_str(), _pdir.size()) ==  0 )
+			if( lstrlenW(npath)                               >= (int)_pdir.size() &&
+				_wcsnicmp(npath, _pdir.c_str(), _pdir.size()) ==  0 )
 			{
 				if( lstrlenW(npath) == (int)_pdir.size() )
 				{
@@ -1369,7 +1369,7 @@ BOOL fakeDir::FileMove(LPCWSTR fpath, LPCWSTR npath)
 
 					if( lstrcmpiW(fpath, npath) != 0 )
 					{
-						wchar_t* sep;
+						const wchar_t* sep;
 
 						if( (sep = wcsrchr(tname, L'\\')) || (sep = wcsrchr(tname, L'/')) )
 						{
@@ -1841,9 +1841,9 @@ HANDLE fakeDir::FindFirst(LPCWSTR fmask, WIN32_FIND_DATAW* wfd)
 	{
 		int plen = _pdir.size();
 
-		if( (lstrlenW(fmask)                      >  plen) &&
-			(wcsnicmp(fmask, _pdir.c_str(), plen) == 0)    &&
-			( fmask[plen]                         == L'\\') )
+		if( (lstrlenW(fmask)                       >  plen) &&
+			(_wcsnicmp(fmask, _pdir.c_str(), plen) == 0)    &&
+			( fmask[plen]                          == L'\\') )
 		{
 			if( _hDirMap )
 			{
@@ -2072,7 +2072,7 @@ void fakeDir::EntryChanged(const chgnotify* pNotifys, int count) const
 		if( plen < elen )
 			continue;
 
-		if( wcsnicmp(pEntry->dataEntry.path, pNotifys[last].path, elen) )
+		if( _wcsnicmp(pEntry->dataEntry.path, pNotifys[last].path, elen) )
 			continue;
 
 		if( plen > elen && !pEntry->dataEntry.call.watchSubtree && wcschr(pNotifys[last].path+elen, L'\\') )
@@ -2220,8 +2220,8 @@ WFDUC* fakeDir::EntryFind(LPCWSTR file, LPBYTE& pData, DWORD& sData, DWORD& doff
 	pData       =  NULL;
 	sData       =  doffs = moffs = 0;
 
-	if( _hDirMap && file && lstrlenW(file) >  len &&
-		wcsnicmp(file, _pdir.c_str(), len) == 0   && file[len] == L'\\' )
+	if( _hDirMap && file && lstrlenW(file)  >  len &&
+		_wcsnicmp(file, _pdir.c_str(), len) == 0   && file[len] == L'\\' )
 	{
 		LPCWSTR name = file + len + 1;
 
@@ -2536,7 +2536,7 @@ BOOL fakeDir::EntryRename(LPCWSTR file, LPCWSTR name) const
 
 					shrt =   pWFD->cAlternateFileName + tilde + spin + fext;
 					lstrcpyW(pWFD->cAlternateFileName, shrt.c_str());
-					wcsupr  (pWFD->cAlternateFileName);
+					_wcsupr (pWFD->cAlternateFileName);
 				}
 				else
 					pWFD->cAlternateFileName[0] = L'\0';

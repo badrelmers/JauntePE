@@ -296,7 +296,7 @@ int launchView::Add(LPCTSTR spath, bool grouper)
 		la.options.exeDir  = false;
 		la.noplugins       = la.panelpin       = false;
 		la.groupIn         = group;
-		la.groupID         = time(&t);
+		la.groupID         = (int)time(&t);
 	}
 	else
 	{

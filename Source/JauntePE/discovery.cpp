@@ -86,9 +86,9 @@ bool JobResults(ctstring& qwikdir, LPCTSTR appname, job& runs, bool getExtra)
 
 						if( pLog && sLog )
 						{
-							LPCTSTR lines = (LPCTSTR)pLog;
-							int     nLog  = 3;
-							tchar*  eol;
+							LPTSTR lines = (LPTSTR)pLog;
+							int    nLog  = 3;
+							tchar* eol;
 
 							while( nLog-- )
 							{

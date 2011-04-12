@@ -229,7 +229,7 @@ void Collapse(wstrings& folders)
 			while( f2It != efIt )
 			{
 				if( f2It->size() > f1It->size() &&
-					wcsnicmp(f2It->c_str(), f1It->c_str(), f1It->size()) == 0 )
+					_wcsnicmp(f2It->c_str(), f1It->c_str(), f1It->size()) == 0 )
 				{
 					rems.push_back(*f2It);
 				}

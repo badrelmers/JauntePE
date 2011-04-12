@@ -33,15 +33,26 @@ void  ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath,
 BYTE* ReadFile(ctstring& path, DWORD& size);
 
 // ----------------------------------------------------------------------------
-int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, int cmdShow)
+#if _MSC_VER == 1200
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#else
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
+#endif
 {
 	int ret = 0;
 
 #ifdef _DEBUG
-//	cmdLine           = "C:\\myDownloads\\7z920.exe";
-//	cmdLine           = "C:\\myDownloads\\GPU-Z.0.5.1.exe";
-//	cmdLine           = "C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe";
-	cmdLine           = "\"C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe\"";
+#if _MSC_VER == 1200
+//	cmdLine = "C:\\myDownloads\\7z920.exe";
+//	cmdLine = "C:\\myDownloads\\GPU-Z.0.5.1.exe";
+//	cmdLine = "C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe";
+	cmdLine = "\"C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe\"";
+#else
+//	cmdLine = _T("C:\\myDownloads\\7z920.exe");
+//	cmdLine = _T("C:\\myDownloads\\GPU-Z.0.5.1.exe");
+//	cmdLine = _T("C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe");
+	cmdLine = _T("\"C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe\"");
+#endif
 #else
 	tchar                   modexpath[1024];
 	GetModuleFileName(NULL, modexpath, SIZEOF(modexpath));
@@ -60,7 +71,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR cmdLine, in
 
 #ifdef _DEBUG
 #ifdef _UNICODE
+#if    _MSC_VER == 1200
 	cmdline += _T(" ") + string::CharToWChar(cmdLine);
+#else
+	cmdline += _T(" ") + tstring(cmdLine);
+#endif
 #else
 	cmdline += _T(" ") + tstring(cmdLine);
 #endif
