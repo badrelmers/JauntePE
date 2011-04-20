@@ -50,6 +50,14 @@ IDI_MERGEDINC           ICON    DISCARDABLE     "mergedinc.ico"
 IDI_INCLUDED            ICON    DISCARDABLE     "included.ico"
 IDI_EXCLUDED            ICON    DISCARDABLE     "excluded.ico"
 IDI_MERGEDEXC           ICON    DISCARDABLE     "mergedexc.ico"
+IDI_TYPENONE            ICON    DISCARDABLE     "typenone.ico"
+IDI_TYPEBINARY          ICON    DISCARDABLE     "typebinary.ico"
+IDI_TYPEDWORD           ICON    DISCARDABLE     "typedword.ico"
+IDI_TYPEEXPANDSZ        ICON    DISCARDABLE     "typeexpandsz.ico"
+IDI_TYPELINK            ICON    DISCARDABLE     "typelink.ico"
+IDI_TYPEMULTISZ         ICON    DISCARDABLE     "typemultisz.ico"
+IDI_TYPERESLIST         ICON    DISCARDABLE     "typeresourcelist.ico"
+IDI_TYPESZ              ICON    DISCARDABLE     "typesz.ico"
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -120,7 +128,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.0 Beta (build 20110404-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.1 Beta (build 20110420-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -147,11 +155,11 @@ IDD_MAIN_ADD_APP1 DIALOGEX 0, 0, 284, 151
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Add App Method",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Add App Method",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the method for adding an app to the package, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
@@ -252,17 +260,17 @@ IDD_MAIN_ADD_APP2 DIALOGEX 0, 0, 284, 151
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose Installer App",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Choose Installer App",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the installer to run portably, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "Installer:",IDC_STATIC,23,50,100,8
+    LTEXT           "Installer:",IDC_STATIC,23,50,200,8
     LTEXT           "?",IDC_PATH,33,63,226,8
     DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
     LTEXT           "Select Next or Finish to create a launcher for the installer.",
@@ -280,11 +288,11 @@ IDD_MAIN_ADD_APP5 DIALOGEX 0, 0, 284, 151
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Portably Run an App",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Portably Run an App",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Review the information, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
@@ -312,17 +320,17 @@ IDD_MAIN_ADD_APP3 DIALOGEX 0, 0, 284, 151
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose In-Package App",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Choose In-Package App",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the in-package app to run portably, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "In-package app:",IDC_STATIC,23,50,100,8
+    LTEXT           "In-package app:",IDC_STATIC,23,50,200,8
     LTEXT           "?",IDC_PATH,33,63,226,8
     DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
     LTEXT           "Select Next or Finish to create a launcher for the app.",
@@ -340,17 +348,17 @@ IDD_MAIN_ADD_APP4 DIALOGEX 0, 0, 284, 151
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose Out-of-Package App",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Choose Out-of-Package App",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the out-of-package app to run portably, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "Out-of-package app:",IDC_STATIC,23,50,100,8
+    LTEXT           "Out-of-package app:",IDC_STATIC,23,50,200,8
     LTEXT           "?",IDC_PATH,33,63,226,8
     DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
     LTEXT           "Select Next or Finish to create a launcher for the app.",
@@ -368,11 +376,11 @@ IDD_MAIN_ADD_APP6 DIALOGEX 0, 0, 284, 151
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Portable Run Started",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Portable Run Started",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Review the information, then select Next or Finish.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
@@ -431,7 +439,7 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Add Method",IDC_HEAD_TXT1,7,7,100,8,0,WS_EX_TRANSPARENT
+    LTEXT           "Add Method",IDC_HEAD_TXT1,7,7,200,8,0,WS_EX_TRANSPARENT
     LTEXT           "Choose what to add to the package, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
@@ -463,11 +471,11 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose Fonts",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Choose Fonts",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the fonts to install portably, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
-    ICON            "",IDC_INSTALL_ICON,250,7,21,20,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
     LTEXT           "&Fonts:",IDC_STATIC,23,50,100,8
     LISTBOX         IDC_PATHS,33,63,226,34,NOT LBS_NOTIFY | LBS_SORT | 
@@ -489,11 +497,11 @@ IDD_MAIN_ADD_DAT1 DIALOGEX 0, 0, 284, 151
 #endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Add Data Method",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Add Data Method",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the method for adding data to the package, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
@@ -699,11 +707,11 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose Documents",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Choose Documents",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the documents to import portably, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
-    ICON            "",IDC_INSTALL_ICON,250,7,21,20,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
     LTEXT           "&Documents:",IDC_STATIC,23,50,100,8
     LISTBOX         IDC_PATHS,33,63,226,34,NOT LBS_NOTIFY | LBS_SORT | 
@@ -729,11 +737,11 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
-    LTEXT           "Choose Document Folders",IDC_HEAD_TXT1,7,7,100,8,0,
+    LTEXT           "Choose Document Folders",IDC_HEAD_TXT1,7,7,200,8,0,
                     WS_EX_TRANSPARENT
     LTEXT           "Choose the document folders to import portably, then select Next.",
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
-    ICON            "",IDC_INSTALL_ICON,250,7,21,20,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
     LTEXT           "&Document Folders:",IDC_STATIC,23,50,100,8
     LISTBOX         IDC_PATHS,33,63,226,34,NOT LBS_NOTIFY | LBS_SORT | 
@@ -786,6 +794,92 @@ BEGIN
                     WS_TABSTOP,17,80,291,108
     DEFPUSHBUTTON   "OK",IDOK,213,209,50,14,WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,268,209,50,14
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP7$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP7 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose Out-of-Package App to Import",IDC_HEAD_TXT1,7,7,
+                    200,8,0,WS_EX_TRANSPARENT
+    LTEXT           "Choose the out-of-package app to import, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "Out-of-package app to import:",IDC_STATIC,23,50,200,8
+    LTEXT           "?",IDC_PATH,33,63,226,8
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
+    LTEXT           "Select Next or Finish to import the app and create a launcher for it.",
+                    IDC_STATIC,33,101,226,16
+    LTEXT           "Selecting Next also allows you to portably run the app and import additional out-of-package apps and create launchers for them.",
+                    IDC_STATIC,33,121,226,16
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP8$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP8 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose Out-of-Package App Folder to Import",
+                    IDC_HEAD_TXT1,7,7,200,8,0,WS_EX_TRANSPARENT
+    LTEXT           "Choose the out-of-package app folder to import, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    LTEXT           "Out-of-package app folder to import:",IDC_STATIC,23,50,
+                    200,8
+    LTEXT           "?",IDC_PATH,33,63,226,8
+    DEFPUSHBUTTON   "&Browse...",IDC_BROWSE,219,80,50,14
+    LTEXT           "Select Next or Finish to import the app folder and create a launcher for its app.",
+                    IDC_STATIC,33,101,226,16
+    LTEXT           "Selecting Next also allows you to portably run the app and import additional out-of-package app folders and create launchers for them.",
+                    IDC_STATIC,33,121,226,16
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_MAIN_ADD_APP9$(VER060) DIALOGEX 0, 0, 284, 151
+#else
+IDD_MAIN_ADD_APP9 DIALOGEX 0, 0, 284, 151
+#endif
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Out-of-Package App Import",IDC_HEAD_TXT1,7,7,200,8,0,
+                    WS_EX_TRANSPARENT
+    LTEXT           "Choose the method for importing to the package, then select Next.",
+                    IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
+    ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
+    CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
+    CONTROL         "Out-of-Package App Import",IDC_IMPORT_APP,"Button",
+                    BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,23,50,200,10
+    CONTROL         "Out-of-Package App Folder Import",IDC_IMPORT_DIR,"Button",
+                    BS_AUTORADIOBUTTON,23,74,200,10
+    LTEXT           "I want to import an app that is not part of the package.",
+                    -1,35,60,226,8
+    LTEXT           "I want to import an app folder that is not part of the package.",
+                    -1,35,85,226,8
 END
 #endif
 
@@ -881,8 +975,8 @@ VS_VERSION_INFO$(VER060) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,0,0
- PRODUCTVERSION 0,6,0,0
+ FILEVERSION 0,6,1,0
+ PRODUCTVERSION 0,6,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -900,15 +994,15 @@ BEGIN
             VALUE "Comments", "Your portable app maker\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE\0"
-            VALUE "FileVersion", "0.6.0\0"
+            VALUE "FileVersion", "0.6.1\0"
             VALUE "InternalName", "JauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePE.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110404-001\0"
+            VALUE "ProductVersion", "0.6.1\0"
+            VALUE "SpecialBuild", "20110420-001\0"
         END
     END
     BLOCK "VarFileInfo"

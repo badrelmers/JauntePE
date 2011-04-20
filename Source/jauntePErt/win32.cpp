@@ -123,7 +123,7 @@ public:
 	inline void Unlock() { lock.Unlock(); }
 
 private:
-	CritSect lock;
+	utl::CritSect lock;
 #else
 	inline void Lock  () {}
 	inline void Unlock() {}
@@ -1098,8 +1098,10 @@ inline LPSTR __cdecl BtoHA(BYTE chr, LPSTR s)
 		mov [edi], al
 	}
 #else
-	s[0] = chr >> 4; if( s[0] < 10 ) s[0] +=  '0'; else s[0] +=  'a' - 10;
-	s[1] = chr & 15; if( s[1] < 10 ) s[1] +=  '0'; else s[1] +=  'a' - 10;
+//	s[0] = chr >> 4; if( s[0] < 10 ) s[0] +=  '0'; else s[0] +=  'a' - 10;
+//	s[1] = chr & 15; if( s[1] < 10 ) s[1] +=  '0'; else s[1] +=  'a' - 10;
+	s[0] = chr >> 4; if( s[0] < 10 ) s[0] +=  '0'; else s[0] +=  'A' - 10;
+	s[1] = chr & 15; if( s[1] < 10 ) s[1] +=  '0'; else s[1] +=  'A' - 10;
 #endif
 
 	return s;
@@ -1135,8 +1137,10 @@ inline LPWSTR __cdecl BtoHW(BYTE chr, LPWSTR s)
 		mov [edi], ax
 	}
 #else
-	s[0] = chr >> 4; if( s[0] < 10 ) s[0] += L'0'; else s[0] += L'a' - 10;
-	s[1] = chr & 15; if( s[1] < 10 ) s[1] += L'0'; else s[1] += L'a' - 10;
+//	s[0] = chr >> 4; if( s[0] < 10 ) s[0] += L'0'; else s[0] += L'a' - 10;
+//	s[1] = chr & 15; if( s[1] < 10 ) s[1] += L'0'; else s[1] += L'a' - 10;
+	s[0] = chr >> 4; if( s[0] < 10 ) s[0] += L'0'; else s[0] += L'A' - 10;
+	s[1] = chr & 15; if( s[1] < 10 ) s[1] += L'0'; else s[1] += L'A' - 10;
 #endif
 
 	return s;
@@ -1170,8 +1174,10 @@ inline BYTE __cdecl HtoBA(LPCSTR chr)
 	}
 	return  byt;
 #else
-	BYTE    n1 =  chr[0] <=  '9' ? chr[0] -  '0' : chr[0] -  'a' + 10;
-	BYTE    n2 =  chr[1] <=  '9' ? chr[1] -  '0' : chr[1] -  'a' + 10;
+//	BYTE    n1 =  chr[0] <=  '9' ? chr[0] -  '0' : chr[0] -  'a' + 10;
+//	BYTE    n2 =  chr[1] <=  '9' ? chr[1] -  '0' : chr[1] -  'a' + 10;
+	BYTE    n1 =  chr[0] <=  '9' ? chr[0] -  '0' : chr[0] -  'A' + 10;
+	BYTE    n2 =  chr[1] <=  '9' ? chr[1] -  '0' : chr[1] -  'A' + 10;
 	return (n1 << 4) + n2;
 #endif
 }
@@ -1203,8 +1209,10 @@ inline BYTE __cdecl HtoBW(LPCWSTR chr)
 	}
 	return  byt;
 #else
-	BYTE    n1 =  chr[0] <= L'9' ? chr[0] - L'0' : chr[0] - L'a' + 10;
-	BYTE    n2 =  chr[1] <= L'9' ? chr[1] - L'0' : chr[1] - L'a' + 10;
+//	BYTE    n1 =  chr[0] <= L'9' ? chr[0] - L'0' : chr[0] - L'a' + 10;
+//	BYTE    n2 =  chr[1] <= L'9' ? chr[1] - L'0' : chr[1] - L'a' + 10;
+	BYTE    n1 =  chr[0] <= L'9' ? chr[0] - L'0' : chr[0] - L'A' + 10;
+	BYTE    n2 =  chr[1] <= L'9' ? chr[1] - L'0' : chr[1] - L'A' + 10;
 	return (n1 << 4) + n2;
 #endif
 }
@@ -1310,7 +1318,8 @@ inline BYTE __cdecl HtoNA(LPCSTR chr)
 	}
 	return  byt;
 #else
-	BYTE   n1 = chr[0] <=  '9' ? chr[0] -  '0' : chr[0] -  'a' + 10;
+//	BYTE   n1 = chr[0] <=  '9' ? chr[0] -  '0' : chr[0] -  'a' + 10;
+	BYTE   n1 = chr[0] <=  '9' ? chr[0] -  '0' : chr[0] -  'A' + 10;
 	return n1;
 #endif
 }
@@ -1333,7 +1342,8 @@ inline BYTE __cdecl HtoNW(LPCWSTR chr)
 	}
 	return  byt;
 #else
-	BYTE   n1 = chr[0] <= L'9' ? chr[0] - L'0' : chr[0] - L'a' + 10;
+//	BYTE   n1 = chr[0] <= L'9' ? chr[0] - L'0' : chr[0] - L'a' + 10;
+	BYTE   n1 = chr[0] <= L'9' ? chr[0] - L'0' : chr[0] - L'A' + 10;
 	return n1;
 #endif
 }

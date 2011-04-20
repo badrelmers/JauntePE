@@ -198,6 +198,10 @@ SOURCE=..\..\..\Source\JauntePE\pkgsList.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\registry.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\shell.cpp
 # End Source File
 # Begin Source File
@@ -263,6 +267,10 @@ SOURCE=..\..\..\Source\JauntePE\path.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\pkgsList.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\registry.h
 # End Source File
 # Begin Source File
 
@@ -339,6 +347,38 @@ SOURCE=..\..\..\Source\JauntePE\Resource\save.ico
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\Resource\stlport_powered_red.bmp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typebinary.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typedword.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typeexpandsz.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typelink.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typemultisz.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typenone.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typeresourcelist.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\typesz.ico
 # End Source File
 # Begin Source File
 

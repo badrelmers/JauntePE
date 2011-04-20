@@ -385,6 +385,7 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='ReleaseU|Win32'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='ReleaseU|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="..\..\..\Source\JauntePE\registry.cpp" />
     <ClCompile Include="..\..\..\Source\JauntePE\shell.cpp">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='DebugA|Win32'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='DebugA|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -460,6 +461,7 @@
     <ClInclude Include="..\..\..\Source\JauntePE\main.h" />
     <ClInclude Include="..\..\..\Source\JauntePE\path.h" />
     <ClInclude Include="..\..\..\Source\JauntePE\pkgsList.h" />
+    <ClInclude Include="..\..\..\Source\JauntePE\registry.h" />
     <ClInclude Include="..\..\..\Source\JauntePE\Resource\resource.h" />
     <ClInclude Include="..\..\..\Source\JauntePE\shell.h" />
     <ClInclude Include="..\..\..\Source\JauntePE\string.h" />

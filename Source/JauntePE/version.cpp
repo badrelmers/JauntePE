@@ -21,9 +21,11 @@
 // ----------------------------------------------------------------------------
 #include "version.h"
 
-#pragma  comment(lib, "version")
-//#pragma  comment(lib, "delayimp")
-//#pragma  comment(linker, "/DELAYLOAD:version.dll")
+#pragma  comment(lib,    "version")
+#if _MSC_VER == 1200
+#pragma  comment(lib,    "delayimp")
+#pragma  comment(linker, "/DELAYLOAD:version.dll")
+#endif
 
 // ----------------------------------------------------------------------------
 void version::Create(LPCTSTR resPath)

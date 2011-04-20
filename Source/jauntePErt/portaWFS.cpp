@@ -1715,7 +1715,7 @@ public:
 	inline void Unlock() { lock.Unlock(); }
 
 private:
-	CritSect lock;
+	utl::CritSect lock;
 #else
 	inline void Lock  () {};
 	inline void Unlock() {};
@@ -2094,7 +2094,7 @@ private:
 	inline void Lock  () { lock.Lock();   }
 	inline void Unlock() { lock.Unlock(); }
 
-	CritSect lock;
+	utl::CritSect lock;
 #else
 	inline void Lock  () {};
 	inline void Unlock() {};

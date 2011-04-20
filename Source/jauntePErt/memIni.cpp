@@ -216,14 +216,14 @@ bool memIni::Get(LPCSTR memName, LPCSTR wfsPath)
 //		m_pathW = CharToWChar(wfsPath, m_pathW);
 	}
 
-	bfile* prf = (bfile*)new mfile;
+	utl::bfile* prf = (utl::bfile*)new utl::mfile;
 
 	if( !memName || !prf->open(memName) )
 	{
 		LOGTOINI("***** memIni::Get - no mfile ini found so trying ffile\n", false);
 
 		delete prf;
-		prf = (bfile*)new ffile;
+		prf = (utl::bfile*)new utl::ffile;
 
 		if( !wfsPath || !prf->open(wfsPath) )
 		{
@@ -299,14 +299,14 @@ bool memIni::Get(LPCWSTR memName, LPCWSTR wfsPath)
 		m_pathW = wfsPath;
 	}
 
-	bfile* prf = (bfile*)new mfile;
+	utl::bfile* prf = (utl::bfile*)new utl::mfile;
 
 	if( !memName || !prf->open(WCharToChar(memName).c_str()) )
 	{
 		LOGTOINI("***** memIni::Get - no mfile ini found so trying ffile\n", false);
 
 		delete prf;
-		prf = (bfile*)new ffile;
+		prf = (utl::bfile*)new utl::ffile;
 
 		if( !wfsPath || !prf->open(WCharToChar(wfsPath).c_str()) )
 		{

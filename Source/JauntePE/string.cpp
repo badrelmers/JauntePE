@@ -236,6 +236,12 @@ astring toastr(ctstring& str)
 	return WCharToChar(str);
 }
 
+// ----------------------------------------------------------------------------
+wstring towstr(ctstring& str)
+{
+	return str;
+}
+
 #else // _UNICODE
 
 // ----------------------------------------------------------------------------
@@ -254,6 +260,12 @@ tstring totstr(cwstring& str)
 astring toastr(ctstring& str)
 {
 	return str;
+}
+
+// ----------------------------------------------------------------------------
+wstring towstr(ctstring& str)
+{
+	return CharToWChar(str);
 }
 
 #endif // _UNICODE

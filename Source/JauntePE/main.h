@@ -34,7 +34,8 @@
 #define JPESHPTH         CHILDDIR _T("JPE")
 #define JPEWNDPROC       JPEAPPNM _T("WndProc")
 
-#define IDC_CONTENTS     32765
+#define IDC_CONTENTS     32764
+#define IDC_REGISTRY     32765
 #define IDC_TOOLBAR      32766
 #define IDC_STATUSBAR    32767
 
@@ -69,7 +70,9 @@ struct runtime
 	tstring   dir;
 #ifdef VER060
 	tstring   wrkpath;  // current package's contents are worked on here
-	tstring   wfscurr;  // current package's current "contents" navigation parent folder
+	tstring   wfscurr;  // current package's current portable file system contents navigation parent path
+	HKEY      regckey;  // current package's current portable registry contents navigation parent path
+	tstring   regcurr;  // current package's current portable registry contents navigation parent path
 	bool      pkgchgd;  // current package's edited indicator
 	int       pkgtype;  // current package's type (none, basic, sandbox, ...)
 	int       pkgdata;  // current package's user data type (none, basic, sandbox, ...)

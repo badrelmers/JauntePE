@@ -76,7 +76,7 @@ bool PipeRead(CHAR* pipeBuff)
 	bool    child = CallNamedPipeA(PIPENAMEA, pipemsg, PIPESIZE, pipeBuff, PIPESIZE, &nRead, NMPWAIT_USE_DEFAULT_WAIT) == TRUE;
 #else
 	LOGMIS("***** Retrieving shared memory \"pipe\" data", (LPCSTR)NULL, false);
-	mfile   pipe;
+	utl::mfile pipe;
 	CHAR    name[32];
 	DWORD   mpid  = GetCurrentProcessId();
 	sprintf(name,   PIPENAMEA "%lu",    mpid);

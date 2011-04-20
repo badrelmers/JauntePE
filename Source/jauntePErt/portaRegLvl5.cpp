@@ -194,7 +194,7 @@ public:
 	}
 
 private:
-	CritSect lock;
+	utl::CritSect lock;
 #else
 	inline void Lock  () {}
 	inline void Unlock() {}
@@ -841,13 +841,13 @@ wstring MemRegGetStr(cmemRegKeyIt& sit, cmemRegValIt& vit, bool name)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bfile* MemRegOpen(LPCSTR mapname, bool regmap)
+utl::bfile* MemRegOpen(LPCSTR mapname, bool regmap)
 {
-	bfile* prf = NULL;
+	utl::bfile* prf = NULL;
 
 	if( regmap )
 	{
-		prf = (bfile*)new mfile;
+		prf = (utl::bfile*)new utl::mfile;
 
 		if( !prf->open(mapname) )
 		{
@@ -860,7 +860,7 @@ bfile* MemRegOpen(LPCSTR mapname, bool regmap)
 	}
 	else
 	{
-		prf = (bfile*)new ffile;
+		prf = (utl::bfile*)new utl::ffile;
 
 		if( !prf->open(GetPrfA()) )
 		{
@@ -882,8 +882,8 @@ void MemRegLoadTokens(memRegKeyIt& mkIt, memRegID& id, memRegVal& mv, size_t len
 // ----------------------------------------------------------------------------
 bool MemRegLoadText(LPCSTR mapname, bool regmap)
 {
-	bfile* prf = MemRegOpen(mapname, regmap);
-	if(   !prf ) return false;
+	utl::bfile* prf = MemRegOpen(mapname, regmap);
+	if(        !prf ) return false;
 
 	const int max = 65535;
 	BYTE*     buf = new BYTE[max];
@@ -919,8 +919,8 @@ bool MemRegLoadText(LPCSTR mapname, bool regmap)
 // ----------------------------------------------------------------------------
 bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 {
-	bfile* prf = MemRegOpen(mapname, regmap);
-	if(   !prf ) return false;
+	utl::bfile* prf = MemRegOpen(mapname, regmap);
+	if(        !prf ) return false;
 
 	const int   max    = 65535;
 	BYTE        sechdr = 0xFF;

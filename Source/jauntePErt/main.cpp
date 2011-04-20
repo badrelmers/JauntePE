@@ -389,7 +389,7 @@ ULONG      GetMTimeDif(const FILETIME& ftBeg, const FILETIME& ftEnd);
 }
 
 #include "utility.cpp"
-using     namespace utl;
+//using     namespace utl;
 #include "discovery.h"
 #include "ipcData.h"
 
@@ -445,8 +445,8 @@ FILETIME  gDiscovTim;
 #endif
 
 #ifdef USELOCK
-CritSect  gSerialize;
-bool      gSerializeIt = false;
+utl::CritSect gSerialize;
+bool          gSerializeIt = false;
 #endif
 
 bool      gTimeFuncs   = false;
@@ -458,38 +458,38 @@ FILETIME  gFuncsInit   = { 0xFFFFFFFF, 0x7FFFFFFF };
 
 #ifdef TLSBYPASS
 #ifdef TIMEFUNCS
-ThreadLocalStorage<DWORD> gTimer;              //
+utl::ThreadLocalStorage<DWORD> gTimer;              //
 #endif
 #ifdef _MODBUILD
-ThreadLocalStorage<CHAR*> gsCaller(MAXPATH);   // holds the calling module's name
+utl::ThreadLocalStorage<CHAR*> gsCaller(MAXPATH);   // holds the calling module's name
 #endif
 #ifdef _USESEH
-ThreadLocalStorage<CHAR*> gsHooker(MAXPATH);   // holds the called hooked api's name
-ThreadLocalStorage<DWORD> gpHookAddr;          // holds the called hooked api's entry point
+utl::ThreadLocalStorage<CHAR*> gsHooker(MAXPATH);   // holds the called hooked api's name
+utl::ThreadLocalStorage<DWORD> gpHookAddr;          // holds the called hooked api's entry point
 #endif
 #ifdef REDIRPRF
-ThreadLocalStorage<BOOL>  gMyIniCall(0, TRUE); // bypass GetCaller calls for ini api functions
+utl::ThreadLocalStorage<BOOL>  gMyIniCall(0, TRUE); // bypass GetCaller calls for ini api functions
 #endif
 #ifdef REGPLUGIN
-ThreadLocalStorage<int>   gByPassReg(0, 1);    // if on, bypass registry redirections
+utl::ThreadLocalStorage<int>   gByPassReg(0, 1);    // if on, bypass registry redirections
 #endif
 #ifdef WFSPLUGIN
-ThreadLocalStorage<int>   gByPassWFS(0, 1);    // if on, bypass file system redirections
+utl::ThreadLocalStorage<int>   gByPassWFS(0, 1);    // if on, bypass file system redirections
 #endif
 #ifdef WIDPLUGIN
-ThreadLocalStorage<int>   gByPassGDI(0, 1);    // if on, bypass gdi redirections
+utl::ThreadLocalStorage<int>   gByPassGDI(0, 1);    // if on, bypass gdi redirections
 #endif
 #ifdef PRCPLUGIN
-ThreadLocalStorage<BOOL>  gByPassPrc(0, TRUE); // if on, bypass process creation redirections
+utl::ThreadLocalStorage<BOOL>  gByPassPrc(0, TRUE); // if on, bypass process creation redirections
 #endif
 #ifdef DRVPLUGIN
-ThreadLocalStorage<int>   gByPassDrv(0, 1);    // if on, bypass fake drive redirections
+utl::ThreadLocalStorage<int>   gByPassDrv(0, 1);    // if on, bypass fake drive redirections
 #endif
 #ifdef DISCOVER
-ThreadLocalStorage<BOOL>  gByPassDis(0, TRUE); // if on, bypass usage discovery logging
+utl::ThreadLocalStorage<BOOL>  gByPassDis(0, TRUE); // if on, bypass usage discovery logging
 #endif
 #ifdef _USENTDLL
-ThreadLocalStorage<int>   gByPassNTD(0, 1);    // if on, bypass file system ntdll redirections
+utl::ThreadLocalStorage<int>   gByPassNTD(0, 1);    // if on, bypass file system ntdll redirections
 #endif
 
 #else  // TLSBYPASS

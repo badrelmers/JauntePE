@@ -379,11 +379,11 @@ typedef struct _HOOK_INFO
 	HOOK_INFO, *PHOOK_INFO;
 
 // ----------------------------------------------------------------------------
-HOOK_INFO gHookInfo[MAX_HOOKS];   //
-UINT      gHooksCount     = 0;    //
-BYTE*     gpBridgeBuffer  = NULL; // bridge storage
-UINT      gBridgeBuffSize = 0;    //
-CritSect  gHookLock;
+HOOK_INFO     gHookInfo[MAX_HOOKS];   //
+UINT          gHooksCount     = 0;    //
+BYTE*         gpBridgeBuffer  = NULL; // bridge storage
+UINT          gBridgeBuffSize = 0;    //
+utl::CritSect gHookLock;
 
 // ----------------------------------------------------------------------------
 inline bool Init()

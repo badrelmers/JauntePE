@@ -3,6 +3,18 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
+Build 20110419-001 bumps the gui's file and product version to 0.6.1.
+
+The gui was modified to add the beginnings of a Portable Registry browsing and
+editing feature. Only simple browsing is currently available.
+
+The gui was also modified to enable the ability to choose a file type's default
+portable app for packages using a binary portable registry. Upgrading to the
+previous build's runtime is required since the portable registry is auto-
+converted to the new binary version format during the process, and any older
+runtime version won't properly load that type of file.
+
+--------------------------------------------------------------------------------
 Build 20110404-001 bumps the runtime's file version to 0.6.3, bumps the
 launcher's file version to 0.6.2, and bumps the package configuration version.
 Use JauntePE's Edit->Upgrade Package feature to upgrade an existing JauntePE

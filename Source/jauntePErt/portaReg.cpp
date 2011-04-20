@@ -19,9 +19,9 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#ifndef HKEY_CURRENT_USER_LOCAL_SETTINGS
-#define HKEY_CURRENT_USER_LOCAL_SETTINGS ((HKEY)(ULONG_PTR)((LONG)0x80000007))
-#endif
+//#ifndef HKEY_CURRENT_USER_LOCAL_SETTINGS
+//#define HKEY_CURRENT_USER_LOCAL_SETTINGS ((HKEY)(ULONG_PTR)((LONG)0x80000007))
+//#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -29,6 +29,7 @@ namespace reg
 {
 #define regnsp "reg"
 
+#include "portaReg.h"
 #include "portaRegHookNt.h"
 
 /*
@@ -138,7 +139,7 @@ HOOKAPI(LONG HOOKFNC(RegOpenKeyTransactedW)(HKEY hKey, LPCWSTR subKey, DWORD opt
 HOOKAPI(LONG HOOKFNC(RegSetKeyValueA)(HKEY hKey, LPCSTR  subKey, LPCSTR  value, DWORD type, const LPVOID data, DWORD szdata), RegSetKeyValueA, regnsp);
 HOOKAPI(LONG HOOKFNC(RegSetKeyValueW)(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD type, const LPVOID data, DWORD szdata), RegSetKeyValueW, regnsp);
 #endif
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #define MAGICNUM        0x4A504552  // JPER - indicator for a JPE created open reg key handle
@@ -155,18 +156,19 @@ HOOKAPI(LONG HOOKFNC(RegSetKeyValueW)(HKEY hKey, LPCWSTR subKey, LPCWSTR value, 
 #define BAD_TYPE         65535
 #define BAD_TYPE_STRA   "65535"
 #define BAD_TYPE_STRW  L"65535"
-
+*/
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 astringsA gRegIncludesA,    gRegExcludesA, gRegIgnoresA, gRegIgnDelsA;
 wstringsA gRegIncludesW,    gRegExcludesW, gRegIgnoresW, gRegIgnDelsW;
 
+regKeys   gRegKeys;
 BYTE      gRegTokens = 0;
 astringsA gRegTokExcludesA, gRegTokIncludesA;
 wstringsA gRegTokExcludesW, gRegTokIncludesW;
 astringsA gDotRegExcludesA, gDotRegIncludesA;
 wstringsA gDotRegExcludesW, gDotRegIncludesW;
-
+/*
 #ifdef REGNOTIFY
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -203,7 +205,7 @@ private:
 	inline void Unlock() { lock.Unlock(); }
 
 private:
-	CritSect lock;
+	utl::CritSect lock;
 #else
 	inline void Lock  () {}
 	inline void Unlock() {}
@@ -296,14 +298,14 @@ public:
 //		UINT16   index = (size_t)hOpn;
 //		iterator kIt   =  end();
 		regKey*  kIt   =  NULL;
-
+*/
 /*		if( hOpn != INVALID_HKEY && index < size() && !at(index).open )
 		{
 			kIt   = &at(index);
 
 		}
 		else*/
-		{
+/*		{
 //			index = 0;
 			for( iterator it = begin(); it != end(); ++it, ++index )
 			{
@@ -397,7 +399,7 @@ public:
 //					return &at(dKey & 0x0000ffff);
 				}
 			}
-
+*/
 /*			if( dKey < size() && at(dKey).hKey == hKey )
 			{
 				regKey* pKey = &at(dKey);
@@ -408,7 +410,7 @@ public:
 					return pKey;
 				}
 			}*/
-
+/*
 			for( iterator oIt = begin(); oIt != eIt; ++oIt )
 			{
 //				if( (oIt->magic  == MAGICNUM) &&
@@ -448,7 +450,7 @@ public:
 	inline void Lock  () { lock.Lock();   }
 	inline void Unlock() { lock.Unlock(); }
 private:
-	CritSect lock;
+	utl::CritSect lock;
 #else
 	inline void Lock  () {};
 	inline void Unlock() {};
@@ -510,7 +512,7 @@ inline LPCSTR  GetPrfA();
 inline LPCWSTR GetPrfW();
 inline LPCSTR  GetKeyBaseA(HKEY hKey);
 inline LPCWSTR GetKeyBaseW(HKEY hKey);
-
+*/
 // ----------------------------------------------------------------------------
 size_t OpenRegKeyMaxhKey () { return gRegKeys.MaxhKey (); }
 size_t OpenRegKeyMaxIndex() { return gRegKeys.MaxIndex(); }

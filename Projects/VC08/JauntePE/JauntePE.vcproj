@@ -828,6 +828,10 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\registry.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\shell.cpp"
 				>
 				<FileConfiguration
@@ -1074,6 +1078,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\pkgsList.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\registry.h"
 				>
 			</File>
 			<File

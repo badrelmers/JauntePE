@@ -513,7 +513,7 @@ private:
 		lock.Unlock();
 	}
 
-	CritSect lock;
+	utl::CritSect lock;
 #else
 	inline void Lock  () {}
 	inline void Unlock() {}

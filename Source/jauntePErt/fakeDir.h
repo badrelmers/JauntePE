@@ -280,7 +280,7 @@ private:
 	DWORD   _allocSize;      // virtual memory allocation size (bytes)
 	handles _handles;        // list of the active/open "findfirst" and "createfile" calls
 
-	Mutex   _access;    // to allow for multi-process access to the fake drive
+	utl::Mutex _access;      // to allow for multi-process access to the fake drive
 };
 
 typedef std::list<fakeDir>                  fakeDirs;

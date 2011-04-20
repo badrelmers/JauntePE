@@ -37,3 +37,14 @@ for any of the builds.
     generated this error - I have no clue why the reference is unresolved other
     than it is associated with the use of the MS supplied STL, since including
     the STLport\stlport directory (first) does not generate the errors
+
+--------------------------------------------------------------------------------
+- Visual C++ 2010 Express usage
+  - use the JauntePE MS Visual Studio solution found in JauntePE\Projects\VC10
+  - STLport 5.1.5 maybe be optionally used as a replacement for all of VC's STL
+    functionality, but is not required, except as noted below
+  - the linker output 6 unresolved external symbol __imp___CrtDbgReportW errors
+    for the JauntePE - DebugU build - there are 14 .cpp sources - no other build
+    generated this error - I have no clue why the reference is unresolved other
+    than it is associated with the use of the MS supplied STL, since including
+    the STLport\stlport directory (first) does not generate the errors

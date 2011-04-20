@@ -133,9 +133,20 @@
 #define IDD_LAUNCH_PREFS                224
 #define IDI_MERGEDEXC                   224
 #define IDD_MAIN_ADD_DAT2               225
+#define IDI_TYPENONE                    225
 #define IDD_MAIN_ADD_DAT3               226
+#define IDI_TYPEBINARY                  226
 #define IDD_MAIN_RUN_APP                227
+#define IDI_TYPEDWORD                   227
 #define IDD_PACKAGE_PREFS               228
+#define IDI_TYPEEXPANDSZ                228
+#define IDD_MAIN_ADD_APP7               229
+#define IDI_TYPELINK                    229
+#define IDD_MAIN_ADD_APP8               230
+#define IDI_TYPEMULTISZ                 230
+#define IDD_MAIN_ADD_APP9               231
+#define IDI_TYPERESLIST                 231
+#define IDI_TYPESZ                      232
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -306,7 +317,7 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        224
+#define _APS_NEXT_RESOURCE_VALUE        233
 #define _APS_NEXT_COMMAND_VALUE         40058
 #define _APS_NEXT_CONTROL_VALUE         1109
 #define _APS_NEXT_SYMED_VALUE           101

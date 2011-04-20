@@ -2114,6 +2114,11 @@ SOURCE=..\..\..\Source\jauntePErt\pipeData.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\jauntePErt\portaReg.h
+# PROP Exclude_From_Build 1
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\jauntePErt\portaRegHookNt.h
 
 !IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"

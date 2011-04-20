@@ -992,11 +992,11 @@ private:
 	}
 
 	static std::vector<threadHook> hooks;
-	static CritSect                lock;
+	static utl::CritSect           lock;
 };
 
 std::vector<threadHook> threadHooks::hooks;
-CritSect                threadHooks::lock;
+utl::CritSect           threadHooks::lock;
 threadHooks             gThreadHooks;
 
 #endif
@@ -1642,7 +1642,7 @@ BOOL CALLBACK UnHookWndsProc(HWND hWnd, LPARAM lParam)
 #ifdef USELOCK
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-CritSect gGDIhDC;
+utl::CritSect gGDIhDC;
 
 // ----------------------------------------------------------------------------
 inline void LockGDI()
