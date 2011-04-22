@@ -302,6 +302,10 @@ SOURCE=..\..\..\Source\JauntePE\zip.h
 # PROP Default_Filter "ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe"
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\Resource\back.ico
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\Resource\excluded.ico
 # End Source File
 # Begin Source File

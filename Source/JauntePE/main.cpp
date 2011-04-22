@@ -602,6 +602,14 @@ private:
 
 #define SetDlgItemPath  PathSetDlgItemPath
 
+#define GOBACKLABEL    _T(" ..")
+
+#define OVLMERGEDINC    2
+#define OVLMERGEDEXC    3
+#define OVLINCLUDED     4
+#define OVLEXCLUDED     5
+#define NUMOVLAYS       5
+
 // ----------------------------------------------------------------------------
 void    MainInit(HWND hDlg);
 BOOL    MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
@@ -643,6 +651,8 @@ bool    GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 int64   GetPkgsSize(HWND hDlg, bool show);
 tstring GetJPESpecialFolder(int folder);
 //bool    IsBinaryJPEReg(ctstring& path, HWND hDlg=NULL);
+bool    IsKeyIncluded(ctstring& path);
+bool    IsKeyMerged(ctstring& path);
 bool    IsPathIncluded(ctstring& path);
 bool    IsPathMerged(ctstring& path);
 bool    IsRuntimeOkay(HWND hDlg=NULL);
@@ -971,7 +981,7 @@ void MainInit(HWND hDlg)
 	static LVGROUP        lvg1     = { sizeof(lvg1),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Available Launchers",    0, NULL, 0, 0, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVGROUP        lvg2     = { sizeof(lvg2),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"New/Modified Launchers", 0, NULL, 0, 1, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVTILEVIEWINFO lvtvi    = { sizeof(lvtvi), LVTVIM_TILESIZE | LVTVIM_COLUMNS | LVTVIM_LABELMARGIN, LVTVIF_AUTOSIZE, 100, 1, 0, 0, 100, 100 };
-	static int            ovIcos[] = { IDI_MERGEDINC,    IDI_MERGEDEXC,    IDI_INCLUDED,     IDI_EXCLUDED };
+	static int            ovIcos[] = { IDI_BACK,         IDI_MERGEDINC,    IDI_MERGEDEXC,    IDI_INCLUDED, IDI_EXCLUDED };
 	static int            tbIcos[] = { IDI_NEW,          IDI_OPEN,         IDI_INSTALL,      IDI_RUN };
 //	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_FILE_ADD_APP, IDC_FILE_RUN_APP };
 	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_EDIT_ADD,     IDC_FILE_RUN_APP };
@@ -1062,9 +1072,11 @@ void MainInit(HWND hDlg)
 
 	for( int i = 0; i < SIZEOF(ovIcos); i++ )
 	{
-		HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ovIcos[i], false);
-		int   image = ImageList_AddIcon(hILDA, hIcon);
-		ImageList_SetOverlayImage(hILDA, image, i+1);
+		HICON hIcon  = gfx::LoadIcon(gRuntime.hModule, ovIcos[i], false);
+		int   image1 = ImageList_AddIcon(hILDA, hIcon);
+		ImageList_SetOverlayImage(hILDA, image1, i+1);
+		int   image2 = ImageList_AddIcon(hILRG, hIcon);
+		ImageList_SetOverlayImage(hILRG, image2, i+1);
 		DestroyIcon(hIcon);
 	}
 
@@ -1081,6 +1093,25 @@ void MainInit(HWND hDlg)
 		tbBtns[i].fsStyle   =  TBSTYLE_BUTTON | tbTyps[i];
 		tbBtns[i].dwData    =  0;
 		tbBtns[i].iString   = (int)tbTxts[i].c_str();
+	}
+
+	{
+		SHFILEINFO sfi;
+		SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
+		ImageList_AddIcon(hILRG, sfi.hIcon);
+		DestroyIcon(sfi.hIcon);
+
+		static uint ids[] = { IDI_TYPENONE,    IDI_TYPESZ,      IDI_TYPEEXPANDSZ, IDI_TYPEBINARY,
+							  IDI_TYPEDWORD,   IDI_TYPEDWORD,   IDI_TYPELINK,     IDI_TYPEMULTISZ,
+							  IDI_TYPERESLIST, IDI_TYPERESLIST, IDI_TYPERESLIST,  IDI_TYPEDWORD,
+							  IDI_TYPENONE,    IDI_TYPENONE,    IDI_TYPENONE,     IDI_TYPENONE };
+
+		for( int i = 0; i < SIZEOF(ids); i++ )
+		{
+			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ids[i]);
+			ImageList_AddIcon(hILRG, hIcon);
+			DestroyIcon(hIcon);
+		}
 	}
 
 	UINT tbExStyle = TBSTYLE_EX_MIXEDBUTTONS | TBSTYLE_EX_DRAWDDARROWS;
@@ -1118,25 +1149,6 @@ void MainInit(HWND hDlg)
 	ListView_SetImageList(hRegr, hILRG, LVSIL_NORMAL);
 	ListView_SetExtendedListViewStyle(hRegr, LVS_EX_ONECLICKACTIVATE);
 //	ListView_InsertColumn(hRegr, 0, &lvcr);
-
-	{
-		SHFILEINFO sfi;
-		SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
-		ImageList_AddIcon(hILRG, sfi.hIcon);
-		DestroyIcon(sfi.hIcon);
-
-		static uint ids[] = { IDI_TYPENONE,    IDI_TYPESZ,      IDI_TYPEEXPANDSZ, IDI_TYPEBINARY,
-							  IDI_TYPEDWORD,   IDI_TYPEDWORD,   IDI_TYPELINK,     IDI_TYPEMULTISZ,
-							  IDI_TYPERESLIST, IDI_TYPERESLIST, IDI_TYPERESLIST,  IDI_TYPEDWORD,
-							  IDI_TYPENONE,    IDI_TYPENONE,    IDI_TYPENONE,     IDI_TYPENONE };
-
-		for( int i = 0; i < SIZEOF(ids); i++ )
-		{
-			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ids[i]);
-			ImageList_AddIcon(hILRG, hIcon);
-			DestroyIcon(hIcon);
-		}
-	}
 
 	if( main::IsXPPlus() )
 	{
@@ -1617,7 +1629,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 						*text = _T('\0');
 						ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
 
-						if( *text && _tcscmp(text, _T("..")) != 0 )
+						if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
 						{
 							path = ContentsDirGet() + _T("\\") + text;
 
@@ -1763,7 +1775,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 						*text = _T('\0');
 						ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
 
-						if( *text && _tcscmp(text, _T("..")) != 0 )
+						if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
 						{
 							path = ContentsDirGet() + _T("\\") + text;
 
@@ -2090,7 +2102,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 							tchar                                text[1024] = _T("");
 							ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
 
-							if( *text && _tcscmp(text, _T("..")) != 0 )
+							if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
 							{
 								tstring path = ContentsDirGet() + _T("\\") + text;
 
@@ -2256,6 +2268,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			bool        changed    = false;
 			bool        regokay    = IsRuntimeOkay();
 
+			main::SetCursor(true);
+			main::SetStatusText(hDlg, main::LoadText(_T("Upgrading...")));
+
 			if( CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE) )
 			{
 				changed = true;
@@ -2355,6 +2370,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 						}
 					}
 				}
+
+				main::SetStatusText(hDlg);
+				main::SetCursor(false);
 
 				GetPkgsSize(hDlg, false);
 				SetCfgsList(hDlg);
@@ -2863,19 +2881,38 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
 			if( item == -1 ) break;
 
-			tchar                                text[1024] = _T("");
-			ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
-			tstring name = text;
-
-			if( name.empty() ) break;
+//			tchar                                text[1024] = _T("");
+//			ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
+//			tstring name = text;
+//
+//			if( name.empty() ) break;
 
 //			if( root )
 //				name = main::GetJPESpecialFolder(shell::GetSpecialFolderName(name));
 
+			tchar  text[1024] =  _T("");
+			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1 };
+
+			if( !ListView_GetItem(hCtrl, &lvi) ) break;
+			if( !text[0] )                       break;
+
+			tstring name = text;
+
+			if( lvi.lParam != -1 )
+			{
+				name       = main::GetJPESpecialFolder(lvi.lParam);
+				size_t pos = name.find(_T("\\"));
+
+				if( pos   != tstring::npos )
+					name   = name.substr(pos);
+			}
+
 			tstring path = curr + _T("\\") + name;
 
-			if( name == _T("..") )
+			if( name == GOBACKLABEL )
 			{
+				path =   curr + _T("\\..");
+
 				tchar                             curr[1024];
 				GetCurrentDirectory(SIZEOF(curr), curr);
 				SetCurrentDirectory(path.c_str());
@@ -3152,7 +3189,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				else
 				if( path::IsDir(path) )
 				{
-					submenu = tstring(text) != _T("..") ? POPUPPFSDIR : submenu;
+					submenu = tstring(text) != GOBACKLABEL ? POPUPPFSDIR : submenu;
 				}
 				else
 				{
@@ -3232,7 +3269,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				break;
 			}
 
-			if( name == _T("..") )
+			if( name == GOBACKLABEL )
 			{
 				if( curr.size() )
 				{
@@ -3334,7 +3371,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				else
 				if( path::IsDir(path) )
 				{
-					submenu = tstring(text) != _T("..") ? POPUPPFSDIR : submenu;
+					submenu = tstring(text) != GOBACKLABEL ? POPUPPFSDIR : submenu;
 				}
 				else
 				{
@@ -4727,6 +4764,96 @@ bool IsBinaryJPEReg(ctstring& path, HWND hDlg)
 
 	return ret;
 }*/
+
+// ----------------------------------------------------------------------------
+bool IsKeyIncluded(ctstring& path)
+{
+	if( !gRuntime.regredi ) return false;
+
+	size_t plen     =   path.size(), vlen;
+	bool   included = !(gRuntime.regexcv.size() == 1 && gRuntime.regexcv[0] == _T("*"));
+
+	if( included )
+	{
+		for( size_t v = 0; v < gRuntime.regexcv.size(); v++ )
+		{
+			vlen = gRuntime.regexcv[v].size();
+
+			if( plen < vlen ) continue;
+			if( _tcsnicmp(gRuntime.regexcv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( plen > vlen && path[vlen] != _T('\\') ) continue;
+
+			included = false;
+			break;
+		}
+	}
+
+	if( !included )
+	{
+		for( size_t v = 0; v < gRuntime.regincv.size(); v++ )
+		{
+			vlen = gRuntime.regincv[v].size();
+
+			if( plen < vlen ) continue;
+			if( _tcsnicmp(gRuntime.regincv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( plen > vlen && path[vlen] != _T('\\') ) continue;
+
+			included = true;
+			break;
+		}
+	}
+
+/*	if( included )
+	{
+		included = false;
+
+		for( size_t v = 0; v < gRuntime.regpclk.size(); v++ )
+		{
+			vlen = gRuntime.regpclk[v].size();
+
+			if( plen >= vlen )
+			{
+				if( _tcsnicmp(gRuntime.regpclk[v].c_str(), path.c_str(), vlen) == 0 )
+				{
+//					if( plen == vlen || (plen > vlen && path[vlen] == _T('\\')) )
+					{
+						included = true;
+						break;
+					}
+				}
+			}
+		}
+
+		if( !included )
+		{
+			int sf   = shell::GetSpecialFolder(path);
+			included = sf != -1 && sf != 40;
+		}
+	}*/
+
+	return included;
+}
+
+// ----------------------------------------------------------------------------
+bool IsKeyMerged(ctstring& path)
+{
+	bool   merged = true;
+	size_t plen   = path.size(), vlen;
+
+	for( size_t v = 0; v < gRuntime.regignv.size(); v++ )
+	{
+		vlen = gRuntime.regignv[v].size();
+
+		if( plen < vlen ) continue;
+		if( _tcsnicmp(gRuntime.regignv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+		if( plen > vlen && path[vlen] != _T('\\') ) continue;
+
+		merged = false;
+		break;
+	}
+
+	return merged;
+}
 
 // ----------------------------------------------------------------------------
 bool IsPathIncluded(ctstring& path)
@@ -6486,34 +6613,35 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 	else
 	if( tab == 2 )
 	{
-		int        ovi;
 		SHFILEINFO sfi;
 		tstrings   paths;
+		int        ovi,    sfn;
 		tstring    path,   sfp;
-		bool       dir,    merged,  included;
+		bool       dir,    merged, included;
 		tstring    curr  = ContentsDirGet();
 		HIMAGELIST hILDA = ListView_GetImageList(hData, LVSIL_NORMAL);
 		bool       root  = curr == (gRuntime.wrkpath + _T("\\JPE"));
 
-		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_STATE;
-		lvi.iImage = 3;
+		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
+		lvi.iImage = NUMOVLAYS - 1;
 
 		if( !root )
-			paths.push_back(_T(".."));
+			paths.push_back(GOBACKLABEL);
 
 		main::FindFiles(curr.c_str(), _T("*.*"), paths);
 
-		ImageList_SetImageCount(hILDA, 4+paths.size());
+		ImageList_SetImageCount(hILDA, NUMOVLAYS+paths.size());
 
 		for( tstringIt it = paths.begin(); it != paths.end(); ++it )
 		{
 			path = *it;
-			sfi.hIcon = 0;
+			sfi.hIcon =  0;
+			sfn       = -1;
 
-			if( *it == _T("..") )
+			if( path == GOBACKLABEL )
 			{
 				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-				lvi.state = INDEXTOOVERLAYMASK(0);
+				lvi.state = INDEXTOOVERLAYMASK(1);
 			}
 			else
 			{
@@ -6575,18 +6703,17 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 					SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
 				}
 
-				sfp       = main::GetJPESpecialFolderSystSubf(path);
-				merged    = IsPathMerged(sfp);
-				included  = IsPathIncluded(sfp);
-				ovi       = merged ? (included ? 1 : 2) : (included ? 3 : 4);
-				lvi.state = INDEXTOOVERLAYMASK(ovi);
-/*
-				if( dir )
+				sfp       =  main::GetJPESpecialFolderSystSubf(path);
+				merged    =  IsPathMerged(sfp);
+				included  =  IsPathIncluded(sfp);
+				ovi       =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+				lvi.state =  INDEXTOOVERLAYMASK(ovi);
+
+				if( dir  && (sfn = main::GetJPESpecialFolder(path, true)) != -1 )
 				{
-					path     = main::GetJPESpecialFolder(path, true);
-					if( path.empty() )
-						path = *it;
-				}*/
+					path  =  shell::GetSpecialFolder(sfn);
+					path  =  path.size() ? main::LoadText(path) : *it;
+				}
 			}
 
 			ImageList_ReplaceIcon(hILDA, lvi.iImage+1, sfi.hIcon);
@@ -6597,6 +6724,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			lvi.stateMask =  LVIS_OVERLAYMASK;
 			lvtext        =  string::split(path, false, false, true, true);
 			lvi.pszText   = (LPTSTR)lvtext.c_str();
+			lvi.lParam    =  sfn;
+
 			ListView_InsertItem(hData, &lvi);
 
 			if( sfi.hIcon )
@@ -6610,28 +6739,39 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 		if( path::Exists(jpereg) )
 		{
+			int       ovi;
 			HKEY      hKey;
 			jpeRegKey reg;
+			bool      merged, included;
 			tstring   curr = ContentsRegGet(hKey);
 
-			lvi.mask  = LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM;
-			lvi.iItem = lvi.iImage = -1;
+			lvi.mask      =  LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
+			lvi.stateMask =  LVIS_OVERLAYMASK;
+			lvi.iItem     = -1;
 
 			if( reg.Init(jpereg.c_str()) )
 			{
 				if( !hKey && !curr.size() )
 				{
-					static LPCTSTR keys[] = { _T("Classes Root"), _T("Current Config"), _T("Current User"), _T("Local Machine"), _T("Users") };
-					static HKEY   hKeys[] = { HKEY_CLASSES_ROOT,  HKEY_CURRENT_CONFIG,  HKEY_CURRENT_USER,  HKEY_LOCAL_MACHINE,  HKEY_USERS  };
+					static HKEY    hKey[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
+					static LPCTSTR keyp[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
+					static LPCTSTR name[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
 
-					for( int k = 0; k < SIZEOF(keys); k++ )
+					for( int k = 0; k < SIZEOF(hKey); k++ )
 					{
+						merged      =  IsKeyMerged(keyp[k]);
+						included    =  IsKeyIncluded(keyp[k]);
+						ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+
 						lvi.iItem++;
-						lvi.iImage  =  0;
-						lvtext      =  main::LoadText(keys[k]);
+						lvi.iImage  =  NUMOVLAYS;
+						lvtext      =  main::LoadText(name[k]);
 						lvi.pszText = (LPTSTR)lvtext.c_str();
+						lvi.state   =  INDEXTOOVERLAYMASK(ovi);
 						lvi.lParam  =  0; // mark as a key
+
 						ListView_InsertItem (hRegr, &lvi);
+
 						reg.Close();
 					}
 				}
@@ -6640,38 +6780,57 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 					if( reg.Open(hKey, curr.c_str()) == ERROR_SUCCESS )
 					{
 						lvi.iItem++;
-						lvi.iImage  =  0;
-						lvi.pszText = _T("..");
-						lvi.lParam  =  0; // mark as a key
+						lvi.iImage  = NUMOVLAYS;
+						lvi.pszText = GOBACKLABEL;
+						lvi.state   = INDEXTOOVERLAYMASK(1);
+						lvi.lParam  = 0; // mark as a key
+
 						ListView_InsertItem (hRegr, &lvi);
 
-						tchar name[MAX_PATH];
-						DWORD sznm = SIZEOF(name), type;
-						int   k    = 0, v = 0;
+						tstring path;
+						tchar   name[MAX_PATH];
+						DWORD   sznm = SIZEOF(name), type;
+						int     k    = 0, v = 0;
 
 						while( reg.Enum(k++, name, sznm) == ERROR_SUCCESS )
 						{
 							if( name[0] )
 							{
+								path        =  curr + _T("\\") + name;
+								merged      =  IsKeyMerged(path);
+								included    =  IsKeyIncluded(path);
+								ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+
 								lvi.iItem++;
-								lvi.iImage  =  0;
+								lvi.iImage  =  NUMOVLAYS;
 								lvi.pszText =  name;
+								lvi.state   =  INDEXTOOVERLAYMASK(ovi);
 								lvi.lParam  =  0; // mark as a key
+
 								ListView_InsertItem (hRegr, &lvi);
+
 								name[0]     = _T('\0');
 							}
 						}
 
 						while( reg.EnumValue(v++, name, &sznm, NULL, &type, NULL, NULL) == ERROR_SUCCESS )
 						{
+							path        =  curr + _T("\\") + name;
+							merged      =  IsKeyMerged(path);
+							included    =  IsKeyIncluded(path);
+							ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+
 							if( !name[0] )
 								_tcscpy(name, _T("<Default>"));
 
 							lvi.iItem++;
-							lvi.iImage  =  type + 1;
+							lvi.iImage  =  type + NUMOVLAYS + 1;
 							lvi.pszText =  name;
+							lvi.state   =  INDEXTOOVERLAYMASK(ovi);
 							lvi.lParam  =  1; // mark as a value
+
 							ListView_InsertItem (hRegr, &lvi);
+
 							name[0]     = _T('\0');
 							sznm        =  SIZEOF(name);
 						}

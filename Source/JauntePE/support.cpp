@@ -744,7 +744,7 @@ tstring main::GetJPESpecialFolder(int folder)
 }
 
 // ----------------------------------------------------------------------------
-int main::GetJPESpecialFolder(ctstring& path)
+int main::GetJPESpecialFolder(ctstring& path, bool exact)
 {
 	int     ret  = -1;
 	tstring jpep =  gRuntime.wrkpath + _T("\\JPE\\");
@@ -765,8 +765,19 @@ int main::GetJPESpecialFolder(ctstring& path)
 			{
 				if( size > len )
 				{
-					len  = size;
-					ret  = f;
+					if( exact )
+					{
+						if( size == jpep.size() )
+						{
+							ret  =  f;
+							break;
+						}
+					}
+					else
+					{
+						len = size;
+						ret = f;
+					}
 				}
 			}
 		}

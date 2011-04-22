@@ -47,7 +47,7 @@ void    GetIniSectVals (LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR   iniPath, t
 tstring GetIniSectVal  (LPCTSTR sect, LPCTSTR key, BYTE* pIni, int nIni);
 void    GetIniSectsVals(              BYTE* pIni, int nIni, iniData&  data);
 tstring GetJPESpecialFolder(int folder);
-int     GetJPESpecialFolder(ctstring& path);
+int     GetJPESpecialFolder(ctstring& path, bool     exact=false);
 int     GetJPESpecialFolder(ctstring& path, tstring& subf);
 int     GetJPESpecialFolderName(ctstring& name);
 tstring GetJPESpecialFolderPath(ctstring& path);

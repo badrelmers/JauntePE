@@ -58,6 +58,7 @@ IDI_TYPELINK            ICON    DISCARDABLE     "typelink.ico"
 IDI_TYPEMULTISZ         ICON    DISCARDABLE     "typemultisz.ico"
 IDI_TYPERESLIST         ICON    DISCARDABLE     "typeresourcelist.ico"
 IDI_TYPESZ              ICON    DISCARDABLE     "typesz.ico"
+IDI_BACK                ICON    DISCARDABLE     "back.ico"
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -128,7 +129,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.1 Beta (build 20110420-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.1 Beta (build 20110422-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -1002,7 +1003,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.1\0"
-            VALUE "SpecialBuild", "20110420-001\0"
+            VALUE "SpecialBuild", "20110422-001\0"
         END
     END
     BLOCK "VarFileInfo"
