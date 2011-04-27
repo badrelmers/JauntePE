@@ -1096,75 +1096,15 @@ tstring locale::GetInfo(LCTYPE type, LCID lcid)
 
 	return  retn;
 }
-/*
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring locale::GetLocaleStrings()
+tstrings locale::GetLocaleStrings()
 {
-	langInfo lang;
-	tstring  name, ret;
-	tchar    buff[1024];
-	size_t   maxloc = 0, maxnam = 0;
-	size_t   n = 0;
+	tstrings ret;
 
-	std::vector<langInfo> locales;
-
-	for( size_t p = 0; p < 256; p++ )
-	{
-		for( size_t s = 0; s < 16; s++ )
-		{
-			lang.locale = GetLocaleTest(MAKELANGID(p, s));
-
-			if( lang.locale.size() )
-			{
-				lang.name = GetLanguage(MAKELANGID(p, s));
-
-				if( lang.name.size() )
-				{
-					lang.pid = p;
-					lang.sid = s;
-					locales.push_back(lang);
-				}
-			}
-		}
-	}
-
-	std::vector<langInfo>::iterator begIt, endIt, it;
-
-	begIt = locales.begin();
-	endIt = locales.end  ();
-
-			std::sort  (begIt, endIt);
-	endIt = std::unique(begIt, endIt);
-
-	n = locales.size();
-
-	for( it = begIt; it != endIt; ++it )
-	{
-		if( maxloc < it->locale.size() )
-			maxloc = it->locale.size();
-	}
-
-	for( it = begIt; it != endIt; ++it )
-	{
-		if( maxnam < it->name.size() )
-			maxnam = it->name.size();
-	}
-
-	maxloc++;
-	maxnam++;
-
-	for( it = begIt; it != endIt; ++it )
-	{
-		name = it->name + _T(":");
-//		_stprintf(buff, _T("%-*.*s\t%-*.*s"),
-//				  maxnam, maxnam, name.c_str(),
-//				  maxloc, maxloc, it->locale.c_str());
-		_stprintf(buff, _T("\t0x%2.2x, 0x%2.2x, _T(\"%s\"),"),
-				  it->pid, it->sid, it->locale.c_str());
-		ret +=    buff;
-		ret += _T("\n");
-	}
+	for( size_t li = 0; li < SIZEOF(langInfos); li++ )
+		ret.push_back(langInfos[li].locale);
 
 	return ret;
-}*/
+}

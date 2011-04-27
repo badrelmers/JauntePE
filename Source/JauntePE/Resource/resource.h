@@ -147,6 +147,7 @@
 #define IDD_MAIN_ADD_APP9               231
 #define IDI_TYPERESLIST                 231
 #define IDI_TYPESZ                      232
+#define IDD_PREFS_CREATE_LOCALE         232
 #define IDI_BACK                        233
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
@@ -166,6 +167,7 @@
 #define IDC_DRIVE                       1016
 #define IDC_DESKTOP                     1018
 #define IDC_BUTTON1                     1018
+#define IDC_CREATE                      1018
 #define IDC_TOKENIZER                   1019
 #define IDC_LAUNCH2                     1020
 #define IDC_BUTTON2                     1021

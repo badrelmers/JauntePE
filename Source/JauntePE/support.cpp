@@ -201,6 +201,13 @@ void main::CreateJPEDirHierarchy(int sfn)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+tstring main::GetDlgCtlText(HWND hDlg, int ctlID)
+{
+	return GetWndText(GetDlgItem(hDlg, ctlID));
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 bool main::IsAppThemed()
 {
 	return IsXPPlus() && ::IsAppThemed();
@@ -370,7 +377,7 @@ void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, j
 }
 
 // ----------------------------------------------------------------------------
-void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, tstrings& keys, tstrings& vals)
+void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, tstrings& keys, tstrings& vals, bool all)
 {
 	if( pIni && nIni )
 	{
@@ -531,11 +538,15 @@ void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, t
 
 		if( sect )
 		{
-			if( (e = _tcschr(k, _T('='))) && (v = _tcsspnp(e+1, _T(" \t"))) && *v )
+//			if( (e = _tcschr(k, _T('='))) && (v = _tcsspnp(e+1, _T(" \t"))) && *v )
+			if( e = _tcschr(k, _T('=')) )
 			{
-				*e = _T('\0');
-				keys.push_back(k);
-				vals.push_back(v);
+				if( (all && (v = e+1)) || (!all && (v = _tcsspnp(e+1, _T(" \t"))) && *v) )
+				{
+					*e = _T('\0');
+					keys.push_back(k);
+					vals.push_back(v);
+				}
 			}
 		}
 		else

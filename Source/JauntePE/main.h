@@ -74,6 +74,7 @@ struct runtime
 	HKEY      regckey;  // current package's current portable registry contents navigation parent path
 	tstring   regcurr;  // current package's current portable registry contents navigation parent path
 	bool      pkgchgd;  // current package's edited indicator
+	bool      jpechgd;  // current package's edited indicator for JPE dir's contents
 	int       pkgtype;  // current package's type (none, basic, sandbox, ...)
 	int       pkgdata;  // current package's user data type (none, basic, sandbox, ...)
 	int64     pkgsz64;  // current package's file system work storage used bytes

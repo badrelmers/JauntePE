@@ -129,7 +129,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.1 Beta (build 20110422-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.1 Beta (build 20110426-001)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -631,13 +631,15 @@ EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "JauntePE Settings"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    LTEXT           "&Locale language in use:",IDC_STATIC,7,7,100,8
-    COMBOBOX        IDC_LOCALES,17,17,100,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    LTEXT           "&Locale language in use:",IDC_STATIC,7,7,130,8
+    COMBOBOX        IDC_LOCALES,17,17,120,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
                     WS_TABSTOP
+    PUSHBUTTON      "&Create via Google...",IDC_CREATE,149,17,104,14,NOT 
+                    WS_VISIBLE | WS_DISABLED
     GROUPBOX        "Current system user",IDC_STATIC,7,38,246,93
-    LTEXT           "Language:",IDC_STATIC,17,52,100,8
+    LTEXT           "Language:",IDC_STATIC,17,52,130,8
     LTEXT           "?",IDC_LANGUAGE,27,60,215,8
-    LTEXT           "Locale:",IDC_STATIC,17,73,100,8
+    LTEXT           "Locale:",IDC_STATIC,17,73,130,8
     LTEXT           "?",IDC_LOCALE,27,81,215,8
     LTEXT           "This locale is not supported yet. See the CreatingALocale text file in the Toolbox\\Locales folder if you'd like to add support for it.",
                     IDC_TEXT1,17,97,225,24,NOT WS_VISIBLE
@@ -884,6 +886,45 @@ BEGIN
 END
 #endif
 
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_PREFS_CREATE_LOCALE$(VER060) DIALOGEX 0, 0, 260, 176
+#else
+IDD_PREFS_CREATE_LOCALE DIALOGEX 0, 0, 260, 176
+#endif
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "JauntePE Settings - Create a Locale"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    GROUPBOX        "Follow these instructions",IDC_STATIC,7,7,246,114
+    LTEXT           "• Start a web browser",IDC_STATIC,17,21,225,8
+    LTEXT           "• Browse to http://www.google.com/language_tools?hl=en",
+                    IDC_STATIC,17,30,225,8
+    LTEXT           "• Clear the ""Translate a web page"" field then select Edit->Paste",
+                    IDC_STATIC,17,39,225,8
+    LTEXT           "• http://jauntepe.sourceforge.net/files/en-US.txt should be pasted",
+                    IDC_STATIC,24,47,218,8
+    LTEXT           "• Select ""English"" in the left-hand dropdown list",
+                    IDC_STATIC,17,55,218,8
+    LTEXT           "• Select your language in the right-hand dropdown list",
+                    IDC_STATIC,17,63,218,8
+    LTEXT           "• Select the ""Translate"" button",IDC_STATIC,17,71,218,
+                    8
+    LTEXT           "• Once the translation has occured, do the following:",
+                    IDC_STATIC,17,79,218,8
+    LTEXT           "• Edit->Select All",IDC_STATIC,24,87,211,8
+    LTEXT           "• Edit->Copy",IDC_STATIC,24,95,211,8
+    LTEXT           "• Select the appropriate Locale from below then select OK",
+                    IDC_STATIC,24,103,211,8
+    LTEXT           "&Locale language to create:",IDC_STATIC,7,126,100,8
+    COMBOBOX        IDC_LOCALES,17,136,236,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    DEFPUSHBUTTON   "OK",IDOK,149,155,50,14,WS_GROUP
+    PUSHBUTTON      "Cancel",IDCANCEL,203,155,50,14
+END
+#endif
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -953,6 +994,14 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 223
     END
+
+    "IDD_PREFS_CREATE_LOCALE$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 253
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 169
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -1003,7 +1052,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.1\0"
-            VALUE "SpecialBuild", "20110422-001\0"
+            VALUE "SpecialBuild", "20110426-001\0"
         END
     END
     BLOCK "VarFileInfo"

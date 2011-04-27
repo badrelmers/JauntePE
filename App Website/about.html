@@ -13,6 +13,9 @@
 
 <div id="content">
 <p>
+If you've used JPE before, but are new to this version, the latest version's <a href="features.html">feature set</a> is available, along with some <a href="screens.html">screenshots</a> and a simple <a href="getstart.html">getting started</a> walkthrough to get you familiar with the basics.
+</p>
+<p>
 JPE attempts to help you solve a very simple problem, in theory, but one that is hard, in fact, to overcome.
 How do you take (physically or virtually) the same set of apps, and their associated settings, and/or any associated user data, with you from pc to pc, and/or from data storage device to data storage device, and/or from user account to user account, and/or from pc rebuild to pc rebuild, etc., by the simplest means possible?
 </p>
@@ -25,48 +28,9 @@ Some apps are written this way - to be portable.
 A large number of useful apps, however, are not.
 Which is where JPE comes in.
 It attempts to make a non-portable app behave as if it were written to be portable.
-It does this through the use of three major components: an <a href="#jpelauncher">app launcher</a>, a <a href="#jperuntime">runtime code library</a>, and the <a href="#jpegui">JauntePE app</a> itself.
+It does this through the use of four major components: the <a href="jpegui.html">JauntePE app</a> itself (the gui), a portable content <a href="jpepackage.html">package</a>, an <a href="jpelauncher.html">app launcher</a>, and a <a href="jperuntime.html">runtime code library</a>.
 </p>
-<p>
-?
-</p>
-<br>
 
-<h2 id="jpelauncher">JPE App Launcher</h2>
-<p>
-To portably run an app, you run an app launcher, which in turn runs its associated app using the <a href="#jperuntime">JPE runtime library</a>.
-You create app launchers using the <a href="#jpegui">JauntePE app</a>, which places the launchers into the root directory of a saved portable package folder.
-</p>
-<p>
-If you're familiar with how Windows shortcuts work, then you're familiar with how a JPE app launcher works.
-There are technical and usage differences, but conceptually they are the same thing.
-</p>
-<p>
-?
-</p>
-<br>
-
-<h2 id="jperuntime">JPE Runtime Library</h2>
-<p>
-The heart of the JPE portablization effort is its runtime library.
-</p>
-<p>
-?
-</p>
-<br>
-
-<h2 id="jpegui">JauntePE</h2>
-<p>
-The final major component of JPE is the JauntePE app itself (the gui), which is used to create JPE package folders containing all of the files necessary to portably run one or more apps, including one or more <a href="#jpelauncher">app launchers</a> and the <a href="#jperuntime">runtime library</a>.
-</p>
-<p>
-?
-</p>
-<br>
-
-<p>
-To be continued.
-</p>
 <p>
 <center>jpe icon &copy; lance lueloff aka kundalini</center>
 <center>site css &copy; plastic of <a href="http://virtualplastic.net">virtual plastic</a></center>
@@ -85,7 +49,11 @@ To be continued.
 	<li class="active">Overview</li>
 	<li><a href="features.html">Features</a></li>
 	<li><a href="screens.html">Screenshots</a></li>
-	<li><a href="getstart.html">Getting Started</a></li>
+	<li><a href="getstart.html">Getting Started</a></li><br>
+	<li><a href="jpegui.html">JauntePE GUI</a></li>
+	<li><a href="jpepackage.html">JauntePE Packages</a></li>
+	<li><a href="jpelauncher.html">JauntePE App Launchers</a></li>
+	<li><a href="jperuntime.html">JauntePE Runtime Library</a></li>
 	</ul>
 </li>
 <li class="cat">

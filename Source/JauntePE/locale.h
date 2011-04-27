@@ -29,15 +29,15 @@
 namespace locale
 {
 
-LANGID  GetLangID(ctstring& locale);
-tstring GetLanguage(bool english, bool localized, bool native);
-tstring GetLanguage(LANGID langID, bool english, bool localized, bool native);
-tstring GetLocale();
-tstring GetLocale(LANGID langID);
+LANGID   GetLangID(ctstring& locale);
+tstring  GetLanguage(bool english, bool localized, bool native);
+tstring  GetLanguage(LANGID langID, bool english, bool localized, bool native);
+tstring  GetLocale();
+tstring  GetLocale(LANGID langID);
 
-tstring GetCfg();
-tstring GetInfo(LCTYPE type, LCID lcid);
-//tstring GetLocaleStrings();
+tstring  GetCfg();
+tstring  GetInfo(LCTYPE type, LCID lcid);
+tstrings GetLocaleStrings();
 };
 
 #endif

@@ -181,7 +181,7 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 						if( tabctl )
 						{
-							msg = _T("TabControl");
+							msg           = _T("TabControl");
 						}
 						else
 						{
