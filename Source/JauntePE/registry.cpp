@@ -53,19 +53,19 @@ LONG regKey::DeleteValue(LPCTSTR value)
 }
 
 // ----------------------------------------------------------------------------
-LONG regKey::Enum(DWORD index, LPTSTR name, DWORD sznm)
+LONG regKey::Enum(DWORD index, LPTSTR name, DWORD sznm) const
 {
 	return ERROR_INVALID_FUNCTION;
 }
 
 // ----------------------------------------------------------------------------
-LONG regKey::EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite)
+LONG regKey::EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite) const
 {
 	return ERROR_INVALID_FUNCTION;
 }
 
 // ----------------------------------------------------------------------------
-LONG regKey::EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
+LONG regKey::EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const
 {
 	return ERROR_INVALID_FUNCTION;
 }
@@ -83,19 +83,19 @@ LONG regKey::OpenEx(HKEY hPar, LPCTSTR subKey, DWORD opts, REGSAM rsam)
 }
 
 // ----------------------------------------------------------------------------
-LONG regKey::QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite)
+LONG regKey::QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite) const
 {
 	return ERROR_INVALID_FUNCTION;
 }
 
 // ----------------------------------------------------------------------------
-LONG regKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata)
+LONG regKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata) const
 {
 	return ERROR_INVALID_FUNCTION;
 }
 
 // ----------------------------------------------------------------------------
-LONG regKey::QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
+LONG regKey::QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const
 {
 	return ERROR_INVALID_FUNCTION;
 }
@@ -110,6 +110,93 @@ LONG regKey::SetValue(LPCTSTR subKey, DWORD type, LPCTSTR data, DWORD szdata)
 LONG regKey::SetValueEx(LPCTSTR value, DWORD resv, DWORD type, CONST BYTE* data, DWORD szdata)
 {
 	return ERROR_INVALID_FUNCTION;
+}
+
+// ----------------------------------------------------------------------------
+bool regKey::CopyTo(regKey& to) const
+{
+	LONG  retc;
+	tchar name[1024], clss[1024];
+	DWORD sznm = SIZEOF(name), szcl = SIZEOF(clss);
+	DWORD szdt = 0, k = 0, v = 0, type, disp;
+	BYTE* data = NULL;
+	bool  okay = true;
+
+	while( okay && (retc = EnumValue(v, name, &sznm, NULL, &type, data, &szdt)) == ERROR_SUCCESS )
+	{
+		sznm      = SIZEOF(name);
+		data      = new BYTE[szdt+1];
+
+		if( (retc = EnumValue(v, name, &sznm, NULL, &type, data, &szdt)) != ERROR_SUCCESS )
+			 okay = false;
+		else
+		if( (retc = to.SetValueEx(name, NULL, type, data, szdt) != ERROR_SUCCESS) )
+			 okay = false;
+
+		delete [] data;
+
+		data = NULL;
+		sznm = SIZEOF(name);
+		szdt = 0;
+		v++;
+	}
+
+	okay = okay &&  retc == ERROR_SUCCESS || retc == ERROR_NO_MORE_ITEMS;
+
+	while( okay && (retc =  EnumEx(k, name, &sznm, NULL, clss, &szcl, NULL)) == ERROR_SUCCESS )
+	{
+		regKey* subFrom  =  NewKey();
+		regKey* subTo    =  NewKey();
+
+		if( (retc = subTo->CreateEx(to.Key(), name, NULL, clss, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &disp) != ERROR_SUCCESS) )
+			 okay = false;
+		else
+		{
+			if( (retc = subFrom->Open(_hKey, name)) == ERROR_SUCCESS )
+			{
+				 okay = subFrom->CopyTo(*subTo);
+				 subFrom->Close();
+			}
+
+			subTo->Close();
+		}
+
+		delete subFrom;
+		delete subTo;
+
+		sznm = SIZEOF(name);
+		szcl = SIZEOF(clss);
+		k++;
+	}
+
+	okay = okay && retc == ERROR_SUCCESS || retc == ERROR_NO_MORE_ITEMS;
+
+	return okay;
+}
+
+// ----------------------------------------------------------------------------
+bool regKey::DeleteSubKeyTree(LPCTSTR subKey)
+{
+	LONG    retc;
+	tchar   name[1024];
+	DWORD   k    = 0;
+	regKey* main = NewKey();
+	bool    open = main->Open(_hKey, subKey) == ERROR_SUCCESS;
+	bool    okay = open;
+
+	while( okay && (retc = main->Enum(k++, name, SIZEOF(name))) == ERROR_SUCCESS )
+	{
+		okay = main->DeleteSubKeyTree(name);
+	}
+
+	if( open )
+		main->Close();
+
+	delete main;
+
+	okay = okay && DeleteSubKey(subKey) == ERROR_SUCCESS;
+
+	return okay;
 }
 
 // ----------------------------------------------------------------------------
@@ -144,19 +231,19 @@ LONG sysRegKey::DeleteValue(LPCTSTR value)
 }
 
 // ----------------------------------------------------------------------------
-LONG sysRegKey::Enum(DWORD index, LPTSTR name, DWORD sznm)
+LONG sysRegKey::Enum(DWORD index, LPTSTR name, DWORD sznm) const
 {
 	return ::RegEnumKey(_hKey, index, name, sznm);
 }
 
 // ----------------------------------------------------------------------------
-LONG sysRegKey::EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite)
+LONG sysRegKey::EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite) const
 {
 	return ::RegEnumKeyEx(_hKey, index, name, sznm, resv, clss, szcl, lastwrite);
 }
 
 // ----------------------------------------------------------------------------
-LONG sysRegKey::EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
+LONG sysRegKey::EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const
 {
 	return ::RegEnumValue(_hKey, index, name, sznm, resv, type, data, szdata);
 }
@@ -174,19 +261,19 @@ LONG sysRegKey::OpenEx(HKEY hPar, LPCTSTR subKey, DWORD opts, REGSAM rsam)
 }
 
 // ----------------------------------------------------------------------------
-LONG sysRegKey::QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite)
+LONG sysRegKey::QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite) const
 {
 	return ::RegQueryInfoKey(_hKey, clss, szclass, resv, subKeys, maxSubKeyLen, maxClassLen, values, maxValNameLen, maxValueLen, sd, ftLastWrite);
 }
 
 // ----------------------------------------------------------------------------
-LONG sysRegKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata)
+LONG sysRegKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata) const
 {
 	return ::RegQueryValue(_hKey, subKey, data, szdata);
 }
 
 // ----------------------------------------------------------------------------
-LONG sysRegKey::QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
+LONG sysRegKey::QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const
 {
 	return ::RegQueryValueEx(_hKey, value, resv, type, data, szdata);
 }
@@ -365,14 +452,36 @@ bool jpeRegKey::Init(LPCTSTR regpath)
 	_regpath                   = regpath;
 	regrt::gPipeData.filReg    = true;
 	regrt::gPipeData.memReg    = 3;
-	regrt::gPipeData.regIgnDel = true;
+	regrt::gPipeData.regIgnDel = false;
 	regrt::gPipeData.regMerge  = false;
+	regrt::gMemKeysMapd        = false;
+	regrt::gMemKeysChgd        = false;
+	regrt::gRegCheckIgnore     = true;
+	regrt::gRegCheckSkip       = false;
+	regrt::gRegCheckTemp       = false;
 
 	strcpy(regrt::gportregA, string::toastr(regpath).c_str());
 	wcscpy(regrt::gportregW, string::towstr(regpath).c_str());
 
+	regrt::gMemKeys.clear();
 	regrt::gRegKeys.clear();
 	regrt::gRegKeys.Reserve(256);
+
+#ifdef _UNICODE
+	regrt::gRegIgnDelsW.clear();
+	regrt::gRegExcludesW.clear();
+	regrt::gRegIncludesW.clear();
+	regrt::gRegIgnoresW.clear();
+	regrt::gDotRegExcludesW.clear();
+	regrt::gDotRegIncludesW.clear();
+#else
+	regrt::gRegIgnDelsA.clear();
+	regrt::gRegExcludesA.clear();
+	regrt::gRegIncludesA.clear();
+	regrt::gRegIgnoresA.clear();
+	regrt::gDotRegExcludesA.clear();
+	regrt::gDotRegIncludesA.clear();
+#endif
 
 	bool okload = false;
 	bool userMR = true;
@@ -383,8 +492,25 @@ bool jpeRegKey::Init(LPCTSTR regpath)
 	if(  binary ) okload = regrt::MemRegLoadBinary(NULL, false);
 	else          okload = regrt::MemRegLoadText  (NULL, false);
 
-	if( regrt::gPipeData.filReg && okload )
+	if( !okload && GetFileAttributes(regpath) == 0xFFFFFFFF )
+		 okload =  true;
+
+	if( okload && regrt::gPipeData.filReg )
 		regrt::MemRegCreateHierarchy();
+
+	if( okload && !regrt::gPipeData.regMerge )
+	{
+		static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
+
+		for( int k = 0; k < SIZEOF(keyps); k++ )
+		{
+#ifdef _UNICODE
+			regrt::gRegIgnoresW.push_back(keyps[k]);
+#else
+			regrt::gRegIgnoresA.push_back(keyps[k]);
+#endif
+		}
+	}
 
 	return okload;
 }
@@ -482,7 +608,7 @@ LONG jpeRegKey::DeleteValue(LPCTSTR value)
 }
 
 // ----------------------------------------------------------------------------
-LONG jpeRegKey::Enum(DWORD index, LPTSTR name, DWORD sznm)
+LONG jpeRegKey::Enum(DWORD index, LPTSTR name, DWORD sznm) const
 {
 	LONG ret = ERROR_FILE_NOT_FOUND;
 
@@ -505,7 +631,7 @@ LONG jpeRegKey::Enum(DWORD index, LPTSTR name, DWORD sznm)
 }
 
 // ----------------------------------------------------------------------------
-LONG jpeRegKey::EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite)
+LONG jpeRegKey::EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite) const
 {
 	LONG ret = ERROR_FILE_NOT_FOUND;
 
@@ -532,7 +658,7 @@ LONG jpeRegKey::EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTST
 }
 
 // ----------------------------------------------------------------------------
-LONG jpeRegKey::EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
+LONG jpeRegKey::EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const
 {
 	LONG ret = ERROR_FILE_NOT_FOUND;
 
@@ -589,13 +715,25 @@ LONG jpeRegKey::OpenEx(HKEY hPar, LPCTSTR subKey, DWORD opts, REGSAM rsam)
 }
 
 // ----------------------------------------------------------------------------
-LONG jpeRegKey::QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite)
+LONG jpeRegKey::QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite) const
 {
-	return ERROR_INVALID_FUNCTION;
+	LONG ret = ERROR_FILE_NOT_FOUND;
+
+	if( !CALLSYSREG(_hKey, _T("")) )
+	{
+		regrt::regKey*                 kIt;
+		if( regrt::GetRegKeyIt(_hKey, &kIt) )
+		{
+			if( regrt::QryRegKey(kIt, _hKey, clss, szclass, subKeys, maxSubKeyLen, maxClassLen, values, maxValNameLen, maxValueLen) )
+				ret = ERROR_SUCCESS;
+		}
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
-LONG jpeRegKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata)
+LONG jpeRegKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata) const
 {
 	LONG    ret =  ERROR_FILE_NOT_FOUND;
 	LPCTSTR val = (LPCTSTR)REG_DEFAULT;
@@ -603,7 +741,6 @@ LONG jpeRegKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata)
 
 	if( !CALLSYSRG2(_hKey, subKey, kpath) )
 	{
-		DWORD szb4 = szdata ? *szdata : 0;
 		DWORD size = szdata ? *szdata : 0;
 		DWORD type;
 
@@ -618,9 +755,20 @@ LONG jpeRegKey::QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata)
 }
 
 // ----------------------------------------------------------------------------
-LONG jpeRegKey::QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata)
+LONG jpeRegKey::QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const
 {
-	return ERROR_INVALID_FUNCTION;
+	LONG    ret = ERROR_FILE_NOT_FOUND;
+	LPCTSTR val = value && *value ? value : (LPCTSTR)REG_DEFAULT;
+	tstring kpath;
+
+	if( !CALLSYSRG2(_hKey, _T(""), kpath) )
+	{
+		if( regrt::GetRegVal2(kpath, val, type, data, szdata, ret) )
+		{
+		}
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -638,6 +786,7 @@ LONG jpeRegKey::SetValue(LPCTSTR subKey, DWORD type, LPCTSTR data, DWORD szdata)
 		if( regrt::SetRegVal2(kpath, val, type, (CONST BYTE*)data, szdata) )
 		{
 			ret = ERROR_SUCCESS;
+			regrt::gMemKeysChgd = true;
 		}
 	}
 
@@ -647,7 +796,20 @@ LONG jpeRegKey::SetValue(LPCTSTR subKey, DWORD type, LPCTSTR data, DWORD szdata)
 // ----------------------------------------------------------------------------
 LONG jpeRegKey::SetValueEx(LPCTSTR value, DWORD resv, DWORD type, CONST BYTE* data, DWORD szdata)
 {
-	return ERROR_INVALID_FUNCTION;
+	LONG    ret = ERROR_CANTWRITE;
+	LPCTSTR val = value && *value ? value : (LPCTSTR)REG_DEFAULT;
+	tstring kpath;
+
+	if( !CALLSYSRG2(_hKey, _T(""), kpath) )
+	{
+		if( regrt::SetRegVal2(kpath, val, type, data, szdata) )
+		{
+			ret = ERROR_SUCCESS;
+			regrt::gMemKeysChgd = true;
+		}
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------

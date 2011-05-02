@@ -32,23 +32,30 @@ public:
 	 regKey() { _hKey = NULL; }
 	~regKey() { Close(); }
 
+	HKEY Key() const { return _hKey; }
+
+	bool CopyTo(regKey& to) const;
+	bool DeleteSubKeyTree(LPCTSTR subKey);
+
 	virtual LONG Close();
 	virtual LONG Create(HKEY hPar, LPCTSTR subKey);
 	virtual LONG CreateEx(HKEY hPar, LPCTSTR subKey, DWORD resv, LPTSTR clss, DWORD opts, REGSAM rsam, SECURITY_ATTRIBUTES* sa, DWORD* disp);
 	virtual LONG DeleteSubKey(LPCTSTR subKey);
 	virtual LONG DeleteValue(LPCTSTR value);
-	virtual LONG Enum(DWORD index, LPTSTR name, DWORD sznm);
-	virtual LONG EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite);
-	virtual LONG EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata);
+	virtual LONG Enum(DWORD index, LPTSTR name, DWORD sznm) const;
+	virtual LONG EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite) const;
+	virtual LONG EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const;
 	virtual LONG Open(HKEY hPar, LPCTSTR subKey);
 	virtual LONG OpenEx(HKEY hPath, LPCTSTR subKey, DWORD opts, REGSAM rsam);
-	virtual LONG QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite);
-	virtual LONG QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata);
-	virtual LONG QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata);
+	virtual LONG QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite) const;
+	virtual LONG QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata) const;
+	virtual LONG QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const;
 	virtual LONG SetValue(LPCTSTR subKey, DWORD type, LPCTSTR data, DWORD szdata);
 	virtual LONG SetValueEx(LPCTSTR value, DWORD resv, DWORD type, CONST BYTE* data, DWORD szdata);
 
 protected:
+	virtual regKey* NewKey() const { return NULL; }
+
 	HKEY _hKey;
 };
 
@@ -56,8 +63,8 @@ protected:
 class jpeRegKey : public regKey
 {
 public:
-	bool    Init(LPCTSTR regpath);
-	bool    Dump();
+	static bool Init(LPCTSTR regpath);
+	static bool Dump();
 
 	static tstring GetPrf() { return _regpath; }
 
@@ -67,16 +74,19 @@ public:
 	LONG CreateEx(HKEY hPar, LPCTSTR subKey, DWORD resv, LPTSTR clss, DWORD opts, REGSAM rsam, SECURITY_ATTRIBUTES* sa, DWORD* disp);
 	LONG DeleteSubKey(LPCTSTR subKey);
 	LONG DeleteValue(LPCTSTR value);
-	LONG Enum(DWORD index, LPTSTR name, DWORD sznm);
-	LONG EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite);
-	LONG EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata);
+	LONG Enum(DWORD index, LPTSTR name, DWORD sznm) const;
+	LONG EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite) const;
+	LONG EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const;
 	LONG Open(HKEY hPar, LPCTSTR subKey);
 	LONG OpenEx(HKEY hPath, LPCTSTR subKey, DWORD opts, REGSAM rsam);
-	LONG QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite);
-	LONG QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata);
-	LONG QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata);
+	LONG QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite) const;
+	LONG QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata) const;
+	LONG QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const;
 	LONG SetValue(LPCTSTR subKey, DWORD type, LPCTSTR data, DWORD szdata);
 	LONG SetValueEx(LPCTSTR value, DWORD resv, DWORD type, CONST BYTE* data, DWORD szdata);
+
+protected:
+	regKey* NewKey() const { return new jpeRegKey; }
 
 private:
 	static tstring _regpath;
@@ -91,16 +101,19 @@ public:
 	LONG CreateEx(HKEY hPar, LPCTSTR subKey, DWORD resv, LPTSTR clss, DWORD opts, REGSAM rsam, SECURITY_ATTRIBUTES* sa, DWORD* disp);
 	LONG DeleteSubKey(LPCTSTR subKey);
 	LONG DeleteValue(LPCTSTR value);
-	LONG Enum(DWORD index, LPTSTR name, DWORD sznm);
-	LONG EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite);
-	LONG EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata);
+	LONG Enum(DWORD index, LPTSTR name, DWORD sznm) const;
+	LONG EnumEx(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, LPTSTR clss, DWORD* szcl, FILETIME* lastwrite) const;
+	LONG EnumValue(DWORD index, LPTSTR name, DWORD* sznm, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const;
 	LONG Open(HKEY hPar, LPCTSTR subKey);
 	LONG OpenEx(HKEY hPath, LPCTSTR subKey, DWORD opts, REGSAM rsam);
-	LONG QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite);
-	LONG QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata);
-	LONG QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata);
+	LONG QueryInfo(LPTSTR clss, DWORD* szclass, DWORD* resv, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen, DWORD* sd, FILETIME* ftLastWrite) const;
+	LONG QueryValue(LPCTSTR subKey, LPTSTR data, LONG* szdata) const;
+	LONG QueryValueEx(LPCTSTR value, DWORD* resv, DWORD* type, BYTE* data, DWORD* szdata) const;
 	LONG SetValue(LPCTSTR subKey, DWORD type, LPCTSTR data, DWORD szdata);
 	LONG SetValueEx(LPCTSTR value, DWORD resv, DWORD type, CONST BYTE* data, DWORD szdata);
+
+protected:
+	regKey* NewKey() const { return new sysRegKey; }
 };
 
 #endif

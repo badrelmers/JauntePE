@@ -43,6 +43,7 @@ tstring tohext (ctstring& str);
 tstring tosize (int64     nbr);
 tstring totstr (int       nbr);
 tstring totstr (float     nbr);
+tstring totstr (ulong     nbr);
 tstring totstr (castring& str);
 tstring totstr (cwstring& str);
 astring toastr (ctstring& str);

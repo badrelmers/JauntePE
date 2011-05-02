@@ -149,6 +149,8 @@
 #define IDI_TYPESZ                      232
 #define IDD_PREFS_CREATE_LOCALE         232
 #define IDI_BACK                        233
+#define IDD_EDIT_STRING                 234
+#define IDD_EDIT_DWORD                  235
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -227,6 +229,7 @@
 #define IDC_TABS                        1074
 #define IDC_NAME                        1075
 #define IDC_HELPTXT                     1076
+#define IDC_DATA                        1076
 #define IDC_CUSTOM                      1077
 #define IDC_WIZHEAD1                    1078
 #define IDC_WIZHEAD2                    1079
@@ -258,6 +261,8 @@
 #define IDC_ALLUSERS                    1105
 #define IDC_CDRIVE                      1106
 #define IDC_WFS_LIST                    1107
+#define IDC_HEX                         1110
+#define IDC_DECIMAL                     1111
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -314,15 +319,21 @@
 #define ID_EDIT_DELETE                  40055
 #define ID_EDIT_RENAME                  40056
 #define ID_EDIT_CPY_LAUNCHER            40057
+#define ID_EDIT_NEW_KEY                 40058
+#define ID_EDIT_NEW_HKCR                40059
+#define ID_EDIT_NEW_HKCC                40060
+#define ID_EDIT_NEW_HKCU                40061
+#define ID_EDIT_NEW_HKLM                40062
+#define ID_EDIT_NEW_HKU                 40063
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        234
-#define _APS_NEXT_COMMAND_VALUE         40058
-#define _APS_NEXT_CONTROL_VALUE         1109
+#define _APS_NEXT_RESOURCE_VALUE        235
+#define _APS_NEXT_COMMAND_VALUE         40064
+#define _APS_NEXT_CONTROL_VALUE         1112
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

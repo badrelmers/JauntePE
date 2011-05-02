@@ -185,7 +185,7 @@ tstring tohext(ctstring& str)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring tosize (int64 nbr)
+tstring tosize(int64 nbr)
 {
 	static LPCTSTR pf[] = { _T(""), _T("K"), _T("M"), _T("G"), _T("T"), _T("P"), _T("E") };
 	static int     lpf  =    SIZEOF(pf) - 1;
@@ -214,6 +214,14 @@ tstring totstr(int nbr)
 {
 	tchar  str[16];
 	_itot (nbr, str, 10);
+	return str;
+}
+
+// ----------------------------------------------------------------------------
+tstring totstr(ulong nbr)
+{
+	tchar  str[16];
+	_ultot(nbr, str, 10);
 	return str;
 }
 
