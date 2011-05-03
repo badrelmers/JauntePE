@@ -325,6 +325,8 @@
 #define ID_EDIT_NEW_HKCU                40061
 #define ID_EDIT_NEW_HKLM                40062
 #define ID_EDIT_NEW_HKU                 40063
+#define ID_EDIT_NEW_STRING              40064
+#define ID_EDIT_NEW_DWORD               40065
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -332,7 +334,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        235
-#define _APS_NEXT_COMMAND_VALUE         40064
+#define _APS_NEXT_COMMAND_VALUE         40066
 #define _APS_NEXT_CONTROL_VALUE         1112
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

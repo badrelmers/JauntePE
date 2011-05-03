@@ -44,7 +44,8 @@ static HICON   ghIconLg   =   NULL;
 // ----------------------------------------------------------------------------
 namespace main
 {
-void SetWndText(HWND hDlg);
+void    SetWndText(HWND hWnd);
+tstring GetWndText(HWND hWnd);
 };
 
 // ----------------------------------------------------------------------------
@@ -196,6 +197,24 @@ RECT dlg::CtlPos(HWND hDlg, UINT ctrl)
 	MapWindowPoints(NULL, hDlg, (POINT*)&r, 2);
 
 	return r;
+}
+
+// ----------------------------------------------------------------------------
+tstring dlg::GetCtlTxt(HWND hDlg, UINT ctrl)
+{
+	return main::GetWndText(GetDlgItem(hDlg, ctrl));
+}
+
+// ----------------------------------------------------------------------------
+void dlg::SetCtlTxt(HWND hDlg, UINT ctrl, LPCTSTR text)
+{
+	SetDlgItemText(hDlg, ctrl, text);
+}
+
+// ----------------------------------------------------------------------------
+void dlg::SetCtlTxt(HWND hDlg, UINT ctrl, ctstring& text)
+{
+	SetDlgItemText(hDlg, ctrl, text.c_str());
 }
 
 // ----------------------------------------------------------------------------

@@ -1229,7 +1229,8 @@ void MainInit(HWND hDlg)
 	TabCtrl_InsertItem(hTabs, 3, &tci4);
 
 //	SetDlgItemText(hDlg, IDC_HELPLBL, _T(""));
-	SetDlgItemText(hDlg, IDC_HELPTXT, _T(""));
+//	SetDlgItemText(hDlg, IDC_HELPTXT, _T(""));
+	dlg::SetCtlTxt(hDlg, IDC_HELPTXT, _T(""));
 
 	main::SetStatusText(hDlg);
 
@@ -2218,6 +2219,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		break;
 
 	case ID_EDIT_NEW_KEY:
+	case ID_EDIT_NEW_DWORD:
+	case ID_EDIT_NEW_STRING:
 		{
 			tstring hcursz;
 			HKEY    hcur = NULL;
@@ -2234,8 +2237,21 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			}
 			else
 			{
+				DWORD type = -1;
+
+				switch( ctrlID )
+				{
+				case ID_EDIT_NEW_KEY:    type = 0;         break;
+				case ID_EDIT_NEW_DWORD:  type = REG_DWORD; break;
+				case ID_EDIT_NEW_STRING: type = REG_SZ;    break;
+				}
+
+				if( type == -1 ) break;
+
 				jpeRegKey reg1, reg2;
-				tstring   newkey = main::LoadText(_T("New Key"));
+				bool      okay   = false;
+				LPCTSTR   label  = type == 0 ? _T("New Key") : _T("New Value");
+				tstring   newkey = main::LoadText(label);
 				tstring   jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 
 				if( !path::Exists(jpereg) )            break;
@@ -2243,23 +2259,48 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				if( reg1.Open(hcur, curr.c_str() ) == ERROR_SUCCESS )
 				{
-					if( reg2.Create(reg1.Key(), newkey.c_str()) == ERROR_SUCCESS )
+					if( type == 0 )
 					{
-						reg2.Close();
-						jpeRegKey::Dump();
+						if( reg2.Create(reg1.Key(), newkey.c_str()) == ERROR_SUCCESS )
+						{
+							reg2.Close();
+							okay = true;
+						}
+					}
+					else
+					{
+						DWORD  regdw =  0;
+						tchar* regsz = _T("");
+						BYTE*  data  =  NULL;
+						DWORD  szdt  =  0;
+
+						switch( type )
+						{
+						case REG_SZ:    data = (BYTE*) regsz; szdt = sizeof(tchar); break;
+						case REG_DWORD: data = (BYTE*)&regdw; szdt = sizeof(regdw); break;
+						}
+
+						if( reg1.SetValueEx(newkey.c_str(), 0, type, data, szdt) == ERROR_SUCCESS )
+						{
+							okay = true;
+						}
 					}
 
 					reg1.Close();
 				}
 
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
+				if( okay )
+				{
+					jpeRegKey::Dump();
+					SetCfgsList(hDlg);
+					SetTitle(hDlg, true);
 
-				HWND       hRegr =   GetDlgItem(hDlg, IDC_REGISTRY);
-				LVFINDINFO fi    = { LVFI_STRING, newkey.c_str() };
-				int        item  =   ListView_FindItem(hRegr, -1, &fi);
-				if(        item !=  -1 )
-						   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
+					HWND       hRegr =   GetDlgItem(hDlg, IDC_REGISTRY);
+					LVFINDINFO fi    = { LVFI_STRING, newkey.c_str() };
+					int        item  =   ListView_FindItem(hRegr, -1, &fi);
+					if(        item !=  -1 )
+							   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
+				}
 			}
 		}
 		break;
@@ -8057,13 +8098,15 @@ void SetHelpText(HWND hDlg, int id)
 	if( text.size() )
 		text = main::LoadText(text);
 
-	tchar                             told[1024];
-	GetDlgItemText(hDlg, IDC_HELPTXT, told, SIZEOF(told));
+//	tchar                             told[1024];
+//	GetDlgItemText(hDlg, IDC_HELPTXT, told, SIZEOF(told));
+	tstring told = dlg::GetCtlTxt(hDlg, IDC_HELPTXT);
 
 	if( text != told )
 	{
 //		SetDlgItemText(hDlg, IDC_HELPLBL, labl.c_str());
-		SetDlgItemText(hDlg, IDC_HELPTXT, text.c_str());
+//		SetDlgItemText(hDlg, IDC_HELPTXT, text.c_str());
+		dlg::SetCtlTxt(hDlg, IDC_HELPTXT, text);
 	}
 }
 
@@ -8439,7 +8482,8 @@ BOOL CALLBACK EditDWDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			if( pData )
 			{
-				SetDlgItemText  (hDlg, IDC_NAME, pData->name.c_str());
+//				SetDlgItemText  (hDlg, IDC_NAME, pData->name.c_str());
+				dlg::SetCtlTxt  (hDlg, IDC_NAME, pData->name);
 				SetDlgItemInt   (hDlg, IDC_DATA, pData->data, FALSE);
 				CheckRadioButton(hDlg, IDC_HEX,  IDC_DECIMAL, IDC_DECIMAL);
 			}
@@ -8450,9 +8494,48 @@ BOOL CALLBACK EditDWDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pData )
 			{
-				tchar                          data[1024];
-				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
-				pData->data = _ttol(data);
+//				tchar                          data[16];
+//				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
+				tstring data = dlg::GetCtlTxt(hDlg, IDC_DATA);
+
+				if( IsDlgButtonChecked(hDlg, IDC_HEX) == BST_CHECKED )
+				{
+					ulong                             valu;
+					_stscanf(data.c_str(), _T("%X"), &valu);
+					pData->data =                     valu;
+				}
+				else
+				{
+					pData->data =  _ttol(data.c_str());
+				}
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_HEX )
+			{
+//				tchar                          dect[16], hext[16];
+//				GetDlgItemText(hDlg, IDC_DATA, dect, SIZEOF(dect));
+//				_stprintf(hext, _T("%X"),     _ttol(dect));
+//				SetDlgItemText(hDlg, IDC_DATA, hext);
+				tchar     hext[16];
+				tstring   dect = dlg::GetCtlTxt(hDlg, IDC_DATA);
+				_stprintf(hext, _T("%X"), _ttol(dect.c_str()));
+				dlg::SetCtlTxt(hDlg, IDC_DATA,  hext);
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_DECIMAL )
+			{
+//				ulong valu;
+//				tchar                          hext[16], dect[16];
+//				GetDlgItemText(hDlg, IDC_DATA, hext, SIZEOF(hext));
+//				_stscanf (hext, _T("%X"),     &valu);
+//				_stprintf(dect, _T("%lu"),     valu);
+//				SetDlgItemText(hDlg, IDC_DATA, dect);
+				ulong     valu;
+				tchar     dect[16];
+				tstring   hext = dlg::GetCtlTxt(hDlg, IDC_DATA);
+				_stscanf (hext.c_str(), _T("%X"), &valu);
+				_stprintf(dect,         _T("%lu"), valu);
+				dlg::SetCtlTxt(hDlg, IDC_DATA,     dect);
 			}
 		}
 		break;
@@ -8475,8 +8558,10 @@ BOOL CALLBACK EditStrDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			if( pData )
 			{
-				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
-				SetDlgItemText(hDlg, IDC_DATA, pData->data.c_str());
+//				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
+//				SetDlgItemText(hDlg, IDC_DATA, pData->data.c_str());
+				dlg::SetCtlTxt(hDlg, IDC_NAME, pData->name);
+				dlg::SetCtlTxt(hDlg, IDC_DATA, pData->data);
 			}
 		}
 		break;
@@ -8485,9 +8570,10 @@ BOOL CALLBACK EditStrDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pData )
 			{
-				tchar                          data[1024];
-				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
-				pData->data = data;
+//				tchar                          data[1024];
+//				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
+//				pData->data = data;
+				pData->data = dlg::GetCtlTxt(hDlg, IDC_DATA);
 			}
 		}
 		break;
@@ -8535,8 +8621,10 @@ BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				SetDlgItemPath(hDlg, IDC_NAME,    pPrefs->name.c_str());
 				SetDlgItemPath(hDlg, IDC_EXENAME, pPrefs->lexe.c_str());
 				SetDlgItemPath(hDlg, IDC_PATH,    pPrefs->apath.c_str());
-				SetDlgItemText(hDlg, IDC_PARAMS,  pPrefs->parms.c_str());
-				SetDlgItemText(hDlg, IDC_RTPATH,  pPrefs->paths.c_str());
+//				SetDlgItemText(hDlg, IDC_PARAMS,  pPrefs->parms.c_str());
+//				SetDlgItemText(hDlg, IDC_RTPATH,  pPrefs->paths.c_str());
+				dlg::SetCtlTxt(hDlg, IDC_PARAMS,  pPrefs->parms);
+				dlg::SetCtlTxt(hDlg, IDC_RTPATH,  pPrefs->paths);
 
 				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, pPrefs->priority, 0);
 				SendDlgItemMessage(hDlg, IDC_TYPE,     CB_SETCURSEL, pPrefs->wtype,    0);
@@ -8550,17 +8638,21 @@ BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pPrefs )
 			{
-				tchar text[1024];
+//				tchar text[1024];
 
-				GetDlgItemText(hDlg, IDC_NAME,    text, SIZEOF(text));
-				pPrefs->name     = text;
-				GetDlgItemText(hDlg, IDC_PARAMS,  text, SIZEOF(text));
-				pPrefs->parms    = text;
-				GetDlgItemText(hDlg, IDC_RTPATH,  text, SIZEOF(text));
-				pPrefs->paths    = text;
+//				GetDlgItemText(hDlg, IDC_NAME,    text, SIZEOF(text));
+//				pPrefs->name     = text;
+//				GetDlgItemText(hDlg, IDC_PARAMS,  text, SIZEOF(text));
+//				pPrefs->parms    = text;
+//				GetDlgItemText(hDlg, IDC_RTPATH,  text, SIZEOF(text));
+//				pPrefs->paths    = text;
 
-				GetDlgItemText(hDlg, IDC_EXENAME, text, SIZEOF(text));
-				pPrefs->lexe     = text;
+//				GetDlgItemText(hDlg, IDC_EXENAME, text, SIZEOF(text));
+//				pPrefs->lexe     = text;
+				pPrefs->name     = dlg::GetCtlTxt(hDlg, IDC_NAME);
+				pPrefs->parms    = dlg::GetCtlTxt(hDlg, IDC_PARAMS);
+				pPrefs->paths    = dlg::GetCtlTxt(hDlg, IDC_RTPATH);
+				pPrefs->lexe     = dlg::GetCtlTxt(hDlg, IDC_EXENAME);
 
 				pPrefs->priority = SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_GETCURSEL, 0, 0);
 				pPrefs->wtype    = SendDlgItemMessage(hDlg, IDC_TYPE,     CB_GETCURSEL, 0, 0);
@@ -8593,7 +8685,8 @@ BOOL CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			tstring pkgpath = gRuntime.pkgpath.size() ? gRuntime.pkgpath : main::LoadText(_T("< not given >"));
 
-			SetDlgItemText(hDlg, IDC_NAME, gRuntime.pkgname.c_str());
+//			SetDlgItemText(hDlg, IDC_NAME, gRuntime.pkgname.c_str());
+			dlg::SetCtlTxt(hDlg, IDC_NAME, gRuntime.pkgname);
 			SetDlgItemPath(hDlg, IDC_PATH, pkgpath.c_str());
 
 			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
@@ -8664,7 +8757,8 @@ BOOL CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				{
 					DWORD beg, end;
 					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_GETSEL, (WPARAM)&beg, (LPARAM)&end);
-					SetDlgItemText    (hDlg, LOWORD(wParam), name.c_str());
+//					SetDlgItemText    (hDlg, LOWORD(wParam), name.c_str());
+					dlg::SetCtlTxt    (hDlg, LOWORD(wParam), name);
 					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_SETSEL, (WPARAM) beg-1, (LPARAM) end-1);
 				}
 
@@ -8765,8 +8859,10 @@ BOOL CALLBACK PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			tstring locale = locale::GetLocale();
 			tstring lang   = locale::GetLanguage(false, true, true);
 #endif
-			SetDlgItemText(hDlg, IDC_LANGUAGE, lang.c_str());
-			SetDlgItemText(hDlg, IDC_LOCALE,   locale.c_str());
+//			SetDlgItemText(hDlg, IDC_LANGUAGE, lang.c_str());
+//			SetDlgItemText(hDlg, IDC_LOCALE,   locale.c_str());
+			dlg::SetCtlTxt(hDlg, IDC_LANGUAGE, lang);
+			dlg::SetCtlTxt(hDlg, IDC_LOCALE,   locale);
 
 			tstring locdir     = gRuntime.dir + _T("\\Toolbox\\Locales");
 			tstring localePath = locdir + _T("\\") + locale + _T(".cfg");
@@ -9281,7 +9377,8 @@ BOOL CALLBACK AddApp2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					}
 
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-					SetDlgItemText(hDlg, IDC_PATH, path);
+//					SetDlgItemText(hDlg, IDC_PATH, path);
+					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
 				}
 				break;
 
@@ -9473,7 +9570,8 @@ BOOL CALLBACK AddApp7DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					}
 
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-					SetDlgItemText(hDlg, IDC_PATH, path);
+//					SetDlgItemText(hDlg, IDC_PATH, path);
+					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
 				}
 				break;
 
@@ -9566,7 +9664,8 @@ BOOL CALLBACK AddApp8DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					}
 
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-					SetDlgItemText(hDlg, IDC_PATH, path);
+//					SetDlgItemText(hDlg, IDC_PATH, path);
+					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
 				}
 				break;
 
@@ -9659,7 +9758,8 @@ BOOL CALLBACK AddApp3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					}
 
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-					SetDlgItemText(hDlg, IDC_PATH, path);
+//					SetDlgItemText(hDlg, IDC_PATH, path);
+					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
 				}
 				break;
 
@@ -9909,7 +10009,8 @@ BOOL CALLBACK AddApp4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					}
 
 					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-					SetDlgItemText(hDlg, IDC_PATH, path);
+//					SetDlgItemText(hDlg, IDC_PATH, path);
+					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
 				}
 				break;
 
@@ -9983,15 +10084,21 @@ BOOL CALLBACK AddApp5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 						if( install )
 						{
-							SetDlgItemText(hDlg, IDC_PATH1, _T("Program Files"));
-							SetDlgItemText(hDlg, IDC_PATH2, _T(""));
-							SetDlgItemText(hDlg, IDC_PATH3, _T(""));
+//							SetDlgItemText(hDlg, IDC_PATH1, _T("Program Files"));
+//							SetDlgItemText(hDlg, IDC_PATH2, _T(""));
+//							SetDlgItemText(hDlg, IDC_PATH3, _T(""));
+							dlg::SetCtlTxt(hDlg, IDC_PATH1, _T("Program Files"));
+							dlg::SetCtlTxt(hDlg, IDC_PATH2, _T(""));
+							dlg::SetCtlTxt(hDlg, IDC_PATH3, _T(""));
 						}
 						else
 						{
-							SetDlgItemText(hDlg, IDC_PATH1, _T(""));
-							SetDlgItemText(hDlg, IDC_PATH2, _T(""));
-							SetDlgItemText(hDlg, IDC_PATH3, _T(""));
+//							SetDlgItemText(hDlg, IDC_PATH1, _T(""));
+//							SetDlgItemText(hDlg, IDC_PATH2, _T(""));
+//							SetDlgItemText(hDlg, IDC_PATH3, _T(""));
+							dlg::SetCtlTxt(hDlg, IDC_PATH1, _T(""));
+							dlg::SetCtlTxt(hDlg, IDC_PATH2, _T(""));
+							dlg::SetCtlTxt(hDlg, IDC_PATH3, _T(""));
 						}
 					}
 				}
@@ -10465,7 +10572,10 @@ BOOL CALLBACK NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 32, 0);
 
 			if( pData )
-				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
+			{
+//				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
+				dlg::SetCtlTxt(hDlg, IDC_NAME, pData->name);
+			}
 		}
 		break;
 
@@ -10496,7 +10606,8 @@ BOOL CALLBACK NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 							{
 								DWORD beg, end;
 								SendDlgItemMessage(hDlg, LOWORD(wParam), EM_GETSEL, (WPARAM)&beg, (LPARAM)&end);
-								SetDlgItemText    (hDlg, LOWORD(wParam), name.c_str());
+//								SetDlgItemText    (hDlg, LOWORD(wParam), name.c_str());
+								dlg::SetCtlTxt    (hDlg, LOWORD(wParam), name);
 								SendDlgItemMessage(hDlg, LOWORD(wParam), EM_SETSEL, (WPARAM) beg-1, (LPARAM) end-1);
 							}
 						}
@@ -10669,8 +10780,10 @@ BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			type = main::LoadText(type);
 
-			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
-			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
+//			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
+//			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
+			dlg::SetCtlTxt(hDlg, IDC_TYPE,  type);
+			dlg::SetCtlTxt(hDlg, IDC_TEXT1, text);
 		}
 		break;
 
@@ -10772,8 +10885,10 @@ BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			type = main::LoadText(type);
 
-			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
-			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
+//			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
+//			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
+			dlg::SetCtlTxt(hDlg, IDC_TYPE,  type);
+			dlg::SetCtlTxt(hDlg, IDC_TEXT1, text);
 		}
 		break;
 
@@ -10980,10 +11095,14 @@ BOOL CALLBACK NewPkg4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					text3 = prefx + text3;
 					text4 = prefx + text4;
 
-					SetDlgItemText(hDlg, IDC_TEXT1, text1.c_str());
-					SetDlgItemText(hDlg, IDC_TEXT2, text2.c_str());
-					SetDlgItemText(hDlg, IDC_TEXT3, text3.c_str());
-					SetDlgItemText(hDlg, IDC_TEXT4, text4.c_str());
+//					SetDlgItemText(hDlg, IDC_TEXT1, text1.c_str());
+//					SetDlgItemText(hDlg, IDC_TEXT2, text2.c_str());
+//					SetDlgItemText(hDlg, IDC_TEXT3, text3.c_str());
+//					SetDlgItemText(hDlg, IDC_TEXT4, text4.c_str());
+					dlg::SetCtlTxt(hDlg, IDC_TEXT1, text1);
+					dlg::SetCtlTxt(hDlg, IDC_TEXT2, text2);
+					dlg::SetCtlTxt(hDlg, IDC_TEXT3, text3);
+					dlg::SetCtlTxt(hDlg, IDC_TEXT4, text4);
 				}
 				break;
 
