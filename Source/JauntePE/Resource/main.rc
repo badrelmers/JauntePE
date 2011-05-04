@@ -121,30 +121,32 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_ABOUT_NEW$(VER060) DIALOG DISCARDABLE  0, 0, 260, 160
+IDD_ABOUT_NEW$(VER060) DIALOG DISCARDABLE  0, 0, 300, 190
 #else
-IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 260, 160
+IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 300, 190
 #endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.1 Beta (build 20110503-002)",IDC_STATIC,7,
-                    11,246,8
+    CTEXT           "JauntePE 0.6.1 Beta (build 20110504-001)",IDC_STATIC,7,
+                    11,286,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
-                    7,20,246,8
-    ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
+                    7,20,286,8
+    ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,21,20
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
-                    IDC_STATIC,7,41,246,8
+                    IDC_STATIC,7,41,286,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
-                    IDC_STATIC,7,49,246,8
+                    IDC_STATIC,7,49,286,8
     CTEXT           "Main JauntePE icon provided by and copyright © 2007 Lance Lueloff aka Kundalini",
-                    IDC_STATIC,34,65,190,16
+                    IDC_STATIC,54,65,190,24
     CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003 Jean-loup Gaily and Mark Adler (http://www.zlib.net)",
-                    IDC_STATIC,24,88,210,16
+                    IDC_STATIC,44,89,210,24
     CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
-                    IDC_STATIC,24,118,175,24
-    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,208,111,45,42
+                    IDC_STATIC,62,149,175,24
+    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,248,141,45,42
+    CTEXT           "diStorm3 disassembler library provided by and copyright © 2003 - 2009 RageStorm and Gil Dabah (http://distorm.sourceforge.net)",
+                    IDC_STATIC,36,113,226,24
 END
 #endif
 
@@ -1010,9 +1012,9 @@ BEGIN
     "IDD_ABOUT_NEW$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 7
-        RIGHTMARGIN, 253
+        RIGHTMARGIN, 293
         TOPMARGIN, 7
-        BOTTOMMARGIN, 153
+        BOTTOMMARGIN, 183
     END
 
     "IDD_MAIN_NEW_PKG2$(VER060)", DIALOG
@@ -1141,7 +1143,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.1\0"
-            VALUE "SpecialBuild", "20110503-002\0"
+            VALUE "SpecialBuild", "20110504-001\0"
         END
     END
     BLOCK "VarFileInfo"

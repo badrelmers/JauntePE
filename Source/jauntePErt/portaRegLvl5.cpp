@@ -211,6 +211,10 @@ bool        gMemKeysSave = false;
 inline void LockMemReg  () { gMemKeys.Lock();   }
 inline void UnlockMemReg() { gMemKeys.Unlock(); }
 
+utl::Mutex  gMemRegFile;
+inline void LockMemRegFile  () { gMemRegFile.Lock();   }
+inline void UnlockMemRegFile() { gMemRegFile.Unlock(); }
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 memRegKeyIt MemRegGetKeyIt(castring& key)
@@ -882,8 +886,14 @@ void MemRegLoadTokens(memRegKeyIt& mkIt, memRegID& id, memRegVal& mv, size_t len
 // ----------------------------------------------------------------------------
 bool MemRegLoadText(LPCSTR mapname, bool regmap)
 {
+	LockMemRegFile();
+
 	utl::bfile* prf = MemRegOpen(mapname, regmap);
-	if(        !prf ) return false;
+	if(        !prf )
+	{
+		UnlockMemRegFile();
+		return false;
+	}
 
 	const int max = 65535;
 	BYTE*     buf = new BYTE[max];
@@ -912,6 +922,7 @@ bool MemRegLoadText(LPCSTR mapname, bool regmap)
 	delete prf;
 
 	MemRegLoadKeys(lines);
+	UnlockMemRegFile();
 
 	return true;
 }
@@ -919,8 +930,14 @@ bool MemRegLoadText(LPCSTR mapname, bool regmap)
 // ----------------------------------------------------------------------------
 bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 {
+	LockMemRegFile();
+
 	utl::bfile* prf = MemRegOpen(mapname, regmap);
-	if(        !prf ) return false;
+	if(        !prf )
+	{
+		UnlockMemRegFile();
+		return false;
+	}
 
 	const int   max    = 65535;
 	BYTE        sechdr = 0xFF;
@@ -993,6 +1010,8 @@ bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 	delete [] buf;
 	prf->close();
 	delete prf;
+
+	UnlockMemRegFile();
 
 	return true;
 }
@@ -1166,7 +1185,7 @@ bool MemRegUnload()
 
 	FILE* file = NULL;
 
-//	if( (file = fopen(GetPrfA(), "wb")) == NULL )
+//	if( (file =   fopen(GetPrfA(),  "wb")) == NULL )
 	if( (file = _wfopen(GetPrfW(), L"wb")) == NULL )
 	{
 		LOGTOINI("MemRegUnload: ***** FAILED TO OPEN .REG FILE *****", true);
@@ -1563,11 +1582,12 @@ bool MemRegUnload()
 	UnlockMemReg();
 
 	CloseHandle(file);
+
+	LockMemRegFile();
 	MoveFileW  (prfp.c_str(), tmp2.c_str());
 	MoveFileW  (tmp1.c_str(), prfp.c_str());
 	DeleteFileW(tmp2.c_str());
-
-//	ReplaceFileW(prfp.c_str(), tmpp.c_str(), NULL, REPLACEFILE_WRITE_THROUGH, 0, 0);
+	UnlockMemRegFile();
 
 	return true;
 }

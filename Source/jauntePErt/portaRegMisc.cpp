@@ -1676,8 +1676,13 @@ bool RegProfileSet(bool& userMemReg)
 #endif
 	userMemReg      = true;
 
+	wstring muxName = L"JPEPortaReg.<" + str::wcsb2f(profile) + L">.mutex";
+	gMemRegFile.Create(muxName.c_str());
+
+	LockMemRegFile();
+
 #ifdef _JPEANSI
-	if( (file = fopen(profile, "rb")) == NULL )
+	if( (file =   fopen(profile,  "rb")) == NULL )
 #else
 	if( (file = _wfopen(profile, L"rb")) == NULL )
 #endif
@@ -1692,7 +1697,7 @@ bool RegProfileSet(bool& userMemReg)
 		if( gPipeData.memReg < 2 )
 		{
 #ifdef _JPEANSI
-			if( file = fopen(profile, "wb") )
+			if( file =   fopen(profile,  "wb") )
 #else
 			if( file = _wfopen(profile, L"wb") )
 #endif
@@ -1748,7 +1753,10 @@ bool RegProfileSet(bool& userMemReg)
 		}
 	}
 
-	if( file ) fclose(file);
+	if( file )
+		fclose(file);
+
+	UnlockMemRegFile();
 
 	return binary;
 }

@@ -8402,8 +8402,9 @@ void SetWFSCurr(ctstring& path)
 // ----------------------------------------------------------------------------
 DWORD WINAPI PFSDirChngsFunc(LPVOID pParam)
 {
-	bool init =  true;
-	HWND hDlg = (HWND)pParam;
+	bool init  =  true;
+	HWND hDlg  = (HWND)pParam;
+	HWND hTabs =  GetDlgItem(hDlg, IDC_TABS);
 
 	WaitForInputIdle(GetCurrentProcess(), 5000);
 
@@ -8472,7 +8473,8 @@ DWORD WINAPI PFSDirChngsFunc(LPVOID pParam)
 			if( wait == WAIT_OBJECT_0 )
 			{
 //				MessageBox(NULL, _T("PFSDirChngsFunc - change notification triggered."), JPEAPPNM, MB_OK);
-				PostMessage(hDlg, WM_COMMAND, ID_EDIT_REFRESH, 0);
+				if( TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
+					PostMessage(hDlg, WM_COMMAND, ID_EDIT_REFRESH, 0);
 				FindNextChangeNotification(hChg);
 			}
 			else

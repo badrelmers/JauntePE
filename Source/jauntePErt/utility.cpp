@@ -49,6 +49,23 @@ inline bool wstringEqual(const wstring& s1, const wstring& s2)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+inline astring strb2f(castring& str)
+{
+	astring ret = str;
+	std::replace(ret.begin(), ret.end(), '\\', '/');
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+inline wstring wcsb2f(cwstring& str)
+{
+	wstring ret = str;
+	std::replace(ret.begin(), ret.end(), L'\\', L'/');
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 int strneol(const char* string, int max)
 {
 	char chr;
@@ -366,12 +383,48 @@ private:
 class Mutex
 {
 public:
-	 Mutex() { hMutex = 0; }
-	~Mutex() { if( hMutex ) ext::CloseHandle(hMutex); hMutex = 0; }
+	Mutex()
+	{
+		hMutex = 0;
+	}
 
-	inline void Create(LPCTSTR name) { hMutex = CreateMutex(0, FALSE, name); }
-	inline void Lock  () const       { WaitForSingleObject(hMutex, INFINITE); }
-	inline void Unlock() const       { ReleaseMutex(hMutex); }
+	~Mutex()
+	{
+		Destroy();
+	}
+
+	inline void Create(LPCSTR  name)
+	{
+		if( hMutex == 0 )
+			hMutex =  CreateMutexA(0, FALSE, name);
+	}
+
+	inline void Create(LPCWSTR name)
+	{
+		if( hMutex == 0 )
+			hMutex =  CreateMutexW(0, FALSE, name);
+	}
+
+	inline void Destroy()
+	{
+		if( hMutex )
+		{
+			ext::CloseHandle(hMutex);
+			hMutex = 0;
+		}
+	}
+
+	inline void Lock() const
+	{
+		if( hMutex )
+			WaitForSingleObject(hMutex, INFINITE);
+	}
+
+	inline void Unlock() const
+	{
+		if( hMutex )
+			ReleaseMutex(hMutex);
+	}
 
 private:
 	HANDLE hMutex;

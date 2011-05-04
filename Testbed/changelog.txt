@@ -3,6 +3,15 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
+Build 20110504-001 bumps the runtime's file version to 0.6.4. Use JauntePE's
+Edit->Upgrade Package feature to upgrade an existing JauntePE package to make
+use of this new runtime version.
+
+The runtime was modified to fix a problem associated with multiple apps trying
+to access and/or modify the contents of the same portable registry file at the
+same time, including a JPE gui "Portable Registry" tab content refresh.
+
+--------------------------------------------------------------------------------
 Build 20110419-001 bumps the gui's file and product version to 0.6.1.
 
 The gui was modified to add the beginnings of a Portable Registry browsing and

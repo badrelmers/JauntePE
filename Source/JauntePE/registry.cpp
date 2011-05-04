@@ -449,16 +449,18 @@ tstring jpeRegKey::_regpath;
 // ----------------------------------------------------------------------------
 bool jpeRegKey::Init(LPCTSTR regpath)
 {
-	_regpath                   = regpath;
-	regrt::gPipeData.filReg    = true;
-	regrt::gPipeData.memReg    = 3;
-	regrt::gPipeData.regIgnDel = false;
-	regrt::gPipeData.regMerge  = false;
-	regrt::gMemKeysMapd        = false;
-	regrt::gMemKeysChgd        = false;
-	regrt::gRegCheckIgnore     = true;
-	regrt::gRegCheckSkip       = false;
-	regrt::gRegCheckTemp       = false;
+	bool newreg                = _regpath != regpath;
+
+	_regpath                   =  regpath;
+	regrt::gPipeData.filReg    =  true;
+	regrt::gPipeData.memReg    =  3;
+	regrt::gPipeData.regIgnDel =  false;
+	regrt::gPipeData.regMerge  =  false;
+	regrt::gMemKeysMapd        =  false;
+	regrt::gMemKeysChgd        =  false;
+	regrt::gRegCheckIgnore     =  true;
+	regrt::gRegCheckSkip       =  false;
+	regrt::gRegCheckTemp       =  false;
 
 	strcpy(regrt::gportregA, string::toastr(regpath).c_str());
 	wcscpy(regrt::gportregW, string::towstr(regpath).c_str());
@@ -487,6 +489,8 @@ bool jpeRegKey::Init(LPCTSTR regpath)
 	bool userMR = true;
 	bool binary = false;
 	bool regmap = regrt::MemRegLoadMap(NULL, binary);
+
+	if(  newreg ) regrt::gMemRegFile.Destroy();
 
 	if( !regmap ) binary = regrt::RegProfileSet(userMR);
 	if(  binary ) okload = regrt::MemRegLoadBinary(NULL, false);
