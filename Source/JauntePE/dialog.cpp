@@ -200,6 +200,31 @@ RECT dlg::CtlPos(HWND hDlg, UINT ctrl)
 }
 
 // ----------------------------------------------------------------------------
+tstrings dlg::GetCtlLines(HWND hDlg, UINT ctrl)
+{
+	tstrings    strs;
+	ulong       cnt  = SendDlgItemMessage(hDlg, ctrl, EM_GETLINECOUNT, 0, 0);
+
+	for( size_t nbr  = 0; nbr < cnt; nbr++ )
+	{
+		size_t  idx  = SendDlgItemMessage(hDlg, ctrl, EM_LINEINDEX,  nbr, 0);
+		size_t  len  = SendDlgItemMessage(hDlg, ctrl, EM_LINELENGTH, idx, 0);
+		tchar*  txt  = new tchar[len+2];
+		*(WORD*)txt  = len + 2;
+
+		if( SendDlgItemMessage(hDlg, ctrl, EM_GETLINE, nbr, (LPARAM)txt) )
+		{
+			txt[len] = _T('\0');
+			strs.push_back(txt);
+		}
+
+		delete [] txt;
+	}
+
+	return strs;
+}
+
+// ----------------------------------------------------------------------------
 tstring dlg::GetCtlTxt(HWND hDlg, UINT ctrl)
 {
 	return main::GetWndText(GetDlgItem(hDlg, ctrl));

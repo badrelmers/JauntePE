@@ -29,20 +29,21 @@
 namespace dlg
 {
 
-void    Init(HMODULE hModule, ctstring& appname);
+void     Init(HMODULE hModule, ctstring& appname);
 
-void    Init(HWND hDlg);
-void    Quit(HWND hDlg, int thread);
+void     Init(HWND hDlg);
+void     Quit(HWND hDlg, int thread);
 
-void    BtnCheck (HWND hDlg, UINT ctrl,  bool* check);
-void    BtnCheck (HWND hDlg, UINT ctrl,  BYTE* check);
-bool    BtnCheck (HWND hDlg, UINT ctrl);
-RECT    CtlPos   (HWND hDlg, UINT ctrl);
-tstring GetCtlTxt(HWND hDlg, UINT ctrl);
-void    SetCtlTxt(HWND hDlg, UINT ctrl,  LPCTSTR   text);
-void    SetCtlTxt(HWND hDlg, UINT ctrl,  ctstring& text);
-void    SetIcon  (HWND hDlg, UINT icoID, int thread);
-void    SndClick (HWND hDlg, UINT ctrl);
+void     BtnCheck   (HWND hDlg, UINT ctrl,  bool* check);
+void     BtnCheck   (HWND hDlg, UINT ctrl,  BYTE* check);
+bool     BtnCheck   (HWND hDlg, UINT ctrl);
+RECT     CtlPos     (HWND hDlg, UINT ctrl);
+tstrings GetCtlLines(HWND hDlg, UINT ctrl);
+tstring  GetCtlTxt  (HWND hDlg, UINT ctrl);
+void     SetCtlTxt  (HWND hDlg, UINT ctrl,  LPCTSTR   text);
+void     SetCtlTxt  (HWND hDlg, UINT ctrl,  ctstring& text);
+void     SetIcon    (HWND hDlg, UINT icoID, int thread);
+void     SndClick   (HWND hDlg, UINT ctrl);
 
 };
 

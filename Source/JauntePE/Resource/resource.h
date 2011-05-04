@@ -151,6 +151,7 @@
 #define IDI_BACK                        233
 #define IDD_EDIT_STRING                 234
 #define IDD_EDIT_DWORD                  235
+#define IDD_EDIT_MULTISZ                236
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -327,6 +328,8 @@
 #define ID_EDIT_NEW_HKU                 40063
 #define ID_EDIT_NEW_STRING              40064
 #define ID_EDIT_NEW_DWORD               40065
+#define ID_EDIT_NEW_ESTRING             40066
+#define ID_EDIT_NEW_MSTRING             40067
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -334,7 +337,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        235
-#define _APS_NEXT_COMMAND_VALUE         40066
+#define _APS_NEXT_COMMAND_VALUE         40068
 #define _APS_NEXT_CONTROL_VALUE         1112
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

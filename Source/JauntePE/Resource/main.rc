@@ -129,7 +129,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.1 Beta (build 20110503-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.1 Beta (build 20110503-002)",IDC_STATIC,7,
                     11,246,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,246,8
@@ -933,7 +933,7 @@ IDD_EDIT_STRING DIALOGEX 0, 0, 250, 98
 #endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
-CAPTION "Edit String"
+CAPTION "Edit String Value"
 FONT 8, "MS Shell Dlg"
 BEGIN
     LTEXT           "Value &name:",IDC_STATIC,7,7,236,8
@@ -953,7 +953,7 @@ IDD_EDIT_DWORD DIALOGEX 0, 0, 250, 98
 #endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
-CAPTION "Edit DWORD (32 bit Value)"
+CAPTION "Edit DWORD (32 bit) Value"
 FONT 8, "MS Shell Dlg"
 BEGIN
     LTEXT           "Value &name:",IDC_STATIC,7,7,236,8
@@ -966,6 +966,27 @@ BEGIN
                     60,118,10
     DEFPUSHBUTTON   "OK",IDOK,139,77,50,14,WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,193,77,50,14
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_EDIT_MULTISZ$(VER060) DIALOGEX 0, 0, 250, 158
+#else
+IDD_EDIT_MULTISZ DIALOGEX 0, 0, 250, 158
+#endif
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Edit Multi-Strings Value"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "Value &name:",IDC_STATIC,7,7,236,8
+    EDITTEXT        IDC_NAME,7,20,236,12,ES_AUTOHSCROLL | WS_DISABLED
+    LTEXT           "Value &data:",IDC_STATIC,7,39,236,8
+    EDITTEXT        IDC_DATA,7,52,236,75,ES_MULTILINE | ES_AUTOVSCROLL | 
+                    ES_AUTOHSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_HSCROLL
+    DEFPUSHBUTTON   "OK",IDOK,139,137,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,193,137,50,14
 END
 #endif
 
@@ -1062,6 +1083,14 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 91
     END
+
+    "IDD_EDIT_MULTISZ$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 243
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 151
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -1112,7 +1141,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.1\0"
-            VALUE "SpecialBuild", "20110503-001\0"
+            VALUE "SpecialBuild", "20110503-002\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -1308,9 +1337,14 @@ BEGIN
         MENUITEM "Add Local Machine Key",       ID_EDIT_NEW_HKLM
         MENUITEM "Add Users Key",               ID_EDIT_NEW_HKU
         MENUITEM SEPARATOR
-        MENUITEM "Add &New Key",                ID_EDIT_NEW_KEY
-        MENUITEM "Add New &DWORD Value",        ID_EDIT_NEW_DWORD
-        MENUITEM "Add New &String Value",       ID_EDIT_NEW_STRING
+        POPUP "Add &New"
+        BEGIN
+            MENUITEM "&Key",                        ID_EDIT_NEW_KEY
+            MENUITEM "&DWORD (32 bit) Value",       ID_EDIT_NEW_DWORD
+            MENUITEM "&Expanded String Value",      ID_EDIT_NEW_ESTRING
+            MENUITEM "&Multi-Strings Value",        ID_EDIT_NEW_MSTRING
+            MENUITEM "&String Value",               ID_EDIT_NEW_STRING
+        END
         MENUITEM SEPARATOR
         MENUITEM "&Refresh",                    ID_EDIT_REFRESH
         MENUITEM SEPARATOR
