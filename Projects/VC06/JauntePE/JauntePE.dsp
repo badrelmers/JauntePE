@@ -178,6 +178,10 @@ SOURCE=..\..\..\Source\JauntePE\help.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\hexEdit.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\locale.cpp
 # End Source File
 # Begin Source File
@@ -195,6 +199,10 @@ SOURCE=..\..\..\Source\JauntePE\path.cpp
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\pkgsList.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\regEdit.cpp
 # End Source File
 # Begin Source File
 
@@ -254,6 +262,10 @@ SOURCE=..\..\..\Source\JauntePE\help.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\hexEdit.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\locale.h
 # End Source File
 # Begin Source File
@@ -267,6 +279,10 @@ SOURCE=..\..\..\Source\JauntePE\path.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\pkgsList.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\regEdit.h
 # End Source File
 # Begin Source File
 

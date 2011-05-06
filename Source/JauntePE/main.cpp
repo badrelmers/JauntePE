@@ -20,9 +20,7 @@
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #include "frameWork.h"
-#include "discovery.h"
 #include "eresource.h"
-#include "resource.h"
 #include "registry.h"
 #include "graphics.h"
 #include "version.h"
@@ -33,8 +31,12 @@
 #include "shell.h"
 #include "path.h"
 #include "help.h"
-#include "main.h"
 #include "zip.h"
+
+#include "main.h"
+#include "regEdit.h"
+#include "resource.h"
+#include "discovery.h"
 
 #include <shlobj.h>
 #include <shlwapi.h>
@@ -469,27 +471,6 @@ struct pkgLauncher
 };
 
 // ----------------------------------------------------------------------------
-struct regDWORD
-{
-	tstring name;
-	DWORD   data;
-};
-// ----------------------------------------------------------------------------
-struct regMultiSz
-{
-	tstring  name;
-	tstrings data;
-};
-
-// ----------------------------------------------------------------------------
-struct regString
-{
-	ulong   type;
-	tstring name;
-	tstring data;
-};
-
-// ----------------------------------------------------------------------------
 struct runAppData
 {
 	HWND    hDlg;   // the app's main window
@@ -766,10 +747,6 @@ BOOL    CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lPar
 BOOL    CALLBACK WizardDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL    CALLBACK BasicDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int     CALLBACK PropSheetProc (HWND hDlg, UINT uMsg, LPARAM lParam);
-
-BOOL    CALLBACK EditDWORDDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK EditMultiSzDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK EditStringDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 // ----------------------------------------------------------------------------
 //JPEBrowser gJPEBrowser;
@@ -2258,6 +2235,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		break;
 
 	case ID_EDIT_NEW_KEY:
+	case ID_EDIT_NEW_BINARY:
 	case ID_EDIT_NEW_DWORD:
 	case ID_EDIT_NEW_STRING:
 	case ID_EDIT_NEW_ESTRING:
@@ -2283,6 +2261,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				switch( ctrlID )
 				{
 				case ID_EDIT_NEW_KEY:     type = 0;             break;
+				case ID_EDIT_NEW_BINARY:  type = REG_BINARY;    break;
 				case ID_EDIT_NEW_DWORD:   type = REG_DWORD;     break;
 				case ID_EDIT_NEW_STRING:  type = REG_SZ;        break;
 				case ID_EDIT_NEW_ESTRING: type = REG_EXPAND_SZ; break;
@@ -2319,6 +2298,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					switch( type )
 					{
 					case REG_SZ:        data = (BYTE*) regsz; szdt = sizeof(tchar);   break;
+					case REG_BINARY:    data = (BYTE*)&regdw; szdt = 1;               break;
 					case REG_DWORD:     data = (BYTE*)&regdw; szdt = sizeof(regdw);   break;
 					case REG_EXPAND_SZ: data = (BYTE*) regsz; szdt = sizeof(tchar);   break;
 					case REG_MULTI_SZ:  data = (BYTE*) regsz; szdt = sizeof(tchar)*2; break;
@@ -3816,147 +3796,32 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				name        = _T("");
 			}
 
-			lvi.lParam--;
-/*
-#define REG_NONE                       ( 0) // No value type
-#define REG_SZ                         ( 1) // Unicode nul terminated string
-#define REG_EXPAND_SZ                  ( 2) // Unicode nul terminated string
-                                            // (with environment variable references)
-#define REG_BINARY                     ( 3) // Free form binary
-#define REG_DWORD                      ( 4) // 32-bit number
-#define REG_DWORD_LITTLE_ENDIAN        ( 4) // 32-bit number (same as REG_DWORD)
-#define REG_DWORD_BIG_ENDIAN           ( 5) // 32-bit number
-#define REG_LINK                       ( 6) // Symbolic Link (unicode)
-#define REG_MULTI_SZ                   ( 7) // Multiple Unicode strings
-#define REG_RESOURCE_LIST              ( 8) // Resource list in the resource map
-#define REG_FULL_RESOURCE_DESCRIPTOR   ( 9) // Resource list in the hardware description
-#define REG_RESOURCE_REQUIREMENTS_LIST (10) //
-#define REG_QWORD                      (11) // 64-bit number
-#define REG_QWORD_LITTLE_ENDIAN        (11) // 64-bit number (same as REG_QWORD)
-*/
 			jpeRegKey reg;
-			DWORD     szdt   = 0;
-			BYTE*     data   = NULL;
-			bool      okay   = true;
-			bool      update = false;
 			tstring   jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+			bool      okay   = jpeRegKey::Init(jpereg.c_str());
+			bool      update = false;
 
-			okay = okay && jpeRegKey::Init(jpereg.c_str());
-			okay = okay && reg.Open(hcur, curr.c_str()) == ERROR_SUCCESS;
-			okay = okay && reg.QueryValueEx(name.c_str(), 0, NULL, NULL, &szdt) == ERROR_SUCCESS;
-			okay = okay && (data = new BYTE[szdt]) != NULL;
-			okay = okay && reg.QueryValueEx(name.c_str(), 0, NULL, data, &szdt) == ERROR_SUCCESS;
-
-			if( okay && (lvi.lParam == REG_SZ || lvi.lParam == REG_EXPAND_SZ) )
-			{
-				regString   dat;
-				dat.type =  lvi.lParam;
-				dat.name =  label;
-				dat.data = (LPCTSTR)data;
-
-				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_EDIT_STRING), hDlg, EditStringDlgProc, (LPARAM)&dat) == IDOK )
-				{
-					if( dat.data != (LPCTSTR)data )
-					{
-						if( reg.SetValueEx(name.c_str(), 0, lvi.lParam, (BYTE*)dat.data.c_str(), (dat.data.size()+1)*sizeof(tchar)) == ERROR_SUCCESS )
-							update = true;
-					}
-				}
-			}
-			else
-			if( okay && lvi.lParam == REG_DWORD )
-			{
-				regDWORD    dat;
-				dat.name =  label;
-				dat.data = *((DWORD*)data);
-
-				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_EDIT_DWORD), hDlg, EditDWORDDlgProc, (LPARAM)&dat) == IDOK )
-				{
-					if( dat.data != *(DWORD*)data )
-					{
-						if( reg.SetValueEx(name.c_str(), 0, lvi.lParam, (BYTE*)&dat.data, sizeof(DWORD)) == ERROR_SUCCESS )
-							update = true;
-					}
-				}
-			}
-			else
-			if( okay && lvi.lParam == REG_MULTI_SZ )
-			{
-				regMultiSz dat;
-				size_t     cnt =  0;
-				LPCTSTR    str = (LPCTSTR)data;
-				dat.name       =  label;
-
-				while( *str )
-				{
-					dat.data.push_back(str);
-					str += _tcslen(str) + 1;
-					cnt++;
-				}
-
-				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_EDIT_MULTISZ), hDlg, EditMultiSzDlgProc, (LPARAM)&dat) == IDOK )
-				{
-					bool chgd = dat.data.size() != cnt;
-
-					if( !chgd )
-					{
-						str = (LPCTSTR)data;
-
-						for( tstringIt it = dat.data.begin(); it != dat.data.end(); ++it )
-						{
-							if( _tcscmp(it->c_str(), str) )
-							{
-								chgd = true;
-								break;
-							}
-
-							str += _tcslen(str) + 1;
-						}
-					}
-
-					if( chgd )
-					{
-						size_t nchrs = 1;
-
-						for( tstringIt it = dat.data.begin(); it != dat.data.end(); ++it )
-							nchrs   += it->size() + 1;
-
-						tchar* ndata = new tchar[nchrs];
-						size_t size  = nchrs*sizeof(tchar);
-
-						FillMemory(ndata, size, 0);
-
-						nchrs = 0;
-						for( tstringIt it = dat.data.begin(); it != dat.data.end(); ++it )
-						{
-							CopyMemory(&ndata[nchrs], it->c_str(), (it->size()+1)*sizeof(tchar));
-							nchrs += it->size() + 1;
-						}
-
-						if( reg.SetValueEx(name.c_str(), 0, lvi.lParam, (BYTE*)ndata, size) == ERROR_SUCCESS )
-							update = true;
-
-						delete [] ndata;
-					}
-				}
-			}
-			else
 			if( okay )
 			{
-				ErrorMsg(hDlg, _T("This functionality is not implemented yet."), _T(""));
+				ctstring title1 = main::LoadText(_T("Edit String Value"));
+				ctstring title2 = main::LoadText(_T("Edit Expanded String Value"));
+
+				regEdit::Init(gRuntime.hModule, hDlg, title1, title2, BasicDlgProc);
+
+				okay = regEdit::Popup(reg, hcur, curr, name, label, lvi.lParam-1, update);
+			}
+
+			if( okay )
+			{
+				if( update )
+				{
+					SetCfgsList(hDlg);
+					SetTitle(hDlg, true);
+				}
 			}
 			else
 			{
 				ErrorMsg(hDlg, JPEAPPNM _T(" was unable to process your request.\n\nA portable registry related error occurred."), _T(""));
-			}
-
-			if( data )
-				delete [] data;
-
-			if( reg.Close() == ERROR_SUCCESS && update && jpeRegKey::Dump() )
-			{
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
 			}
 		}
 		break;
@@ -4464,7 +4329,7 @@ public:
 	int     type;
 };
 
-class appsListItems : public std::vector<appsListItem>
+class appsListItems : public array<appsListItem>
 {
 public:
 	void sort()
@@ -7935,6 +7800,12 @@ void SetHelpText(HWND hDlg, int id)
 				   _T("i.e., it is not usable and it is hidden from view.");
 		break;
 
+	case ID_EDIT_NEW_BINARY:
+//		labl = _T("Binary Value");
+		text = _T("Creates a \"New Value\" binary value in the current portable registry key, ")
+			   _T("which you can then rename and edit.");
+		break;
+
 	case ID_EDIT_NEW_CDRV:
 //		labl = _T("Add C Drive Folder");
 		text = _T("Creates the CDrive folder in the portable file system.");
@@ -7948,13 +7819,13 @@ void SetHelpText(HWND hDlg, int id)
 	case ID_EDIT_NEW_DWORD:
 //		labl = _T("DWORD (32 bit) Value");
 		text = _T("Creates a \"New Value\" DWORD value in the current portable registry key, ")
-			   _T("which you can then rename.");
+			   _T("which you can then rename and edit.");
 		break;
 
 	case ID_EDIT_NEW_ESTRING:
 //		labl = _T("Expanded String Value");
 		text = _T("Creates a \"New Value\" expanded string value in the current portable registry key, ")
-			   _T("which you can then rename.");
+			   _T("which you can then rename and edit.");
 		break;
 
 	case ID_EDIT_NEW_FOLDER:
@@ -8002,7 +7873,7 @@ void SetHelpText(HWND hDlg, int id)
 	case ID_EDIT_NEW_MSTRING:
 //		labl = _T("Multi-Strings Value");
 		text = _T("Creates a \"New Value\" multiple-strings value in the current portable registry key, ")
-			   _T("which you can then rename.");
+			   _T("which you can then rename and edit.");
 		break;
 
 	case ID_EDIT_NEW_MYDOCS:
@@ -8018,7 +7889,7 @@ void SetHelpText(HWND hDlg, int id)
 	case ID_EDIT_NEW_STRING:
 //		labl = _T("String Value");
 		text = _T("Creates a \"New Value\" string value in the current portable registry key, ")
-			   _T("which you can then rename.");
+			   _T("which you can then rename and edit.");
 		break;
 
 	case ID_EDIT_NEW_SYST:
@@ -8631,172 +8502,6 @@ BOOL CALLBACK AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, IDI_MAIN);
 			SendDlgItemMessage(hDlg, IDC_ABOUT_ICON, STM_SETICON, (WPARAM)hIcon, 0);
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-BOOL CALLBACK EditDWORDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static regDWORD* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			dlg::Init(hDlg);
-
-			const ulong maxnbr = 4294967295;
-			ctstring    maxstr = string::totstr(maxnbr);
-
-			SendDlgItemMessage(hDlg, IDC_DATA, EM_SETLIMITTEXT, maxstr.size(), 0);
-
-			pData = (regDWORD*)lParam;
-
-			if( pData )
-			{
-//				SetDlgItemText  (hDlg, IDC_NAME, pData->name.c_str());
-				dlg::SetCtlTxt  (hDlg, IDC_NAME, pData->name);
-				SetDlgItemInt   (hDlg, IDC_DATA, pData->data, FALSE);
-				CheckRadioButton(hDlg, IDC_HEX,  IDC_DECIMAL, IDC_DECIMAL);
-			}
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pData )
-			{
-//				tchar                          data[16];
-//				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
-				tstring data = dlg::GetCtlTxt(hDlg, IDC_DATA);
-
-				if( IsDlgButtonChecked(hDlg, IDC_HEX) == BST_CHECKED )
-				{
-					ulong                             valu;
-					_stscanf(data.c_str(), _T("%X"), &valu);
-					pData->data =                     valu;
-				}
-				else
-				{
-					pData->data =  _ttol(data.c_str());
-				}
-			}
-			else
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_HEX )
-			{
-//				tchar                          dect[16], hext[16];
-//				GetDlgItemText(hDlg, IDC_DATA, dect, SIZEOF(dect));
-//				_stprintf(hext, _T("%X"),     _ttol(dect));
-//				SetDlgItemText(hDlg, IDC_DATA, hext);
-				tchar     hext[16];
-				tstring   dect = dlg::GetCtlTxt(hDlg, IDC_DATA);
-				_stprintf(hext, _T("%X"), _ttol(dect.c_str()));
-				dlg::SetCtlTxt(hDlg, IDC_DATA,  hext);
-			}
-			else
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_DECIMAL )
-			{
-//				ulong valu;
-//				tchar                          hext[16], dect[16];
-//				GetDlgItemText(hDlg, IDC_DATA, hext, SIZEOF(hext));
-//				_stscanf (hext, _T("%X"),     &valu);
-//				_stprintf(dect, _T("%lu"),     valu);
-//				SetDlgItemText(hDlg, IDC_DATA, dect);
-				ulong     valu;
-				tchar     dect[16];
-				tstring   hext = dlg::GetCtlTxt(hDlg, IDC_DATA);
-				_stscanf (hext.c_str(), _T("%X"), &valu);
-				_stprintf(dect,         _T("%lu"), valu);
-				dlg::SetCtlTxt(hDlg, IDC_DATA,     dect);
-			}
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK EditMultiSzDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static regMultiSz* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			dlg::Init(hDlg);
-			pData = (regMultiSz*)lParam;
-
-			if( pData )
-			{
-				dlg::SetCtlTxt(hDlg, IDC_NAME, pData->name);
-
-				tstring data;
-
-				for( tstringIt it = pData->data.begin(); it != pData->data.end(); ++it )
-					data += *it + _T("\r\n");
-
-				dlg::SetCtlTxt(hDlg, IDC_DATA, data);
-			}
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pData )
-			{
-				pData->data = dlg::GetCtlLines(hDlg, IDC_DATA);
-			}
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK EditStringDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static regString* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			dlg::Init(hDlg);
-			pData = (regString*)lParam;
-
-			if( pData )
-			{
-//				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
-//				SetDlgItemText(hDlg, IDC_DATA, pData->data.c_str());
-				dlg::SetCtlTxt(hDlg, IDC_NAME, pData->name);
-				dlg::SetCtlTxt(hDlg, IDC_DATA, pData->data);
-
-				if( pData->type == REG_SZ )
-					SetWindowText(hDlg, main::LoadText(_T("Edit String Value")).c_str());
-				else
-				if( pData->type == REG_EXPAND_SZ )
-					SetWindowText(hDlg, main::LoadText(_T("Edit Expanded String Value")).c_str());
-			}
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pData )
-			{
-//				tchar                          data[1024];
-//				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
-//				pData->data = data;
-				pData->data = dlg::GetCtlTxt(hDlg, IDC_DATA);
-			}
 		}
 		break;
 	}

@@ -21,14 +21,15 @@
 // ----------------------------------------------------------------------------
 #include "string.h"
 
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
 namespace string
 {
+tchar fromhexa(const uchar* chr);
+tchar fromhexw(const wchar* chr);
+};
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool ciLessThan(ctstring& s1, ctstring& s2)
+bool string::ciLessThan(ctstring& s1, ctstring& s2)
 {
 	int     l1  = s1.size();
 	int     l2  = s2.size();
@@ -39,13 +40,13 @@ bool ciLessThan(ctstring& s1, ctstring& s2)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-unsigned int tcshash(ctstring& str)
+unsigned int string::tcshash(ctstring& str)
 {
 	return tcshash(str.c_str());
 }
 
 // ----------------------------------------------------------------------------
-unsigned int tcshash(LPCTSTR str)
+unsigned int string::tcshash(LPCTSTR str)
 {
 //	unsigned int i   = 0;
 	unsigned int ret = 0;
@@ -68,7 +69,7 @@ unsigned int tcshash(LPCTSTR str)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tchar fromhexa(const uchar* chr)
+tchar string::fromhexa(const uchar* chr)
 {
 	BYTE buf[2] = { 0, 0 };
 	buf[0]     += *chr >= '0' && *chr <= '9' ? *chr - '0' : *chr - 'A' + 10;
@@ -90,7 +91,7 @@ tchar fromhexa(const uchar* chr)
 }
 
 // ----------------------------------------------------------------------------
-tchar fromhexw(const wchar* chr)
+tchar string::fromhexw(const wchar* chr)
 {
 	BYTE buf[2] = { 0, 0 };
 	buf[0]     += *chr >= L'0' && *chr <= L'9' ? *chr - L'0' : *chr - L'A' + 10;
@@ -112,7 +113,7 @@ tchar fromhexw(const wchar* chr)
 }
 
 // ----------------------------------------------------------------------------
-tstring fromhext(ctstring& str)
+tstring string::fromhext(ctstring& str)
 {
 	tchar   chr;
 	tstring ret;
@@ -133,7 +134,31 @@ tstring fromhext(ctstring& str)
 }
 
 // ----------------------------------------------------------------------------
-tstring atohext(BYTE* chr)
+array<BYTE> string::fromhext(ctstring& str, int skip)
+{
+	array<BYTE> ret;
+	tchar       chr;
+	BYTE        buf;
+	size_t      n = str.size();
+
+	skip += 2;
+
+	for( size_t c = 0; c < n; c += skip )
+	{
+		chr   =  str[c+0];
+		buf   = (chr >= _T('0') && chr <= _T('9') ? chr - _T('0') : chr - _T('A') + 10) & 0xF;
+		buf <<=  4;
+		chr   =  str[c+1];
+		buf  += (chr >= _T('0') && chr <= _T('9') ? chr - _T('0') : chr - _T('A') + 10) & 0xF;
+		ret.push_back(buf);
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring string::atohext(const BYTE* chr)
 {
 	uchar  ret[] = "00";
 	ret[0]       = (*chr & 0xF0) >> 4; if( ret[0] < 10 ) ret[0] += '0'; else ret[0] += 'A' - 10;
@@ -146,7 +171,7 @@ tstring atohext(BYTE* chr)
 }
 
 // ----------------------------------------------------------------------------
-tstring wtohext(BYTE* chr)
+tstring string::wtohext(const BYTE* chr)
 {
 	wchar  ret[] = L"00,00";
 	ret[0]       = (*chr & 0xF0) >> 4; if( ret[0] < 10 ) ret[0] += L'0'; else ret[0] += L'A' - 10;
@@ -162,7 +187,7 @@ tstring wtohext(BYTE* chr)
 }
 
 // ----------------------------------------------------------------------------
-tstring tohext(ctstring& str)
+tstring string::tohext(ctstring& str)
 {
 	tstring ret;
 	size_t  n = str.size();
@@ -170,10 +195,10 @@ tstring tohext(ctstring& str)
 	for( size_t c = 0; c < n; c++ )
 	{
 #ifdef _UNICODE
-		ret +=  wtohext((BYTE*)&str[c]);
+		ret +=  wtohext((const BYTE*)&str[c]);
 		ret += _T(",");
 #else
-		ret +=  atohext((BYTE*)&str[c]);
+		ret +=  atohext((const BYTE*)&str[c]);
 		ret += _T(",00,");
 #endif
 	}
@@ -184,8 +209,33 @@ tstring tohext(ctstring& str)
 }
 
 // ----------------------------------------------------------------------------
+tstring string::tohext(const array<BYTE>& data, tchar fill)
+{
+	tstring ret;
+	tchar   chr[] = _T("00,");
+	size_t  n     =  data.size();
+
+	chr[2]        =  fill;
+
+	for( size_t c =  0; c < n; c++ )
+	{
+#ifdef _UNICODE
+		chr[0] = (data[c] & 0xF0) >> 4; if( chr[0] < 10 ) chr[0] += L'0'; else chr[0] += L'A' - 10;
+		chr[1] = (data[c] & 0x0F);      if( chr[1] < 10 ) chr[1] += L'0'; else chr[1] += L'A' - 10;
+		ret   +=  chr;
+#else
+		chr[0] = (data[c] & 0xF0) >> 4; if( chr[0] < 10 ) chr[0] +=  '0'; else chr[0] +=  'A' - 10;
+		chr[1] = (data[c] & 0x0F);      if( chr[1] < 10 ) chr[1] +=  '0'; else chr[1] +=  'A' - 10;
+		ret   +=  chr;
+#endif
+	}
+
+	return  ret;
+}
+
 // ----------------------------------------------------------------------------
-tstring tosize(int64 nbr)
+// ----------------------------------------------------------------------------
+tstring string::tosize(int64 nbr)
 {
 	static LPCTSTR pf[] = { _T(""), _T("K"), _T("M"), _T("G"), _T("T"), _T("P"), _T("E") };
 	static int     lpf  =    SIZEOF(pf) - 1;
@@ -202,7 +252,7 @@ tstring tosize(int64 nbr)
 }
 
 // ----------------------------------------------------------------------------
-tstring totstr(float nbr)
+tstring string::totstr(float nbr)
 {
 	tchar     str[16];
 	_stprintf(str, _T("%.2f"), nbr);
@@ -210,7 +260,7 @@ tstring totstr(float nbr)
 }
 
 // ----------------------------------------------------------------------------
-tstring totstr(int nbr)
+tstring string::totstr(int nbr)
 {
 	tchar  str[16];
 	_itot (nbr, str, 10);
@@ -218,7 +268,7 @@ tstring totstr(int nbr)
 }
 
 // ----------------------------------------------------------------------------
-tstring totstr(ulong nbr)
+tstring string::totstr(ulong nbr)
 {
 	tchar  str[16];
 	_ultot(nbr, str, 10);
@@ -227,25 +277,25 @@ tstring totstr(ulong nbr)
 
 #ifdef _UNICODE
 // ----------------------------------------------------------------------------
-tstring totstr(castring& str)
+tstring string::totstr(castring& str)
 {
 	return CharToWChar(str);
 }
 
 // ----------------------------------------------------------------------------
-tstring totstr(cwstring& str)
+tstring string::totstr(cwstring& str)
 {
 	return str;
 }
 
 // ----------------------------------------------------------------------------
-astring toastr(ctstring& str)
+astring string::toastr(ctstring& str)
 {
 	return WCharToChar(str);
 }
 
 // ----------------------------------------------------------------------------
-wstring towstr(ctstring& str)
+wstring string::towstr(ctstring& str)
 {
 	return str;
 }
@@ -253,25 +303,25 @@ wstring towstr(ctstring& str)
 #else // _UNICODE
 
 // ----------------------------------------------------------------------------
-tstring totstr(castring& str)
+tstring string::totstr(castring& str)
 {
 	return str;
 }
 
 // ----------------------------------------------------------------------------
-tstring totstr(cwstring& str)
+tstring string::totstr(cwstring& str)
 {
 	return WCharToChar(str);
 }
 
 // ----------------------------------------------------------------------------
-astring toastr(ctstring& str)
+astring string::toastr(ctstring& str)
 {
 	return str;
 }
 
 // ----------------------------------------------------------------------------
-wstring towstr(ctstring& str)
+wstring string::towstr(ctstring& str)
 {
 	return CharToWChar(str);
 }
@@ -280,7 +330,7 @@ wstring towstr(ctstring& str)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-astring astrlwr(castring& str)
+astring string::astrlwr(castring& str)
 {
 	LPSTR   tmp = _strdup(str.c_str());
 	_strlwr(tmp);
@@ -290,7 +340,7 @@ astring astrlwr(castring& str)
 }
 
 // ----------------------------------------------------------------------------
-wstring wstrlwr(cwstring& str)
+wstring string::wstrlwr(cwstring& str)
 {
 	LPWSTR  tmp = _wcsdup(str.c_str());
 	_wcslwr(tmp);
@@ -301,13 +351,13 @@ wstring wstrlwr(cwstring& str)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring split(ctstring& path, bool bdrv, bool bdir, bool bfnm, bool bext)
+tstring string::split(ctstring& path, bool bdrv, bool bdir, bool bfnm, bool bext)
 {
 	return split(path.c_str(), bdrv, bdir, bfnm, bext);
 }
 
 // ----------------------------------------------------------------------------
-tstring split(LPCTSTR path, bool bdrv, bool bdir, bool bfnm, bool bext)
+tstring string::split(LPCTSTR path, bool bdrv, bool bdir, bool bfnm, bool bext)
 {
 	tstring ret;
 	tchar   drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
@@ -324,20 +374,20 @@ tstring split(LPCTSTR path, bool bdrv, bool bdir, bool bfnm, bool bext)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void split(ctstring& path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
+void string::split(ctstring& path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
 {
 	split(path.c_str(), drv, dir, fnm, ext);
 }
 
 // ----------------------------------------------------------------------------
-void split(LPCTSTR path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
+void string::split(LPCTSTR path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
 {
 	_tsplitpath(path, drv, dir, fnm, ext);
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring strip(ctstring& str)
+tstring string::strip(ctstring& str)
 {
 	size_t beg = str.find_first_not_of(_T(' '));
 	size_t end = str.find_last_not_of (_T(' '));
@@ -346,14 +396,14 @@ tstring strip(ctstring& str)
 }
 
 // ----------------------------------------------------------------------------
-tstring strip(LPCTSTR str)
+tstring string::strip(LPCTSTR str)
 {
 	tstring ret = str;
 	return  strip(ret);
 }
 
 // ----------------------------------------------------------------------------
-astring astrip(castring& str)
+astring string::astrip(castring& str)
 {
 	size_t beg = str.find_first_not_of(' ');
 	size_t end = str.find_last_not_of (' ');
@@ -362,14 +412,14 @@ astring astrip(castring& str)
 }
 
 // ----------------------------------------------------------------------------
-astring astrip(LPCSTR str)
+astring string::astrip(LPCSTR str)
 {
 	astring ret = str;
 	return  astrip(ret);
 }
 
 // ----------------------------------------------------------------------------
-wstring wstrip(cwstring& str)
+wstring string::wstrip(cwstring& str)
 {
 	size_t beg = str.find_first_not_of(L' ');
 	size_t end = str.find_last_not_of (L' ');
@@ -378,7 +428,7 @@ wstring wstrip(cwstring& str)
 }
 
 // ----------------------------------------------------------------------------
-wstring wstrip(LPCWSTR str)
+wstring string::wstrip(LPCWSTR str)
 {
 	wstring ret = str;
 	return  wstrip(ret);
@@ -386,13 +436,13 @@ wstring wstrip(LPCWSTR str)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-wstring CharToWChar(castring& astr)
+wstring string::CharToWChar(castring& astr)
 {
 	return CharToWChar(astr.c_str());
 }
 
 // ----------------------------------------------------------------------------
-wstring CharToWChar(LPCSTR astr)
+wstring string::CharToWChar(LPCSTR astr)
 {
 	int     len  = strlen(astr);
 	wchar*  wstr = new wchar[len+2];
@@ -405,13 +455,13 @@ wstring CharToWChar(LPCSTR astr)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-astring WCharToChar(cwstring& wstr)
+astring string::WCharToChar(cwstring& wstr)
 {
 	return WCharToChar(wstr.c_str());
 }
 
 // ----------------------------------------------------------------------------
-astring WCharToChar(LPCWSTR wstr)
+astring string::WCharToChar(LPCWSTR wstr)
 {
 	int     len  = wcslen(wstr);
 	char*   astr = new char[len+2];
@@ -421,5 +471,3 @@ astring WCharToChar(LPCWSTR wstr)
 	delete  []     astr;
 	return  ret;
 }
-
-}; // string namespace

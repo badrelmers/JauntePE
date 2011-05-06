@@ -11,6 +11,7 @@
 #define IDD_CMDLINE                     106
 #define IDD_CONFIGURE                   107
 #define IDD_CONFIG1                     108
+#define IDD_EDIT_BINARY                 108
 #define IDD_CONFIG2                     109
 #define IDD_BUILDER                     110
 #define IDD_DESKTOP                     111
@@ -330,6 +331,7 @@
 #define ID_EDIT_NEW_DWORD               40065
 #define ID_EDIT_NEW_ESTRING             40066
 #define ID_EDIT_NEW_MSTRING             40067
+#define ID_EDIT_NEW_BINARY              40068
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -337,7 +339,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        235
-#define _APS_NEXT_COMMAND_VALUE         40068
+#define _APS_NEXT_COMMAND_VALUE         40069
 #define _APS_NEXT_CONTROL_VALUE         1112
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
