@@ -249,6 +249,33 @@ tstring string::tohext(const array<BYTE>& data, tchar fill)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+tstring string::toattr(ulong attr)
+{
+	tstring ret  = _T("");
+	ret         += (attr & FILE_ATTRIBUTE_READONLY) == FILE_ATTRIBUTE_READONLY ? _T("R") : _T("");
+	ret         += (attr & FILE_ATTRIBUTE_HIDDEN)   == FILE_ATTRIBUTE_HIDDEN   ? _T("H") : _T("");
+	ret         += (attr & FILE_ATTRIBUTE_SYSTEM)   == FILE_ATTRIBUTE_SYSTEM   ? _T("S") : _T("");
+	ret         += (attr & FILE_ATTRIBUTE_ARCHIVE)  == FILE_ATTRIBUTE_ARCHIVE  ? _T("A") : _T("");
+//	ret         += (attr & FILE_ATTRIBUTE_HIDDEN)   == FILE_ATTRIBUTE_HIDDEN   ? _T("N") : _T("");
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+tstring string::todate(FILETIME date)
+{
+	SYSTEMTIME time;
+	tchar      datesz[1024] = _T("");
+	tchar      timesz[1024] = _T("");
+
+	FileTimeToSystemTime(&date, &time);
+	GetDateFormat(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &time, NULL, datesz, SIZEOF(datesz));
+	GetTimeFormat(LOCALE_USER_DEFAULT, TIME_NOSECONDS, &time, NULL, timesz, SIZEOF(timesz));
+
+	return tstring(datesz) + _T(" ") + timesz;
+}
+
+// ----------------------------------------------------------------------------
 tstring string::tosize(int64 nbr)
 {
 	static LPCTSTR pf[] = { _T(""), _T("K"), _T("M"), _T("G"), _T("T"), _T("P"), _T("E") };

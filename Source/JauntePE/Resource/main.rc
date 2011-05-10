@@ -129,7 +129,7 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.1 Beta (build 20110509-001)",IDC_STATIC,7,
+    CTEXT           "JauntePE 0.6.1 Beta (build 20110510-001)",IDC_STATIC,7,
                     11,286,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,20,286,8
@@ -142,11 +142,11 @@ BEGIN
                     IDC_STATIC,54,65,190,24
     CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003 Jean-loup Gaily and Mark Adler (http://www.zlib.net)",
                     IDC_STATIC,44,89,210,24
+    CTEXT           "diStorm3 disassembler library provided by and copyright © 2003 - 2009 RageStorm and Gil Dabah (http://distorm.sourceforge.net)",
+                    IDC_STATIC,36,113,226,24
     CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
                     IDC_STATIC,62,145,175,32
     CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,248,141,45,42
-    CTEXT           "diStorm3 disassembler library provided by and copyright © 2003 - 2009 RageStorm and Gil Dabah (http://distorm.sourceforge.net)",
-                    IDC_STATIC,36,113,226,24
 END
 #endif
 
@@ -1173,7 +1173,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.1\0"
-            VALUE "SpecialBuild", "20110509-001\0"
+            VALUE "SpecialBuild", "20110510-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -1316,6 +1316,14 @@ BEGIN
     END
     POPUP "PFSRoot"
     BEGIN
+        POPUP "&View"
+        BEGIN
+            MENUITEM "&Details",                    ID_VIEW_LVDETAILS
+            MENUITEM "Details &Tree",               ID_VIEW_LVDETREE, GRAYED
+            MENUITEM "Large &Icons",                ID_VIEW_LVLRGICO
+            MENUITEM "&Small Icons",                ID_VIEW_LVSMLICO
+            MENUITEM "&List",                       ID_VIEW_LVLIST
+        END
         MENUITEM "Add Desktop Folder",          ID_EDIT_NEW_DTOP
         MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
         MENUITEM "Add Documents Folder",        ID_EDIT_NEW_MYDOCS
@@ -1365,10 +1373,11 @@ BEGIN
     BEGIN
         POPUP "&View"
         BEGIN
-            MENUITEM "&Details",                    ID_VIEW_DETAILS
-            MENUITEM "Large &Icons",                ID_VIEW_LRGICO
-            MENUITEM "&Small Icons",                ID_VIEW_SMLICO
-            MENUITEM "&List",                       ID_VIEW_LIST
+            MENUITEM "&Details",                    ID_VIEW_LVDETAILS
+            MENUITEM "Details &Tree",               ID_VIEW_LVDETREE, GRAYED
+            MENUITEM "Large &Icons",                ID_VIEW_LVLRGICO
+            MENUITEM "&Small Icons",                ID_VIEW_LVSMLICO
+            MENUITEM "&List",                       ID_VIEW_LVLIST
         END
         MENUITEM "Add Classes Root Key",        ID_EDIT_NEW_HKCR
         MENUITEM "Add Current Config Key",      ID_EDIT_NEW_HKCC

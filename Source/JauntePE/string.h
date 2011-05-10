@@ -43,6 +43,8 @@ tstring wtohext(const BYTE* chr);
 tstring tohext (const BYTE* data,  ulong size, tchar fill);
 tstring tohext (const array<BYTE>& data, tchar fill);
 
+tstring toattr (ulong     attr);
+tstring todate (FILETIME  date);
 tstring tohext (ctstring& str);
 tstring tosize (int64     nbr);
 tstring totstr (int       nbr);

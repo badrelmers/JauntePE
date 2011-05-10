@@ -57,6 +57,10 @@ struct props
 		textMode = _T("Default");
 		htmPath  = _T("");
 		config   = _T("");
+#ifdef VER060
+		pfstype  =  2;  // default to large icon view
+		regtype  =  0;  // default to details view
+#endif
 	};
 
 	tstring   textMode; // mode for displaying text
@@ -66,6 +70,8 @@ struct props
 	tstring   locale;   // user's selected locale
 	tstring   pkgpath;  // last package worked with
 	tstrings  recents;  // previously opened packages list
+	uint      pfstype;  // portable file system's view type
+	uint      regtype;  // portable registry's view type
 #endif
 };
 

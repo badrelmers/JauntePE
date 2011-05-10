@@ -428,6 +428,10 @@
 			Filter="cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"
 			>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\about.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\dialog.cpp"
 				>
 				<FileConfiguration
@@ -628,6 +632,14 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\hexEdit.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\launchEdit.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\locale.cpp"
 				>
 				<FileConfiguration
@@ -788,6 +800,14 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\pkgEdit.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\pkgMake.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\pkgsList.cpp"
 				>
 				<FileConfiguration
@@ -826,6 +846,14 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\prefsEdit.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\regEdit.cpp"
+				>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\registry.cpp"
@@ -1037,6 +1065,10 @@
 			Filter="h;hpp;hxx;hm;inl"
 			>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\about.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\config.h"
 				>
 			</File>
@@ -1065,6 +1097,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\hexEdit.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\launchEdit.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\locale.h"
 				>
 			</File>
@@ -1077,7 +1117,23 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\pkgEdit.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\pkgMake.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\pkgsList.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\prefsEdit.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\regEdit.h"
 				>
 			</File>
 			<File

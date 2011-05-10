@@ -24,12 +24,7 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-namespace path
-{
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-tstring AbsToRelDir(ctstring& iniFile, ctstring& absDir)
+tstring path::AbsToRelDir(ctstring& iniFile, ctstring& absDir)
 {
 	tchar  relpath[MAX_PATH] = _T("");
 	if( !PathRelativePathTo(relpath, iniFile.c_str(), 0, absDir.c_str(), FILE_ATTRIBUTE_DIRECTORY) )
@@ -38,7 +33,7 @@ tstring AbsToRelDir(ctstring& iniFile, ctstring& absDir)
 }
 
 // ----------------------------------------------------------------------------
-tstring AbsToRelFile(ctstring& iniFile, ctstring& absFile)
+tstring path::AbsToRelFile(ctstring& iniFile, ctstring& absFile)
 {
 	tchar  relpath[MAX_PATH] = _T("");
 	if( !PathRelativePathTo(relpath, iniFile.c_str(), 0, absFile.c_str(), 0) )
@@ -47,7 +42,7 @@ tstring AbsToRelFile(ctstring& iniFile, ctstring& absFile)
 }
 
 // ----------------------------------------------------------------------------
-tstring RelPathToAbs(ctstring& absDir, ctstring& relPath)
+tstring path::RelPathToAbs(ctstring& absDir, ctstring& relPath)
 {
 	tchar* file;
 	tchar  curdir[MAX_PATH], abspath[MAX_PATH] = _T("");
@@ -62,31 +57,31 @@ tstring RelPathToAbs(ctstring& absDir, ctstring& relPath)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool Exists(ctstring& path)
+bool path::Exists(ctstring& path)
 {
 	return Exists(path.c_str());
 }
 
 // ----------------------------------------------------------------------------
-bool Exists(LPCTSTR path)
+bool path::Exists(LPCTSTR path)
 {
 	const UINT   newmode = SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX;
 	UINT         errmode = SetErrorMode(newmode);
 	                       SetErrorMode(newmode | errmode);
-	bool   ret = GetFileAttributes(path) != 0xFFFFFFFF;
+	bool   ret = Attr(path) != 0xFFFFFFFF;
 	SetErrorMode(errmode);
 	return ret;
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool IsApp(ctstring& path)
+bool path::IsApp(ctstring& path)
 {
 	return IsApp(path.c_str());
 }
 
 // ----------------------------------------------------------------------------
-bool IsApp(LPCTSTR path)
+bool path::IsApp(LPCTSTR path)
 {
 	DWORD  type;
 	return GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
@@ -94,27 +89,60 @@ bool IsApp(LPCTSTR path)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool IsDir(ctstring& path)
+bool path::IsDir(ctstring& path)
 {
 	return IsDir(path.c_str());
 }
 
 // ----------------------------------------------------------------------------
-bool IsDir(LPCTSTR path)
+bool path::IsDir(LPCTSTR path)
 {
-	DWORD   attrs  = GetFileAttributes(path);
+	ulong   attrs  = Attr(path);
 	return (attrs != 0xFFFFFFFF) && ((attrs & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY);
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-int64 Size(ctstring& path)
+ulong path::Attr(ctstring& path)
+{
+	return Attr(path.c_str());
+}
+
+// ----------------------------------------------------------------------------
+ulong path::Attr(LPCTSTR path)
+{
+	return GetFileAttributes(path);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+FILETIME path::Date(ctstring& path)
+{
+	return Date(path.c_str());
+}
+
+// ----------------------------------------------------------------------------
+FILETIME path::Date(LPCTSTR path)
+{
+	FILETIME ret = { 0, 0 };
+
+	WIN32_FILE_ATTRIBUTE_DATA wfad;
+
+	if( GetFileAttributesEx(path, GetFileExInfoStandard, &wfad) )
+		ret = wfad.ftLastWriteTime;
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+int64 path::Size(ctstring& path)
 {
 	return Size(path.c_str());
 }
 
 // ----------------------------------------------------------------------------
-int64 Size(LPCTSTR path)
+int64 path::Size(LPCTSTR path)
 {
 	int64 ret = 0;
 
@@ -131,5 +159,3 @@ int64 Size(LPCTSTR path)
 
 	return ret;
 }
-
-}; // path namespace

@@ -218,17 +218,27 @@ void LoadProps(props& _props, bool all)
 
 		jpeKeyVal jkvgs[] =
 		{
-			jkvTStr, _T("TextMode"), &loaded.textMode,
-			jkvTStr, _T("HTMLPath"), &loaded.htmPath,
-			jkvTStr, _T("Locale"),   &loaded.locale,
+			jkvTStr,  _T("TextMode"), &loaded.textMode,
+			jkvTStr,  _T("HTMLPath"), &loaded.htmPath,
+			jkvTStr,  _T("Locale"),   &loaded.locale,
 		};
 		jpeKeyVal jkvqs[] =
 		{
-			jkvTStr, _T("Config"),   &loaded.config,
+			jkvTStr,  _T("Config"),   &loaded.config,
+		};
+		jpeKeyVal jkvps[] =
+		{
+			jkvDword, _T("Type"),     &loaded.pfstype,
+		};
+		jpeKeyVal jkvrs[] =
+		{
+			jkvDword, _T("Type"),     &loaded.regtype,
 		};
 
 		main::GetIniSectVals(_T("GeneralSettings"), NULL, 0, profile, jkvgs, SIZEOF(jkvgs));
 		main::GetIniSectVals(_T("QuickieSettings"), NULL, 0, profile, jkvqs, SIZEOF(jkvqs));
+		main::GetIniSectVals(_T("PFSView"),         NULL, 0, profile, jkvps, SIZEOF(jkvps));
+		main::GetIniSectVals(_T("RegView"),         NULL, 0, profile, jkvrs, SIZEOF(jkvrs));
 
 		main::Detokenize(loaded.htmPath, profile);
 
@@ -258,8 +268,13 @@ void LoadProps(props& _props, bool all)
 void StorProps(props& _props)
 {
 	LPCTSTR profile = gRuntime.profile.c_str();
+	tstring pfstype = string::totstr((ulong)_props.pfstype);
+	tstring regtype = string::totstr((ulong)_props.regtype);
 
 	WritePrivateProfileString(_T("GeneralSettings"), _T("Locale"), _props.locale.c_str(), profile);
+	WritePrivateProfileString(_T("PFSView"),         _T("Type"),    pfstype.c_str(),      profile);
+	WritePrivateProfileString(_T("RegView"),         _T("Type"),    regtype.c_str(),      profile);
+
 	WritePrivateProfileString(_T("Recents"), NULL, NULL, profile); // clear the list first
 
 	for( size_t r = 0; r < _props.recents.size(); r++ )
@@ -603,7 +618,7 @@ void    SelItem(HWND hLV,  int item);
 void    SelPFS (HWND hDlg, int item);
 void    SelReg (HWND hDlg, int item);
 void    SetAppsList(HWND hDlg, LPCTSTR path=NULL, LPCTSTR name=NULL);
-void    SetCfgsList(HWND hDlg, int tab=-1, bool szonly=false);
+void    SetCfgsList(HWND hDlg, int tab=-1, bool szonly=false, bool updonly=false);
 int     SetCfgsListLine(HWND hCfgs, LVITEM& lvi, LPCTSTR col1, LPCTSTR col2, LPARAM lParam, bool tabbed, bool wrap1);
 void    SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType);
 void    SetHelpText(HWND hDlg, int id);
@@ -907,13 +922,15 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // ----------------------------------------------------------------------------
 void MainInit(HWND hDlg)
 {
+	static TBBUTTON       tbBtns[3]; // only new, open, and add for now
+	static tstring        tbTxts[SIZEOF(tbBtns)];
+
 	static TCITEM         tci1     = { TCIF_TEXT, 0,  0, _T("Package"),           0, 0, 0 };
 	static TCITEM         tci2     = { TCIF_TEXT, 0,  0, _T("Launcher"),          0, 0, 0 };
 	static TCITEM         tci3     = { TCIF_TEXT, 0,  0, _T("Package Contents"),  0, 0, 0 };
 	static TCITEM         tci4     = { TCIF_TEXT, 0,  0, _T("Portable Registry"), 0, 0, 0 };
 	static LVCOLUMN       lvca     = { LVCF_SUBITEM,  0, 0, 0, 0, 0,  0, 0 };
 	static LVCOLUMN       lvcc     = { LVCF_SUBITEM,  0, 0, 0, 0, 0,  0, 0 };
-//	static LVCOLUMN       lvcr     = { LVCF_TEXT,     0, 0, 0, 0, 0,  0, 0 };
 	static LVGROUP        lvg1     = { sizeof(lvg1),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Available Launchers",    0, NULL, 0, 0, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVGROUP        lvg2     = { sizeof(lvg2),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"New/Modified Launchers", 0, NULL, 0, 1, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVTILEVIEWINFO lvtvi    = { sizeof(lvtvi), LVTVIM_TILESIZE | LVTVIM_COLUMNS | LVTVIM_LABELMARGIN, LVTVIF_AUTOSIZE, 100, 1, 0, 0, 100, 100 };
@@ -923,33 +940,28 @@ void MainInit(HWND hDlg)
 	static int            tbCmds[] = { IDC_FILE_NEW,     IDC_FILE_OPEN,    IDC_EDIT_ADD,     IDC_FILE_RUN_APP };
 	static LPCTSTR        tbStrs[] = { _T("&New"),       _T("&Open"),      _T("&Add"),       _T("&Run") };
 	static BYTE           tbTyps[] = { TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, TBSTYLE_DROPDOWN, 0 };
-	static TBBUTTON       tbBtns[3]; // only new, open, and add for now
-	static tstring        tbTxts[SIZEOF(tbBtns)];
 
 	tstring     uzdll =   gRuntime.dir + _T("\\Runtime\\unzip32.dll");
 	LoadLibrary(uzdll.c_str());
 
 	RECT       cr;
-	SHFILEINFO sfi    = { 0 };
-	HMENU      hMenu  =   GetMenu(hDlg);
-	HWND       hApps  =   GetDlgItem(hDlg,   IDC_APPS);
-	HWND       hTabs  =   GetDlgItem(hDlg,   IDC_TABS);
-	HWND       hCfgs  =   GetDlgItem(hDlg,   IDC_SETTINGS);
-	UINT       color  =   main::IsXPPlus() ? ILC_COLOR32 : ILC_COLOR24;
-	HIMAGELIST hILAP  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-	HIMAGELIST hILDA  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-	HIMAGELIST hILRG  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-	HIMAGELIST hILTB  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-	HIMAGELIST hILSM  =   ImageList_Create(16, 16, color | ILC_MASK, 0, 1);
-	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON   | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
-	HWND       hRegr  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_REPORT | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_REGISTRY, gRuntime.hModule, NULL);
-	HWND       hTBar  =   CreateWindowEx(0, TOOLBARCLASSNAME, NULL, CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE | TBSTYLE_FLAT | WS_CHILD | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR, gRuntime.hModule, NULL);
-	HWND       hSBar  =   CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
+	HMENU      hMenu   =  GetMenu(hDlg);
+	HWND       hApps   =  GetDlgItem(hDlg,   IDC_APPS);
+	HWND       hTabs   =  GetDlgItem(hDlg,   IDC_TABS);
+	HWND       hCfgs   =  GetDlgItem(hDlg,   IDC_SETTINGS);
+	UINT       color   =  main::IsXPPlus() ? ILC_COLOR32 : ILC_COLOR24;
+	HIMAGELIST hILAppS =  ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
+	HIMAGELIST hILDatL =  ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
+	HIMAGELIST hILDatS =  ImageList_Create(16, 16, color | ILC_MASK, 0, 1);
+	HIMAGELIST hILRegL =  ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
+	HIMAGELIST hILRegS =  ImageList_Create(16, 16, color | ILC_MASK, 0, 1);
+	HIMAGELIST hILTbrL =  ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
+	HWND       hData   =  CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON   | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
+	HWND       hRegr   =  CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_REPORT | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_REGISTRY, gRuntime.hModule, NULL);
+	HWND       hTBar   =  CreateWindowEx(0, TOOLBARCLASSNAME, NULL, CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE | TBSTYLE_FLAT | WS_CHILD | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR, gRuntime.hModule, NULL);
+	HWND       hSBar   =  CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
 
 	main::LoadText(hMenu);
-
-	if( sfi.hIcon )
-		DestroyIcon(sfi.hIcon);
 
 	{
 		LOGFONT lf;
@@ -1008,19 +1020,21 @@ void MainInit(HWND hDlg)
 	for( int i = 0; i < SIZEOF(ovIcos); i++ )
 	{
 		HICON hIcon  = gfx::LoadIcon(gRuntime.hModule, ovIcos[i], false);
-		int   image1 = ImageList_AddIcon(hILDA, hIcon);
-		ImageList_SetOverlayImage(hILDA, image1, i+1);
-		int   image2 = ImageList_AddIcon(hILRG, hIcon);
-		ImageList_SetOverlayImage(hILRG, image2, i+1);
-		int   image3 = ImageList_AddIcon(hILSM, hIcon);
-		ImageList_SetOverlayImage(hILSM, image3, i+1);
+		int   image1 = ImageList_AddIcon(hILDatL,  hIcon);
+		ImageList_SetOverlayImage(hILDatL, image1, i+1);
+		int   image2 = ImageList_AddIcon(hILDatS,  hIcon);
+		ImageList_SetOverlayImage(hILDatS, image2, i+1);
+		int   image3 = ImageList_AddIcon(hILRegL,  hIcon);
+		ImageList_SetOverlayImage(hILRegL, image3, i+1);
+		int   image4 = ImageList_AddIcon(hILRegS,  hIcon);
+		ImageList_SetOverlayImage(hILRegS, image4, i+1);
 		DestroyIcon(hIcon);
 	}
 
 	for( int i = 0; i < SIZEOF(tbBtns); i++ )
 	{
 		HICON hIcon = gfx::LoadIcon(gRuntime.hModule, tbIcos[i]);
-		ImageList_AddIcon(hILTB, hIcon);
+		ImageList_AddIcon(hILTbrL, hIcon);
 		DestroyIcon(hIcon);
 
 		tbTxts[i]           =  main::LoadText(tbStrs[i]);
@@ -1035,8 +1049,8 @@ void MainInit(HWND hDlg)
 	{
 		SHFILEINFO  sfi;
 		SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
-		ImageList_AddIcon(hILRG, sfi.hIcon);
-		ImageList_AddIcon(hILSM, sfi.hIcon);
+		ImageList_AddIcon(hILRegL, sfi.hIcon);
+		ImageList_AddIcon(hILRegS, sfi.hIcon);
 		DestroyIcon(sfi.hIcon);
 
 		static uint ids[] = { IDI_TYPENONE,    IDI_TYPESZ,      IDI_TYPEEXPANDSZ, IDI_TYPEBINARY,
@@ -1047,13 +1061,13 @@ void MainInit(HWND hDlg)
 		for( int i = 0; i < SIZEOF(ids); i++ )
 		{
 			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ids[i]);
-			ImageList_AddIcon(hILRG, hIcon);
-			ImageList_AddIcon(hILSM, hIcon);
+			ImageList_AddIcon(hILRegL, hIcon);
+			ImageList_AddIcon(hILRegS, hIcon);
 			DestroyIcon(hIcon);
 		}
 	}
 
-	UINT tbExStyle = TBSTYLE_EX_MIXEDBUTTONS | TBSTYLE_EX_DRAWDDARROWS;
+	uint tbExStyle = TBSTYLE_EX_MIXEDBUTTONS | TBSTYLE_EX_DRAWDDARROWS;
 	if( main::IsXPPlus() ) tbExStyle |= TBSTYLE_EX_DOUBLEBUFFER;
 
 	SendMessage(hTBar, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
@@ -1061,7 +1075,7 @@ void MainInit(HWND hDlg)
 	SendMessage(hTBar, TB_SETBITMAPSIZE,    0,                MAKELPARAM(24, 24));
 	SendMessage(hTBar, TB_SETBUTTONSIZE,    0,                MAKELPARAM(48, 48));
 	SendMessage(hTBar, TB_SETBUTTONWIDTH,   0,                MAKELPARAM(48, 48));
-	SendMessage(hTBar, TB_SETIMAGELIST,     0,               (LPARAM)hILTB);
+	SendMessage(hTBar, TB_SETIMAGELIST,     0,               (LPARAM)hILTbrL);
 	SendMessage(hTBar, TB_ADDBUTTONS,       SIZEOF(tbBtns),  (LPARAM)tbBtns);
 	SendMessage(hTBar, TB_SETPARENT,       (WPARAM)hDlg,      0);
 	SendMessage(hTBar, TB_AUTOSIZE,         0,                0);
@@ -1076,21 +1090,26 @@ void MainInit(HWND hDlg)
 	ListView_SetColumnWidth(hCfgs, 0,  80);
 	ListView_SetColumnWidth(hCfgs, 1,  cr.right-80);
 
-	ListView_SetImageList(hApps, hILAP, LVSIL_SMALL);
-	ListView_SetExtendedListViewStyle(hApps, LVS_EX_FULLROWSELECT | (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS : 0));
+	uint lvExStyle = LVS_EX_FULLROWSELECT;
+	lvExStyle     |= main::IsXPPlus()    ? LVS_EX_DOUBLEBUFFER     : 0;
+	lvExStyle     |= main::IsVistaPlus() ? LVS_EX_HEADERINALLVIEWS : 0;
+
+	ListView_SetImageList(hApps, hILAppS, LVSIL_SMALL);
+	ListView_SetExtendedListViewStyle(hApps, lvExStyle);
 
 	ListView_SetHoverTime(hCfgs, 0x7FFFFFFF);
-	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_FULLROWSELECT | LVS_EX_TRACKSELECT | (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS: 0));
+	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_TRACKSELECT | lvExStyle);
 
-	ListView_SetImageList(hData, hILDA, LVSIL_NORMAL);
-	ListView_SetExtendedListViewStyle(hData, LVS_EX_ONECLICKACTIVATE| (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS: 0));
+	ListView_SetImageList(hData, hILDatL, LVSIL_NORMAL);
+	ListView_SetImageList(hData, hILDatS, LVSIL_SMALL);
+	ListView_SetExtendedListViewStyle(hData, LVS_EX_ONECLICKACTIVATE | lvExStyle);
 
-	ListView_SetImageList(hRegr, hILRG, LVSIL_NORMAL);
-	ListView_SetImageList(hRegr, hILSM, LVSIL_SMALL);
-	ListView_SetExtendedListViewStyle(hRegr, LVS_EX_ONECLICKACTIVATE | LVS_EX_FULLROWSELECT | (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS: 0));
+	ListView_SetImageList(hRegr, hILRegL, LVSIL_NORMAL);
+	ListView_SetImageList(hRegr, hILRegS, LVSIL_SMALL);
+	ListView_SetExtendedListViewStyle(hRegr, LVS_EX_ONECLICKACTIVATE | lvExStyle);
 
-	SetCfgsView(hDlg, true, true,  ID_VIEW_LRGICO);
-	SetCfgsView(hDlg, true, false, ID_VIEW_DETAILS);
+	SetCfgsView(hDlg, true, true,  -1);
+	SetCfgsView(hDlg, true, false, -1);
 
 	if( main::IsXPPlus() )
 	{
@@ -2521,10 +2540,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
-	case ID_VIEW_DETAILS:
-	case ID_VIEW_LRGICO:
-	case ID_VIEW_SMLICO:
-	case ID_VIEW_LIST:
+	case ID_VIEW_LVDETAILS:
+	case ID_VIEW_LVDETREE:
+	case ID_VIEW_LVLRGICO:
+	case ID_VIEW_LVSMLICO:
+	case ID_VIEW_LVLIST:
 		{
 			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
 			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
@@ -3362,16 +3382,22 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 				if( hPopup )
 				{
-					CheckMenuItem (hPopup, ID_EDIT_REDIRECT, MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem (hPopup, ID_EDIT_MERGE,    MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
 
-					EnableMenuItem(hPopup, ID_EDIT_REDIRECT, MF_BYCOMMAND | MF_GRAYED);
-					EnableMenuItem(hPopup, ID_EDIT_MERGE,    MF_BYCOMMAND | MF_GRAYED);
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.pfstype == 0 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.pfstype == 1 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.pfstype == 2 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.pfstype == 3 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.pfstype == 4 ? MF_CHECKED : MF_UNCHECKED));
 
-					MapWindowPoints(hCtrl, NULL, (POINT*)&pLV->ptAction, 2);
+					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
+					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);
 
-					main::LoadText(hPopup);
-					TrackPopupMenu(hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
+					MapWindowPoints(hCtrl,  NULL, (POINT*)&pLV->ptAction, 2);
+
+					main::LoadText (hPopup);
+					TrackPopupMenu (hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
 				}
 
 				DestroyMenu(hMenu);
@@ -3482,7 +3508,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			{
 				if( update )
 				{
-					SetCfgsList(hDlg);
+					SetCfgsList(hDlg, -1, false, true);
 					SetTitle(hDlg, true);
 				}
 			}
@@ -3493,9 +3519,9 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		}
 		break;
 
-	case LVN_BEGINLABELEDIT:
+/*	case LVN_BEGINLABELEDIT:
 		{
-/*			tchar         text[1024] = _T("");
+			tchar         text[1024] = _T("");
 			NMLVDISPINFO* pDI        = (NMLVDISPINFO*)pNMH;
 
 			ListView_GetItemText(hCtrl, pDI->item.iItem, 0, text, SIZEOF(text));
@@ -3506,10 +3532,9 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				HWND    hEdit = ListView_GetEditControl(hCtrl);
 				if(     hEdit )
 						SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
-			}*/
-			bool breakit = true;
+			}
 		}
-		break;
+		break;*/
 
 	case LVN_ENDLABELEDIT:
 		{
@@ -3655,16 +3680,22 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 				if( hPopup )
 				{
-					CheckMenuItem (hPopup, ID_EDIT_REDIRECT, MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem (hPopup, ID_EDIT_MERGE,    MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
 
-					EnableMenuItem(hPopup, ID_EDIT_REDIRECT, MF_BYCOMMAND | MF_GRAYED);
-					EnableMenuItem(hPopup, ID_EDIT_MERGE,    MF_BYCOMMAND | MF_GRAYED);
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.regtype == 0 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.regtype == 1 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.regtype == 2 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.regtype == 3 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.regtype == 4 ? MF_CHECKED : MF_UNCHECKED));
 
-					MapWindowPoints(hCtrl, NULL, (POINT*)&pLV->ptAction, 2);
+					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
+					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);
 
-					main::LoadText(hPopup);
-					TrackPopupMenu(hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
+					MapWindowPoints(hCtrl,  NULL, (POINT*)&pLV->ptAction, 2);
+
+					main::LoadText (hPopup);
+					TrackPopupMenu (hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
 				}
 
 				DestroyMenu(hMenu);
@@ -3858,6 +3889,8 @@ void MainUpdateLocale(HWND hDlg)
 	}
 
 	SetCfgsList(hDlg);
+	SetCfgsView(hDlg, false, true,  -1);
+	SetCfgsView(hDlg, false, false, -1);
 	SetTitle   (hDlg, false, false);
 
 	main::SetStatusText(hDlg);
@@ -6144,7 +6177,7 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 }
 
 // ----------------------------------------------------------------------------
-void SetCfgsList(HWND hDlg, int tab, bool szonly)
+void SetCfgsList(HWND hDlg, int tab, bool szonly, bool updonly)
 {
 	tstring lvtext;
 	tstring lvtab   =  _T("  ");
@@ -6158,18 +6191,21 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 	HWND    hData   =   GetDlgItem(hDlg, IDC_CONTENTS);
 	HWND    hRegr   =   GetDlgItem(hDlg, IDC_REGISTRY);
 	int     curtab  =   TabCtrl_GetCurSel(hTabs);
-	if(     curtab !=   tab && tab != -1 ) return;
-	if(     tab    ==  -1 )    tab  =  curtab;
 
-	if( tab == TABPACKAGE &&  szonly )
+	if( curtab !=  tab && tab != -1 ) return;
+
+	if( tab    ==  -1 )          tab     = curtab;
+	if( tab    !=  TABREGISTRY ) updonly = false;
+
+	if( tab == TABPACKAGE && szonly )
 	{
-		tstring    pkgsize =   string::tosize(gRuntime.pkgsz64);
-		lvtext             =   lvtab + main::LoadText(_T("Size:"));
-		LVFINDINFO fi      = { LVFI_STRING, lvtext.c_str(), };
-		int        item    =   ListView_FindItem(hCfgs, -1, &fi);
+		tstring    size =   string::tosize(gRuntime.pkgsz64);
+		lvtext          =   lvtab + main::LoadText(_T("Size:"));
+		LVFINDINFO fi   = { LVFI_STRING, lvtext.c_str(), };
+		int        item =   ListView_FindItem(hCfgs, -1, &fi);
 
 		if( item != -1 )
-			ListView_SetItemText(hCfgs, item, 1, (LPTSTR)pkgsize.c_str());
+			ListView_SetItemText(hCfgs, item, 1, (LPTSTR)size.c_str());
 
 		return;
 	}
@@ -6179,9 +6215,11 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 	HWND  curList       =   hWnds[tab];
 	int   curItem       =   ListView_GetNextItem(curList, -1, LVNI_SELECTED);
 
-	SendMessage            (curList, WM_SETREDRAW, FALSE, 0);
-	ListView_GetItemText   (curList, curItem, 0, curText, SIZEOF(curText));
-	ListView_DeleteAllItems(curList);
+	SendMessage         (curList, WM_SETREDRAW, FALSE, 0);
+	ListView_GetItemText(curList, curItem, 0, curText, SIZEOF(curText));
+
+	if( !updonly )
+		ListView_DeleteAllItems(curList);
 
 	if( tab <  TABCONTENTS )
 	{
@@ -6599,13 +6637,14 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 	if( tab == TABCONTENTS )
 	{
 		SHFILEINFO sfi;
-		int        ovi,    sfn;
-		tstring    path,   sfp;
 		tstrings   paths,  files;
+		int        idx,    ovi,    sfn;
 		bool       dir,    merged, included;
-		tstring    curr  = ContentsDirGet();
-		HIMAGELIST hILDA = ListView_GetImageList(hData, LVSIL_NORMAL);
-		bool       root  = curr == (gRuntime.wrkpath + _T("\\JPE"));
+		tstring    path,   sfp,    size, date, attr;
+		tstring    curr    = ContentsDirGet();
+		HIMAGELIST hILDatL = ListView_GetImageList(hData, LVSIL_NORMAL);
+		HIMAGELIST hILDatS = ListView_GetImageList(hData, LVSIL_SMALL);
+		bool       root    = curr == (gRuntime.wrkpath + _T("\\JPE"));
 
 		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
 		lvi.iImage = NUMOVLAYS - 1;
@@ -6619,7 +6658,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		for( tstringIt fIt = files.begin(); fIt != files.end(); ++fIt )
 			paths.push_back(*fIt);
 
-		ImageList_SetImageCount(hILDA, NUMOVLAYS+paths.size());
+		ImageList_SetImageCount(hILDatL, NUMOVLAYS+paths.size());
+		ImageList_SetImageCount(hILDatS, NUMOVLAYS+paths.size());
 
 		for( tstringIt it = paths.begin(); it != paths.end(); ++it )
 		{
@@ -6631,6 +6671,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			{
 				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
 				lvi.state = INDEXTOOVERLAYMASK(1);
+				dir       = true;
 			}
 			else
 			{
@@ -6705,7 +6746,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 				}
 			}
 
-			ImageList_ReplaceIcon(hILDA, lvi.iImage+1, sfi.hIcon);
+			ImageList_ReplaceIcon(hILDatL, lvi.iImage+1, sfi.hIcon);
+			ImageList_ReplaceIcon(hILDatS, lvi.iImage+1, sfi.hIcon);
 
 			lvi.iItem++;
 			lvi.iImage++;
@@ -6714,7 +6756,21 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			lvi.pszText   = (LPTSTR)lvtext.c_str();
 			lvi.lParam    =  sfn;
 
-			ListView_InsertItem(hData, &lvi);
+			idx           =  ListView_InsertItem(hData, &lvi);
+
+			if( !dir )
+			{
+				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_TYPENAME);
+
+				size = string::tosize(path::Size(path));
+				date = string::todate(path::Date(path));
+				attr = string::toattr(path::Attr(path));
+
+				ListView_SetItemText(hData, idx, 1,  sfi.szTypeName);
+				ListView_SetItemText(hData, idx, 2, (LPTSTR)size.c_str());
+				ListView_SetItemText(hData, idx, 3, (LPTSTR)date.c_str());
+				ListView_SetItemText(hData, idx, 4, (LPTSTR)attr.c_str());
+			}
 
 			if( sfi.hIcon )
 				DestroyIcon(sfi.hIcon);
@@ -6727,11 +6783,10 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 		if( path::Exists(jpereg) )
 		{
-			int       idx;
-			int       ovi;
 			HKEY      hKey;
 			tstring   hcursz;
 			jpeRegKey reg;
+			int       idx,    ovi;
 			bool      merged, included;
 			tstring   curr =  ContentsRegGet(hKey, hcursz);
 
@@ -6771,15 +6826,18 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 				{
 					if( reg.Open(hKey, curr.c_str()) == ERROR_SUCCESS )
 					{
-						lvi.iItem++;
-						lvi.iImage  = NUMOVLAYS;
-						lvi.pszText = GOBACKLABEL;
-						lvi.state   = INDEXTOOVERLAYMASK(1);
-						lvi.lParam  = 0; // mark as a key
-						idx         = ListView_InsertItem(hRegr, &lvi);
+						if( !updonly )
+						{
+							lvi.iItem++;
+							lvi.iImage  = NUMOVLAYS;
+							lvi.pszText = GOBACKLABEL;
+							lvi.state   = INDEXTOOVERLAYMASK(1);
+							lvi.lParam  = 0; // mark as a key
+							idx         = ListView_InsertItem(hRegr, &lvi);
 
-						ListView_SetItemText(hRegr, idx, 1, _T(""));
-						ListView_SetItemText(hRegr, idx, 2, _T(""));
+							ListView_SetItemText(hRegr, idx, 1, _T(""));
+							ListView_SetItemText(hRegr, idx, 2, _T(""));
+						}
 
 						bool      chop;
 						BYTE*     data;
@@ -6792,42 +6850,52 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 						DWORD     sznm = SIZEOF(name), szdt = 0, type;
 						size_t    k    = 0, v = 0;
 
-						while( reg.Enum(k++, name, sznm) == ERROR_SUCCESS )
+						if( !updonly )
 						{
-							if( name[0] && sznm )
+							while( reg.Enum(k++, name, sznm) == ERROR_SUCCESS )
+							{
+								if( name[0] && sznm )
+									names.push_back(tstringi(name));
+								name[0] = _T('\0');
+							}
+
+							std::sort(names.begin(), names.end());
+
+							for( k = 0; k < names.size(); k++ )
+							{
+								path        =  hcursz + _T("\\") + curr + _T("\\") + names[k];
+								merged      =  IsKeyMerged  (path);
+								included    =  IsKeyIncluded(path);
+								ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+
+								lvi.iItem++;
+								lvi.iImage  =  NUMOVLAYS;
+								lvi.pszText = (LPTSTR)names[k].c_str();
+								lvi.state   =  INDEXTOOVERLAYMASK(ovi);
+								lvi.lParam  =  0; // mark as a key
+								idx         =  ListView_InsertItem(hRegr, &lvi);
+
+								ListView_SetItemText(hRegr, idx, 1, _T(""));
+								ListView_SetItemText(hRegr, idx, 2, _T(""));
+							}
+
+							while( reg.EnumValue(v++, name, &sznm, NULL, NULL, NULL, NULL) == ERROR_SUCCESS )
+							{
 								names.push_back(tstringi(name));
-							name[0] = _T('\0');
+
+								name[0] = _T('\0');
+								sznm    =  SIZEOF(name);
+							}
+
+							std::sort(names.begin(), names.end());
 						}
-
-						std::sort(names.begin(), names.end());
-
-						for( k = 0; k < names.size(); k++ )
+						else
 						{
-							path        =  hcursz + _T("\\") + curr + _T("\\") + names[k];
-							merged      =  IsKeyMerged  (path);
-							included    =  IsKeyIncluded(path);
-							ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+							if( curText    == defv )
+								curText[0] = _T('\0');;
 
-							lvi.iItem++;
-							lvi.iImage  =  NUMOVLAYS;
-							lvi.pszText = (LPTSTR)names[k].c_str();
-							lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-							lvi.lParam  =  0; // mark as a key
-							idx         =  ListView_InsertItem(hRegr, &lvi);
-
-							ListView_SetItemText(hRegr, idx, 1, _T(""));
-							ListView_SetItemText(hRegr, idx, 2, _T(""));
+							names.push_back(tstringi(curText));
 						}
-
-						while( reg.EnumValue(v++, name, &sznm, NULL, NULL, NULL, NULL) == ERROR_SUCCESS )
-						{
-							names.push_back(tstringi(name));
-
-							name[0] = _T('\0');
-							sznm    =  SIZEOF(name);
-						}
-
-						std::sort(names.begin(), names.end());
 
 						for( v = 0; v < names.size(); v++ )
 						{
@@ -6850,7 +6918,10 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 								lvi.lParam |=  LVREG_DEFAULT;
 							}
 
-							idx = ListView_InsertItem(hRegr, &lvi);
+							if( updonly )
+								idx = curItem;
+							else
+								idx = ListView_InsertItem(hRegr, &lvi);
 
 							switch( type )
 							{
@@ -6961,7 +7032,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		}
 	}
 
-	if( curItem != -1 )
+	if( curItem != -1 && !updonly )
 	{
 		tchar                                     text[1024] = _T("");
 		ListView_GetItemText(curList, curItem, 0, text, SIZEOF(text));
@@ -6984,9 +7055,9 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		}
 	}
 
-	ListView_RedrawItems(curList, 0, ListView_GetItemCount(curList)-1);
+//	ListView_RedrawItems(curList, 0, ListView_GetItemCount(curList)-1);
 
-	UpdateWindow(curList);
+//	UpdateWindow(curList);
 	SendMessage (curList, WM_SETREDRAW, TRUE, 0);
 //	UpdateWindow(curList);
 }
@@ -7038,7 +7109,30 @@ int SetCfgsListLine(HWND hCfgs, LVITEM& lvi, LPCTSTR col1, LPCTSTR col2, LPARAM 
 // ----------------------------------------------------------------------------
 void SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType)
 {
-	HWND hLV = GetDlgItem(hDlg, pfs ? IDC_CONTENTS : IDC_REGISTRY);
+	static uint vtypes[] = { ID_VIEW_LVDETAILS, ID_VIEW_LVDETREE, ID_VIEW_LVLRGICO, ID_VIEW_LVSMLICO, ID_VIEW_LVLIST, /*ID_VIEW_LVTILE*/ };
+
+	int  vt  = -1;
+	HWND hLV =  GetDlgItem(hDlg, pfs ? IDC_CONTENTS : IDC_REGISTRY);
+
+	for( int v = 0; v < SIZEOF(vtypes); v++ )
+	{
+		if( viewType == vtypes[v] )
+		{
+			vt = v;
+			break;
+		}
+	}
+
+	if( vt == -1 )
+	{
+		vt       = pfs ? gProps.pfstype : gProps.regtype;
+		viewType = vtypes[vt];
+	}
+
+	if( pfs )
+		gProps.pfstype = vt;
+	else
+		gProps.regtype = vt;
 
 	if( main::IsXPPlus() )
 	{
@@ -7046,12 +7140,13 @@ void SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType)
 
 		switch( viewType )
 		{
-		case ID_VIEW_DETAILS: vt = LV_VIEW_DETAILS;   break;
-		case ID_VIEW_LIST:    vt = LV_VIEW_LIST;      break;
-		case ID_VIEW_LRGICO:  vt = LV_VIEW_ICON;      break;
-		case ID_VIEW_SMLICO:  vt = LV_VIEW_SMALLICON; break;
-//		case ID_VIEW_TILE:    vt = LV_VIEW_TILE;      break;
-		default:              vt = LV_VIEW_ICON;      break;
+		case ID_VIEW_LVDETAILS: vt = LV_VIEW_DETAILS;   break;
+		case ID_VIEW_LVDETREE:  vt = LV_VIEW_DETAILS;   break;
+		case ID_VIEW_LVLIST:    vt = LV_VIEW_LIST;      break;
+		case ID_VIEW_LVLRGICO:  vt = LV_VIEW_ICON;      break;
+		case ID_VIEW_LVSMLICO:  vt = LV_VIEW_SMALLICON; break;
+//		case ID_VIEW_LVTILE:    vt = LV_VIEW_TILE;      break;
+		default:                vt = LV_VIEW_ICON;      break;
 		}
 
 		ListView_SetView(hLV, vt);
@@ -7063,36 +7158,54 @@ void SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType)
 
 		switch( viewType )
 		{
-		case ID_VIEW_DETAILS: style |= LVS_REPORT;    break;
-		case ID_VIEW_LIST:    style |= LVS_LIST;      break;
-		case ID_VIEW_LRGICO:  style |= LVS_ICON;      break;
-		case ID_VIEW_SMLICO:  style |= LVS_SMALLICON; break;
-		default:              style |= LVS_ICON;      break;
+		case ID_VIEW_LVDETAILS: style |= LVS_REPORT;    break;
+		case ID_VIEW_LVDETREE:  style |= LVS_REPORT;    break;
+		case ID_VIEW_LVLIST:    style |= LVS_LIST;      break;
+		case ID_VIEW_LVLRGICO:  style |= LVS_ICON;      break;
+		case ID_VIEW_LVSMLICO:  style |= LVS_SMALLICON; break;
+		default:                style |= LVS_ICON;      break;
 		}
 
 		SetWindowLong(hLV, GWL_STYLE, style);
 	}
 
+	tstring  text;
+	LVCOLUMN lvcol = { LVCF_TEXT, 0, 0, 0, 0, 0,  0, 0 };
+	LPCTSTR* pcols =   NULL;
+	int*     pwids =   NULL;
+	int      ncols =   0;
+
 	if( pfs )
 	{
+		static LPCTSTR cols[] = { _T("Name"), _T("Type"), _T("Size"), _T("Date Modified"), _T("Attributes") };
+		static int     wids[] = {     150,        100,        100,        100,                 100 };
+
+		pcols = cols;
+		pwids = wids;
+		ncols = SIZEOF(cols);
 	}
 	else
 	{
-		static LPCTSTR  cols[] = { _T("Name"), _T("Type"), _T("Data") };
-		static LVCOLUMN lvcr   = { LVCF_TEXT, 0, 0, 0, 0, 0,  0, 0 };
+		static LPCTSTR cols[] = { _T("Name"), _T("Type"), _T("Data") };
+		static int     wids[] = {     150,        100,        100 };
 
-		for( int c = 0; c < SIZEOF(cols); c++ )
-		{
-			tstring text =  main::LoadText(cols[c]);
-			lvcr.pszText = (LPTSTR)text.c_str();
+		pcols = cols;
+		pwids = wids;
+		ncols = SIZEOF(cols);
+	}
 
-			if( init )
-				ListView_InsertColumn(hLV, c, &lvcr);
-			else
-				ListView_SetColumn   (hLV, c, &lvcr);
+	for( int c = 0; c < ncols; c++ )
+	{
+		text          =  main::LoadText(pcols[c]);
+		lvcol.pszText = (LPTSTR)text.c_str();
 
-			ListView_SetColumnWidth(hLV, c, c == SIZEOF(cols)-1 ? LVSCW_AUTOSIZE_USEHEADER : 100);
-		}
+		if( init )
+			ListView_InsertColumn(hLV, c, &lvcol);
+		else
+			ListView_SetColumn   (hLV, c, &lvcol);
+
+		if( init )
+			ListView_SetColumnWidth(hLV, c, c == ncols-1 ? LVSCW_AUTOSIZE_USEHEADER : pwids[c]);
 	}
 }
 
@@ -7560,6 +7673,57 @@ void SetHelpText(HWND hDlg, int id)
 			   _T("This package type portably stores most of the file system ")
 			   _T("changes made within all of the special folders, including ")
 			   _T("the high level user profile folder.");
+		break;
+
+	case ID_VIEW_LVDETAILS:
+//		labl = _T("Details");
+		if( ispfs )
+			text = _T("Displays the current package's portable file system's contents ")
+				   _T("using a column based report style.");
+		else
+		if( isreg )
+			text = _T("Displays the current package's portable registry's contents ")
+				   _T("using a column based report style.");
+		break;
+
+	case ID_VIEW_LVDETREE:
+		if( ispfs )
+			text = _T("Displays the current package's portable file system's contents ")
+				   _T("using an expandable folder tree and column based report style.");
+		else
+		if( isreg )
+			text = _T("Displays the current package's portable registry's contents ")
+				   _T("using an expandable key tree and column based report style.");
+		break;
+
+	case ID_VIEW_LVLRGICO:
+		if( ispfs )
+			text = _T("Displays the current package's portable file system's contents ")
+				   _T("using a horizontally scrollable large icon based style.");
+		else
+		if( isreg )
+			text = _T("Displays the current package's portable registry's contents ")
+				   _T("using a horizontally scrollable large icon based style.");
+		break;
+
+	case ID_VIEW_LVSMLICO:
+		if( ispfs )
+			text = _T("Displays the current package's portable file system's contents ")
+				   _T("using a horizontally scrollable small icon based style.");
+		else
+		if( isreg )
+			text = _T("Displays the current package's portable registry's contents ")
+				   _T("using a horizontally scrollable small icon based style.");
+		break;
+
+	case ID_VIEW_LVLIST:
+		if( ispfs )
+			text = _T("Displays the current package's portable file system's contents ")
+				   _T("using a vertically scrollable small icon based style.");
+		else
+		if( isreg )
+			text = _T("Displays the current package's portable registry's contents ")
+				   _T("using a vertically scrollable small icon based style.");
 		break;
 
 	default:

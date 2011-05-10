@@ -48,3 +48,9 @@ for any of the builds.
     generated this error - I have no clue why the reference is unresolved other
     than it is associated with the use of the MS supplied STL, since including
     the STLport\stlport directory (first) does not generate the errors
+
+NOTE: The VC10 project is no longer up-to-date with regards to the list of files
+      that need to be compiled. I can no longer modify the project since I do
+      not wish to register with MS just to get use back for an IDE that I do not
+      use outside of this project. The VC08 project is up-to-date, however, so
+      you should be able to use it to come up with the list of required files.

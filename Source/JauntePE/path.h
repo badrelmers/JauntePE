@@ -29,17 +29,21 @@
 namespace path
 {
 
-tstring AbsToRelDir (ctstring& iniFile, ctstring& absDir);
-tstring AbsToRelFile(ctstring& iniFile, ctstring& relFile);
-tstring RelPathToAbs(ctstring& absDir,  ctstring& relPath);
-bool    Exists      (ctstring& path);
-bool    Exists      (LPCTSTR   path);
-bool    IsApp       (ctstring& path);
-bool    IsApp       (LPCTSTR   path);
-bool    IsDir       (ctstring& path);
-bool    IsDir       (LPCTSTR   path);
-int64   Size        (ctstring& path);
-int64   Size        (LPCTSTR   path);
+tstring  AbsToRelDir (ctstring& iniFile, ctstring& absDir);
+tstring  AbsToRelFile(ctstring& iniFile, ctstring& relFile);
+tstring  RelPathToAbs(ctstring& absDir,  ctstring& relPath);
+bool     Exists      (ctstring& path);
+bool     Exists      (LPCTSTR   path);
+bool     IsApp       (ctstring& path);
+bool     IsApp       (LPCTSTR   path);
+bool     IsDir       (ctstring& path);
+bool     IsDir       (LPCTSTR   path);
+ulong    Attr        (ctstring& path);
+ulong    Attr        (LPCTSTR   path);
+FILETIME Date        (ctstring& path);
+FILETIME Date        (LPCTSTR   path);
+int64    Size        (ctstring& path);
+int64    Size        (LPCTSTR   path);
 
 };
 
