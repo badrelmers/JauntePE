@@ -209,6 +209,20 @@ tstring string::tohext(ctstring& str)
 }
 
 // ----------------------------------------------------------------------------
+tstring string::tohext(const BYTE* data, ulong size, tchar fill)
+{
+	array<BYTE> byts;
+
+	while( size-- )
+	{
+		byts.push_back(*data);
+		data++;
+	}
+
+	return tohext(byts, fill);
+}
+
+// ----------------------------------------------------------------------------
 tstring string::tohext(const array<BYTE>& data, tchar fill)
 {
 	tstring ret;

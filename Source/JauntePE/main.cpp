@@ -34,9 +34,14 @@
 #include "zip.h"
 
 #include "main.h"
+#include "about.h"
+#include "pkgMake.h"
+#include "pkgEdit.h"
 #include "regEdit.h"
 #include "resource.h"
 #include "discovery.h"
+#include "prefsEdit.h"
+#include "launchEdit.h"
 
 #include <shlobj.h>
 #include <shlwapi.h>
@@ -413,98 +418,6 @@ void Test()
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #include <afxres.h>
-
-// ----------------------------------------------------------------------------
-struct pkgApp
-{
-	int     type; // 0 = install, 1 = in-package, 2 = out-of-package
-	tstring path;
-};
-
-// ----------------------------------------------------------------------------
-struct pkgData
-{
-	int     prevPage;
-	int     appDataIsoCmd;
-	int     appDataIgnCmd;
-	int     usrDataIsoCmd;
-	int     usrDataIgnCmd;
-	tstring name;
-};
-
-// ----------------------------------------------------------------------------
-struct pkgDocs
-{
-	tstrings paths;
-};
-
-// ----------------------------------------------------------------------------
-struct pkgFont
-{
-	tstrings paths;
-};
-
-// ----------------------------------------------------------------------------
-struct pkgLauncher
-{
-	bool operator ==(const pkgLauncher& p) const
-	{
-		return name == p.name && lexe == p.lexe && apath == p.apath && parms == p.parms && paths == p.paths &&
-			   priority == p.priority && wtype == p.wtype && ltype == p.ltype && vers == p.vers;
-	}
-
-	bool operator !=(const pkgLauncher& p) const
-	{
-		return name != p.name || lexe != p.lexe || apath != p.apath || parms != p.parms || paths != p.paths ||
-			   priority != p.priority || wtype != p.wtype || ltype != p.ltype || vers != p.vers;
-	}
-
-	tstring name;
-	tstring lexe;
-	tstring apath; // same as pkgApp::path
-	tstring parms;
-	tstring paths;
-	int     priority;
-	int     wtype;
-	int     ltype; // same as pkgApp::type
-	int     vers;
-};
-
-// ----------------------------------------------------------------------------
-struct runAppData
-{
-	HWND    hDlg;   // the app's main window
-	HWND    hFocus; // the window the popup message window sets as its parent
-	HWND    hMsg;   // the popup message window
-	tstring launch; // path to the app launcher to run
-	tstring parms;  // parameters passed to the app launcher
-	bool    unpkgd; // true if the launcher is in the working storage folder
-	bool    quit;   // app sets this to true to terminate the running apps
-	int     rc;     // high level return code - 0 is for a good run
-	DWORD   le;     // last error for failed api call (when rc > 1)
-};
-
-// ----------------------------------------------------------------------------
-struct DROPREGS
-{
-	DWORD pPaths;  // offset to sz-delimited paths list (first path is to portable registry - null if system's)
-	BOOL  ucPaths; // TRUE indicates Unicode paths, otherwise ANSI
-};
-
-// ----------------------------------------------------------------------------
-class CritSect
-{
-public:
-	 CritSect()   { InitializeCriticalSection(&m_cs); }
-	~CritSect()   { DeleteCriticalSection    (&m_cs); }
-
-	void Lock()   { EnterCriticalSection     (&m_cs); }
-	void Unlock() { LeaveCriticalSection     (&m_cs); }
-
-private:
-	CRITICAL_SECTION m_cs;
-};
-
 /*
 // ----------------------------------------------------------------------------
 class JPEBrowser
@@ -595,17 +508,14 @@ private:
 };*/
 
 // ----------------------------------------------------------------------------
+#ifndef LVS_EX_HEADERINALLVIEWS
+#define LVS_EX_HEADERINALLVIEWS 0x02000000
+#endif
+
 #define CURPACKAGVERS     4
 #define CURLAUNCHVERS     1
 
 #define GOBACKLABEL      _T(" ..")
-
-#define LVFF_FANCY_DRAW
-#define LVFF_FANCY_EDIT   0x10000000
-#define LVFF_FANCY_ERROR  0x20000000
-#define LVFF_FANCY_BOLD   0x40000000
-#define LVFF_FANCY_HEADER 0x80000000
-#define LVFF_FANCY_MASK   0xF0000000
 
 #define LVREG_DEFAULT     0x10000000
 
@@ -626,8 +536,6 @@ private:
 #define POPUPREGROOT      8
 #define POPUPREGKEY       9
 #define POPUPREGVAL       10
-
-#define SetDlgItemPath    PathSetDlgItemPath
 
 #define TABPACKAGE        0
 #define TABLAUNCHER       1
@@ -673,18 +581,15 @@ bool    GetFonts(HWND hDlg, tstrings& paths);
 bool    GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 //bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 int64   GetPkgsSize(HWND hDlg, bool show);
-tstring GetJPESpecialFolder(int folder);
-//bool    IsBinaryJPEReg(ctstring& path, HWND hDlg=NULL);
 bool    IsKeyIncluded(ctstring& path);
 bool    IsKeyMerged(ctstring& path);
-bool    IsPathIncluded(ctstring& path);
-bool    IsPathMerged(ctstring& path);
 bool    IsRuntimeOkay(HWND hDlg=NULL);
 void    LoadCfgWFS();
 bool    MergeCfg(ctstring& fromCfg, ctstring& toCfg, ctstring& comboSect);
 void    NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
 void    RemoveRecent(ctstring& path);
+void    RenameLVItem(HWND hDlg, HWND hLV, int item);
 void    RunApp(HWND hDlg, HWND hFocus, int item, HDROP     hDrop);
 void    RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
 bool    RunAppWatch(runAppData& rad);
@@ -700,6 +605,7 @@ void    SelReg (HWND hDlg, int item);
 void    SetAppsList(HWND hDlg, LPCTSTR path=NULL, LPCTSTR name=NULL);
 void    SetCfgsList(HWND hDlg, int tab=-1, bool szonly=false);
 int     SetCfgsListLine(HWND hCfgs, LVITEM& lvi, LPCTSTR col1, LPCTSTR col2, LPARAM lParam, bool tabbed, bool wrap1);
+void    SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType);
 void    SetHelpText(HWND hDlg, int id);
 bool    SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstring& jplRetPath);
 void    SetRecentsMenu(HMENU hPopup);
@@ -713,40 +619,11 @@ DWORD   WINAPI   RunAppWatchFunc(LPVOID pParam);
 LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK RegrListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-BOOL    CALLBACK AboutDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK LaunchDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK PrefsDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK PrefsCLDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK RunAppDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-BOOL    CALLBACK AddBeg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp9DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp7DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp8DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddApp6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddDat1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddDat2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddDat3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-BOOL    CALLBACK NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK NewPkg3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK NewPkg4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-BOOL    CALLBACK WizardDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK BasicDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int     CALLBACK PropSheetProc (HWND hDlg, UINT uMsg, LPARAM lParam);
+void    CALLBACK RenameTimerProc(HWND hWnd, UINT uMsg, UINT   event,  DWORD  time);
+BOOL    CALLBACK RunAppDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL    CALLBACK BasicDlgProc   (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int     CALLBACK PropSheetProc  (HWND hDlg, UINT uMsg, LPARAM lParam);
+BOOL    CALLBACK WizardDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 // ----------------------------------------------------------------------------
 //JPEBrowser gJPEBrowser;
@@ -889,6 +766,8 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_APP_APPINIT: // app delayed initialization (helps speed up main window display)
 		{
 			ClearWork(hDlg, false, false);
+			SetCfgsList(hDlg, TABPACKAGE);
+			LoadCfgWFS();
 		}
 		break;
 
@@ -1008,10 +887,11 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			HWND hList = (HWND)lParam;
 			int  item  = (int) wParam;
-			if(  item != -1 )
+			if(  item != -1 && hList && IsWindow(hList) )
 			{
 				UINT state = LVIS_FOCUSED | LVIS_SELECTED;
 
+				SetFocus              (hList);
 				ListView_SetItemState (hList, -1,    0,     state);
 				ListView_SetItemState (hList,  item, state, state);
 				ListView_EnsureVisible(hList,  item, FALSE);
@@ -1031,9 +911,9 @@ void MainInit(HWND hDlg)
 	static TCITEM         tci2     = { TCIF_TEXT, 0,  0, _T("Launcher"),          0, 0, 0 };
 	static TCITEM         tci3     = { TCIF_TEXT, 0,  0, _T("Package Contents"),  0, 0, 0 };
 	static TCITEM         tci4     = { TCIF_TEXT, 0,  0, _T("Portable Registry"), 0, 0, 0 };
-	static LVCOLUMN       lvca     = { LVCF_SUBITEM,  0,             0, 0, 0, 0,  0, 0 };
-	static LVCOLUMN       lvcc     = { LVCF_SUBITEM,  0,             0, 0, 0, 0,  0, 0 };
-	static LVCOLUMN       lvcr     = { LVCF_FMT,      LVCFMT_CENTER, 0, 0, 0, 0,  0, 0 };
+	static LVCOLUMN       lvca     = { LVCF_SUBITEM,  0, 0, 0, 0, 0,  0, 0 };
+	static LVCOLUMN       lvcc     = { LVCF_SUBITEM,  0, 0, 0, 0, 0,  0, 0 };
+//	static LVCOLUMN       lvcr     = { LVCF_TEXT,     0, 0, 0, 0, 0,  0, 0 };
 	static LVGROUP        lvg1     = { sizeof(lvg1),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"Available Launchers",    0, NULL, 0, 0, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVGROUP        lvg2     = { sizeof(lvg2),  LVGF_ALIGN | LVGF_GROUPID | LVGF_HEADER | LVGF_STATE, L"New/Modified Launchers", 0, NULL, 0, 1, LVGS_NORMAL, LVGS_NORMAL, LVGA_HEADER_LEFT };
 	static LVTILEVIEWINFO lvtvi    = { sizeof(lvtvi), LVTVIM_TILESIZE | LVTVIM_COLUMNS | LVTVIM_LABELMARGIN, LVTVIF_AUTOSIZE, 100, 1, 0, 0, 100, 100 };
@@ -1052,18 +932,17 @@ void MainInit(HWND hDlg)
 	RECT       cr;
 	SHFILEINFO sfi    = { 0 };
 	HMENU      hMenu  =   GetMenu(hDlg);
-	HWND       hApps  =   GetDlgItem(hDlg, IDC_APPS);
-	HWND       hTabs  =   GetDlgItem(hDlg, IDC_TABS);
-	HWND       hCfgs  =   GetDlgItem(hDlg, IDC_SETTINGS);
+	HWND       hApps  =   GetDlgItem(hDlg,   IDC_APPS);
+	HWND       hTabs  =   GetDlgItem(hDlg,   IDC_TABS);
+	HWND       hCfgs  =   GetDlgItem(hDlg,   IDC_SETTINGS);
 	UINT       color  =   main::IsXPPlus() ? ILC_COLOR32 : ILC_COLOR24;
 	HIMAGELIST hILAP  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-//	HIMAGELIST hILDA  =  (HIMAGELIST)SHGetFileInfo(_T("C:\\"), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_SYSICONINDEX);
 	HIMAGELIST hILDA  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
 	HIMAGELIST hILRG  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
 	HIMAGELIST hILTB  =   ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
-//	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SHAREIMAGELISTS | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
-	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
-	HWND       hRegr  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON | LVS_SORTASCENDING | WS_BORDER | WS_CHILD | WS_TABSTOP | LVS_NOCOLUMNHEADER, 0, 0, 0, 0, hDlg, (HMENU)IDC_REGISTRY, gRuntime.hModule, NULL);
+	HIMAGELIST hILSM  =   ImageList_Create(16, 16, color | ILC_MASK, 0, 1);
+	HWND       hData  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_ICON   | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_CONTENTS, gRuntime.hModule, NULL);
+	HWND       hRegr  =   CreateWindowEx(WS_EX_ACCEPTFILES, WC_LISTVIEW, NULL, LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_REPORT | WS_BORDER | WS_CHILD | WS_TABSTOP, 0, 0, 0, 0, hDlg, (HMENU)IDC_REGISTRY, gRuntime.hModule, NULL);
 	HWND       hTBar  =   CreateWindowEx(0, TOOLBARCLASSNAME, NULL, CCS_NODIVIDER | CCS_NOPARENTALIGN | CCS_NORESIZE | TBSTYLE_FLAT | WS_CHILD | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR, gRuntime.hModule, NULL);
 	HWND       hSBar  =   CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
 
@@ -1133,6 +1012,8 @@ void MainInit(HWND hDlg)
 		ImageList_SetOverlayImage(hILDA, image1, i+1);
 		int   image2 = ImageList_AddIcon(hILRG, hIcon);
 		ImageList_SetOverlayImage(hILRG, image2, i+1);
+		int   image3 = ImageList_AddIcon(hILSM, hIcon);
+		ImageList_SetOverlayImage(hILSM, image3, i+1);
 		DestroyIcon(hIcon);
 	}
 
@@ -1152,9 +1033,10 @@ void MainInit(HWND hDlg)
 	}
 
 	{
-		SHFILEINFO sfi;
+		SHFILEINFO  sfi;
 		SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
 		ImageList_AddIcon(hILRG, sfi.hIcon);
+		ImageList_AddIcon(hILSM, sfi.hIcon);
 		DestroyIcon(sfi.hIcon);
 
 		static uint ids[] = { IDI_TYPENONE,    IDI_TYPESZ,      IDI_TYPEEXPANDSZ, IDI_TYPEBINARY,
@@ -1166,6 +1048,7 @@ void MainInit(HWND hDlg)
 		{
 			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, ids[i]);
 			ImageList_AddIcon(hILRG, hIcon);
+			ImageList_AddIcon(hILSM, hIcon);
 			DestroyIcon(hIcon);
 		}
 	}
@@ -1194,17 +1077,20 @@ void MainInit(HWND hDlg)
 	ListView_SetColumnWidth(hCfgs, 1,  cr.right-80);
 
 	ListView_SetImageList(hApps, hILAP, LVSIL_SMALL);
-	ListView_SetExtendedListViewStyle(hApps, LVS_EX_FULLROWSELECT);
+	ListView_SetExtendedListViewStyle(hApps, LVS_EX_FULLROWSELECT | (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS : 0));
 
 	ListView_SetHoverTime(hCfgs, 0x7FFFFFFF);
-	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_FULLROWSELECT | LVS_EX_TRACKSELECT);
+	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_FULLROWSELECT | LVS_EX_TRACKSELECT | (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS: 0));
 
 	ListView_SetImageList(hData, hILDA, LVSIL_NORMAL);
-	ListView_SetExtendedListViewStyle(hData, LVS_EX_ONECLICKACTIVATE);
+	ListView_SetExtendedListViewStyle(hData, LVS_EX_ONECLICKACTIVATE| (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS: 0));
 
 	ListView_SetImageList(hRegr, hILRG, LVSIL_NORMAL);
-	ListView_SetExtendedListViewStyle(hRegr, LVS_EX_ONECLICKACTIVATE);
-//	ListView_InsertColumn(hRegr, 0, &lvcr);
+	ListView_SetImageList(hRegr, hILSM, LVSIL_SMALL);
+	ListView_SetExtendedListViewStyle(hRegr, LVS_EX_ONECLICKACTIVATE | LVS_EX_FULLROWSELECT | (main::IsVistaPlus() ? LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERINALLVIEWS: 0));
+
+	SetCfgsView(hDlg, true, true,  ID_VIEW_LRGICO);
+	SetCfgsView(hDlg, true, false, ID_VIEW_DETAILS);
 
 	if( main::IsXPPlus() )
 	{
@@ -1244,9 +1130,10 @@ void MainInit(HWND hDlg)
 	TabCtrl_InsertItem(hTabs, 2, &tci3);
 	TabCtrl_InsertItem(hTabs, 3, &tci4);
 
-//	SetDlgItemText(hDlg, IDC_HELPLBL, _T(""));
-//	SetDlgItemText(hDlg, IDC_HELPTXT, _T(""));
+//	dlg::SetCtlTxt(hDlg, IDC_HELPLBL, _T(""));
 	dlg::SetCtlTxt(hDlg, IDC_HELPTXT, _T(""));
+
+	help::Init(hDlg, gRuntime.hModule, 400, gWndTxts, gHelpers);
 
 	main::SetStatusText(hDlg);
 
@@ -1261,10 +1148,7 @@ void MainInit(HWND hDlg)
 	SetAppsList(hDlg,  _T(""));
 	SetCfgsList(hDlg,   TABPACKAGE);
 	SelApp     (hDlg,   0);
-	LoadCfgWFS ();
-
-	const int maxW = 400;
-	help::Init(hDlg, gRuntime.hModule, maxW, gWndTxts, gHelpers);
+//	LoadCfgWFS ();
 }
 
 // ----------------------------------------------------------------------------
@@ -1279,7 +1163,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_APP_ABOUT:
 //	case IDC_APP_ABOUT:
 		{
-			DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_ABOUT_NEW), hDlg, AboutDlgProc);
+			about::Init(gRuntime.hModule, hDlg, BasicDlgProc);
+			about::Popup();
 		}
 		break;
 
@@ -1302,97 +1187,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgData pdata;
 			pkgDocs pdocs;
 			pkgFont pfont;
+	
+			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
 
-			pdata.prevPage      = 0;
-			pdata.appDataIsoCmd = 0;
-			pdata.appDataIgnCmd = 0;
-			pdata.usrDataIsoCmd = 0;
-			pdata.usrDataIgnCmd = 0;
-			pdata.name          = gRuntime.pkgname;
-			papp.type           = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
-
-			DWORD   size   = sizeof(PROPSHEETPAGE);
-			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
-			tstring ttlstr = main::LoadText(_T("New Portable Package Wizard"));
-			LPCTSTR title  = ttlstr.c_str();
-
-			switch( gRuntime.pkgtype )
+			if( pkgMake::PopupNewAll(pdata, papp, pdocs, pfont, _T("New Portable Package Wizard")) )
 			{
-			case 0: pdata.appDataIsoCmd = IDC_NONE;     pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 1: pdata.appDataIsoCmd = IDC_BASIC;    pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 2: pdata.appDataIsoCmd = IDC_BASIC;    pdata.appDataIgnCmd = IDC_SANDBOX; break;
-			case 3: pdata.appDataIsoCmd = IDC_SANDBOX;  pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 4: pdata.appDataIsoCmd = IDC_SANDBOX;  pdata.appDataIgnCmd = IDC_SANDBOX; break;
-			case 5: pdata.appDataIsoCmd = IDC_USERPROF; pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 6: pdata.appDataIsoCmd = IDC_ALLUSERS; pdata.appDataIgnCmd = IDC_NONE;    break;
-			case 7: pdata.appDataIsoCmd = IDC_CDRIVE;   pdata.appDataIgnCmd = IDC_NONE;    break;
-			}
-
-			switch( gRuntime.pkgdata )
-			{
-			case 0: pdata.usrDataIsoCmd = IDC_NONE;     pdata.usrDataIgnCmd = IDC_NONE;    break;
-			case 1: pdata.usrDataIsoCmd = IDC_BASIC;    pdata.usrDataIgnCmd = IDC_NONE;    break;
-			case 2: pdata.usrDataIsoCmd = IDC_BASIC;    pdata.usrDataIgnCmd = IDC_SANDBOX; break;
-			case 3: pdata.usrDataIsoCmd = IDC_SANDBOX;  pdata.usrDataIgnCmd = IDC_NONE;    break;
-			case 4: pdata.usrDataIsoCmd = IDC_SANDBOX;  pdata.usrDataIgnCmd = IDC_SANDBOX; break;
-			}
-
-			PROPSHEETPAGE psp[] =
-			{
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG1), NULL,
-				title, NewPkg1DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG2), NULL,
-				title, NewPkg2DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-//				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG3), NULL,
-//				title, NewPkg3DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG5), NULL,
-				title, NewPkg5DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG6), NULL,
-				title, NewPkg6DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG4), NULL,
-				title, NewPkg4DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD),      NULL,
-				title, AddBeg1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-				title, AddApp1DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-				title, AddApp2DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP9), NULL,
-				title, AddApp9DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP7), NULL,
-				title, AddApp7DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP8), NULL,
-				title, AddApp8DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-				title, AddApp3DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-				title, AddApp4DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-				title, AddApp5DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-				title, AddApp6DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-				title, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
-				title, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
-				title, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-				title, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
-			};
-
-			PROPSHEETHEADER psh =
-			{
-				sizeof(PROPSHEETHEADER),
-				PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-				hDlg, gRuntime.hModule, NULL, title, SIZEOF(psp), 0, psp, PropSheetProc, NULL, NULL
-			};
-
-			psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
-
-			if( PropertySheet(&psh) > 0 )
-			{
-//				if( pdata.appDataIsoCmd && pdata.usrDataIsoCmd )
 				if( pdata.appDataIsoCmd )
 					NewPkg(hDlg, false,  pdata.appDataIsoCmd, pdata.appDataIgnCmd, pdata.usrDataIsoCmd, pdata.usrDataIgnCmd, false, pdata.name.c_str());
 
@@ -1448,44 +1247,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			pkgApp papp;
 
-			papp.type      = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
-			DWORD   size   = sizeof(PROPSHEETPAGE);
-			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
-			tstring ttlstr = main::LoadText(_T("Add App to Package Wizard"));
-			LPCTSTR title  = ttlstr.c_str();
+			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
 
-			PROPSHEETPAGE psp[] =
-			{
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-				title, AddApp1DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-				title, AddApp2DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP9), NULL,
-				title, AddApp9DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP7), NULL,
-				title, AddApp7DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP8), NULL,
-				title, AddApp8DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-				title, AddApp3DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-				title, AddApp4DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-				title, AddApp5DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-				title, AddApp6DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-			};
-
-			PROPSHEETHEADER psh =
-			{
-				sizeof(PROPSHEETHEADER),
-				PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-				hDlg, gRuntime.hModule, NULL, title, SIZEOF(psp), 0, psp, PropSheetProc, NULL, NULL
-			};
-
-			psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
-
-			if( PropertySheet(&psh) > 0 )
+			if( pkgMake::PopupAddApp(papp, _T("Add App to Package Wizard")) )
 			{
 				if( papp.type && papp.path.size() )
 					AddApp(hDlg, papp.type, papp.path.c_str());
@@ -1537,54 +1301,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgDocs pdocs;
 			pkgFont pfont;
 
-			papp.type      = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
-			DWORD   size   = sizeof(PROPSHEETPAGE);
-			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
-			tstring ttlstr = main::LoadText(_T("Add to Package Wizard"));
-			LPCTSTR title  = ttlstr.c_str();
+			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
 
-			PROPSHEETPAGE psp[] =
-			{
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD),      NULL,
-				title, AddBeg1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-				title, AddApp1DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-				title, AddApp2DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP9), NULL,
-				title, AddApp9DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP7), NULL,
-				title, AddApp7DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP8), NULL,
-				title, AddApp8DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-				title, AddApp3DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-				title, AddApp4DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-				title, AddApp5DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-				title, AddApp6DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-				title, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
-				title, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
-				title, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-				title, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
-			};
-
-			PROPSHEETHEADER psh =
-			{
-				sizeof(PROPSHEETHEADER),
-				PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-				hDlg, gRuntime.hModule, NULL, title, SIZEOF(psp), 0, psp, PropSheetProc, NULL, NULL
-			};
-
-			psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
-
-			if( PropertySheet(&psh) > 0 )
+			if( pkgMake::PopupAddAll(papp, pdocs, pfont, _T("Add to Package Wizard")) )
 			{
 				if( papp.type && papp.path.size() )
 					AddApp(hDlg, papp.type, papp.path.c_str());
@@ -1605,31 +1324,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_ADDDOC:
 		{
 			pkgDocs pdocs;
-			DWORD   size   = sizeof(PROPSHEETPAGE);
-			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
-			tstring ttlstr = main::LoadText(_T("Add Documents to Package Wizard"));
-			LPCTSTR title  = ttlstr.c_str();
 
-			PROPSHEETPAGE psp[] =
-			{
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-				title, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
-				title, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
-				title, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-			};
+			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
 
-			PROPSHEETHEADER psh =
-			{
-				sizeof(PROPSHEETHEADER),
-				PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-				hDlg, gRuntime.hModule, NULL, title, SIZEOF(psp), 0, psp, PropSheetProc, NULL, NULL
-			};
-
-			psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
-
-			if( PropertySheet(&psh) > 0 )
+			if( pkgMake::PopupAddDoc(pdocs, _T("Add Documents to Package Wizard")) )
 			{
 				if( pdocs.paths.size() )
 					AddDocs(hDlg, pdocs.paths);
@@ -1640,27 +1338,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_ADDFONT:
 		{
 			pkgFont pfont;
-			DWORD   size   = sizeof(PROPSHEETPAGE);
-			DWORD   flags  = PSP_PREMATURE | PSP_USETITLE;
-			tstring ttlstr = main::LoadText(_T("Add Fonts to Package Wizard"));
-			LPCTSTR title  = ttlstr.c_str();
 
-			PROPSHEETPAGE psp[] =
-			{
-				size,  flags, gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-				title, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
-			};
+			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
 
-			PROPSHEETHEADER psh =
-			{
-				sizeof(PROPSHEETHEADER),
-				PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-				hDlg, gRuntime.hModule, NULL, title, SIZEOF(psp), 0, psp, PropSheetProc, NULL, NULL
-			};
-
-			psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
-
-			if( PropertySheet(&psh) > 0 )
+			if( pkgMake::PopupAddFont(pfont, _T("Add Fonts to Package Wizard")) )
 			{
 				if( pfont.paths.size() )
 					AddFonts(hDlg, pfont.paths);
@@ -2024,18 +1705,19 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				GetLauncherCfg(gRuntime.launchs[launcher], prefsold);
 				pkgLauncher prefsnew = prefsold;
 
-				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_LAUNCH_PREFS), hDlg, LaunchDlgProc, (LPARAM)&prefsnew) == IDOK )
+				launchEdit::Init(gRuntime.hModule, hDlg, BasicDlgProc);
+
+				if( launchEdit::Popup(&prefsnew) )
 				{
 					if( prefsnew != prefsold )
 					{
-						if( prefsnew.lexe != prefsold.lexe && prefsnew.lexe.size() )
+						if( prefsnew.lexe   != prefsold.lexe && prefsnew.lexe.size() )
 						{
 							tstringi launcho = gRuntime.launchs[launcher];
 							tstringi launchn = gRuntime.wrkpath + _T("\\") + prefsnew.lexe;
 							launchn         += string::split(launcho, false, false, false, true);
-
-							bool newf = path::Exists(launcho) && !path::Exists(launchn);
-							bool same = launcho == launchn;
+							bool     newf    = path::Exists(launcho) && !path::Exists(launchn);
+							bool     same    = launcho == launchn;
 
 							if( newf || same )
 							{
@@ -2075,9 +1757,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			tstring   cfgp    = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
 			tstring   path    = ContentsDirGet() + _T("\\") + text;
 			tstring   sfp     = main::GetJPESpecialFolderSystSubf(path);
-			tstring   sect    = redir ? _T("FilesystemInclude") : _T("FilesystemIgnore");
-			bool      erase   = redir ? !IsPathIncluded(sfp)    : !IsPathMerged(sfp);
-			tstrings& wfslist = redir ?  gRuntime.wfsincv       :  gRuntime.wfsignv;
+			tstring   sect    = redir ? _T("FilesystemInclude")       : _T("FilesystemIgnore");
+			bool      erase   = redir ? !pkgEdit::IsPathIncluded(sfp) : !pkgEdit::IsPathMerged(sfp);
+			tstrings& wfslist = redir ?  gRuntime.wfsincv             :  gRuntime.wfsignv;
 
 			if( erase )
 			{
@@ -2228,8 +1910,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				LVFINDINFO fi    = { LVFI_STRING, name.c_str() };
 				int        item  =   ListView_FindItem(hData, -1, &fi);
+//				if(        item !=  -1 )
+//						   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
 				if(        item !=  -1 )
-						   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
+						   RenameLVItem(hDlg, hData, item);
 			}
 		}
 		break;
@@ -2321,8 +2005,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					HWND       hRegr =   GetDlgItem(hDlg, IDC_REGISTRY);
 					LVFINDINFO fi    = { LVFI_STRING, newobj.c_str() };
 					int        item  =   ListView_FindItem(hRegr, -1, &fi);
+//					if(        item !=  -1 )
+//							   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
 					if(        item !=  -1 )
-							   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
+							   RenameLVItem(hDlg, hRegr, item);
 				}
 			}
 		}
@@ -2514,7 +2200,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				break;
 			}
 
-			if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_PACKAGE_PREFS), hDlg, PackageDlgProc, (LPARAM)NULL) == IDOK )
+			pkgEdit::Init(gRuntime.hModule, hDlg, BasicDlgProc);
+
+			if( pkgEdit::Popup() )
 			{
 				LoadCfgWFS();
 				SetCfgsList(hDlg);
@@ -2630,45 +2318,6 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			tstring docdesc  =  docext + _T(" Document");
 			tstring jpereg   =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 			tstring jpecfg   =  gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
-/*			tstring hkcr     = _T("HKEY_CLASSES_ROOT\\");
-			tstring hkcrkey1 =  hkcr         + _T(".") +  docext;
-			tstring hkcrkey2 =  hkcr         +  docext + _T("file");
-			tstring hkcrkey3 =  hkcrkey2     + _T("\\shell\\open\\command");
-			tstring hkcrval1 = _T("hex(1):") +  string::tohext(docfile);
-			tstring hkcrval2 = _T("hex(1):") +  string::tohext(docdesc);
-			tstring hkcrval3 = _T("hex(2):") +  string::tohext(exeregp);
-			tstring hkcukey1 = _T("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.") + docext;*/
-
-/*			if( IsBinaryJPEReg(jpereg, hDlg) ) break;
-
-			if( !path::Exists(jpereg) )
-			{
-				LPCSTR hdr   = "Windows Registry Editor Version 5.00\n\n";
-				DWORD  writ  =  strlen(hdr)*sizeof(hdr[0]);
-				HANDLE hFile =  CreateFile(jpereg.c_str(), GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
-				if(    hFile == INVALID_HANDLE_VALUE ) break;
-				BOOL   okay1 =  WriteFile(hFile, hdr, writ, &writ, NULL);
-				BOOL   okay2 =  CloseHandle(hFile);
-				if(   !okay1 )  break;
-			}
-
-			WritePrivateProfileString(hkcrkey1.c_str(),      _T("@"),  hkcrval1.c_str(), jpereg.c_str());
-			WritePrivateProfileString(hkcrkey2.c_str(),      _T("@"),  hkcrval2.c_str(), jpereg.c_str());
-			WritePrivateProfileString(hkcrkey3.c_str(),      _T("@"),  hkcrval3.c_str(), jpereg.c_str());
-
-			WritePrivateProfileString(_T("RegistryInclude"), _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
-			WritePrivateProfileString(_T("RegistryInclude"), _T("89"), hkcukey1.c_str(), jpecfg.c_str());
-
-			WritePrivateProfileString(_T("RegistryIgnore"),  _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
-			WritePrivateProfileString(_T("RegistryIgnore"),  _T("89"), hkcukey1.c_str(), jpecfg.c_str());
-
-			if( GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, jpecfg.c_str()) != 1 )
-			{
-				ErrorMsg(hDlg, _T("The package does not include portable registry storage.\n\n")
-							   _T("Which means the portable app you chose to use as the doc ")
-							   _T("type's default app will not be used except via ") JPEAPPNM
-							   _T("'s Package Contents tab."), _T(""));
-			}*/
 
 			if( !IsRuntimeOkay(hDlg) ) break;
 
@@ -2728,10 +2377,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case ID_EDIT_SETTINGS:
 		{
-			if( DialogBox(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS), hDlg, PrefsDlgProc) == IDOK )
-			{
+			prefsEdit::Init(gRuntime.hModule, hDlg, BasicDlgProc);
+
+			if( prefsEdit::Popup() )
 				MainUpdateLocale(hDlg);
-			}
 		}
 		break;
 
@@ -2868,6 +2517,25 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			}
 			else
 			{
+			}
+		}
+		break;
+
+	case ID_VIEW_DETAILS:
+	case ID_VIEW_LRGICO:
+	case ID_VIEW_SMLICO:
+	case ID_VIEW_LIST:
+		{
+			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
+			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
+			HWND hFocus = GetFocus();
+			bool pfs    = hFocus == hData;
+			bool reg    = hFocus == hRegr;
+
+			if( pfs || reg )
+			{
+				SetCfgsView(hDlg, false, pfs, ctrlID);
+				SetCfgsList(hDlg);
 			}
 		}
 		break;
@@ -3467,7 +3135,6 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			tstring jpereg    =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 			docext            =  string::split(text, false, false, false, true);
 
-//			if( IsBinaryJPEReg(jpereg, hDlg) ) break;
 			if( !IsRuntimeOkay(hDlg) ) break;
 
 			jpeRegKey reg;
@@ -3639,7 +3306,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			tstring oldPath = wfsCurr + _T("\\") + oldName;
 			tstring newPath = wfsCurr + _T("\\") + newName;
 
-			if( path::Exists(newPath) ) break;
+			if( path::Exists(newPath) && _tcsicmp(newPath.c_str(), oldPath.c_str()) != 0 ) break;
 
 			MoveFile(oldPath.c_str(), newPath.c_str());
 
@@ -3670,8 +3337,8 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				tstring path = ContentsDirGet() + _T("\\") + text;
 				tstring sfp  = main::GetJPESpecialFolderSystSubf(path);
 
-				redird = IsPathIncluded(sfp);
-				merged = IsPathMerged(sfp);
+				redird = pkgEdit::IsPathIncluded(sfp);
+				merged = pkgEdit::IsPathMerged(sfp);
 
 				if( path::IsApp(path) )
 				{
@@ -3840,6 +3507,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				if(     hEdit )
 						SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
 			}*/
+			bool breakit = true;
 		}
 		break;
 
@@ -5053,7 +4721,9 @@ bool GetAppInPkg(HWND hDlg, tstring& path)
 
 	if( okay )
 	{
-		if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3_1), hDlg, AddAp31DlgProc, (LPARAM)&exes) == IDOK )
+		pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+
+		if( pkgMake::PopupSelApp(exes) )
 		{
 			if( exes.size() == 1 )
 			{
@@ -5334,49 +5004,6 @@ int64 GetPkgsSize(HWND hDlg, bool show)
 }
 
 // ----------------------------------------------------------------------------
-tstring GetJPESpecialFolder(int folder)
-{
-	tstring   sfold = string::totstr(folder);
-	tstringIt kIt   = gRuntime.wfspclk.begin();
-	tstringIt vIt   = gRuntime.wfspclv.begin();
-
-	for( ; kIt != gRuntime.wfspclk.end(); ++kIt, ++vIt )
-	{
-		if( _tcsicmp(kIt->c_str(), sfold.c_str()) == 0 )
-			return *vIt;
-	}
-
-	return main::GetJPESpecialFolder(folder);
-}
-/*
-// ----------------------------------------------------------------------------
-bool IsBinaryJPEReg(ctstring& path, HWND hDlg)
-{
-	char   hdrr[36] = "";
-	LPCSTR hdrs     = "Windows Registry Editor Version 5.00";
-	HANDLE hFile    =  CreateFile(path.c_str(), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
-	bool   ret      =  true;
-
-	if( hFile      !=  INVALID_HANDLE_VALUE )
-	{
-		DWORD hdrl  =  sizeof(hdrr);
-		DWORD read  =  0;
-		BOOL  okay1 =  ReadFile(hFile, hdrr, hdrl, &read, NULL);
-		BOOL  okay2 =  CloseHandle(hFile);
-
-		if( okay1 )
-			ret = !(read == hdrl && memcmp(hdrr, hdrs, hdrl) == 0);
-	}
-
-	if( ret && hDlg && path::Exists(path) )
-		ErrorMsg(hDlg, _T("This feature is not yet available for use with ")
-					   _T("binary based portable registry files. ")
-					   _T("A fix is in the works."), _T(""));
-
-	return ret;
-}*/
-
-// ----------------------------------------------------------------------------
 bool IsKeyIncluded(ctstring& path)
 {
 	if( !gRuntime.regredi ) return false;
@@ -5457,96 +5084,6 @@ bool IsKeyMerged(ctstring& path)
 
 		if( plen < vlen ) continue;
 		if( _tcsnicmp(gRuntime.regignv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
-		if( plen > vlen && path[vlen] != _T('\\') ) continue;
-
-		merged = false;
-		break;
-	}
-
-	return merged;
-}
-
-// ----------------------------------------------------------------------------
-bool IsPathIncluded(ctstring& path)
-{
-	if( !gRuntime.wfsredi ) return false;
-
-	size_t plen     =   path.size(), vlen;
-	bool   included = !(gRuntime.wfsexcv.size() == 1 && gRuntime.wfsexcv[0] == _T("*"));
-
-	if( included )
-	{
-		for( size_t v = 0; v < gRuntime.wfsexcv.size(); v++ )
-		{
-			vlen = gRuntime.wfsexcv[v].size();
-
-			if( plen < vlen ) continue;
-			if( _tcsnicmp(gRuntime.wfsexcv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
-			if( plen > vlen && path[vlen] != _T('\\') ) continue;
-
-			included = false;
-			break;
-		}
-	}
-
-	if( !included )
-	{
-		for( size_t v = 0; v < gRuntime.wfsincv.size(); v++ )
-		{
-			vlen = gRuntime.wfsincv[v].size();
-
-			if( plen < vlen ) continue;
-			if( _tcsnicmp(gRuntime.wfsincv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
-			if( plen > vlen && path[vlen] != _T('\\') ) continue;
-
-			included = true;
-			break;
-		}
-	}
-
-	if( included )
-	{
-		included = false;
-
-		for( size_t v = 0; v < gRuntime.wfspclk.size(); v++ )
-		{
-			vlen = gRuntime.wfspclk[v].size();
-
-			if( plen >= vlen )
-			{
-				if( _tcsnicmp(gRuntime.wfspclk[v].c_str(), path.c_str(), vlen) == 0 )
-				{
-//					if( plen == vlen || (plen > vlen && path[vlen] == _T('\\')) )
-					{
-						included = true;
-						break;
-					}
-				}
-			}
-		}
-
-		if( !included )
-		{
-			int sf   = shell::GetSpecialFolder(path);
-			included = sf != -1 && sf != 40;
-		}
-	}
-
-	return included;
-}
-
-// ----------------------------------------------------------------------------
-bool IsPathMerged(ctstring& path)
-{
-	bool   merged = true;
-	size_t plen   = path.size(), vlen;
-
-	for( size_t v = 0; v < gRuntime.wfsignv.size(); v++ )
-	{
-		vlen = gRuntime.wfsignv[v].size();
-
-		if( plen < vlen ) continue;
-		if( _tcsnicmp(gRuntime.wfsignv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
 		if( plen > vlen && path[vlen] != _T('\\') ) continue;
 
 		merged = false;
@@ -6844,185 +6381,51 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		if( prttype.find(_T("(min)")) != tstring::npos )
 			prttype = _T("Minimum");
 		else
-			prttype =  unknown;
+			prttype = unknown;
 
 		prttype     = main::LoadText(prttype);
 
-/*		lvi.iItem++;
-		lvtext      =  main::LoadText(_T("General"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  LVFF_FANCY_HEADER | LVFF_FANCY_BOLD;
-		ListView_InsertItem (hCfgs, &lvi);*/
 		SetCfgsListLine(hCfgs, lvi, _T("General"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Type:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)pkgtype.c_str());*/
-//		SetCfgsListLine(hCfgs, lvi, _T("Type:"), pkgtype.c_str(), curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR, true);
-		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
+		lvi.lParam  = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
 		SetCfgsListLine(hCfgs, lvi, _T("Type:"), pkgtype.c_str(), lvi.lParam, true, true);
 
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Data:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)pkgdata.c_str());*/
-//		SetCfgsListLine(hCfgs, lvi, _T("Data:"), pkgdata.c_str(), curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR, true);
-		lvi.lParam  =  curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
+		lvi.lParam  = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
 		SetCfgsListLine(hCfgs, lvi, _T("Data:"), pkgdata.c_str(), lvi.lParam, true, true);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Name:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  0;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, pkgname);*/
 		SetCfgsListLine(hCfgs, lvi, _T("Name:"), pkgname, 0, true, true);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Location:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, pkgpath);*/
 		SetCfgsListLine(hCfgs, lvi, _T("Location:"), pkgpath, 0, true, true);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Size:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)pkgsize.c_str());*/
 		SetCfgsListLine(hCfgs, lvi, _T("Size:"), pkgsize.c_str(), 0, true, true);
-
-/*		lvi.iItem++;
-		lvi.pszText = _T("");
-		ListView_InsertItem (hCfgs, &lvi);*/
 		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-
-/*		lvi.iItem++;
-		lvtext      =  main::LoadText(_T("Isolation"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  LVFF_FANCY_HEADER | LVFF_FANCY_BOLD;
-		ListView_InsertItem (hCfgs, &lvi);*/
 		SetCfgsListLine(hCfgs, lvi, _T("Isolation"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Application:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-//		lvi.lParam  =  applevl != unknown ? 0 : LVFF_FANCY_ERROR;
-		lvi.lParam  =  curcfg == CURPACKAGVERS && applevl != unknown ? 0 : LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)applevl.c_str());*/
-		lvi.lParam  =  curcfg == CURPACKAGVERS && applevl != unknown ? 0 : LVFF_FANCY_ERROR;
+		lvi.lParam  = curcfg == CURPACKAGVERS && applevl != unknown ? 0 : LVFF_FANCY_ERROR;
 		SetCfgsListLine(hCfgs, lvi, _T("Application:"), applevl.c_str(), lvi.lParam, true, true);
 
 		if( applevl != unknown || appisol != unknown )
-		{
-/*		lvi.iItem++;
-		lvi.pszText = _T("");
-		lvi.lParam  =  appisol != unknown ? 0 : LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)appisol.c_str());*/
-		lvi.lParam  =  appisol != unknown ? 0 : LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, _T(""), appisol.c_str(), lvi.lParam, false, false);
-		}
+			SetCfgsListLine(hCfgs, lvi, _T(""), appisol.c_str(), lvi.lParam, false, false);
 
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("User Data:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-//		lvi.lParam  =  usrlevl != unknown ? 0 : LVFF_FANCY_ERROR;
-		lvi.lParam  =  curcfg == CURPACKAGVERS && usrlevl != unknown ? 0 : LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)usrlevl.c_str());*/
-		lvi.lParam  =  curcfg == CURPACKAGVERS && usrlevl != unknown ? 0 : LVFF_FANCY_ERROR;
+		lvi.lParam  = curcfg == CURPACKAGVERS && usrlevl != unknown ? 0 : LVFF_FANCY_ERROR;
 		SetCfgsListLine(hCfgs, lvi, _T("User Data:"), usrlevl.c_str(), lvi.lParam, true, true);
 
 		if( usrlevl != unknown || usrisol != unknown )
 		{
-/*		lvi.iItem++;
-		lvi.pszText = _T("");
-		lvi.lParam  =  usrisol != unknown ? 0 : LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)usrisol.c_str());*/
-		lvi.lParam  =  usrisol != unknown ? 0 : LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, _T(""), usrisol.c_str(), lvi.lParam, false, false);
+			lvi.lParam = usrisol != unknown ? 0 : LVFF_FANCY_ERROR;
+			SetCfgsListLine(hCfgs, lvi, _T(""), usrisol.c_str(), lvi.lParam, false, false);
 		}
 
-/*		lvi.iItem++;
-		lvi.pszText = _T("");
-		lvi.lParam  =  0;
-		ListView_InsertItem (hCfgs, &lvi);*/
 		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-
-/*		lvi.iItem++;
-		lvtext      =  main::LoadText(_T("Portability"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT;
-		ListView_InsertItem (hCfgs, &lvi);*/
 		SetCfgsListLine(hCfgs, lvi, _T("Portability"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Registry:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  0;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)isoreg.c_str());*/
 		SetCfgsListLine(hCfgs, lvi, _T("Registry:"), isoreg.c_str(), 0, true, true);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("File system:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)isowfs.c_str());*/
 		SetCfgsListLine(hCfgs, lvi, _T("File system:"), isowfs.c_str(), 0, true, true);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Child apps:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)isoprc.c_str());*/
 		SetCfgsListLine(hCfgs, lvi, _T("Child apps:"), isoprc.c_str(), 0, true, true);
-
-/*		lvi.iItem++;
-		lvi.pszText = _T("");
-		ListView_InsertItem (hCfgs, &lvi);*/
 		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
 
-/*		lvi.iItem++;
-		lvtext      =  curdll ? _T("Runtime") : tstring(_T("Runtime")) + _T(" ") + notcurr;
-		lvtext      =  main::LoadText(lvtext);
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curdll ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);*/
-		lvtext      =  main::LoadText(_T("Runtime"));
-		lvtext     +=  curdll ? _T("") : _T(" ")  + notcurr;
-		lvi.lParam  =  curdll ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
+		lvtext     = main::LoadText(_T("Runtime"));
+		lvtext    += curdll ? _T("") : _T(" ")  + notcurr;
+		lvi.lParam = curdll ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
 		SetCfgsListLine(hCfgs, lvi, lvtext.c_str(), NULL, lvi.lParam, false, false);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Type:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  0;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)prttype.c_str());*/
 		SetCfgsListLine(hCfgs, lvi, _T("Type:"), prttype.c_str(), 0, true, true);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Version:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)prtpver.c_str());*/
 		SetCfgsListLine(hCfgs, lvi, _T("Version:"), prtpver.c_str(), 0, true, true);
-
-/*		lvi.iItem++;
-		lvtext      =  lvtab + main::LoadText(_T("Build date:"));
-		lvi.pszText = (LPTSTR)lvtext.c_str();
-		lvi.lParam  =  curdll ? 0 : LVFF_FANCY_ERROR;
-		ListView_InsertItem (hCfgs, &lvi);
-		ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)prtsbld.c_str());*/
 		SetCfgsListLine(hCfgs, lvi, _T("Build date:"), prtsbld.c_str(), 0, true, true);
 	}
 	else
@@ -7074,9 +6477,9 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 			_tcscpy(name, lset.name.c_str());
 
-			tstring fpth    =  main::Detokenize(apth);
-			fpth            =  path::RelPathToAbs(gRuntime.wrkpath, fpth);
-			appfnd          =  path::Exists(fpth);
+			tstring fpth = main::Detokenize(apth);
+			fpth         = path::RelPathToAbs(gRuntime.wrkpath, fpth);
+			appfnd       = path::Exists(fpth);
 
 			if( appfnd )
 				version::GetAllInfo(fpth, vi);
@@ -7136,148 +6539,33 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			tstring adir = string::split(apth, true,  true,  false, false);
 			tstring aexe = string::split(apth, false, false, true,  true);
 
-/*			lvi.iItem++;
-			lvtext      =  curcfg == CURLAUNCHVERS && curlex ? _T("Launcher") : tstring(_T("Launcher")) + _T(" ") + notcurr;
-			lvtext      =  main::LoadText(lvtext);
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  curlex ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
-			ListView_InsertItem (hCfgs, &lvi);*/
-			lvtext      =  main::LoadText(_T("Launcher"));
-			lvtext     +=  curcfg == CURLAUNCHVERS && curlex ? _T("") : _T(" ") + notcurr;
-			lvi.lParam  =  curlex ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
+			lvtext     = main::LoadText(_T("Launcher"));
+			lvtext    += curcfg == CURLAUNCHVERS && curlex ? _T("") : _T(" ") + notcurr;
+			lvi.lParam = curlex ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
 			SetCfgsListLine(hCfgs, lvi, lvtext.c_str(), NULL, lvi.lParam, false, false);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Name:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)name);*/
 			SetCfgsListLine(hCfgs, lvi, _T("Name:"), name, 0, true, true);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Executable:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lexe.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("Executable:"), lexe.c_str(), 0, true, true);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Location:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lloc.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("Location:"), lloc.c_str(), 0, true, true);
 
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Type:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  curcfg == CURLAUNCHVERS ? 0 : LVFF_FANCY_ERROR;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)ltype.c_str());*/
-			lvi.lParam  =  curcfg == CURLAUNCHVERS ? 0 : LVFF_FANCY_ERROR;
+			lvi.lParam = curcfg == CURLAUNCHVERS ? 0 : LVFF_FANCY_ERROR;
 			SetCfgsListLine(hCfgs, lvi, _T("Type:"), ltype.c_str(), lvi.lParam, true, true);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Version:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lexpver.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("Version:"), lexpver.c_str(), 0, true, true);
 
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Build date:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  curlex ? 0 : LVFF_FANCY_ERROR;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lexsbld.c_str());*/
-			lvi.lParam  =  curlex ? 0 : LVFF_FANCY_ERROR;
+			lvi.lParam = curlex ? 0 : LVFF_FANCY_ERROR;
 			SetCfgsListLine(hCfgs, lvi, _T("Build date:"), lexsbld.c_str(), lvi.lParam, true, true);
-
-/*			lvi.iItem++;
-			lvi.pszText = _T("");
-			ListView_InsertItem (hCfgs, &lvi);*/
 			SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-
-/*			lvi.iItem++;
-			lvtext      =  main::LoadText(_T("Application"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  LVFF_FANCY_HEADER | LVFF_FANCY_BOLD;
-			ListView_InsertItem (hCfgs, &lvi);*/
 			SetCfgsListLine(hCfgs, lvi, _T("Application"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Executable:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  appfnd ? 0 : LVFF_FANCY_ERROR;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)aexe.c_str());*/
-			lvi.lParam  =  appfnd ? 0 : LVFF_FANCY_ERROR;
+			lvi.lParam = appfnd ? 0 : LVFF_FANCY_ERROR;
 			SetCfgsListLine(hCfgs, lvi, _T("Executable:"), aexe.c_str(), lvi.lParam, true, true);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Location:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)adir.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("Location:"), adir.c_str(), 0, true, true);
-
-/*			lvi.iItem++;
-			lvi.pszText = _T("");
-			ListView_InsertItem (hCfgs, &lvi);*/
 			SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-
-/*			lvi.iItem++;
-			lvtext      =  main::LoadText(_T("Application Launch Settings"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT;
-			ListView_InsertItem (hCfgs, &lvi);*/
 			SetCfgsListLine(hCfgs, lvi, _T("Application Launch Settings"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Run priority:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lprio.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("Run priority:"), lprio.c_str(), 0, true, true);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Run window:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lwtyp.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("Run window:"), lwtyp.c_str(), 0, true, true);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("Run params:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lset.parms.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("Run params:"), lset.parms.c_str(), 0, true, true);
-
-/*			lvi.iItem++;
-			lvtext      =  lvtab + main::LoadText(_T("PATH paths:"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lset.paths.c_str());*/
 			SetCfgsListLine(hCfgs, lvi, _T("PATH paths:"), lset.paths.c_str(), 0, true, true);
-
-/*			lvi.iItem++;
-			lvi.pszText = _T("");
-			ListView_InsertItem (hCfgs, &lvi);*/
 			SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-
-/*			lvi.iItem++;
-			lvtext      =  main::LoadText(_T("Application Version Information"));
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.lParam  =  LVFF_FANCY_HEADER | LVFF_FANCY_BOLD;
-			ListView_InsertItem (hCfgs, &lvi);*/
 			SetCfgsListLine(hCfgs, lvi, _T("Application Version Information"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 
 			for( vervalIt it = vi.begin(); it != vi.end(); ++it )
@@ -7311,9 +6599,9 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 	if( tab == TABCONTENTS )
 	{
 		SHFILEINFO sfi;
-		tstrings   paths;
 		int        ovi,    sfn;
 		tstring    path,   sfp;
+		tstrings   paths,  files;
 		bool       dir,    merged, included;
 		tstring    curr  = ContentsDirGet();
 		HIMAGELIST hILDA = ListView_GetImageList(hData, LVSIL_NORMAL);
@@ -7325,7 +6613,11 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 		if( !root )
 			paths.push_back(GOBACKLABEL);
 
-		main::FindFiles(curr.c_str(), _T("*.*"), paths);
+		main::FindFiles(curr.c_str(), _T("*.*"), paths, true,  false, true);
+		main::FindFiles(curr.c_str(), _T("*.*"), files, false, true,  true);
+
+		for( tstringIt fIt = files.begin(); fIt != files.end(); ++fIt )
+			paths.push_back(*fIt);
 
 		ImageList_SetImageCount(hILDA, NUMOVLAYS+paths.size());
 
@@ -7401,8 +6693,8 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 				}
 
 				sfp       =  main::GetJPESpecialFolderSystSubf(path);
-				merged    =  IsPathMerged(sfp);
-				included  =  IsPathIncluded(sfp);
+				merged    =  pkgEdit::IsPathMerged(sfp);
+				included  =  pkgEdit::IsPathIncluded(sfp);
 				ovi       =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
 				lvi.state =  INDEXTOOVERLAYMASK(ovi);
 
@@ -7416,7 +6708,6 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			ImageList_ReplaceIcon(hILDA, lvi.iImage+1, sfi.hIcon);
 
 			lvi.iItem++;
-//			lvi.iImage    =  sfi.iIcon;
 			lvi.iImage++;
 			lvi.stateMask =  LVIS_OVERLAYMASK;
 			lvtext        =  string::split(path, false, false, true, true);
@@ -7436,6 +6727,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 		if( path::Exists(jpereg) )
 		{
+			int       idx;
 			int       ovi;
 			HKEY      hKey;
 			tstring   hcursz;
@@ -7457,7 +6749,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 					for( int k = 0; k < SIZEOF(hKeys); k++ )
 					{
-						merged      =  IsKeyMerged(keyps[k]);
+						merged      =  IsKeyMerged  (keyps[k]);
 						included    =  IsKeyIncluded(keyps[k]);
 						ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
 
@@ -7467,8 +6759,10 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 						lvi.pszText = (LPTSTR)lvtext.c_str();
 						lvi.state   =  INDEXTOOVERLAYMASK(ovi);
 						lvi.lParam  =  0; // mark as a key
+						idx         =  ListView_InsertItem(hRegr, &lvi);
 
-						ListView_InsertItem (hRegr, &lvi);
+						ListView_SetItemText(hRegr, idx, 1, _T(""));
+						ListView_SetItemText(hRegr, idx, 2, _T(""));
 
 						reg.Close();
 					}
@@ -7482,58 +6776,136 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 						lvi.pszText = GOBACKLABEL;
 						lvi.state   = INDEXTOOVERLAYMASK(1);
 						lvi.lParam  = 0; // mark as a key
+						idx         = ListView_InsertItem(hRegr, &lvi);
 
-						ListView_InsertItem (hRegr, &lvi);
+						ListView_SetItemText(hRegr, idx, 1, _T(""));
+						ListView_SetItemText(hRegr, idx, 2, _T(""));
 
-						tstring path;
-						tchar   name[MAX_PATH];
-						DWORD   sznm = SIZEOF(name), type;
-						int     k    = 0, v = 0;
+						bool      chop;
+						BYTE*     data;
+						tstringsi names;
+						tchar     name[MAX_PATH];
+						tstring   path,  tstr, dstr;
+						tstring   badv = main::LoadText(_T("< value missing >"));
+						tstringi  defv = tstringi(main::LoadText(_T("<Default>")));
+						tstring   mpty = main::LoadText(_T("< value not set >"));
+						DWORD     sznm = SIZEOF(name), szdt = 0, type;
+						size_t    k    = 0, v = 0;
 
 						while( reg.Enum(k++, name, sznm) == ERROR_SUCCESS )
 						{
-							if( name[0] )
-							{
-								path        =  hcursz + _T("\\") + curr + _T("\\") + name;
-								merged      =  IsKeyMerged(path);
-								included    =  IsKeyIncluded(path);
-								ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-
-								lvi.iItem++;
-								lvi.iImage  =  NUMOVLAYS;
-								lvi.pszText =  name;
-								lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-								lvi.lParam  =  0; // mark as a key
-
-								ListView_InsertItem (hRegr, &lvi);
-
-								name[0]     = _T('\0');
-							}
+							if( name[0] && sznm )
+								names.push_back(tstringi(name));
+							name[0] = _T('\0');
 						}
 
-						while( reg.EnumValue(v++, name, &sznm, NULL, &type, NULL, NULL) == ERROR_SUCCESS )
+						std::sort(names.begin(), names.end());
+
+						for( k = 0; k < names.size(); k++ )
 						{
-							path        =  hcursz + _T("\\") + curr + _T("\\") + name;
-							merged      =  IsKeyMerged(path);
+							path        =  hcursz + _T("\\") + curr + _T("\\") + names[k];
+							merged      =  IsKeyMerged  (path);
+							included    =  IsKeyIncluded(path);
+							ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+
+							lvi.iItem++;
+							lvi.iImage  =  NUMOVLAYS;
+							lvi.pszText = (LPTSTR)names[k].c_str();
+							lvi.state   =  INDEXTOOVERLAYMASK(ovi);
+							lvi.lParam  =  0; // mark as a key
+							idx         =  ListView_InsertItem(hRegr, &lvi);
+
+							ListView_SetItemText(hRegr, idx, 1, _T(""));
+							ListView_SetItemText(hRegr, idx, 2, _T(""));
+						}
+
+						while( reg.EnumValue(v++, name, &sznm, NULL, NULL, NULL, NULL) == ERROR_SUCCESS )
+						{
+							names.push_back(tstringi(name));
+
+							name[0] = _T('\0');
+							sznm    =  SIZEOF(name);
+						}
+
+						std::sort(names.begin(), names.end());
+
+						for( v = 0; v < names.size(); v++ )
+						{
+							if( reg.QueryValueEx(names[v].c_str(), NULL, &type, NULL, &szdt) != ERROR_SUCCESS ) continue;
+
+							path        =  hcursz + _T("\\") + curr + _T("\\") + names[v];
+							merged      =  IsKeyMerged  (path);
 							included    =  IsKeyIncluded(path);
 							ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
 
 							lvi.iItem++;
 							lvi.iImage  =  type + NUMOVLAYS + 1;
-							lvi.pszText =  name;
+							lvi.pszText = (LPTSTR)names[v].c_str();
 							lvi.state   =  INDEXTOOVERLAYMASK(ovi);
 							lvi.lParam  =  type + 1; // mark as a value
 
-							if( !name[0] )
+							if( names[v].empty() )
 							{
-								_tcscpy(name, main::LoadText(_T("<Default>")).c_str());
-								lvi.lParam |= LVREG_DEFAULT;
+								lvi.pszText = (LPTSTR)defv.c_str();
+								lvi.lParam |=  LVREG_DEFAULT;
 							}
 
-							ListView_InsertItem (hRegr, &lvi);
+							idx = ListView_InsertItem(hRegr, &lvi);
 
-							name[0]     = _T('\0');
-							sznm        =  SIZEOF(name);
+							switch( type )
+							{
+							case REG_SZ:        tstr = main::LoadText(_T("String"));          break;
+							case REG_EXPAND_SZ: tstr = main::LoadText(_T("Expanded String")); break;
+							case REG_BINARY:    tstr = main::LoadText(_T("Binary"));          break;
+							case REG_DWORD:     tstr = main::LoadText(_T("DWORD (32 bit)"));  break;
+							case REG_MULTI_SZ:  tstr = main::LoadText(_T("Multi-Strings"));   break;
+							default:            tstr = main::LoadText(_T("Unknown"));         break;
+							}
+
+							if( szdt )
+							{
+								data = new BYTE[szdt+1];
+
+								if( reg.QueryValueEx(names[v].c_str(), NULL, NULL, data, &szdt) == ERROR_SUCCESS )
+								{
+									chop = szdt > 50 && type == REG_BINARY;
+									szdt = chop ? 50 :  szdt;
+
+									switch( type )
+									{
+									case REG_SZ:        dstr = (LPCTSTR)data;                        break;
+									case REG_EXPAND_SZ: dstr = (LPCTSTR)data;                        break;
+									case REG_BINARY:    dstr =  string::tohext(data, szdt, _T(' ')); break;
+									case REG_DWORD:     dstr =  string::totstr(*((ulong*)data));     break;
+									case REG_MULTI_SZ:  dstr = _T("");                               break;
+									default:            dstr = _T("");                               break;
+									}
+
+									if( chop )
+										dstr += _T("...");
+									else
+									if( dstr.empty() && names[v].empty() )
+										dstr = mpty;
+								}
+								else
+								{
+									dstr = badv;
+								}
+
+								delete [] data;
+							}
+							else
+							if( names[v].empty() )
+							{
+								dstr = mpty;
+							}
+
+							ListView_SetItemText(hRegr, idx, 1, (LPTSTR)tstr.c_str());
+							ListView_SetItemText(hRegr, idx, 2, (LPTSTR)dstr.c_str());
+
+							tstr = _T("");
+							dstr = _T("");
+							szdt =  0;
 						}
 
 						reg.Close();
@@ -7591,12 +6963,13 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 
 	if( curItem != -1 )
 	{
-		tchar                                      text[1024] = _T("");
-		ListView_GetItemText (curList, curItem, 0, text, SIZEOF(text));
+		tchar                                     text[1024] = _T("");
+		ListView_GetItemText(curList, curItem, 0, text, SIZEOF(text));
 
 		if( *text && *curText && _tcscmp(text, curText) == 0 )
 		{
-			ListView_SetItemState(curList, curItem, LVNI_SELECTED, LVNI_SELECTED);
+			ListView_SetItemState (curList, curItem, LVNI_SELECTED, LVNI_SELECTED);
+			ListView_EnsureVisible(curList, curItem, FALSE);
 		}
 		else
 		{
@@ -7604,11 +6977,18 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly)
 			int        item =   ListView_FindItem(curList, -1, &fi);
 
 			if( item != -1 )
-				ListView_SetItemState(curList, item, LVNI_SELECTED, LVNI_SELECTED);
+			{
+				ListView_SetItemState (curList, item, LVNI_SELECTED, LVNI_SELECTED);
+				ListView_EnsureVisible(curList, item, FALSE);
+			}
 		}
 	}
 
-	SendMessage(curList, WM_SETREDRAW, TRUE, 0);
+	ListView_RedrawItems(curList, 0, ListView_GetItemCount(curList)-1);
+
+	UpdateWindow(curList);
+	SendMessage (curList, WM_SETREDRAW, TRUE, 0);
+//	UpdateWindow(curList);
 }
 
 // ----------------------------------------------------------------------------
@@ -7653,6 +7033,67 @@ int SetCfgsListLine(HWND hCfgs, LVITEM& lvi, LPCTSTR col1, LPCTSTR col2, LPARAM 
 		ListView_SetItemText(hCfgs, ret, 1, (LPTSTR)col2);
 
 	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+void SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType)
+{
+	HWND hLV = GetDlgItem(hDlg, pfs ? IDC_CONTENTS : IDC_REGISTRY);
+
+	if( main::IsXPPlus() )
+	{
+		uint vt;
+
+		switch( viewType )
+		{
+		case ID_VIEW_DETAILS: vt = LV_VIEW_DETAILS;   break;
+		case ID_VIEW_LIST:    vt = LV_VIEW_LIST;      break;
+		case ID_VIEW_LRGICO:  vt = LV_VIEW_ICON;      break;
+		case ID_VIEW_SMLICO:  vt = LV_VIEW_SMALLICON; break;
+//		case ID_VIEW_TILE:    vt = LV_VIEW_TILE;      break;
+		default:              vt = LV_VIEW_ICON;      break;
+		}
+
+		ListView_SetView(hLV, vt);
+	}
+	else
+	{
+		LONG style =   GetWindowLong(hLV, GWL_STYLE);
+		style     &= ~(LVS_TYPEMASK);
+
+		switch( viewType )
+		{
+		case ID_VIEW_DETAILS: style |= LVS_REPORT;    break;
+		case ID_VIEW_LIST:    style |= LVS_LIST;      break;
+		case ID_VIEW_LRGICO:  style |= LVS_ICON;      break;
+		case ID_VIEW_SMLICO:  style |= LVS_SMALLICON; break;
+		default:              style |= LVS_ICON;      break;
+		}
+
+		SetWindowLong(hLV, GWL_STYLE, style);
+	}
+
+	if( pfs )
+	{
+	}
+	else
+	{
+		static LPCTSTR  cols[] = { _T("Name"), _T("Type"), _T("Data") };
+		static LVCOLUMN lvcr   = { LVCF_TEXT, 0, 0, 0, 0, 0,  0, 0 };
+
+		for( int c = 0; c < SIZEOF(cols); c++ )
+		{
+			tstring text =  main::LoadText(cols[c]);
+			lvcr.pszText = (LPTSTR)text.c_str();
+
+			if( init )
+				ListView_InsertColumn(hLV, c, &lvcr);
+			else
+				ListView_SetColumn   (hLV, c, &lvcr);
+
+			ListView_SetColumnWidth(hLV, c, c == SIZEOF(cols)-1 ? LVSCW_AUTOSIZE_USEHEADER : 100);
+		}
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -8144,14 +7585,11 @@ void SetHelpText(HWND hDlg, int id)
 	if( text.size() )
 		text = main::LoadText(text);
 
-//	tchar                             told[1024];
-//	GetDlgItemText(hDlg, IDC_HELPTXT, told, SIZEOF(told));
 	tstring told = dlg::GetCtlTxt(hDlg, IDC_HELPTXT);
 
 	if( text != told )
 	{
-//		SetDlgItemText(hDlg, IDC_HELPLBL, labl.c_str());
-//		SetDlgItemText(hDlg, IDC_HELPTXT, text.c_str());
+//		dlg::SetCtlTxt(hDlg, IDC_HELPLBL, labl);
 		dlg::SetCtlTxt(hDlg, IDC_HELPTXT, text);
 	}
 }
@@ -8491,2579 +7929,19 @@ LRESULT CALLBACK RegrListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 }
 
 // ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+void RenameLVItem(HWND hDlg, HWND hLV, int item)
 {
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			dlg::Init(hDlg);
-
-			HICON hIcon = gfx::LoadIcon(gRuntime.hModule, IDI_MAIN);
-			SendDlgItemMessage(hDlg, IDC_ABOUT_ICON, STM_SETICON, (WPARAM)hIcon, 0);
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
+	UINT     state =  LVIS_FOCUSED |   LVIS_SELECTED;
+	ListView_SetItemState (hLV, -1,    0,     state);
+	ListView_SetItemState (hLV,  item, state, state);
+	SetTimer(hDlg, 1, 100, RenameTimerProc);
 }
 
 // ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+void CALLBACK RenameTimerProc(HWND hWnd, UINT uMsg, UINT event, DWORD time)
 {
-	static pkgLauncher* pPrefs = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			static  LPCTSTR prios[] = { _T("Normal"), _T("Idle"),   _T("High"),      _T("Realtime")  };
-			static  LPCTSTR types[] = { _T("Normal"), _T("Hidden"), _T("Minimized"), _T("Maximized") };
-			tstring text;
-
-			dlg::Init(hDlg);
-
-			pPrefs = (pkgLauncher*)lParam;
-
-			for( int p = 0; p < SIZEOF(prios); p++ )
-			{
-				text = main::LoadText(prios[p]);
-				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_ADDSTRING, 0, (LPARAM)text.c_str());
-			}
-
-			SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, 0, 0);
-
-			for( int t = 0; t < SIZEOF(types); t++ )
-			{
-				text = main::LoadText(types[t]);
-				SendDlgItemMessage(hDlg, IDC_TYPE, CB_ADDSTRING, 0, (LPARAM)text.c_str());
-			}
-
-			SendDlgItemMessage(hDlg, IDC_TYPE, CB_SETCURSEL, 0, 0);
-
-			if( pPrefs )
-			{
-				SetDlgItemPath(hDlg, IDC_NAME,    pPrefs->name.c_str());
-				SetDlgItemPath(hDlg, IDC_EXENAME, pPrefs->lexe.c_str());
-				SetDlgItemPath(hDlg, IDC_PATH,    pPrefs->apath.c_str());
-//				SetDlgItemText(hDlg, IDC_PARAMS,  pPrefs->parms.c_str());
-//				SetDlgItemText(hDlg, IDC_RTPATH,  pPrefs->paths.c_str());
-				dlg::SetCtlTxt(hDlg, IDC_PARAMS,  pPrefs->parms);
-				dlg::SetCtlTxt(hDlg, IDC_RTPATH,  pPrefs->paths);
-
-				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, pPrefs->priority, 0);
-				SendDlgItemMessage(hDlg, IDC_TYPE,     CB_SETCURSEL, pPrefs->wtype,    0);
-			}
-
-			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 50, 0);
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pPrefs )
-			{
-//				tchar text[1024];
-
-//				GetDlgItemText(hDlg, IDC_NAME,    text, SIZEOF(text));
-//				pPrefs->name     = text;
-//				GetDlgItemText(hDlg, IDC_PARAMS,  text, SIZEOF(text));
-//				pPrefs->parms    = text;
-//				GetDlgItemText(hDlg, IDC_RTPATH,  text, SIZEOF(text));
-//				pPrefs->paths    = text;
-
-//				GetDlgItemText(hDlg, IDC_EXENAME, text, SIZEOF(text));
-//				pPrefs->lexe     = text;
-				pPrefs->name     = dlg::GetCtlTxt(hDlg, IDC_NAME);
-				pPrefs->parms    = dlg::GetCtlTxt(hDlg, IDC_PARAMS);
-				pPrefs->paths    = dlg::GetCtlTxt(hDlg, IDC_RTPATH);
-				pPrefs->lexe     = dlg::GetCtlTxt(hDlg, IDC_EXENAME);
-
-				pPrefs->priority = SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_GETCURSEL, 0, 0);
-				pPrefs->wtype    = SendDlgItemMessage(hDlg, IDC_TYPE,     CB_GETCURSEL, 0, 0);
-			}
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-#ifdef _UNICODE
-//	static tchar yes[] = { 0x2022,  _T('\0') };
-	static tchar yes[] = { 0x25CF,  _T('\0') };
-#else
-	static tchar yes[] = { _T('*'), _T('\0') };
-#endif
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			dlg::Init(hDlg);
-
-			// set a "reasonable" length limit
-			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 32, 0);
-
-			tstring pkgpath = gRuntime.pkgpath.size() ? gRuntime.pkgpath : main::LoadText(_T("< not given >"));
-
-//			SetDlgItemText(hDlg, IDC_NAME, gRuntime.pkgname.c_str());
-			dlg::SetCtlTxt(hDlg, IDC_NAME, gRuntime.pkgname);
-			SetDlgItemPath(hDlg, IDC_PATH, pkgpath.c_str());
-
-			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
-			int      fmts[] = {  LVCFMT_LEFT,           LVCFMT_CENTER, LVCFMT_CENTER, LVCFMT_LEFT,         LVCFMT_LEFT };
-			LPCTSTR  ttls[] = { _T("Portably Stored"), _T("Merged"),  _T("Folder"),  _T("Portable Path"), _T("System Path") };
-			HWND     hList  =    GetDlgItem(hDlg, IDC_WFS_LIST);
-
-			for( int c = 0; c < SIZEOF(ttls); c++ )
-			{
-				tstring  txt =  main::LoadText(ttls[c]);
-				LVCOLUMN lvc = { LVCF_FMT | LVCF_TEXT, fmts[c], 0, (LPTSTR)txt.c_str() };
-
-				ListView_InsertColumn(hList, c, &lvc);
-			}
-
-			ListView_SetExtendedListViewStyle(hList, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT);
-
-			int     item;
-			bool    redird, merged;
-			tstring ppath, spath, text1, text2, text3;
-
-			for( int s = 0; s < 256; s++ )
-			{
-				if( s == 40 ) continue; // skip the user profile folder
-
-				ppath = GetJPESpecialFolder(s);
-//				ppath = main::GetJPESpecialFolder(s);
-				spath = shell::GetSpecialFolderPath(s);
-
-				if( ppath.size() && spath.size() )
-				{
-					text1       =  shell::GetSpecialFolder(s);
-					text1       =  main::LoadText(text1);
-					lvi.lParam  =  s;
-					lvi.pszText = (LPTSTR)text1.c_str();
-					item        =  ListView_InsertItem(hList, &lvi);
-					redird      =  IsPathIncluded(spath);
-					merged      =  IsPathMerged  (spath);
-					text2       =  merged ? yes : _T("");
-					text3       =  string::totstr(s);
-
-					ListView_SetCheckState(hList, item, redird ? TRUE : FALSE);
-					ListView_SetItemText  (hList, item, 1, (LPTSTR)text2.c_str());
-					ListView_SetItemText  (hList, item, 2, (LPTSTR)text3.c_str());
-					ListView_SetItemText  (hList, item, 3, (LPTSTR)ppath.c_str());
-					ListView_SetItemText  (hList, item, 4, (LPTSTR)spath.c_str());
-				}
-			}
-
-			for( int c = 0; c < SIZEOF(ttls); c++ )
-				ListView_SetColumnWidth(hList, c, c == 0 ? LVSCW_AUTOSIZE: LVSCW_AUTOSIZE_USEHEADER);
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == EN_UPDATE && LOWORD(wParam) == IDC_NAME )
-			{
-				size_t  pos;
-				tstring bads = _T("\\/:*?\"<>|");
-				tstring name = main::GetWndText(GetDlgItem(hDlg, LOWORD(wParam)));
-				tstring nbef = name;
-
-				while( (pos  = name.find_first_of(bads)) != tstring::npos )
-					name.replace(pos, 1, _T(""));
-
-				if( name != nbef )
-				{
-					DWORD beg, end;
-					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_GETSEL, (WPARAM)&beg, (LPARAM)&end);
-//					SetDlgItemText    (hDlg, LOWORD(wParam), name.c_str());
-					dlg::SetCtlTxt    (hDlg, LOWORD(wParam), name);
-					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_SETSEL, (WPARAM) beg-1, (LPARAM) end-1);
-				}
-
-				break;
-			}
-
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
-			{
-				gRuntime.pkgname =   main::GetWndText(GetDlgItem(hDlg, IDC_NAME));
-
-				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
-				HWND     hList   =   GetDlgItem(hDlg, IDC_WFS_LIST);
-				int      n       =   ListView_GetItemCount(hList);
-				LVITEM   lvi     = { LVIF_PARAM, 0, 0 };
-
-				for( int i = 0; i < n; i++ )
-				{
-					tchar szmerge[2] = _T("");
-					lvi.iItem        =  i;
-
-					ListView_GetItem(hList, &lvi);
-					ListView_GetItemText(hList, i, 1, szmerge, SIZEOF(szmerge));
-
-					tstring path       = shell::GetSpecialFolderPath(lvi.lParam);
-					bool    oldredird  = IsPathIncluded(path);
-					bool    newredird  = ListView_GetCheckState(hList, i) == TRUE;
-					bool    oldmerged  = IsPathMerged(path);
-					bool    newmerged  = szmerge[0] != _T('\0');
-
-					if( newredird != oldredird )
-					{
-						tstring key    = string::totstr(lvi.lParam);
-						LPCTSTR valexc = newredird ? NULL        : key.c_str();
-						LPCTSTR valinc = newredird ? key.c_str() : NULL;
-
-						WritePrivateProfileString(_T("FilesystemExclude"), key.c_str(), valexc, cfgpath.c_str());
-						WritePrivateProfileString(_T("FilesystemInclude"), key.c_str(), valinc, cfgpath.c_str());
-					}
-
-					if( newmerged != oldmerged )
-					{
-						tstring key    = string::totstr(lvi.lParam);
-						LPCTSTR valign = newmerged ? NULL : key.c_str();
-
-						WritePrivateProfileString(_T("FilesystemIgnore"), key.c_str(), valign, cfgpath.c_str());
-					}
-				}
-
-				break;
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPNMHDR pNMH = (LPNMHDR)lParam;
-			if(     pNMH->idFrom != IDC_WFS_LIST ) break;
-			if(     pNMH->code   != NM_CLICK )     break;
-
-			LPNMLISTVIEW pNMLV = (LPNMLISTVIEW)pNMH;
-			if(          pNMLV->iSubItem != 1 )    break;
-
-			tchar szmerge[2] = _T("");
-			ListView_GetItemText(pNMH->hwndFrom, pNMLV->iItem, pNMLV->iSubItem, szmerge, SIZEOF(szmerge));
-			tstring merge    =  szmerge;
-
-			if( merge.size() )
-				merge = _T('\0');
-			else
-				merge = yes;
-
-			ListView_SetItemText(pNMH->hwndFrom, pNMLV->iItem, pNMLV->iSubItem, (LPTSTR)merge.c_str());
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static const DWORD USRLANG1 = 0x0200;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			dlg::Init(hDlg);
-
-			SendMessage(hDlg, WM_APP, 0, (LPARAM)gProps.locale.c_str());
-
-#ifdef _DEBUG
-			LANGID  langID = MAKELANGID(LANG_SPANISH, SUBLANG_SPANISH);
-			tstring locale = locale::GetLocale(langID);
-			tstring lang   = locale::GetLanguage(langID, false, true, true);
-#else
-			tstring locale = locale::GetLocale();
-			tstring lang   = locale::GetLanguage(false, true, true);
-#endif
-//			SetDlgItemText(hDlg, IDC_LANGUAGE, lang.c_str());
-//			SetDlgItemText(hDlg, IDC_LOCALE,   locale.c_str());
-			dlg::SetCtlTxt(hDlg, IDC_LANGUAGE, lang);
-			dlg::SetCtlTxt(hDlg, IDC_LOCALE,   locale);
-
-			tstring locdir     = gRuntime.dir + _T("\\Toolbox\\Locales");
-			tstring localePath = locdir + _T("\\") + locale + _T(".cfg");
-
-			if( !path::Exists(localePath) )
-				ShowWindow(GetDlgItem(hDlg, IDC_TEXT1), SW_SHOW);
-		}
-		break;
-
-	case WM_APP:
-		{
-			int      item;
-			LANGID   langID;
-			tstrings paths;
-			tstring  locale,   lang;
-			int      maxw   =  0;
-			HWND     hCB    =  GetDlgItem(hDlg, IDC_LOCALES);
-			HDC      hDC    =  GetDC(hCB);
-			tstring  locaUS = _T("en-US");
-			LANGID   langUS =  locale::GetLangID(locaUS.c_str());
-			tstring  locdir =  gRuntime.dir + _T("\\Toolbox\\Locales");
-			HFONT    hFont  = (HFONT)SendMessage(hCB, WM_GETFONT, 0, 0);
-			HGDIOBJ  hFontO =  SelectObject(hDC, hFont);
-
-			SendDlgItemMessage(hDlg, IDC_LOCALES, CB_RESETCONTENT, 0, 0);
-
-			main::FindFiles(locdir.c_str(), _T("*.cfg"), paths);
-
-			std::sort(paths.begin(), paths.end());
-
-			for( size_t p = 0; p < paths.size(); p++ )
-			{
-				locale = string::split(paths[p], false, false, true, false);
-				langID = locale::GetLangID(locale);
-
-				if( langID != langUS || (langID == langUS && locale == locaUS) )
-				{
-					lang    = langID ? locale::GetLanguage(langID, false, true, true) : locale;
-					item    = SendDlgItemMessage(hDlg, IDC_LOCALES, CB_ADDSTRING, 0, (LPARAM)lang.c_str());
-					maxw    = max(maxw, (int)(GetTabbedTextExtent(hDC, lang.c_str(), lang.size(), 0, NULL) & 0xFFFF));
-
-					if( item != CB_ERR )
-					{
-						SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETITEMDATA, item, langID ? langID : USRLANG1+p);
-
-						if( locale == (LPCTSTR)lParam )
-							SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETCURSEL, item, 0);
-					}
-				}
-			}
-
-			maxw  += GetSystemMetrics(SM_CXEDGE)*2;
-			SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETDROPPEDWIDTH, maxw, 0);
-			SelectObject(hDC, hFontO);
-			ReleaseDC(hCB, hDC);
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
-			{
-				int     item   =         SendDlgItemMessage(hDlg, IDC_LOCALES, CB_GETCURSEL,   0,    0);
-				LANGID  langID = (LANGID)SendDlgItemMessage(hDlg, IDC_LOCALES, CB_GETITEMDATA, item, 0);
-				tstring locale = locale::GetLocale(langID);
-
-				if( locale == _T("-") )
-				{
-					if( langID >= USRLANG1 )
-					{
-						tstrings paths;
-						size_t   p      =  langID - USRLANG1;
-						tstring  locdir =  gRuntime.dir + _T("\\Toolbox\\Locales");
-
-						main::FindFiles(locdir.c_str(), _T("*.cfg"), paths);
-						std::sort(paths.begin(), paths.end());
-
-						if( p < paths.size() )
-						{
-							locale = string::split(paths[p], false, false, true, false);
-						}
-						else
-							locale = gProps.locale;
-					}
-					else
-						locale = gProps.locale;
-				}
-
-				if( gProps.locale != locale )
-				{
-					gProps.locale  = locale;
-				}
-			}
-			else
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_CREATE )
-			{
-				tstring locale;
-
-				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS_CREATE_LOCALE), hDlg, PrefsCLDlgProc, (LPARAM)&locale) == IDOK )
-				{
-					if( locale.size() )
-						SendMessage(hDlg, WM_APP, 0, (LPARAM)locale.c_str());
-				}
-			}
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK PrefsCLDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static const DWORD USRLANG1 = 0x0200;
-	static tstring*    pLocale  = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			dlg::Init(hDlg);
-
-			pLocale = (tstring*)lParam;
-
-			int      item;
-			LANGID   langID;
-			tstring  locale,    lang;
-			int      maxw    =  0;
-			HWND     hCB     =  GetDlgItem(hDlg, IDC_LOCALES);
-			HDC      hDC     =  GetDC(hCB);
-			tstring  locaUS  = _T("en-US");
-			LANGID   langUS  =  locale::GetLangID(locaUS.c_str());
-			tstring  locdir  =  gRuntime.dir + _T("\\Toolbox\\Locales");
-			HFONT    hFont   = (HFONT)SendMessage(hCB, WM_GETFONT, 0, 0);
-			HGDIOBJ  hFontO  =  SelectObject(hDC, hFont);
-			tstrings locales =  locale::GetLocaleStrings();
-
-			for( size_t p = 0; p < locales.size(); p++ )
-			{
-				locale = locales[p];
-				langID = locale::GetLangID(locale);
-
-				if( langID != langUS || (langID == langUS && locale == locaUS) )
-				{
-					lang    = langID ? locale::GetLanguage(langID, false, true, true) : locale;
-					item    = SendDlgItemMessage(hDlg, IDC_LOCALES, CB_ADDSTRING, 0, (LPARAM)lang.c_str());
-					maxw    = max(maxw, (int)(GetTabbedTextExtent(hDC, lang.c_str(), lang.size(), 0, NULL) & 0xFFFF));
-
-					if( item != CB_ERR )
-					{
-						SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETITEMDATA, item, langID ? langID : USRLANG1+p);
-
-						if( locale == gProps.locale )
-							SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETCURSEL, item, 0);
-					}
-				}
-			}
-
-			maxw += GetSystemMetrics(SM_CXEDGE)*2;
-			SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETDROPPEDWIDTH, maxw, 0);
-			SelectObject(hDC, hFontO);
-			ReleaseDC(hCB, hDC);
-
-			if( OpenClipboard(hDlg) )
-			{
-				if( EmptyClipboard() )
-				{
-					static LPCTSTR locale = _T("http://jauntepe.sourceforge.net/files/en-US.txt");
-
-					uint    flags   =  GMEM_MOVEABLE  | GMEM_DDESHARE;
-					uint    mbytes  = (_tcslen(locale) + 1)*sizeof(tchar);
-					HGLOBAL hGlobal =  GlobalAlloc(flags, mbytes);
-					BYTE*   pData   = (BYTE*)GlobalLock(hGlobal);
-
-					if( hGlobal && pData )
-					{
-						CopyMemory(pData, locale, mbytes);
-						GlobalUnlock(hGlobal);
-#ifdef _UNICODE
-						SetClipboardData(CF_UNICODETEXT, hGlobal);
-#else
-						SetClipboardData(CF_TEXT, hGlobal);
-#endif
-					}
-				}
-
-				CloseClipboard();
-			}
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) != BN_CLICKED || LOWORD(wParam) != IDOK ) break;
-
-			wParam         = MAKEWPARAM(BN_CLICKED, IDCANCEL);
-			int     item   =         SendDlgItemMessage(hDlg, IDC_LOCALES, CB_GETCURSEL,   0,    0);
-			LANGID  langID = (LANGID)SendDlgItemMessage(hDlg, IDC_LOCALES, CB_GETITEMDATA, item, 0);
-			tstring locale = locale::GetLocale(langID);
-
-			if( locale.empty() && langID >= USRLANG1 )
-				locale = main::GetDlgCtlText(hDlg, IDC_LOCALES);
-
-			if( !locale.size() )       break;
-			if( !OpenClipboard(hDlg) ) break;
-
-#ifdef _UNICODE
-			HANDLE  hGlobal =  GetClipboardData(CF_UNICODETEXT);
-#else
-			HANDLE  hGlobal =  GetClipboardData(CF_TEXT);
-#endif
-			if(    !hGlobal )  break;
-
-			tstring ldpath  =  gRuntime.dir    + _T("\\Toolbox\\Locales\\");
-			tstring enpath  =  ldpath          + _T("en-US.cfg");
-			tstring nupath  =  ldpath + locale + _T(".cfg");
-			LPCTSTR pData   = (LPCTSTR)GlobalLock(hGlobal);
-			DWORD   sData   =  GlobalSize(hGlobal);
-			DWORD   ensize  = (DWORD)path::Size(enpath);
-			DWORD   nusize  = _tcslen(pData);
-
-//			if( !pData || !sData   || !ensize || !nusize || nusize*sizeof(tchar) > sData ||
-//				nusize <  ensize/2 || nusize  >  ensize*2 )
-			if( !pData || !sData   || !ensize || !nusize )
-			{
-				ErrorMsg(hDlg, _T("Unable to access the clipboard text."), _T(""));
-				GlobalUnlock(hGlobal);
-				break;
-			}
-
-			HWND hMain = GetParent(GetParent(hDlg));
-			main::SetStatusText(hMain, main::LoadText(_T("Creating new locale...")));
-			main::SetCursor(true);
-
-			HANDLE  hNuFile =  CreateFile(nupath.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
-			bool    okay    =  hNuFile != INVALID_HANDLE_VALUE;
-
-			if( okay )
-			{
-				DWORD bytes =  nusize*sizeof(tchar), writ = 0;
-				WriteFile(hNuFile, pData, bytes, &writ, NULL);
-				okay = writ == bytes;
-			}
-
-			GlobalUnlock(hGlobal);
-			CloseHandle(hNuFile);
-
-			if( !okay )
-			{
-				main::SetStatusText(hMain);
-				main::SetCursor(false);
-				ErrorMsg(hDlg, _T("Error writing the clipboard text to the locale file."), _T(""));
-				break;
-			}
-
-			LPCTSTR  ensect,  enkey,  nuval;
-			tstrings ensects, enkeys, envals, nusects, nukeys, nuvals;
-
-			main::GetIniSects(NULL, 0, enpath.c_str(), ensects);
-			main::GetIniSects(NULL, 0, nupath.c_str(), nusects);
-
-			if( !(okay = nusects == ensects) )
-			{
-				main::SetStatusText(hMain);
-				main::SetCursor(false);
-				ErrorMsg(hDlg, _T("The clipboard text doesn't have the correct section headers in it."), _T(""));
-				break;
-			}
-
-			for( size_t s = 0; s < ensects.size(); s++ )
-			{
-				ensect = ensects[s].c_str();
-
-				enkeys.clear();
-				envals.clear();
-				nukeys.clear();
-				nuvals.clear();
-
-				main::GetIniSectVals(ensect, NULL, 0, enpath.c_str(), enkeys, envals, true);
-				main::GetIniSectVals(ensect, NULL, 0, nupath.c_str(), nukeys, nuvals, true);
-
-				if( envals.size() != enkeys.size() || nukeys.size() != enkeys.size() ||
-					nuvals.size() != enkeys.size() )
-				{
-					okay = false;
-					break;
-				}
-
-				WritePrivateProfileString(ensect, NULL, NULL, nupath.c_str());
-
-				for( size_t k = 0; k < enkeys.size(); k++ )
-				{
-					enkey = enkeys[k].c_str();
-					nuval = nuvals[k].size() ? nuvals[k].c_str() :  nukeys[k].c_str();
-					WritePrivateProfileString(ensect, enkey, nuval, nupath.c_str());
-				}
-			}
-
-			main::SetStatusText(hMain);
-			main::SetCursor(false);
-
-			if( okay )
-			{
-				wParam = MAKEWPARAM(IDOK, BN_CLICKED);
-
-				if(  pLocale )
-					*pLocale = locale;
-			}
-			else
-			{
-				ErrorMsg(hDlg, _T("The clipboard text doesn't have the correct number of strings in it."), _T(""));
-			}
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddBeg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			wParam = IDI_INSTALL;
-			CheckDlgButton(hDlg, IDC_ADD_APP, BST_CHECKED);
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_NEXT);
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					int idd = 0;
-
-					if( IsDlgButtonChecked(hDlg, IDC_ADD_APP)  == BST_CHECKED )
-						idd = IDD_MAIN_ADD_APP1;
-					else
-					if( IsDlgButtonChecked(hDlg, IDC_ADD_DATA) == BST_CHECKED )
-						idd = IDD_MAIN_ADD_DAT1;
-					else
-					if( IsDlgButtonChecked(hDlg, IDC_ADD_FONT) == BST_CHECKED )
-						idd = IDD_MAIN_ADD_FNT1;
-
-					if( idd )
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-
-			UINT cmdID = pData && pData->type ? pData->type : IDC_INSTALL;
-
-			CheckDlgButton(hDlg, cmdID, BST_CHECKED);
-
-			if( pData )
-				pData->type = cmdID;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( pData && HIWORD(wParam) == BN_CLICKED )
-			{
-				if( LOWORD(wParam) != pData->type )
-					pData->path = _T(""); // clear app path if app type is changed
-
-				pData->type = LOWORD(wParam);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						int idd = 0;
-
-						switch( pData->type )
-						{
-						case IDC_INSTALL:   idd = IDD_MAIN_ADD_APP2; break;
-						case IDC_IMPORT:    idd = IDD_MAIN_ADD_APP9; break;
-						case IDC_LAUNCHPKG: idd = IDD_MAIN_ADD_APP3; break;
-						case IDC_LAUNCHSYS: idd = IDD_MAIN_ADD_APP4; break;
-						}
-
-						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstring path;
-				bool    iszip;
-				DWORD   flags  =  PSWIZB_BACK;
-
-				if( GetAppInstall(hDlg, path, iszip) )
-				{
-					if( pData )
-						pData->path = path;
-
-					SetDlgItemPath(hDlg, IDC_PATH, path.c_str());
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					DWORD   flags =  PSWIZB_BACK;
-					LPCTSTR path  = _T("?");
-
-					if( pData && pData->path.size() )
-					{
-						if( path::IsApp(path = pData->path.c_str()) )
-							flags  |= PSWIZB_NEXT;
-					}
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-//					SetDlgItemText(hDlg, IDC_PATH, path);
-					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					// nothing to do since the page indexed previous to this one is the
-					// one that needs to be this page's "Back" page
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						if( pData->path.size() && pData->path != _T("?") )
-						{
-							tstring ext   =  string::split(pData->path, false, false, false, true);
-							bool    iszip = _tcsicmp(ext.c_str(), _T(".zip")) == 0;
-
-							if( iszip )
-							{
-								if( ExtractZip(pSHN->hdr.hwndFrom, pData->path) )
-								{
-									pData->path = _T("");
-									PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP6);
-								}
-							}
-							else
-							{
-								HWND hMain = GetParent(pSHN->hdr.hwndFrom);
-
-								tstring                                                 lpath;
-								if( AddLauncher(hMain, pData->path, true, false, false, lpath) )
-								{
-									pData->path = _T("");
-									SelApp(hMain, lpath);
-									PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
-								}
-							}
-						}
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp9DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( pData && HIWORD(wParam) == BN_CLICKED )
-			{
-				if( LOWORD(wParam) != pData->type )
-					pData->path = _T(""); // clear app path if app type is changed
-
-				pData->type = LOWORD(wParam);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					UINT cmdID = pData && pData->type == IDC_IMPORT_DIR ? pData->type : IDC_IMPORT_APP;
-
-					CheckDlgButton(hDlg, cmdID, BST_CHECKED);
-
-					if( pData )
-						pData->type = cmdID;
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					if( pData )
-						pData->type = IDC_IMPORT;
-
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						int idd = 0;
-
-						switch( pData->type )
-						{
-						case IDC_IMPORT_APP: idd = IDD_MAIN_ADD_APP7; break;
-						case IDC_IMPORT_DIR: idd = IDD_MAIN_ADD_APP8; break;
-						}
-
-						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp7DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstring path;
-				DWORD   flags  =  PSWIZB_BACK;
-
-				if( GetAppOutPkg(hDlg, path) )
-				{
-					if( pData )
-						pData->path = path;
-
-					SetDlgItemPath(hDlg, IDC_PATH, path.c_str());
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					DWORD   flags =  PSWIZB_BACK;
-					LPCTSTR path  = _T("?");
-
-					if( pData && pData->path.size() )
-					{
-						if( path::IsApp(path = pData->path.c_str()) )
-							flags  |= PSWIZB_NEXT;
-					}
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-//					SetDlgItemText(hDlg, IDC_PATH, path);
-					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP9);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						if( pData->path.size() && pData->path != _T("?") )
-						{
-							HWND hMain = GetParent(pSHN->hdr.hwndFrom);
-
-							if( AddApp(hMain, IDC_IMPORT_APP, pData->path.c_str()) )
-							{
-								pData->path = _T("");
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
-							}
-						}
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp8DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstring path;
-				DWORD   flags  =  PSWIZB_BACK;
-
-				if( GetDirOutPkg(hDlg, path) )
-				{
-					if( pData )
-						pData->path = path;
-
-					SetDlgItemPath(hDlg, IDC_PATH, path.c_str());
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					DWORD   flags =  PSWIZB_BACK;
-					LPCTSTR path  = _T("?");
-
-					if( pData && pData->path.size() )
-					{
-						if( path::IsApp(path = pData->path.c_str()) )
-							flags  |= PSWIZB_NEXT;
-					}
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-//					SetDlgItemText(hDlg, IDC_PATH, path);
-					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP9);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						if( pData->path.size() && pData->path != _T("?") )
-						{
-							HWND hMain = GetParent(pSHN->hdr.hwndFrom);
-
-							if( AddApp(hMain, IDC_IMPORT_DIR, pData->path.c_str()) )
-							{
-								pData->path = _T("");
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
-							}
-						}
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstring path;
-				DWORD   flags  =  PSWIZB_BACK;
-
-				if( GetAppInPkg(hDlg, path) )
-				{
-					if( pData )
-						pData->path = path;
-
-					SetDlgItemPath(hDlg, IDC_PATH, path.c_str());
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					DWORD   flags =  PSWIZB_BACK;
-					LPCTSTR path  = _T("?");
-
-					if( pData && pData->path.size() )
-					{
-						if( path::IsApp(path = pData->path.c_str()) )
-							flags  |= PSWIZB_NEXT;
-					}
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-//					SetDlgItemText(hDlg, IDC_PATH, path);
-					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						if( pData->path.size() && pData->path != _T("?") )
-						{
-							HWND hMain = GetParent(pSHN->hdr.hwndFrom);
-
-							tstring                                                 lpath;
-							if( AddLauncher(hMain, pData->path, false, true, false, lpath) )
-							{
-								pData->path = _T("");
-								SelApp(hMain, lpath);
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
-							}
-						}
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static tstrings* pExes = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			HWND     hList =   GetDlgItem(hDlg, IDC_LIST);
-			tstring  lvc1n =   main::LoadText(_T("Name"));
-			tstring  lvc2n =   main::LoadText(_T("Type"));
-			tstring  lvc3n =   main::LoadText(_T("Folder"));
-			LVCOLUMN lvc1  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc1n.c_str() };
-			LVCOLUMN lvc2  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc2n.c_str() };
-			LVCOLUMN lvc3  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc3n.c_str() };
-
-			pExes = (tstrings*)lParam;
-
-			if( pExes && pExes->size() )
-			{
-				SHFILEINFO sfi = { 0 };
-				HIMAGELIST hIL = (HIMAGELIST)SHGetFileInfo(_T("C:\\"), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-
-				if( sfi.hIcon )
-					DestroyIcon(sfi.hIcon);
-
-				ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT);
-				ListView_SetImageList(hList, hIL, LVSIL_SMALL);
-				ListView_InsertColumn(hList, 0, &lvc1);
-				ListView_InsertColumn(hList, 1, &lvc2);
-				ListView_InsertColumn(hList, 2, &lvc3);
-
-				shell::StartLinks();
-
-				int     ico;
-				tstring pth, dir, fnm, ext, exe, jpe;
-
-				for( size_t e = 0; e < pExes->size(); e++ )
-				{
-					ico = -1;
-					pth =  pExes->at(e);
-					dir =  string::split(pth, true,  true,  false, false);
-					fnm =  string::split(pth, false, false, true,  false);
-					ext =  string::split(pth, false, false, false, true);
-
-					if( _tcsicmp(ext.c_str(), _T(".exe")) == 0 )
-					{
-						if( !path::IsApp(pth) ) continue;
-
-						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-						ext = main::LoadText(_T("App"));
-						ico = sfi.iIcon;
-					}
-					else
-					if( _tcsicmp(ext.c_str(), _T(".lnk")) == 0 )
-					{
-						shell::GetLinkInfo(pth, &exe);
-
-						int spn =   shell::GetSpecialFolder(exe, exe);
-						if( spn == -1 ) continue;
-
-						jpe = main::GetJPESpecialFolder(spn);
-						exe = gRuntime.wrkpath + _T("\\JPE\\") + jpe + exe;
-
-						if( !path::IsApp(exe) ) continue;
-
-						SHGetFileInfo(exe.c_str(), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-						ext = main::LoadText(_T("Shortcut"));
-						ico = sfi.iIcon;
-
-						pExes->at(e) = exe;
-					}
-					else
-					if( _tcsicmp(ext.c_str(), _T(".scr")) == 0 )
-					{
-						if( !path::IsApp(pth) ) continue;
-
-						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-						ext = main::LoadText(_T("Screensaver"));
-						ico = sfi.iIcon;
-					}
-					else
-						continue;
-
-					tstring loc =   main::GetJPESpecialFolderSyst(pth);
-					LVITEM  lvi = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, e, 0, 0, 0, (LPTSTR)fnm.c_str(), 0, ico, e };
-					int     idx =   ListView_InsertItem(hList, &lvi);
-
-					ListView_SetItemText(hList, idx, 1, (LPTSTR)ext.c_str());
-					ListView_SetItemText(hList, idx, 2, (LPTSTR)loc.c_str());
-				}
-
-				shell::StopLinks();
-
-				ListView_SetColumnWidth(hList, 0, LVSCW_AUTOSIZE);
-				ListView_SetColumnWidth(hList, 1, LVSCW_AUTOSIZE);
-				ListView_SetColumnWidth(hList, 2, LVSCW_AUTOSIZE_USEHEADER);
-			}
-			else
-			{
-			}
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( pExes )
-			{
-				tstring path;
-
-				if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
-				{
-					HWND hList =  GetDlgItem(hDlg, IDC_LIST);
-					int  item  =  ListView_GetNextItem(hList, -1, LVNI_ALL | LVNI_SELECTED);
-					if(  item != -1 )
-					{
-						LVITEM lvi = { LVIF_PARAM, item, 0 };
-
-						if( ListView_GetItem(hList, &lvi) )
-						{
-							size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
-							path   =   pExes->at(launcher);
-						}
-					}
-				}
-
-				pExes->clear();
-
-				if( path.size() )
-					pExes->push_back(path);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPNMHDR pNMH = (LPNMHDR)lParam;
-			if(    !pNMH || pNMH->idFrom != IDC_LIST ) break;
-			if(     pNMH->code != LVN_ITEMACTIVATE && pNMH->code != LVN_ITEMCHANGED ) break;
-
-			bool okay = ListView_GetSelectedCount(pNMH->hwndFrom) > 0;
-			HWND hOK  = GetDlgItem(hDlg, IDOK);
-
-			EnableWindow(hOK, okay);
-
-			if( okay && pNMH->code == LVN_ITEMACTIVATE )
-				PostMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), (LPARAM)hOK);
-		}
-		break;
-	}
-
-	return BasicDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstring path;
-				DWORD   flags  =  PSWIZB_BACK;
-
-				if( GetAppOutPkg(hDlg, path) )
-				{
-					if( pData )
-						pData->path = path;
-
-					SetDlgItemPath(hDlg, IDC_PATH, path.c_str());
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					DWORD   flags =  PSWIZB_BACK;
-					LPCTSTR path  = _T("?");
-
-					if( pData && pData->path.size() )
-					{
-						if( path::IsApp(path = pData->path.c_str()) )
-							flags  |= PSWIZB_NEXT;
-					}
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-//					SetDlgItemText(hDlg, IDC_PATH, path);
-					dlg::SetCtlTxt(hDlg, IDC_PATH, path);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						if( pData->path.size() && pData->path != _T("?") )
-						{
-							HWND hMain = GetParent(pSHN->hdr.hwndFrom);
-
-							tstring                                                  lpath;
-							if( AddLauncher(hMain, pData->path, false, false, false, lpath) )
-							{
-								pData->path = _T("");
-								SelApp(hMain, lpath);
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
-							}
-						}
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-
-					if( pData )
-					{
-						bool install = pData->type == IDC_INSTALL;
-
-						ShowWindow(GetDlgItem(hDlg, IDC_INSTALL_NOTE), install ? SW_SHOW : SW_HIDE);
-
-						if( install )
-						{
-//							SetDlgItemText(hDlg, IDC_PATH1, _T("Program Files"));
-//							SetDlgItemText(hDlg, IDC_PATH2, _T(""));
-//							SetDlgItemText(hDlg, IDC_PATH3, _T(""));
-							dlg::SetCtlTxt(hDlg, IDC_PATH1, _T("Program Files"));
-							dlg::SetCtlTxt(hDlg, IDC_PATH2, _T(""));
-							dlg::SetCtlTxt(hDlg, IDC_PATH3, _T(""));
-						}
-						else
-						{
-//							SetDlgItemText(hDlg, IDC_PATH1, _T(""));
-//							SetDlgItemText(hDlg, IDC_PATH2, _T(""));
-//							SetDlgItemText(hDlg, IDC_PATH3, _T(""));
-							dlg::SetCtlTxt(hDlg, IDC_PATH1, _T(""));
-							dlg::SetCtlTxt(hDlg, IDC_PATH2, _T(""));
-							dlg::SetCtlTxt(hDlg, IDC_PATH3, _T(""));
-						}
-					}
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					if( pData )
-					{
-						int idd = 0;
-
-						switch( pData->type )
-						{
-						case IDC_INSTALL:   idd = IDD_MAIN_ADD_APP2; break;
-						case IDC_IMPORT:    idd = IDD_MAIN_ADD_APP9; break;
-						case IDC_LAUNCHPKG: idd = IDD_MAIN_ADD_APP3; break;
-						case IDC_LAUNCHSYS: idd = IDD_MAIN_ADD_APP4; break;
-						}
-
-						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					HWND hMain =  GetParent(pSHN->hdr.hwndFrom);
-					if( !hMain )  break;
-
-					HWND hApps =  GetDlgItem(hMain, IDC_APPS);
-					int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-					if(  item != -1 )
-						 RunApp(hMain, hDlg, item, _T(""));
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddApp6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgApp* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgApp*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_INSTALL;
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					if( pData )
-					{
-						int idd = 0;
-
-						switch( pData->type )
-						{
-						case IDC_INSTALL:   idd = IDD_MAIN_ADD_APP2; break;
-						case IDC_IMPORT:    idd = IDD_MAIN_ADD_APP9; break;
-						case IDC_LAUNCHPKG: idd = IDD_MAIN_ADD_APP3; break;
-						case IDC_LAUNCHSYS: idd = IDD_MAIN_ADD_APP4; break;
-						}
-
-						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-					{
-						int idd = 0;
-
-						if( pData && pData->type == IDC_INSTALL )
-							pData->type = IDC_LAUNCHPKG; // switch to in-pkg launchers
-
-						switch( pData->type )
-						{
-						case IDC_INSTALL:   idd = IDD_MAIN_ADD_APP3; break;
-						case IDC_LAUNCHPKG: idd = IDD_MAIN_ADD_APP3; break;
-						case IDC_LAUNCHSYS: idd = IDD_MAIN_ADD_APP4; break;
-						}
-
-						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddDat1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			wParam = IDI_INSTALL;
-			CheckDlgButton(hDlg, IDC_IMPORT_DATA, BST_CHECKED);
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					int idd = 0;
-
-					if( IsDlgButtonChecked(hDlg, IDC_IMPORT_DATA)    == BST_CHECKED )
-						idd = IDD_MAIN_ADD_DAT2;
-					else
-					if( IsDlgButtonChecked(hDlg, IDC_IMPORT_DATADIR) == BST_CHECKED )
-						idd = IDD_MAIN_ADD_DAT3;
-
-					if( idd )
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddDat2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgDocs* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgDocs*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam = IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstrings paths;
-				DWORD    flags  = PSWIZB_BACK;
-
-				if( GetDocs(hDlg, paths) )
-				{
-					for( size_t p = 0; p < paths.size(); p++ )
-					{
-						if( SendDlgItemMessage(hDlg, IDC_PATHS, LB_FINDSTRINGEXACT, -1, (LPARAM)paths[p].c_str()) == LB_ERR )
-						{
-							SendDlgItemMessage(hDlg, IDC_PATHS, LB_ADDSTRING,        0, (LPARAM)paths[p].c_str());
-
-							if( pData )
-								pData->paths.push_back(paths[p]);
-						}
-					}
-
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					int   nlist = SendDlgItemMessage(hDlg, IDC_PATHS, LB_GETCOUNT, 0, 0);
-					bool  okay  = nlist != LB_ERR && nlist > 0;
-					DWORD flags = PSWIZB_BACK | (okay ? PSWIZB_NEXT : 0);
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData && pData->paths.size() )
-					{
-						AddDocs(GetParent(pSHN->hdr.hwndFrom), pData->paths);
-						SendDlgItemMessage(hDlg, IDC_PATHS, LB_RESETCONTENT, 0, 0);
-						pData->paths.clear();
-					}
-
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddDat3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgDocs* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgDocs*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam = IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstrings paths;
-				DWORD    flags  = PSWIZB_BACK;
-
-				if( GetDocDirs(hDlg, paths) )
-				{
-					for( size_t p = 0; p < paths.size(); p++ )
-					{
-						if( SendDlgItemMessage(hDlg, IDC_PATHS, LB_FINDSTRINGEXACT, -1, (LPARAM)paths[p].c_str()) == LB_ERR )
-						{
-							SendDlgItemMessage(hDlg, IDC_PATHS, LB_ADDSTRING,        0, (LPARAM)paths[p].c_str());
-
-							if( pData )
-								pData->paths.push_back(paths[p]);
-						}
-					}
-
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					int   nlist = SendDlgItemMessage(hDlg, IDC_PATHS, LB_GETCOUNT, 0, 0);
-					bool  okay  = nlist != LB_ERR && nlist > 0;
-					DWORD flags = PSWIZB_BACK | (okay ? PSWIZB_NEXT : 0);
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData && pData->paths.size() )
-					{
-						AddDocDirs(GetParent(pSHN->hdr.hwndFrom), pData->paths);
-						SendDlgItemMessage(hDlg, IDC_PATHS, LB_RESETCONTENT, 0, 0);
-						pData->paths.clear();
-					}
-
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgFont* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgFont*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam = IDI_INSTALL;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
-			{
-				tstrings paths;
-				DWORD    flags  = PSWIZB_BACK;
-
-				if( GetFonts(hDlg, paths) )
-				{
-					for( size_t p = 0; p < paths.size(); p++ )
-					{
-						if( SendDlgItemMessage(hDlg, IDC_PATHS, LB_FINDSTRINGEXACT, -1, (LPARAM)paths[p].c_str()) == LB_ERR )
-						{
-							SendDlgItemMessage(hDlg, IDC_PATHS, LB_ADDSTRING,        0, (LPARAM)paths[p].c_str());
-
-							if( pData )
-								pData->paths.push_back(paths[p]);
-						}
-					}
-
-					flags |= PSWIZB_NEXT;
-				}
-
-				PropSheet_SetWizButtons(GetParent(hDlg), flags);
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					int   nlist = SendDlgItemMessage(hDlg, IDC_PATHS, LB_GETCOUNT, 0, 0);
-					bool  okay  = nlist != LB_ERR && nlist > 0;
-					DWORD flags = PSWIZB_BACK | (okay ? PSWIZB_NEXT : 0);
-
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, flags);
-				}
-				break;
-
-			case PSN_WIZBACK:
-				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData && pData->paths.size() )
-					{
-						AddFonts(GetParent(pSHN->hdr.hwndFrom), pData->paths);
-						SendDlgItemMessage(hDlg, IDC_PATHS, LB_RESETCONTENT, 0, 0);
-						pData->paths.clear();
-					}
-
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgData* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_NEW;
-
-			// set a "reasonable" length limit
-			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 32, 0);
-
-			if( pData )
-			{
-//				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
-				dlg::SetCtlTxt(hDlg, IDC_NAME, pData->name);
-			}
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( pData && LOWORD(wParam) == IDC_NAME )
-			{
-				switch( HIWORD(wParam) )
-				{
-				case EN_UPDATE:
-				case EN_CHANGE:
-					{
-						HWND   hName = GetDlgItem(hDlg, LOWORD(wParam));
-						if(   !hName ) break;
-
-						tstring name = main::GetWndText(hName);
-
-						if( HIWORD(wParam) == EN_UPDATE )
-						{
-							size_t  pos;
-							tstring bads = _T("\\/:*?\"<>|");
-							tstring nbef = name;
-
-							while( (pos  = name.find_first_of(bads)) != tstring::npos )
-								name.replace(pos, 1, _T(""));
-
-							if( name != nbef )
-							{
-								DWORD beg, end;
-								SendDlgItemMessage(hDlg, LOWORD(wParam), EM_GETSEL, (WPARAM)&beg, (LPARAM)&end);
-//								SetDlgItemText    (hDlg, LOWORD(wParam), name.c_str());
-								dlg::SetCtlTxt    (hDlg, LOWORD(wParam), name);
-								SendDlgItemMessage(hDlg, LOWORD(wParam), EM_SETSEL, (WPARAM) beg-1, (LPARAM) end-1);
-							}
-						}
-						else
-							pData->name = name;
-					}
-					break;
-				}
-			}
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_NEXT);
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgData* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData     = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam    =  IDI_NEW;
-
-//			int cmdID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_STANDARD;
-			int cmdID =  IDC_STANDARD;
-
-			CheckDlgButton(hDlg, cmdID, BST_CHECKED);
-
-			if( pData )
-				pData->appDataIsoCmd = cmdID;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( pData && HIWORD(wParam) == BN_CLICKED )
-				pData->appDataIsoCmd = LOWORD(wParam);
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					int idd = 0;
-
-					if( IsDlgButtonChecked(hDlg, IDC_DEFAULT)  == BST_CHECKED )
-						idd = IDD_MAIN_NEW_PKG4;
-					else
-					if( IsDlgButtonChecked(hDlg, IDC_STANDARD) == BST_CHECKED )
-					{
-						idd = IDD_MAIN_NEW_PKG5;
-
-						if( pData )
-							pData->appDataIsoCmd = IDC_BASIC;
-					}
-					else
-					if( IsDlgButtonChecked(hDlg, IDC_USERPROF) == BST_CHECKED )
-						idd = IDD_MAIN_NEW_PKG4;
-					else
-					if( IsDlgButtonChecked(hDlg, IDC_ALLUSERS) == BST_CHECKED )
-						idd = IDD_MAIN_NEW_PKG4;
-					else
-					if( IsDlgButtonChecked(hDlg, IDC_CDRIVE)   == BST_CHECKED )
-						idd = IDD_MAIN_NEW_PKG4;
-
-					if( idd )
-					{
-						if( pData )
-							pData->prevPage = IDD_MAIN_NEW_PKG2;
-
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
-					}
-
-					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-					return TRUE;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgData* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMIN, FALSE, 0);
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMAX, FALSE, 4);
-		}
-		break;
-
-	case WM_HSCROLL:
-		{
-			int level = SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_GETPOS, 0, 0);
-
-			if( pData )
-			{
-				switch( level )
-				{
-				case 0:  pData->appDataIsoCmd = IDC_NONE;    pData->appDataIgnCmd = IDC_NONE;    break;
-				case 1:  pData->appDataIsoCmd = IDC_BASIC;   pData->appDataIgnCmd = IDC_NONE;    break;
-				case 2:  pData->appDataIsoCmd = IDC_BASIC;   pData->appDataIgnCmd = IDC_SANDBOX; break;
-				case 3:  pData->appDataIsoCmd = IDC_SANDBOX; pData->appDataIgnCmd = IDC_NONE;    break;
-				case 4:  pData->appDataIsoCmd = IDC_SANDBOX; pData->appDataIgnCmd = IDC_SANDBOX; break;
-				default: pData->appDataIsoCmd = IDC_DEFAULT; pData->appDataIgnCmd = IDC_DEFAULT; break;
-				}
-			}
-
-			tstring type  = _T("Unknown");
-			tstring text  = main::LoadText(_T("The isolation level has not been specified yet."));
-			tstring textd = main::LoadText(_T("Most changes are stored portably."));
-			tstring text0 = main::LoadText(_T("No changes are stored portably."));
-			tstring text1 = main::LoadText(_T("App Data, Program Files, System, and Windows changes are stored portably."));
-			tstring text2 = main::LoadText(_T("Almost all changes are stored portably."));
-			tstring text3 = main::LoadText(_T("All system folder's contents are visible."));
-			tstring text4 = main::LoadText(_T("The Program Files system folder's contents are not visible."));
-
-			switch( level )
-			{
-			case -1: type = _T("Default");    text = text  + _T(" ") + textd; break;
-			case  0: type = _T("None");       text = text0 + _T(" ") + text3; break;
-			case  1: type = _T("Basic");      text = text1 + _T(" ") + text3; break;
-			case  2: type = _T("Basic Plus"); text = text1 + _T(" ") + text4; break;
-			case  3: type = _T("Restricted"); text = text2 + _T(" ") + text3; break;
-			case  4: type = _T("Sandbox");    text = text2 + _T(" ") + text4; break;
-			}
-
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
-
-			type = main::LoadText(type);
-
-//			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
-//			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
-			dlg::SetCtlTxt(hDlg, IDC_TYPE,  type);
-			dlg::SetCtlTxt(hDlg, IDC_TEXT1, text);
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-
-					int isoID =  pData && pData->appDataIsoCmd ? pData->appDataIsoCmd : IDC_BASIC;
-					int ignID =  pData && pData->appDataIgnCmd ? pData->appDataIgnCmd : IDC_NONE;
-					int level = -1;
-
-					if( pData )
-					{
-						pData->appDataIsoCmd = isoID;
-						pData->appDataIgnCmd = ignID;
-					}
-
-					switch( pData->appDataIsoCmd )
-					{
-					case IDC_NONE:    level = 0; break;
-					case IDC_BASIC:   level = 1; break;
-					case IDC_SANDBOX: level = 3; break;
-					}
-
-					if( level >= 0 && pData->appDataIgnCmd == IDC_SANDBOX )
-						level++;
-
-					SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
-					SendMessage(hDlg, WM_HSCROLL, 0, 0);
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgData* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMIN, FALSE, 0);
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMAX, FALSE, 4);
-		}
-		break;
-
-	case WM_HSCROLL:
-		{
-			int level = SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_GETPOS, 0, 0);
-
-			if( pData )
-			{
-				switch( level )
-				{
-				case 0:  pData->usrDataIsoCmd = IDC_NONE;    pData->usrDataIgnCmd = IDC_NONE;    break;
-				case 1:  pData->usrDataIsoCmd = IDC_BASIC;   pData->usrDataIgnCmd = IDC_NONE;    break;
-				case 2:  pData->usrDataIsoCmd = IDC_BASIC;   pData->usrDataIgnCmd = IDC_SANDBOX; break;
-				case 3:  pData->usrDataIsoCmd = IDC_SANDBOX; pData->usrDataIgnCmd = IDC_NONE;    break;
-				case 4:  pData->usrDataIsoCmd = IDC_SANDBOX; pData->usrDataIgnCmd = IDC_SANDBOX; break;
-				default: pData->usrDataIsoCmd = IDC_DEFAULT; pData->usrDataIgnCmd = IDC_DEFAULT; break;
-				}
-			}
-
-			tstring type  = _T("Unknown");
-			tstring text  = main::LoadText(_T("The isolation level has not been specified yet."));
-			tstring textd = main::LoadText(_T("Most changes are stored portably."));
-			tstring text0 = main::LoadText(_T("No changes are stored portably."));
-			tstring text1 = main::LoadText(_T("Documents changes are stored portably."));
-			tstring text2 = main::LoadText(_T("Almost all changes are stored portably."));
-			tstring text3 = main::LoadText(_T("All system folder's contents are visible."));
-			tstring text4 = main::LoadText(_T("The Documents system folder's contents are not visible."));
-
-			switch( level )
-			{
-			case -1: type = _T("Default");    text = text  + _T(" ") + textd; break;
-			case  0: type = _T("None");       text = text0 + _T(" ") + text3; break;
-			case  1: type = _T("Basic");      text = text1 + _T(" ") + text3; break;
-			case  2: type = _T("Basic Plus"); text = text1 + _T(" ") + text4; break;
-			case  3: type = _T("Restricted"); text = text2 + _T(" ") + text3; break;
-			case  4: type = _T("Sandbox");    text = text2 + _T(" ") + text4; break;
-			}
-
-			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
-
-			type = main::LoadText(type);
-
-//			SetDlgItemText(hDlg, IDC_TYPE,  type.c_str());
-//			SetDlgItemText(hDlg, IDC_TEXT1, text.c_str());
-			dlg::SetCtlTxt(hDlg, IDC_TYPE,  type);
-			dlg::SetCtlTxt(hDlg, IDC_TEXT1, text);
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-
-					int isoID =  pData && pData->usrDataIsoCmd ? pData->usrDataIsoCmd : IDC_NONE;
-					int ignID =  pData && pData->usrDataIgnCmd ? pData->usrDataIgnCmd : IDC_NONE;
-					int level = -1;
-
-					if( pData )
-					{
-						pData->usrDataIsoCmd = isoID;
-						pData->usrDataIgnCmd = ignID;
-					}
-
-					switch( pData->usrDataIsoCmd )
-					{
-					case IDC_NONE:    level = 0; break;
-					case IDC_BASIC:   level = 1; break;
-					case IDC_SANDBOX: level = 3; break;
-					}
-
-					if( level >= 0 && pData->usrDataIgnCmd == IDC_SANDBOX )
-						level++;
-
-					SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETPOS, TRUE, level);
-					SendMessage(hDlg, WM_HSCROLL, 0, 0);
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					if( pData )
-						pData->prevPage = IDD_MAIN_NEW_PKG6;
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}
-/*
-// ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgData* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData     = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam    =  IDI_NEW;
-
-			int cmdID =  pData && pData->usrDataIsoCmd ? pData->usrDataIsoCmd : IDC_NONE;
-
-			CheckDlgButton(hDlg, cmdID, BST_CHECKED);
-
-			if( pData )
-				pData->usrDataIsoCmd = cmdID;
-		}
-		break;
-
-	case WM_COMMAND:
-		{
-			if( pData && HIWORD(wParam) == BN_CLICKED )
-				pData->usrDataIsoCmd = LOWORD(wParam);
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
-}*/
-
-// ----------------------------------------------------------------------------
-BOOL CALLBACK NewPkg4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
-	static pkgData* pData = NULL;
-
-	switch( uMsg )
-	{
-	case WM_INITDIALOG:
-		{
-			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
-			wParam =  IDI_NEW;
-		}
-		break;
-
-	case WM_NOTIFY:
-		{
-			LPPSHNOTIFY pSHN = (LPPSHNOTIFY)lParam;
-
-			switch( pSHN->hdr.code )
-			{
-			case PSN_SETACTIVE:
-				{
-					PropSheet_SetWizButtons(pSHN->hdr.hwndFrom, PSWIZB_BACK | PSWIZB_NEXT);
-					if( !pData ) break;
-
-					tstring text1    = _T("");
-					tstring text2    = _T("");
-					tstring text3    = _T("");
-					tstring text4    = _T("");
-					tstring prefx    = _T("o ");
-					tstring unknown  = _T("Nothing specified");
-					tstring name     =  pData->name.size() ? pData->name : unknown;
-					tstring pkgLevel =  unknown;
-					tstring appLevel =  unknown;
-					tstring usrLevel =  unknown;
-					tstring usrStore =  unknown;
-					bool    appign   =  pData->appDataIgnCmd == IDC_SANDBOX;
-					bool    usrign   =  pData->usrDataIgnCmd == IDC_SANDBOX;
-					bool    standard =  pData->appDataIsoCmd == IDC_NONE  ||
-										pData->appDataIsoCmd == IDC_BASIC ||
-										pData->appDataIsoCmd == IDC_SANDBOX;
-
-					if( standard )
-					{
-						pkgLevel = _T("Standard");
-
-						switch( pData->appDataIsoCmd )
-						{
-						case IDC_NONE:    appLevel = appign ? _T("None")       : _T("None");       break;
-						case IDC_BASIC:   appLevel = appign ? _T("Basic Plus") : _T("Basic");      break;
-						case IDC_SANDBOX: appLevel = appign ? _T("Sandbox")    : _T("Restricted"); break;
-						}
-
-						switch( pData->usrDataIsoCmd )
-						{
-						case IDC_NONE:    usrLevel = usrign ? _T("None")       : _T("None");       break;
-						case IDC_BASIC:   usrLevel = usrign ? _T("Basic Plus") : _T("Basic");      break;
-						case IDC_SANDBOX: usrLevel = usrign ? _T("Sandbox")    : _T("Restricted"); break;
-						}
-
-						if( appLevel != unknown )
-							appLevel  = _T("\"") + appLevel + _T("\"");
-
-						if( usrLevel != unknown )
-							usrLevel  = _T("\"") + usrLevel + _T("\"");
-
-						text3 = appLevel + _T(" for its app isolation method");
-						text4 = usrLevel + _T(" for its user data isolation method");
-					}
-					else
-					{
-						switch( pData->appDataIsoCmd )
-						{
-						case IDC_DEFAULT:  pkgLevel = _T("Default");            break;
-						case IDC_USERPROF: pkgLevel = _T("User Profile");       break;
-						case IDC_ALLUSERS: pkgLevel = _T("All Users Profiles"); break;
-						case IDC_CDRIVE:   pkgLevel = _T("C Drive");            break;
-						}
-
-						switch( pData->appDataIsoCmd )
-						{
-						case IDC_DEFAULT:  text3 = _T("Non-system app data is stored portably"); break;
-						case IDC_USERPROF: text3 = _T("Most app data is stored portably, regardless of type"); break;
-						case IDC_ALLUSERS: text3 = _T("Most app data is stored portably, regardless of type or user"); break;
-						case IDC_CDRIVE:   text3 = _T("All C: drive app data is stored portably"); break;
-						}
-
-						switch( pData->appDataIsoCmd )
-						{
-						case IDC_DEFAULT:  text4 = _T("Non-system user data is stored portably"); break;
-						case IDC_USERPROF: text4 = _T("Most user data is stored portably, regardless of type"); break;
-						case IDC_ALLUSERS: text4 = _T("Most user data is stored portably, regardless of type or user"); break;
-						case IDC_CDRIVE:   text4 = _T("All C: drive user data is stored portably"); break;
-						}
-					}
-
-					if( name != unknown )
-						name  = _T("\"") + name  + _T("\"");
-
-					if( pkgLevel != unknown )
-						pkgLevel  = _T("\"") + pkgLevel  + _T("\"");
-
-					text1 = prefx + name     + _T(" for its name");
-					text2 = prefx + pkgLevel + _T(" for its package portability");
-					text3 = prefx + text3;
-					text4 = prefx + text4;
-
-//					SetDlgItemText(hDlg, IDC_TEXT1, text1.c_str());
-//					SetDlgItemText(hDlg, IDC_TEXT2, text2.c_str());
-//					SetDlgItemText(hDlg, IDC_TEXT3, text3.c_str());
-//					SetDlgItemText(hDlg, IDC_TEXT4, text4.c_str());
-					dlg::SetCtlTxt(hDlg, IDC_TEXT1, text1);
-					dlg::SetCtlTxt(hDlg, IDC_TEXT2, text2);
-					dlg::SetCtlTxt(hDlg, IDC_TEXT3, text3);
-					dlg::SetCtlTxt(hDlg, IDC_TEXT4, text4);
-				}
-				break;
-
-
-			case PSN_WIZBACK:
-				{
-					if( pData )
-					{
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, pData->prevPage);
-						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
-						return TRUE;
-					}
-				}
-				break;
-
-			case PSN_WIZNEXT:
-				{
-					NewPkg(GetParent(pSHN->hdr.hwndFrom), false, pData->appDataIsoCmd, pData->appDataIgnCmd, pData->usrDataIsoCmd, pData->usrDataIgnCmd, false, pData->name.c_str());
-
-					// reset so the wizard's parent doesn't try to recreate the new package
-
-					if( pData )
-					{
-						pData->appDataIsoCmd =  0;
-						pData->name          = _T("");
-					}
-				}
-				break;
-			}
-		}
-		break;
-	}
-
-	return WizardDlgProc(hDlg, uMsg, wParam, lParam);
+	KillTimer  (hWnd, event);
+	SendMessage(hWnd, WM_COMMAND, ID_EDIT_RENAME, 0);
 }
 
 // ----------------------------------------------------------------------------

@@ -158,6 +158,10 @@ LINK32=link.exe
 # PROP Default_Filter "cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\about.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\dialog.cpp
 # End Source File
 # Begin Source File
@@ -182,6 +186,10 @@ SOURCE=..\..\..\Source\JauntePE\hexEdit.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\launchEdit.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\locale.cpp
 # End Source File
 # Begin Source File
@@ -198,7 +206,19 @@ SOURCE=..\..\..\Source\JauntePE\path.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\pkgEdit.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\pkgMake.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\pkgsList.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\prefsEdit.cpp
 # End Source File
 # Begin Source File
 
@@ -234,6 +254,10 @@ SOURCE=..\..\..\Source\JauntePE\zip.cpp
 # PROP Default_Filter "h;hpp;hxx;hm;inl"
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\about.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\config.h
 # End Source File
 # Begin Source File
@@ -266,6 +290,10 @@ SOURCE=..\..\..\Source\JauntePE\hexEdit.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\launchEdit.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\locale.h
 # End Source File
 # Begin Source File
@@ -278,7 +306,19 @@ SOURCE=..\..\..\Source\JauntePE\path.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\pkgEdit.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\pkgMake.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\pkgsList.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\prefsEdit.h
 # End Source File
 # Begin Source File
 

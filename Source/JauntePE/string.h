@@ -40,6 +40,7 @@ tstring     fromhext(ctstring& str);
 tstring atohext(const BYTE* chr);
 tstring wtohext(const BYTE* chr);
 
+tstring tohext (const BYTE* data,  ulong size, tchar fill);
 tstring tohext (const array<BYTE>& data, tchar fill);
 
 tstring tohext (ctstring& str);

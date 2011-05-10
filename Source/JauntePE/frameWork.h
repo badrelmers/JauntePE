@@ -117,6 +117,7 @@ public:
 	astringi(const astring& p) { assign(p); }
 
 	bool operator ==(const astringi& p) const { return _stricmp(c_str(), p.c_str()) == 0; }
+	bool operator < (const astringi& p) const { return _stricmp(c_str(), p.c_str()) <  0; }
 };
 
 class wstringi : public wstring
@@ -126,6 +127,7 @@ public:
 	wstringi(const wstring& p) { assign(p); }
 
 	bool operator ==(const wstringi& p) const { return _wcsicmp(c_str(), p.c_str()) == 0; }
+	bool operator < (const wstringi& p) const { return _wcsicmp(c_str(), p.c_str()) <  0; }
 };
 
 #ifdef  _UNICODE

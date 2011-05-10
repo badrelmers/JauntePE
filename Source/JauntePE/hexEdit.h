@@ -22,7 +22,6 @@
 #ifndef _hexEdit_h_
 #define _hexEdit_h_
 
-//#include "ListItem.h"
 #include "frameWork.h"
 
 // ----------------------------------------------------------------------------

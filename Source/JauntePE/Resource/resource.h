@@ -332,6 +332,8 @@
 #define ID_EDIT_NEW_ESTRING             40066
 #define ID_EDIT_NEW_MSTRING             40067
 #define ID_EDIT_NEW_BINARY              40068
+#define ID_VIEW_LRGICO                  40069
+#define ID_VIEW_SMLICO                  40070
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -339,7 +341,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        235
-#define _APS_NEXT_COMMAND_VALUE         40069
+#define _APS_NEXT_COMMAND_VALUE         40071
 #define _APS_NEXT_CONTROL_VALUE         1112
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

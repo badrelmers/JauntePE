@@ -236,7 +236,16 @@ bool main::IsXPPlus()
 	OSVERSIONINFO vi = { sizeof(vi) };
 	GetVersionEx(&vi);
 	return (vi.dwMajorVersion >  5) ||
-		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion > 0);
+		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion >  0);
+}
+
+// ----------------------------------------------------------------------------
+bool main::IsVistaPlus()
+{
+	OSVERSIONINFO vi = { sizeof(vi) };
+	GetVersionEx(&vi);
+	return (vi.dwMajorVersion >  6) ||
+		   (vi.dwMajorVersion == 6  && vi.dwMinorVersion >= 0);
 }
 
 // ----------------------------------------------------------------------------
@@ -1520,9 +1529,10 @@ int64 main::SizeDir(LPCTSTR path)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths)
+bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool dirs, bool files, bool sorted)
 {
 	WIN32_FIND_DATA wfd;
+	bool            isdir;
 	tstring         fulpath;
 	tstring         dirp  = dirpath;
 	tstring         mask  = dirp + CHILDDIR + filter;
@@ -1537,14 +1547,22 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths)
 		if( _tcscmp(wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
 #endif
 		{
-			fulpath = dirp + CHILDDIR + wfd.cFileName;
-			fndpaths.push_back(fulpath);
+			isdir = (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+
+			if( (dirs  && isdir) || (files && !isdir) )
+			{
+				fulpath = dirp + CHILDDIR + wfd.cFileName;
+				fndpaths.push_back(fulpath);
+			}
 		}
 
 		okay = FindNextFile(hFind, &wfd) == TRUE;
 	}
 
 	if( hFind != INVALID_HANDLE_VALUE ) FindClose(hFind);
+
+	if( sorted )
+		std::sort(fndpaths.begin(), fndpaths.end());
 
 	return fndpaths.size() > 0;
 }

@@ -66,11 +66,11 @@ BOOL CALLBACK StringDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 typedef BOOL (CALLBACK *tdBasicDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-HMODULE        ghModule                 =  NULL;
-HWND           ghDlg                    =  NULL;
-tstring        gEditStringTitle         = _T("Edit String Value");
-tstring        gEditExpandedStringTitle = _T("Edit Expanded String Value");
-tdBasicDlgProc pBasicDlgProc            =  NULL;
+HMODULE        ghModule                  =  NULL;
+HWND           ghDlg                     =  NULL;
+tstring        gEditStringTitle          = _T("Edit String Value");
+tstring        gEditExpandedStringTitle  = _T("Edit Expanded String Value");
+tdBasicDlgProc gpBasicDlgProc            =  NULL;
 
 }; // namespace regEdit
 
@@ -100,7 +100,7 @@ void regEdit::Init(HMODULE hModule, HWND hDlg, ctstring& editStringTitle, ctstri
 	ghDlg                    =  hDlg;
 	gEditStringTitle         =  editStringTitle;
 	gEditExpandedStringTitle =  editExpandedStringTitle;
-	pBasicDlgProc            = (tdBasicDlgProc)BasicDlgProc;
+	gpBasicDlgProc           = (tdBasicDlgProc)BasicDlgProc;
 }
 
 // ----------------------------------------------------------------------------
@@ -310,7 +310,7 @@ BOOL CALLBACK regEdit::BinaryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 		break;
 	}
 
-	return pBasicDlgProc ? pBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
 }
 
 // ----------------------------------------------------------------------------
@@ -392,7 +392,7 @@ BOOL CALLBACK regEdit::DWORDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 		break;
 	}
 
-	return pBasicDlgProc ? pBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
 }
 
 // ----------------------------------------------------------------------------
@@ -431,7 +431,7 @@ BOOL CALLBACK regEdit::MultiSzDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 		break;
 	}
 
-	return pBasicDlgProc ? pBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
 }
 
 // ----------------------------------------------------------------------------
@@ -475,5 +475,5 @@ BOOL CALLBACK regEdit::StringDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 		break;
 	}
 
-	return pBasicDlgProc ? pBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
 }

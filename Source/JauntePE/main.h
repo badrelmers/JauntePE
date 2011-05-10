@@ -28,16 +28,25 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#define CHILDDIR        _T("\\")
-#define JPESHORT        _T("JPE")
-#define JPEAPPNM        _T("JauntePE")
-#define JPESHPTH         CHILDDIR _T("JPE")
-#define JPEWNDPROC       JPEAPPNM _T("WndProc")
+#define CHILDDIR         _T("\\")
+#define JPESHORT         _T("JPE")
+#define JPEAPPNM         _T("JauntePE")
+#define JPESHPTH          CHILDDIR _T("JPE")
+#define JPEWNDPROC        JPEAPPNM _T("WndProc")
 
-#define IDC_CONTENTS     32764
-#define IDC_REGISTRY     32765
-#define IDC_TOOLBAR      32766
-#define IDC_STATUSBAR    32767
+#define LVFF_FANCY_DRAW
+#define LVFF_FANCY_EDIT   0x10000000
+#define LVFF_FANCY_ERROR  0x20000000
+#define LVFF_FANCY_BOLD   0x40000000
+#define LVFF_FANCY_HEADER 0x80000000
+#define LVFF_FANCY_MASK   0xF0000000
+
+#define IDC_CONTENTS      32764
+#define IDC_REGISTRY      32765
+#define IDC_TOOLBAR       32766
+#define IDC_STATUSBAR     32767
+
+#define SetDlgItemPath    PathSetDlgItemPath
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -60,6 +69,7 @@ struct props
 #endif
 };
 
+// ----------------------------------------------------------------------------
 struct runtime
 {
 	HMODULE   hModule;
@@ -104,6 +114,118 @@ struct runtime
 	uint      cfRegDrop; // registered clipboard format id
 #endif
 };
+
+#ifdef VER060
+// ----------------------------------------------------------------------------
+struct pkgApp
+{
+	int     type; // 0 = install, 1 = in-package, 2 = out-of-package
+	tstring path;
+};
+
+// ----------------------------------------------------------------------------
+struct pkgData
+{
+	int     prevPage;
+	int     appDataIsoCmd;
+	int     appDataIgnCmd;
+	int     usrDataIsoCmd;
+	int     usrDataIgnCmd;
+	tstring name;
+};
+
+// ----------------------------------------------------------------------------
+struct pkgDocs
+{
+	tstrings paths;
+};
+
+// ----------------------------------------------------------------------------
+struct pkgFont
+{
+	tstrings paths;
+};
+
+// ----------------------------------------------------------------------------
+struct pkgLauncher
+{
+	bool operator ==(const pkgLauncher& p) const
+	{
+		return name == p.name && lexe == p.lexe && apath == p.apath && parms == p.parms && paths == p.paths &&
+			   priority == p.priority && wtype == p.wtype && ltype == p.ltype && vers == p.vers;
+	}
+
+	bool operator !=(const pkgLauncher& p) const
+	{
+		return name != p.name || lexe != p.lexe || apath != p.apath || parms != p.parms || paths != p.paths ||
+			   priority != p.priority || wtype != p.wtype || ltype != p.ltype || vers != p.vers;
+	}
+
+	tstring name;
+	tstring lexe;
+	tstring apath; // same as pkgApp::path
+	tstring parms;
+	tstring paths;
+	int     priority;
+	int     wtype;
+	int     ltype; // same as pkgApp::type
+	int     vers;
+};
+
+// ----------------------------------------------------------------------------
+struct runAppData
+{
+	HWND    hDlg;   // the app's main window
+	HWND    hFocus; // the window the popup message window sets as its parent
+	HWND    hMsg;   // the popup message window
+	tstring launch; // path to the app launcher to run
+	tstring parms;  // parameters passed to the app launcher
+	bool    unpkgd; // true if the launcher is in the working storage folder
+	bool    quit;   // app sets this to true to terminate the running apps
+	int     rc;     // high level return code - 0 is for a good run
+	DWORD   le;     // last error for failed api call (when rc > 1)
+};
+
+// ----------------------------------------------------------------------------
+struct DROPREGS
+{
+	DWORD pPaths;  // offset to sz-delimited paths list (first path is to portable registry - null if system's)
+	BOOL  ucPaths; // TRUE indicates Unicode paths, otherwise ANSI
+};
+
+// ----------------------------------------------------------------------------
+class CritSect
+{
+public:
+	 CritSect()   { InitializeCriticalSection(&m_cs); }
+	~CritSect()   { DeleteCriticalSection    (&m_cs); }
+
+	void Lock()   { EnterCriticalSection     (&m_cs); }
+	void Unlock() { LeaveCriticalSection     (&m_cs); }
+
+private:
+	CRITICAL_SECTION m_cs;
+};
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool AddApp(HWND hDlg, int ans, LPCTSTR apppath);
+bool AddDocs(HWND hDlg, ctstrings& paths);
+bool AddDocDirs(HWND hDlg, tstrings& paths);
+bool AddFonts(HWND hDlg, ctstrings& paths);
+bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool nooverride, tstring& jplRetPath);
+bool ExtractZip(HWND hDlg, ctstring& path);
+bool GetAppInPkg(HWND hDlg, tstring& path);
+bool GetAppInstall(HWND hDlg, tstring& path, bool& iszip);
+bool GetAppOutPkg(HWND hDlg, tstring& path);
+bool GetDirOutPkg(HWND hDlg, tstring& path);
+bool GetDocs(HWND hDlg, tstrings& paths);
+bool GetDocDirs(HWND hDlg, tstrings& paths);
+bool GetFonts(HWND hDlg, tstrings& paths);
+void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
+void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
+int  SelApp(HWND hDlg, ctstring& path);
+
+#endif // VER060
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
