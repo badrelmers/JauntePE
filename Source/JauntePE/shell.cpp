@@ -31,7 +31,7 @@ bool shell::FileOps(SHFILEOPSTRUCT& fo)
 
 	GetCurrentDirectory(SIZEOF(curdir), curdir);
 
-	fo.fFlags                = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+	fo.fFlags                = FOF_NOCONFIRMATION | FOF_NOCONFIRMMKDIR | FOF_NOERRORUI | FOF_SILENT;
 	fo.fAnyOperationsAborted = FALSE;
 	fo.hNameMappings         = NULL;
 	fo.lpszProgressTitle     = NULL;

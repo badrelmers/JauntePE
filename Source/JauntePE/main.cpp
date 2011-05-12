@@ -70,6 +70,7 @@ void     SetTextModeText(ctstring& textMode, ctstring& locale, bool apply);
 
 BOOL     CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 DWORD    WINAPI   PFSDirChngsFunc(LPVOID pParam);
+DWORD    WINAPI   PorRegChngsFunc(LPVOID pParam);
 
 #define  PAGECTRLID      _T("PageCtrlID")
 #define  SCROLLBTNPUSHED _T("ScrollBtnPushed")
@@ -86,6 +87,7 @@ keyvals  gStrings;
 keyvals  gLocales;
 keyvals  gHelpers;
 HANDLE   ghPFSDirChgs = NULL;
+HANDLE   ghRegDirChgs = NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -183,7 +185,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 		SetWindowLong(hDlg, GWL_USERDATA, JPE_USER_DATA);
 
 		ghPFSDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("PFSDirChgs"));
+		ghRegDirChgs = CreateEvent(NULL, TRUE, FALSE, JPEAPPNM _T("RegDirChgs"));
+
 		CloseHandle(CreateThread(NULL, 0, PFSDirChngsFunc, hDlg, 0, &tid));
+		CloseHandle(CreateThread(NULL, 0, PorRegChngsFunc, hDlg, 0, &tid));
 
 		while( GetMessage(&msg, NULL, NULL, NULL) )
 		{
@@ -199,6 +204,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 				}
 			}
 		}
+
+		CloseHandle(ghRegDirChgs);
+		CloseHandle(ghPFSDirChgs);
 	}
 
 	CloseHandle(hMutex);
@@ -523,6 +531,10 @@ private:
 };*/
 
 // ----------------------------------------------------------------------------
+#ifndef LVS_EX_AUTOAUTOARRANGE
+#define LVS_EX_AUTOAUTOARRANGE  0x01000000
+#endif
+
 #ifndef LVS_EX_HEADERINALLVIEWS
 #define LVS_EX_HEADERINALLVIEWS 0x02000000
 #endif
@@ -603,6 +615,7 @@ void    LoadCfgWFS();
 bool    MergeCfg(ctstring& fromCfg, ctstring& toCfg, ctstring& comboSect);
 void    NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
+bool    OpnPkg(HWND hDlg, ctstring& path);
 void    RemoveRecent(ctstring& path);
 void    RenameLVItem(HWND hDlg, HWND hLV, int item);
 void    RunApp(HWND hDlg, HWND hFocus, int item, HDROP     hDrop);
@@ -832,34 +845,16 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 					tstring path = gProps.recents[cmdID2];
 
-					if( !path::Exists(path) )
+					if( path::Exists(path) )
+					{
+						OpnPkg(hDlg, path);
+					}
+					else
 					{
 						RemoveRecent(path);
 						ErrorMsg(hDlg, _T("Failed to open the package folder.\n\nIt has been removed from the Recent Packages list."), path);
 						break;
 					}
-
-					if( !ClearWork(hDlg, true, false) ) break;
-
-					main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
-
-					tstring opnpath = path             + _T("\\JPE");
-					tstring wrkpath = gRuntime.wrkpath + _T("\\JPE");
-					bool    okay    = main::CopyDir(opnpath.c_str(), wrkpath.c_str());
-
-					main::SetStatusText(hDlg);
-
-					if( !okay )
-					{
-						ErrorMsg(hDlg, _T("Failed to copy the package folder's contents into the work folder."), path);
-						break;
-					}
-
-					GetPkgsSize(hDlg, false);
-					SetAppsList(hDlg, path.c_str());
-					SetCfgsList(hDlg);
-					SetTitle   (hDlg, false, false);
-					LoadCfgWFS ();
 				}
 				break;
 
@@ -869,19 +864,11 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					switch( cmdID2 )
 					{
 					case IDC_ADD_FONT:
-						{
-							PostMessage(hDlg, WM_COMMAND, cmdID2, 0);
-						}
-						break;
-
 					case IDC_IMPORT_DATA:
-						{
-							PostMessage(hDlg, WM_COMMAND, cmdID2, 0);
-						}
-						break;
-
 					case IDC_IMPORT_DATADIR:
 						{
+							PostMessage(hDlg, WM_COMMAND, cmdID2, 0);
+							PostMessage(hDlg, WM_COMMAND, cmdID2, 0);
 							PostMessage(hDlg, WM_COMMAND, cmdID2, 0);
 						}
 						break;
@@ -1091,14 +1078,14 @@ void MainInit(HWND hDlg)
 	ListView_SetColumnWidth(hCfgs, 1,  cr.right-80);
 
 	uint lvExStyle = LVS_EX_FULLROWSELECT;
-	lvExStyle     |= main::IsXPPlus()    ? LVS_EX_DOUBLEBUFFER     : 0;
-	lvExStyle     |= main::IsVistaPlus() ? LVS_EX_HEADERINALLVIEWS : 0;
+	lvExStyle     |= main::IsXPPlus()    ? LVS_EX_DOUBLEBUFFER    | LVS_EX_LABELTIP         : 0;
+	lvExStyle     |= main::IsVistaPlus() ? LVS_EX_AUTOAUTOARRANGE | LVS_EX_HEADERINALLVIEWS : 0;
 
 	ListView_SetImageList(hApps, hILAppS, LVSIL_SMALL);
-	ListView_SetExtendedListViewStyle(hApps, lvExStyle);
+	ListView_SetExtendedListViewStyle(hApps, LVS_EX_ONECLICKACTIVATE | lvExStyle);
 
 	ListView_SetHoverTime(hCfgs, 0x7FFFFFFF);
-	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_TRACKSELECT | lvExStyle);
+	ListView_SetExtendedListViewStyle(hCfgs, LVS_EX_TRACKSELECT      | lvExStyle);
 
 	ListView_SetImageList(hData, hILDatL, LVSIL_NORMAL);
 	ListView_SetImageList(hData, hILDatS, LVSIL_SMALL);
@@ -1229,35 +1216,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_FILE_OPEN:
 	case IDC_FILE_OPEN:
 		{
-//			if( !ClearWork(hDlg, true, false) ) break;
-
 			tstring path;
 			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath + _T("\\..") : _T("");
 			tstring titl = _T("Browse to and select the ") JPEAPPNM _T(" 0.6.0 or newer package folder to open:");
 			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, true, path);
-			if(    !gotp )  break;
 
-			if( !ClearWork(hDlg, true, false) ) break;
-
-			main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
-
-			tstring opnpath = path             + _T("\\JPE");
-			tstring wrkpath = gRuntime.wrkpath + _T("\\JPE");
-			bool    okay    = main::CopyDir(opnpath.c_str(), wrkpath.c_str());
-
-			main::SetStatusText(hDlg);
-
-			if( okay )
-			{
-				AddRecent(path);
-				SetAppsList(hDlg, path.c_str());
-				SetCfgsList(hDlg);
-				SelApp(hDlg, 0);
-			}
-			else
-			{
-				ErrorMsg(hDlg, _T("Failed to copy the package folder's contents into the work folder."), path);
-			}
+			if( gotp )
+				OpnPkg(hDlg, path);
 		}
 		break;
 
@@ -1453,7 +1418,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tstring   path,  hcursz;
 				tstring   delim  =  _T("\\\\");
 				tstring   curr   =   ContentsRegGet(hcur, hcursz);
-				tstring   jpereg =   gRuntime.wrkpath   + _T("\\JPE\\jauntePE.reg");
+				tstring   jpereg =   gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 				uint      pbytes =  (jpereg.size()+1)*sizeof(tchar);
 				LVITEM    lvi    = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), 0, -1 };
 
@@ -2390,6 +2355,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			else
 			{
 				ErrorMsg(hDlg, _T("Unable to complete the request due to a portable registry error."), _T(""));
+				SetCfgsList(hDlg);
 			}
 		}
 		break;
@@ -4551,7 +4517,9 @@ bool ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd, int appDataIg
 		{
 			objs.clear();
 			SetWFSCurr(qwkDir);
-			main::CleanDir(qwkDir.c_str(), JPESHORT);
+			SetRegCurr(0, _T(""));
+			Sleep(100); // give the other threads a chance to catch up
+			main::CleanDir(qwkDir.c_str(), JPESHORT _T("\\*.*"));
 		}
 
 		if( objs.size() || gRuntime.pkgchgd )
@@ -4579,9 +4547,11 @@ bool ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd, int appDataIg
 			}
 
 			SetWFSCurr(qwkDir);
+			SetRegCurr(0, _T(""));
+			Sleep(100); // give the other threads a chance to catch up
 			main::CleanDir(qwkDir.c_str(), _T("*.exe"));
 			main::CleanDir(qwkDir.c_str(), _T("*.ini"));
-			main::CleanDir(qwkDir.c_str(), JPESHORT);
+			main::CleanDir(qwkDir.c_str(), JPESHORT _T("\\*.*"));
 		}
 	}
 
@@ -4592,8 +4562,9 @@ bool ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd, int appDataIg
 
 	bool   ret = NewWorkSetup(appDataIsoCmd, appDataIgnCmd, usrDataIsoCmd, usrDataIgnCmd);
 
-	SetRegCurr(0, _T(""));
 	SetWFSCurr(jpeDir);
+	SetRegCurr(0, _T(""));
+	Sleep(100); // give the other threads a chance to catch up
 
 //	gContents.Unlock();
 
@@ -5405,6 +5376,39 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	WritePrivateProfileString(_T("Package"), _T("Vers"), svers.c_str(), cfgNewPath.c_str());
 
 	return true;
+}
+
+// ----------------------------------------------------------------------------
+bool OpnPkg(HWND hDlg, ctstring& path)
+{
+	if( !ClearWork(hDlg, true, false) ) return false;
+
+	main::SetStatusText(hDlg, main::LoadText(_T("Loading...")));
+
+	tstring opnpath = path             + _T("\\JPE");
+	tstring wrkpath = gRuntime.wrkpath + _T("\\JPE");
+	bool    okay    = main::CopyDir(opnpath.c_str(), wrkpath.c_str());
+
+	main::SetStatusText(hDlg);
+
+	if( okay )
+	{
+		AddRecent  (path);
+		GetPkgsSize(hDlg, false);
+		SetAppsList(hDlg, path.c_str());
+		SetCfgsList(hDlg);
+		SetTitle   (hDlg, false, false);
+		SelApp     (hDlg, 0);
+		LoadCfgWFS ();
+	}
+	else
+	{
+		ErrorMsg (hDlg, _T("Failed to copy the package folder's contents into the work folder.\n\n")
+						_T("The work folder will be reset so you may try again if you wish."), path);
+		ClearWork(hDlg, false, false);
+	}
+
+	return okay;
 }
 
 // ----------------------------------------------------------------------------
@@ -7170,26 +7174,31 @@ void SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType)
 	}
 
 	tstring  text;
-	LVCOLUMN lvcol = { LVCF_TEXT, 0, 0, 0, 0, 0,  0, 0 };
+	LVCOLUMN lvcol = { LVCF_FMT | LVCF_TEXT, 0, 0, 0, 0, 0,  0, 0 };
 	LPCTSTR* pcols =   NULL;
+	int*     pfmts =   NULL;
 	int*     pwids =   NULL;
 	int      ncols =   0;
 
 	if( pfs )
 	{
-		static LPCTSTR cols[] = { _T("Name"), _T("Type"), _T("Size"), _T("Date Modified"), _T("Attributes") };
-		static int     wids[] = {     150,        100,        100,        100,                 100 };
+		static LPCTSTR cols[] = { _T("Name"),  _T("Type"),  _T("Size"),   _T("Date Modified"), _T("Attributes") };
+		static int     fmts[] = { LVCFMT_LEFT, LVCFMT_LEFT, LVCFMT_RIGHT, LVCFMT_LEFT,         LVCFMT_LEFT };
+		static int     wids[] = { 150,         100,         100,          100,                 100 };
 
 		pcols = cols;
+		pfmts = fmts;
 		pwids = wids;
 		ncols = SIZEOF(cols);
 	}
 	else
 	{
-		static LPCTSTR cols[] = { _T("Name"), _T("Type"), _T("Data") };
-		static int     wids[] = {     150,        100,        100 };
+		static LPCTSTR cols[] = { _T("Name"),  _T("Type"),  _T("Data") };
+		static int     fmts[] = { LVCFMT_LEFT, LVCFMT_LEFT, LVCFMT_LEFT };
+		static int     wids[] = { 150,         100,         100 };
 
 		pcols = cols;
+		pfmts = fmts;
 		pwids = wids;
 		ncols = SIZEOF(cols);
 	}
@@ -7198,6 +7207,7 @@ void SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType)
 	{
 		text          =  main::LoadText(pcols[c]);
 		lvcol.pszText = (LPTSTR)text.c_str();
+		lvcol.fmt     =  pfmts[c];
 
 		if( init )
 			ListView_InsertColumn(hLV, c, &lvcol);
@@ -7845,8 +7855,8 @@ void SetRecentsMenu(HMENU hPopup)
 void SetRegCurr(HKEY hKey, ctstring& path)
 {
 	ContentsRegSet(hKey, path);
-//	SetEvent(ghRegDirChgs);
-//	Sleep(100);
+	SetEvent(ghRegDirChgs);
+	Sleep(100);
 }
 
 // ----------------------------------------------------------------------------
@@ -7875,94 +7885,142 @@ void SetWFSCurr(ctstring& path)
 // ----------------------------------------------------------------------------
 DWORD WINAPI PFSDirChngsFunc(LPVOID pParam)
 {
-	bool init  =  true;
-	HWND hDlg  = (HWND)pParam;
-	HWND hTabs =  GetDlgItem(hDlg, IDC_TABS);
+	DWORD   wait;
+	tstring path;
+	bool    init     =   true;
+	HWND    hDlg     =  (HWND)pParam;
+	HWND    hTabs    =   GetDlgItem(hDlg, IDC_TABS);
+	DWORD   flags    =   FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE;
+	HANDLE  hWaits[] = { NULL, ghPFSDirChgs };
 
 	WaitForInputIdle(GetCurrentProcess(), 5000);
 
-//	MessageBox(NULL, _T("PFSDirChngsFunc - past wait for input idle."), JPEAPPNM, MB_OK);
-
 	while( IsWindow(hDlg) || init )
 	{
-		tstring path = ContentsDirGet();
-//		tstring root = string::split(path, true) + _T("\\");
-//
-//		if( GetDriveType(root.c_str()) == DRIVE_REMOTE )
-//		{
-//			tchar   buff[4096] = _T("");
-//			DWORD   size       =  SIZEOF(buff);
-//			tstring drive      =  string::split(path, true);
-//
-//			if( WNetGetConnection(drive.c_str(), buff, &size) == NO_ERROR )
-//			{
-//				path = tstring(buff) + string::split(path, false, true, true, true);
-//
-//				tstring msg = _T("PFSDirChngsFunc - portable dir is on a mapped network drive.\n\n")
-//							  _T("Local drive:\t") + root          + _T("\n")
-//							  _T("Remote path:\t") + tstring(buff) + _T("\n")
-//							  _T("Watchd path:\t") + path;
-//
-//				MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
-//			}
-//		}
-
-//		if( init )
-//		{
-//			tstring msg = _T("PFSDirChngsFunc - within main loop - watched path:\n") + path;
-//			MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
-//		}
-
-		init =  false;
-//		tstring path  = ContentsDirGet();
-		DWORD   flags = FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME;
-		HANDLE  hChg  = FindFirstChangeNotification(path.c_str(), FALSE, flags);
-		if(     hChg == INVALID_HANDLE_VALUE )
+		while( true )
 		{
-/*			DWORD   le  = GetLastError();
-			LPTSTR  buf = NULL;
+			path = ContentsDirGet();
 
-			FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-						  NULL, le, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&buf, 0, NULL);
+			if( !IsWindow(hDlg) )    break;
+			if( path::Exists(path) ) break;
 
-			tstring msg = _T("PFSDirChngsFunc - FindFirstChangeNotification call failed - last error:\n") + tstring(buf);
-
-			LocalFree(buf);
-
-			MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);*/
-			break;
+			Sleep(1000);
 		}
 
-//		tstring msg   = _T("PFSDirChngsFunc - watched path:\n") + path;
-//		MessageBox(NULL, msg.c_str(), JPEAPPNM, MB_OK);
+		init      = false;
+		hWaits[0] = FindFirstChangeNotification(path.c_str(), FALSE, flags);
+
+		if( hWaits[0] == INVALID_HANDLE_VALUE ) break;
+		if( !IsWindow(hDlg) )                   break;
 
 		while( true )
 		{
-			HANDLE hWaits[] = { hChg, ghPFSDirChgs };
-			DWORD  wait     =   WaitForMultipleObjects(SIZEOF(hWaits), hWaits, FALSE, 1000);
+			wait = WaitForMultipleObjects(SIZEOF(hWaits), hWaits, FALSE, 1000);
 
 			if( !IsWindow(hDlg) ) break;
 
-			if( wait == WAIT_OBJECT_0 )
+			if( wait == WAIT_OBJECT_0 ) // change trigger
 			{
-//				MessageBox(NULL, _T("PFSDirChngsFunc - change notification triggered."), JPEAPPNM, MB_OK);
 				if( TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
 					PostMessage(hDlg, WM_COMMAND, ID_EDIT_REFRESH, 0);
-				FindNextChangeNotification(hChg);
+
+				if( !FindNextChangeNotification(hWaits[0]) ) break;
+				if( !path::Exists(path) )                    break;
 			}
 			else
 			if( wait == WAIT_OBJECT_0+1 || wait == WAIT_TIMEOUT )
 			{
 				ResetEvent(ghPFSDirChgs);
 
-				if( ContentsDirGet() != path )
+//				if( ContentsDirGet() != path )
+				if( wait == WAIT_OBJECT_0+1 || ContentsDirGet() != path )
 					break; // user browsed to a different directory so restart
 			}
 			else
 				break;
 		}
 
-		FindCloseChangeNotification(hChg);
+		FindCloseChangeNotification(hWaits[0]);
+	}
+
+	return 0;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+DWORD WINAPI PorRegChngsFunc(LPVOID pParam)
+{
+	DWORD    wait;
+	FILETIME date, newd;
+	tstring  path, wrkpath, jpereg;
+
+	bool     init     =   true;
+	HWND     hDlg     =  (HWND)pParam;
+	HWND     hTabs    =   GetDlgItem(hDlg, IDC_TABS);
+	DWORD    flags    =   FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE;
+	HANDLE   hWaits[] = { NULL, ghRegDirChgs };
+
+	WaitForInputIdle(GetCurrentProcess(), 5000);
+
+	while( IsWindow(hDlg) || init )
+	{
+		while( true )
+		{
+			wrkpath = gRuntime.wrkpath;
+			path    = wrkpath + _T("\\JPE");
+			jpereg  = path    + _T("\\jauntePE.reg");
+
+			if( !IsWindow(hDlg) )      break;
+			if( path::Exists(jpereg) ) break;
+
+			Sleep(1000);
+		}
+
+		init      = false;
+		date      = path::Date(jpereg);
+		hWaits[0] = FindFirstChangeNotification(path.c_str(), FALSE, flags);
+
+		if( hWaits[0] == INVALID_HANDLE_VALUE ) break;
+		if( !IsWindow(hDlg) )                   break;
+
+		while( true )
+		{
+			wait = WaitForMultipleObjects(SIZEOF(hWaits), hWaits, FALSE, 1000);
+
+			if( !IsWindow(hDlg) ) break;
+
+			if( wait == WAIT_OBJECT_0 ) // change trigger
+			{
+				newd =  path::Date(jpereg);
+
+				if( date.dwLowDateTime  != newd.dwLowDateTime ||
+					date.dwHighDateTime != newd.dwHighDateTime )
+				{
+					if( TabCtrl_GetCurSel(hTabs) == TABREGISTRY )
+						PostMessage(hDlg, WM_COMMAND, ID_EDIT_REFRESH, 0);
+
+					if( newd.dwLowDateTime == 0 && newd.dwHighDateTime == 0 ) break;
+
+					date = newd;
+				}
+
+				if( !FindNextChangeNotification(hWaits[0]) ) break;
+				if( !path::Exists(path) )                    break;
+			}
+			else
+			if( wait == WAIT_OBJECT_0+1 || wait == WAIT_TIMEOUT )
+			{
+				ResetEvent(ghRegDirChgs);
+
+//				if( gRuntime.wrkpath != wrkpath )
+				if( wait == WAIT_OBJECT_0+1 || gRuntime.wrkpath != wrkpath )
+					break; // user opened/created a different package so restart
+			}
+			else
+				break;
+		}
+
+		FindCloseChangeNotification(hWaits[0]);
 	}
 
 	return 0;
