@@ -27,10 +27,10 @@
 namespace gfx
 {
 
-HICON LoadIcon(LPCTSTR path, bool dib=true);
-HICON LoadIcon(HMODULE hModule, UINT resID, bool dib=true);
-HICON LoadIcon(HMODULE hModule, UINT rgbID, UINT alfID, int      bkgndColorIndex);
-HICON LoadIcon(HMODULE hModule, UINT rgbID, UINT alfID, COLORREF rgbbg);
+HICON LoadIcon(LPCTSTR path,                bool dib=true, int      size=0);
+HICON LoadIcon(HMODULE hModule, UINT resID, bool dib=true, int      size=0);
+HICON LoadIcon(HMODULE hModule, UINT rgbID, UINT alfID,    int      bkgndColorIndex);
+HICON LoadIcon(HMODULE hModule, UINT rgbID, UINT alfID,    COLORREF rgbbg);
 
 };
 

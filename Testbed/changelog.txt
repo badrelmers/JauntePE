@@ -3,6 +3,17 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
+Build 20110513-001 bumps the runtime's file version to 0.6.5. JauntePE's product
+build will also be bumped from this build forward to keep it consistent with the
+newest component's file version. Use JauntePE's Edit->Upgrade Package feature to
+upgrade an existing JauntePE package to make use of this new runtime version.
+
+The runtime was modified to fix a problem associated with portable registry
+tokenized paths when created on one version of Windows and then used on another
+version of Windows that did not support all of the special folder numbers used
+by the "created on" version of Windows.
+
+--------------------------------------------------------------------------------
 Build 20110504-001 bumps the runtime's file version to 0.6.4. Use JauntePE's
 Edit->Upgrade Package feature to upgrade an existing JauntePE package to make
 use of this new runtime version.

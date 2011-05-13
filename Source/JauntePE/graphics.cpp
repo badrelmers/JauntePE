@@ -23,15 +23,15 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-HICON gfx::LoadIcon(LPCTSTR path, bool dib)
+HICON gfx::LoadIcon(LPCTSTR path, bool dib, int size)
 {
-	return (HICON)LoadImage(NULL, path, IMAGE_ICON, 0, 0, LR_LOADFROMFILE | (dib ? LR_CREATEDIBSECTION : LR_DEFAULTCOLOR));
+	return (HICON)LoadImage(NULL, path, IMAGE_ICON, size, size, LR_LOADFROMFILE | (dib ? LR_CREATEDIBSECTION : LR_DEFAULTCOLOR));
 }
 
 // ----------------------------------------------------------------------------
-HICON gfx::LoadIcon(HMODULE hModule, UINT resID, bool dib)
+HICON gfx::LoadIcon(HMODULE hModule, UINT resID, bool dib, int size)
 {
-	return (HICON)LoadImage(hModule, MAKEINTRESOURCE(resID), IMAGE_ICON, 0, 0, dib ? LR_CREATEDIBSECTION : LR_DEFAULTCOLOR);
+	return (HICON)LoadImage(hModule, MAKEINTRESOURCE(resID), IMAGE_ICON, size, size, dib ? LR_CREATEDIBSECTION : LR_DEFAULTCOLOR);
 }
 
 // ----------------------------------------------------------------------------

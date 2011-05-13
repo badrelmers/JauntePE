@@ -121,32 +121,35 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_ABOUT_NEW$(VER060) DIALOG DISCARDABLE  0, 0, 300, 190
+IDD_ABOUT_NEW$(VER060) DIALOG DISCARDABLE  0, 0, 310, 210
 #else
-IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 300, 190
+IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 310, 210
 #endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.1 Beta (build 20110512-001)",IDC_STATIC,7,
-                    11,286,8
+    CTEXT           "JauntePE 0.6.5 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
-                    7,20,286,8
-    ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
+                    7,19,296,8
+    CTEXT           "App 0.6.1 Build 20110513-001",IDC_STATIC,7,32,296,8
+    CTEXT           "Launcher 0.6.2 Build 20110404-001",IDC_STATIC,7,40,296,
+                    8
+    CTEXT           "Runtime 0.6.5 Build 20110513-001",IDC_STATIC,7,48,296,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
-                    IDC_STATIC,7,41,286,8
+                    IDC_STATIC,7,63,296,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
-                    IDC_STATIC,7,49,286,8
-    CTEXT           "Main JauntePE icon provided by and copyright © 2007 Lance Lueloff aka Kundalini",
-                    IDC_STATIC,54,65,190,24
-    CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003 Jean-loup Gaily and Mark Adler (http://www.zlib.net)",
-                    IDC_STATIC,44,89,210,24
-    CTEXT           "diStorm3 disassembler library provided by and copyright © 2003 - 2009 RageStorm and Gil Dabah (http://distorm.sourceforge.net)",
-                    IDC_STATIC,36,113,226,24
-    CTEXT           "Additional icons provided by and copyright © 2005 Everaldo Coelho (http://www.everaldo.com) and Yellow Icon (http://www.yellowicon.com)",
-                    IDC_STATIC,62,145,175,32
-    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,248,141,45,42
+                    IDC_STATIC,7,72,296,8
+    CTEXT           "Main JauntePE icon provided by and copyright © 2007\nLance Lueloff aka Kundalini",
+                    IDC_STATIC,7,87,296,24
+    CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003\nJean-loup Gaily and Mark Adler (http://www.zlib.net)",
+                    IDC_STATIC,7,111,296,24
+    CTEXT           "diStorm3 disassembler library provided by and copyright © 2003 - 2009\nRageStorm and Gil Dabah (http://distorm.sourceforge.net)",
+                    IDC_STATIC,7,135,296,24
+    CTEXT           "Additional icons provided by and copyright © 2005\nEveraldo Coelho (http://www.everaldo.com) and\nYellow Icon (http://www.yellowicon.com)",
+                    IDC_STATIC,7,167,296,32
+    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,258,161,45,42
+    ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,21,20
 END
 #endif
 
@@ -1033,9 +1036,9 @@ BEGIN
     "IDD_ABOUT_NEW$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 7
-        RIGHTMARGIN, 293
+        RIGHTMARGIN, 303
         TOPMARGIN, 7
-        BOTTOMMARGIN, 183
+        BOTTOMMARGIN, 203
     END
 
     "IDD_MAIN_NEW_PKG2$(VER060)", DIALOG
@@ -1146,7 +1149,7 @@ VS_VERSION_INFO$(VER060) VERSIONINFO
 VS_VERSION_INFO VERSIONINFO
 #endif
  FILEVERSION 0,6,1,0
- PRODUCTVERSION 0,6,1,0
+ PRODUCTVERSION 0,6,5,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -1171,8 +1174,8 @@ BEGIN
             VALUE "OriginalFilename", "JauntePE.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.6.1\0"
-            VALUE "SpecialBuild", "20110512-001\0"
+            VALUE "ProductVersion", "0.6.5\0"
+            VALUE "SpecialBuild", "20110513-001\0"
         END
     END
     BLOCK "VarFileInfo"

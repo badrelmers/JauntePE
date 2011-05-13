@@ -1351,6 +1351,8 @@ astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, D
 			size = str.size() + 1;
 			ret  = str;
 		}
+
+		pos += 8;
 	}
 
 	if( ret.size() && osiz > size )
@@ -1404,6 +1406,8 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 			size = (str.size() + 1)*sizeof(WCHAR);
 			ret  =  str;
 		}
+
+		pos += 8;
 	}
 
 	if( ret.size() && osiz > size )
@@ -1588,6 +1592,8 @@ astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, D
 			size = str.size() + 1;
 			ret  = str;
 		}
+
+		pos += 8;
 	}
 
 	if( ret.size() && osiz > size )
@@ -1636,6 +1642,8 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 			size = (str.size() + 1)*sizeof(WCHAR);
 			ret  = str;
 		}
+
+		pos += 8;
 	}
 
 	if( ret.size() && osiz > size )

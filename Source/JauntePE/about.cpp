@@ -65,7 +65,7 @@ BOOL CALLBACK about::AboutDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 		{
 			dlg::Init(hDlg);
 
-			HICON hIcon = gfx::LoadIcon(ghModule, IDI_MAIN);
+			HICON hIcon = gfx::LoadIcon(ghModule, IDI_MAIN, true,  64);
 			SendDlgItemMessage(hDlg, IDC_ABOUT_ICON, STM_SETICON, (WPARAM)hIcon, 0);
 		}
 		break;
