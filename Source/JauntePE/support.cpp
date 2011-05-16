@@ -124,7 +124,7 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 				SHGetPathFromIDList(pIDL, path);
 
 				okay = _tcsicmp(path, gRuntime.wrkpath.c_str()) != 0;
-				okay =  okay && main::FindFiles(path, JPESHORT, jpes) && jpes.size() == 1 &&
+				okay =  okay && FindFiles(path, JPESHORT, jpes) && jpes.size() == 1 &&
 					   (GetFileAttributes(jpes.front().c_str()) & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
 
 				if( okay )
@@ -133,7 +133,7 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 
 					_tcscat(path, CHILDDIR JPESHORT);
 
-					okay = main::FindFiles(path, _T("JauntePE_jauntePE.ini"), jpes) && jpes.size() == 1 &&
+					okay = FindFiles(path, _T("JauntePE_jauntePE.ini"), jpes) && jpes.size() == 1 &&
 						   GetPrivateProfileInt(_T("Package"), _T("Type"), -2, jpes.front().c_str()) != -2;
 				}
 
@@ -144,7 +144,7 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 					 tstring inam;
 					ctstring jpeTag = JPEAPPNM _T(" Portable");
 
-					if( main::FindFiles(path, _T("*.exe"), jpes) )
+					if( FindFiles(path, _T("*.exe"), jpes) )
 					{
 						for( tstringIt it = jpes.begin(); it != jpes.end(); ++it )
 						{
@@ -1358,6 +1358,16 @@ void main::SetWndText(HWND hWnd)
 }
 
 // ----------------------------------------------------------------------------
+void main::SetWndText(HWND hWnd, LPCTSTR text)
+{
+	tstring sProp = gRuntime.appname + _T("WndTxt");
+	int     index = (int)GetProp(hWnd, sProp.c_str());
+
+	if( index )
+		gWndTxts[index-1] = text;
+}
+
+// ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 tstring main::ConvText(ctstring& txt, ctstring* sis, ctstring* sos, int cnt)
 {
@@ -1529,7 +1539,7 @@ int64 main::SizeDir(LPCTSTR path)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool dirs, bool files, bool sorted)
+bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool dirs, bool files, bool sorted, bool fndsubs)
 {
 	WIN32_FIND_DATA wfd;
 	bool            isdir;
@@ -1553,6 +1563,12 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool d
 			{
 				fulpath = dirp + CHILDDIR + wfd.cFileName;
 				fndpaths.push_back(fulpath);
+
+				if( fndsubs )
+				{
+					if( (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY )
+						FindFiles(fulpath.c_str(), filter, fndpaths, dirs, files, sorted, fndsubs);
+				}
 			}
 		}
 

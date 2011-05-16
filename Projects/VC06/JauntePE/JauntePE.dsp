@@ -442,6 +442,10 @@ SOURCE=..\..\..\Source\JauntePE\Resource\typesz.ico
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\Resource\viewchoose.ico
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\Resource\wizhead.bmp
 # End Source File
 # End Group

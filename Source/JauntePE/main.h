@@ -41,8 +41,11 @@
 #define LVFF_FANCY_HEADER 0x80000000
 #define LVFF_FANCY_MASK   0xF0000000
 
-#define IDC_CONTENTS      32764
-#define IDC_REGISTRY      32765
+#define IDC_VIEW          32763
+//#define IDC_CONTENTS      32764
+//#define IDC_REGISTRY      32765
+#define IDC_CONTLIST      32764
+#define IDC_CONTBTNS      32765
 #define IDC_TOOLBAR       32766
 #define IDC_STATUSBAR     32767
 
@@ -58,8 +61,11 @@ struct props
 		htmPath  = _T("");
 		config   = _T("");
 #ifdef VER060
+		oneclick =  true;
 		pfstype  =  2;  // default to large icon view
 		regtype  =  0;  // default to details view
+		locale   = _T("en-US");
+		pkgpath  = _T("");
 #endif
 	};
 
@@ -67,11 +73,12 @@ struct props
 	tstring   htmPath;  // app relative path to html viewer app
 	tstring   config;   // default jpe launch/runtime config
 #ifdef VER060
+	bool      oneclick; // one click activation
+	uint      pfstype;  // portable file system's view type
+	uint      regtype;  // portable registry's view type
 	tstring   locale;   // user's selected locale
 	tstring   pkgpath;  // last package worked with
 	tstrings  recents;  // previously opened packages list
-	uint      pfstype;  // portable file system's view type
-	uint      regtype;  // portable registry's view type
 #endif
 };
 

@@ -129,6 +129,7 @@
 #define IDI_MERGEDINC                   221
 #define IDD_PREFS                       222
 #define IDI_INCLUDED                    222
+#define IDD_PREFS_LOCALE                222
 #define IDD_MAIN_ADD_APP3_1             223
 #define IDI_EXCLUDED                    223
 #define IDD_LAUNCH_PREFS                224
@@ -141,6 +142,7 @@
 #define IDI_TYPEDWORD                   227
 #define IDD_PACKAGE_PREFS               228
 #define IDI_TYPEEXPANDSZ                228
+#define IDD_PKG_PREFS_GENERAL           228
 #define IDD_MAIN_ADD_APP7               229
 #define IDI_TYPELINK                    229
 #define IDD_MAIN_ADD_APP8               230
@@ -152,7 +154,12 @@
 #define IDI_BACK                        233
 #define IDD_EDIT_STRING                 234
 #define IDD_EDIT_DWORD                  235
+#define IDI_VIEWCHOOSE                  235
 #define IDD_EDIT_MULTISZ                236
+#define IDD_PREFS_GENERAL               237
+#define IDD_PKG_PREFS_PFS               238
+#define IDD_CONTENTS                    239
+#define IDD_REGISTRY                    240
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -187,6 +194,7 @@
 #define IDC_CHECK8                      1031
 #define IDC_CHECK9                      1032
 #define IDC_CHECK1                      1033
+#define IDC_ONECLICK                    1033
 #define IDC_CHECK10                     1034
 #define IDC_LIST                        1035
 #define IDC_UP                          1036
@@ -265,6 +273,10 @@
 #define IDC_WFS_LIST                    1107
 #define IDC_HEX                         1110
 #define IDC_DECIMAL                     1111
+#define IDC_DIRS                        1112
+#define IDC_CONTENTS                    1114
+#define IDC_KEYS                        1115
+#define IDC_REGISTRY                    1116
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -343,9 +355,9 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        235
+#define _APS_NEXT_RESOURCE_VALUE        236
 #define _APS_NEXT_COMMAND_VALUE         40072
-#define _APS_NEXT_CONTROL_VALUE         1112
+#define _APS_NEXT_CONTROL_VALUE         1117
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

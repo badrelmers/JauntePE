@@ -42,46 +42,74 @@ int  CALLBACK CompareNames   (LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
 int  CALLBACK ComparePortPath(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort);
 int  CALLBACK CompareSystPath(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort);
 
-BOOL CALLBACK PackageDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK GeneralDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK FilesysDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 void          ToggleSortCol  (HWND hList, uint col);
 
-typedef BOOL (CALLBACK *tdBasicDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+typedef BOOL (CALLBACK *tdBasicDlgProc) (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+typedef int  (CALLBACK *tdPropSheetProc)(HWND hDlg, UINT uMsg, LPARAM lParam);
+typedef BOOL (CALLBACK *tdWizardDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-HMODULE        ghModule       =   NULL;
-HWND           ghDlg          =   NULL;
-tdBasicDlgProc gpBasicDlgProc =   NULL;
-PFNLVCOMPARE   gCompares[]    = { CompareNames, CompareMerged, CompareFolders, ComparePortPath, CompareSystPath };
-bool           gSortUp[]      = { false,        false,         false,          false,           false };
-uint           gSortCol       =   SIZEOF(gCompares) + 1;
+HMODULE         ghModule        =   NULL;
+HWND            ghDlg           =   NULL;
+tdBasicDlgProc  gpBasicDlgProc  =   NULL;
+tdPropSheetProc gpPropSheetProc =   NULL;
+tdWizardDlgProc gpWizardDlgProc =   NULL;
+PFNLVCOMPARE    gCompares[]     = { CompareNames, CompareMerged, CompareFolders, ComparePortPath, CompareSystPath };
+bool            gSortUp[]       = { false,        false,         false,          false,           false };
+uint            gSortCol        =   SIZEOF(gCompares) + 1;
 
 }; // namespace pkgEdit
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc)
+void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc)
 {
-	ghModule       =  hModule;
-	ghDlg          =  hDlg;
-	gpBasicDlgProc = (tdBasicDlgProc)BasicDlgProc;
+	ghModule        =  hModule;
+	ghDlg           =  hDlg;
+	gpBasicDlgProc  = (tdBasicDlgProc) BasicDlgProc;
+	gpPropSheetProc = (tdPropSheetProc)PropSheetProc;
+	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
 }
 
 // ----------------------------------------------------------------------------
 bool pkgEdit::Popup()
 {
-	return DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_PACKAGE_PREFS), ghDlg, PackageDlgProc, (LPARAM)NULL) == IDOK;
+//	return DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_PACKAGE_PREFS), ghDlg, PackageDlgProc, (LPARAM)NULL) == IDOK;
+
+	DWORD   size  = sizeof(PROPSHEETPAGE);
+	DWORD   flags = PSP_PREMATURE;
+	tstring title = main::LoadText(_T("Package Settings"));
+	LPCTSTR ttls  = title.c_str();
+
+	PROPSHEETPAGE psp[] =
+	{
+		size, flags, ghModule, MAKEINTRESOURCE(IDD_PKG_PREFS_GENERAL), NULL,
+		NULL, GeneralDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
+		size, flags, ghModule, MAKEINTRESOURCE(IDD_PKG_PREFS_PFS),     NULL,
+		NULL, FilesysDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
+	};
+
+	PROPSHEETHEADER psh =
+	{
+		sizeof(PROPSHEETHEADER), PSH_PROPSHEETPAGE | PSH_NOAPPLYNOW | PSH_USECALLBACK,
+		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
+	};
+
+	return PropertySheet(&psh) > 0;
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK pkgEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-#ifdef _UNICODE
+/*#ifdef _UNICODE
 //	static tchar yes[] = { 0x2022,  _T('\0') };
 	static tchar yes[] = { 0x25CF,  _T('\0') };
 #else
 	static tchar yes[] = { _T('*'), _T('\0') };
-#endif
+#endif*/
 
 	switch( uMsg )
 	{
@@ -96,15 +124,77 @@ BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			dlg::SetCtlTxt(hDlg, IDC_NAME, gRuntime.pkgname);
  			SetDlgItemPath(hDlg, IDC_PATH, pkgpath.c_str());
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == EN_UPDATE && LOWORD(wParam) == IDC_NAME )
+			{
+				size_t  pos;
+				tstring bads = _T("\\/:*?\"<>|");
+				tstring name = main::GetWndText(GetDlgItem(hDlg, LOWORD(wParam)));
+				tstring nbef = name;
+
+				while( (pos  = name.find_first_of(bads)) != tstring::npos )
+					name.replace(pos, 1, _T(""));
+
+				if( name != nbef )
+				{
+					DWORD beg, end;
+					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_GETSEL, (WPARAM)&beg, (LPARAM)&end);
+					dlg::SetCtlTxt    (hDlg, LOWORD(wParam), name);
+					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_SETSEL, (WPARAM) beg-1, (LPARAM) end-1);
+				}
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
+			{
+				gRuntime.pkgname = main::GetWndText(GetDlgItem(hDlg, IDC_NAME));
+			}
+		}
+		break;
+	}
+
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK pkgEdit::FilesysDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+#ifdef _UNICODE
+//	static tchar yes[] = { 0x2022,  _T('\0') };
+	static tchar yes[] = { 0x25CF,  _T('\0') };
+#else
+	static tchar yes[] = { _T('*'), _T('\0') };
+#endif
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
 
 			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
 			int      fmts[] = {  LVCFMT_LEFT,           LVCFMT_CENTER, LVCFMT_CENTER, LVCFMT_LEFT,         LVCFMT_LEFT };
 			LPCTSTR  ttls[] = { _T("Portably Stored"), _T("Merged"),  _T("Folder"),  _T("Portable Path"), _T("System Path") };
 			HWND     hList  =    GetDlgItem(hDlg, IDC_WFS_LIST);
 
+			main::SetWndText(hList, main::GetWndText(hDlg).c_str());
+
 			for( int c = 0; c < SIZEOF(ttls); c++ )
 			{
-				tstring  txt =  main::LoadText(ttls[c]);
+				tstring  txt =   main::LoadText(ttls[c]);
 				LVCOLUMN lvc = { LVCF_FMT | LVCF_TEXT, fmts[c], 0, (LPTSTR)txt.c_str() };
 
 				ListView_InsertColumn(hList, c, &lvc);
@@ -117,7 +207,7 @@ BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			int     item;
 			bool    redird, merged;
-			tstring ppath, spath, text1, text2, text3;
+			tstring ppath,  spath, text1, text2, text3;
 
 			for( int s = 0; s < 256; s++ )
 			{
@@ -150,37 +240,20 @@ BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			for( int c = 0; c < SIZEOF(ttls); c++ )
 				ListView_SetColumnWidth(hList, c, c == 0 ? LVSCW_AUTOSIZE: LVSCW_AUTOSIZE_USEHEADER);
 
-			ToggleSortCol(hList, 0);
+			if( gSortCol < SIZEOF(gSortUp) )
+			{
+				gSortUp[gSortCol] = !gSortUp[gSortCol];
+				ToggleSortCol(hList, gSortCol);
+			}
+			else
+				ToggleSortCol(hList, 0);
 		}
 		break;
 
 	case WM_COMMAND:
 		{
-			if( HIWORD(wParam) == EN_UPDATE && LOWORD(wParam) == IDC_NAME )
-			{
-				size_t  pos;
-				tstring bads = _T("\\/:*?\"<>|");
-				tstring name = main::GetWndText(GetDlgItem(hDlg, LOWORD(wParam)));
-				tstring nbef = name;
-
-				while( (pos  = name.find_first_of(bads)) != tstring::npos )
-					name.replace(pos, 1, _T(""));
-
-				if( name != nbef )
-				{
-					DWORD beg, end;
-					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_GETSEL, (WPARAM)&beg, (LPARAM)&end);
-					dlg::SetCtlTxt    (hDlg, LOWORD(wParam), name);
-					SendDlgItemMessage(hDlg, LOWORD(wParam), EM_SETSEL, (WPARAM) beg-1, (LPARAM) end-1);
-				}
-
-				break;
-			}
-
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
 			{
-				gRuntime.pkgname =   main::GetWndText(GetDlgItem(hDlg, IDC_NAME));
-
 				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
 				HWND     hList   =   GetDlgItem(hDlg, IDC_WFS_LIST);
 				int      n       =   ListView_GetItemCount(hList);
@@ -218,8 +291,6 @@ BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						WritePrivateProfileString(_T("FilesystemIgnore"), key.c_str(), valign, cfgpath.c_str());
 					}
 				}
-
-				break;
 			}
 		}
 		break;
@@ -227,12 +298,17 @@ BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 	case WM_NOTIFY:
 		{
 			LPNMHDR pNMH = (LPNMHDR)lParam;
-			if(     pNMH->idFrom != IDC_WFS_LIST ) break;
 
-			if( pNMH->code   == NM_CLICK )
+			if( pNMH->code == PSN_APPLY )
+			{
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+			}
+			else
+			if( pNMH->code == NM_CLICK )
 			{
 				LPNMLISTVIEW pNMLV = (LPNMLISTVIEW)pNMH;
-				if(          pNMLV->iSubItem != 1 )    break;
+				if(          pNMH->idFrom    != IDC_WFS_LIST ) break;
+				if(          pNMLV->iSubItem != 1 )            break;
 
 				tchar szmerge[2] = _T("");
 				ListView_GetItemText(pNMH->hwndFrom, pNMLV->iItem, pNMLV->iSubItem, szmerge, SIZEOF(szmerge));
@@ -249,7 +325,8 @@ BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			if( pNMH->code == LVN_COLUMNCLICK )
 			{
 				LPNMLISTVIEW  pNMLV = (LPNMLISTVIEW)pNMH;
-				if(          !pNMLV )  break;
+				if(           pNMH->idFrom != IDC_WFS_LIST ) break;
+				if(          !pNMLV )                        break;
 
 				ToggleSortCol(pNMLV->hdr.hwndFrom, pNMLV->iSubItem);
 			}
@@ -257,7 +334,7 @@ BOOL CALLBACK pkgEdit::PackageDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 		break;
 	}
 
-	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
 }
 
 // ----------------------------------------------------------------------------

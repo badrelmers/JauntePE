@@ -31,35 +31,97 @@
 namespace prefsEdit
 {
 
-BOOL CALLBACK PrefsDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL CALLBACK PrefsCLDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK GeneralDlgProc   (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK LocaleDlgProc    (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-typedef BOOL (CALLBACK *tdBasicDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+typedef BOOL (CALLBACK *tdBasicDlgProc) (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+typedef int  (CALLBACK *tdPropSheetProc)(HWND hDlg, UINT uMsg, LPARAM lParam);
+typedef BOOL (CALLBACK *tdWizardDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-HMODULE        ghModule       = NULL;
-HWND           ghDlg          = NULL;
-tdBasicDlgProc gpBasicDlgProc = NULL;
+HMODULE         ghModule        = NULL;
+HWND            ghDlg           = NULL;
+tdBasicDlgProc  gpBasicDlgProc  = NULL;
+tdPropSheetProc gpPropSheetProc = NULL;
+tdWizardDlgProc gpWizardDlgProc = NULL;
 
 }; // namespace prefsEdit
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void prefsEdit::Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc)
+void prefsEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc)
 {
-	ghModule       =  hModule;
-	ghDlg          =  hDlg;
-	gpBasicDlgProc = (tdBasicDlgProc)BasicDlgProc;
+	ghModule        =  hModule;
+	ghDlg           =  hDlg;
+	gpBasicDlgProc  = (tdBasicDlgProc) BasicDlgProc;
+	gpPropSheetProc = (tdPropSheetProc)PropSheetProc;
+	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
 }
 
 // ----------------------------------------------------------------------------
 bool prefsEdit::Popup()
 {
-	return DialogBox(ghModule, MAKEINTRESOURCE(IDD_PREFS), ghDlg, PrefsDlgProc) == IDOK;
+	DWORD   size  = sizeof(PROPSHEETPAGE);
+	DWORD   flags = PSP_PREMATURE;
+	tstring title = main::LoadText(JPEAPPNM _T(" Settings"));
+	LPCTSTR ttls  = title.c_str();
+
+	PROPSHEETPAGE psp[] =
+	{
+		size, flags, ghModule, MAKEINTRESOURCE(IDD_PREFS_GENERAL),  NULL,
+		NULL, GeneralDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL, NULL,
+		size, flags, ghModule, MAKEINTRESOURCE(IDD_PREFS_LOCALE),   NULL,
+		NULL, LocaleDlgProc,  (LPARAM)NULL, NULL, NULL, NULL, NULL, NULL,
+	};
+
+	PROPSHEETHEADER psh =
+	{
+		sizeof(PROPSHEETHEADER), PSH_PROPSHEETPAGE | PSH_NOAPPLYNOW | PSH_USECALLBACK,
+		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
+	};
+
+	return PropertySheet(&psh) > 0;
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-BOOL CALLBACK prefsEdit::PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK prefsEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	switch(uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
+
+			CheckDlgButton(hDlg, IDC_ONECLICK, gProps.oneclick ? BST_CHECKED : BST_UNCHECKED);
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
+			{
+				gProps.oneclick = IsDlgButtonChecked(hDlg, IDC_ONECLICK) == BST_CHECKED;
+			}
+		}
+		break;
+	}
+
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK prefsEdit::LocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	static const DWORD USRLANG1 = 0x0200;
 
@@ -139,6 +201,15 @@ BOOL CALLBACK prefsEdit::PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 		}
 		break;
 
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+		}
+		break;
+
 	case WM_COMMAND:
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
@@ -179,7 +250,7 @@ BOOL CALLBACK prefsEdit::PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			{
 				tstring locale;
 
-				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS_CREATE_LOCALE), hDlg, PrefsCLDlgProc, (LPARAM)&locale) == IDOK )
+				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS_CREATE_LOCALE), hDlg, MakeLocaleDlgProc, (LPARAM)&locale) == IDOK )
 				{
 					if( locale.size() )
 						SendMessage(hDlg, WM_APP, 0, (LPARAM)locale.c_str());
@@ -189,11 +260,11 @@ BOOL CALLBACK prefsEdit::PrefsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 		break;
 	}
 
-	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
 }
 
 // ----------------------------------------------------------------------------
-BOOL CALLBACK prefsEdit::PrefsCLDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	static const DWORD USRLANG1 = 0x0200;
 	static tstring*    pLocale  = NULL;
@@ -240,7 +311,7 @@ BOOL CALLBACK prefsEdit::PrefsCLDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 				}
 			}
 
-			maxw += GetSystemMetrics(SM_CXEDGE)*2;
+			maxw += GetSystemMetrics(SM_CXEDGE)*4;
 			SendDlgItemMessage(hDlg, IDC_LOCALES, CB_SETDROPPEDWIDTH, maxw, 0);
 			SelectObject(hDC, hFontO);
 			ReleaseDC(hCB, hDC);

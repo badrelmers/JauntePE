@@ -59,6 +59,7 @@ IDI_TYPEMULTISZ         ICON    DISCARDABLE     "typemultisz.ico"
 IDI_TYPERESLIST         ICON    DISCARDABLE     "typeresourcelist.ico"
 IDI_TYPESZ              ICON    DISCARDABLE     "typesz.ico"
 IDI_BACK                ICON    DISCARDABLE     "back.ico"
+IDI_VIEWCHOOSE          ICON    DISCARDABLE     "viewchoose.ico"
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -132,7 +133,7 @@ BEGIN
     CTEXT           "JauntePE 0.6.5 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,19,296,8
-    CTEXT           "App 0.6.1 Build 20110513-001",IDC_STATIC,7,32,296,8
+    CTEXT           "App 0.6.2 Build 20110516-001",IDC_STATIC,7,32,296,8
     CTEXT           "Launcher 0.6.2 Build 20110404-001",IDC_STATIC,7,40,296,
                     8
     CTEXT           "Runtime 0.6.5 Build 20110513-001",IDC_STATIC,7,48,296,8
@@ -149,7 +150,7 @@ BEGIN
     CTEXT           "Additional icons provided by and copyright © 2005\nEveraldo Coelho (http://www.everaldo.com) and\nYellow Icon (http://www.yellowicon.com)",
                     IDC_STATIC,7,167,296,32
     CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,258,161,45,42
-    ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,21,20
+    ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
 END
 #endif
 
@@ -627,29 +628,27 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_PREFS$(VER060) DIALOGEX 0, 0, 260, 160
+IDD_PREFS_LOCALE$(VER060) DIALOGEX 0, 0, 260, 160
 #else
-IDD_PREFS DIALOGEX 0, 0, 260, 160
+IDD_PREFS_LOCALE DIALOGEX 0, 0, 260, 160
 #endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
-CAPTION "JauntePE Settings"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+CAPTION "Locale"
+FONT 8, "MS Shell Dlg"
 BEGIN
     LTEXT           "&Locale language in use:",IDC_STATIC,7,7,130,8
     COMBOBOX        IDC_LOCALES,17,17,120,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
                     WS_TABSTOP
     PUSHBUTTON      "&Create via Google...",IDC_CREATE,149,17,104,14,NOT 
                     WS_VISIBLE | WS_DISABLED
-    GROUPBOX        "Current system user",IDC_STATIC,7,38,246,93
+    GROUPBOX        "Current system user",IDC_STATIC,7,38,246,115
     LTEXT           "Language:",IDC_STATIC,17,52,130,8
     LTEXT           "?",IDC_LANGUAGE,27,60,215,8
     LTEXT           "Locale:",IDC_STATIC,17,73,130,8
     LTEXT           "?",IDC_LOCALE,27,81,215,8
     LTEXT           "This locale is not supported yet. See the CreatingALocale text file in the Toolbox\\Locales folder if you'd like to add support for it.",
                     IDC_TEXT1,17,97,225,24,NOT WS_VISIBLE
-    DEFPUSHBUTTON   "OK",IDOK,149,139,50,14,WS_GROUP
-    PUSHBUTTON      "Cancel",IDCANCEL,203,139,50,14
 END
 #endif
 
@@ -783,24 +782,19 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060)
 #if defined(APSTUDIO_INVOKED)
-IDD_PACKAGE_PREFS$(VER060) DIALOGEX 0, 0, 325, 230
+IDD_PKG_PREFS_GENERAL$(VER060) DIALOGEX 0, 0, 325, 230
 #else
-IDD_PACKAGE_PREFS DIALOGEX 0, 0, 325, 230
+IDD_PKG_PREFS_GENERAL DIALOGEX 0, 0, 325, 230
 #endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
-CAPTION "Package Settings"
+CAPTION "General"
 FONT 8, "MS Shell Dlg"
 BEGIN
     LTEXT           "Package &name:",IDC_STATIC,7,7,100,8
     EDITTEXT        IDC_NAME,17,17,291,12,ES_AUTOHSCROLL
     LTEXT           "Package path:",IDC_STATIC,7,37,100,8
     LTEXT           "?",IDC_PATH,17,47,291,8
-    GROUPBOX        "Special &folders",IDC_STATIC,7,65,311,134
-    CONTROL         "List1",IDC_WFS_LIST,"SysListView32",LVS_REPORT | 
-                    LVS_SINGLESEL | WS_BORDER | WS_TABSTOP,17,80,291,108
-    DEFPUSHBUTTON   "OK",IDOK,213,209,50,14,WS_GROUP
-    PUSHBUTTON      "Cancel",IDCANCEL,268,209,50,14
 END
 #endif
 
@@ -1016,6 +1010,74 @@ BEGIN
 END
 #endif
 
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_PREFS_GENERAL$(VER060) DIALOGEX 0, 0, 260, 160
+#else
+IDD_PREFS_GENERAL DIALOGEX 0, 0, 260, 160
+#endif
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "General"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "&One click activation for lists",IDC_ONECLICK,"Button",
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,7,246,10
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_PKG_PREFS_PFS$(VER060) DIALOGEX 0, 0, 325, 230
+#else
+IDD_PKG_PREFS_PFS DIALOGEX 0, 0, 325, 230
+#endif
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Special Folders"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "List1",IDC_WFS_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SINGLESEL | WS_BORDER | WS_TABSTOP,7,7,311,216
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_CONTENTS$(VER060) DIALOGEX 0, 0, 257, 192
+#else
+IDD_CONTENTS DIALOGEX 0, 0, 257, 192
+#endif
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    COMBOBOX        IDC_DIRS,0,0,128,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    CONTROL         "List1",IDC_CONTENTS,"SysListView32",LVS_SHOWSELALWAYS | 
+                    LVS_AUTOARRANGE | LVS_EDITLABELS | WS_BORDER | 
+                    WS_TABSTOP,0,20,257,171
+END
+#endif
+
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_REGISTRY$(VER060) DIALOGEX 0, 0, 257, 192
+#else
+IDD_REGISTRY DIALOGEX 0, 0, 257, 192
+#endif
+STYLE WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg"
+BEGIN
+    COMBOBOX        IDC_KEYS,0,0,128,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    CONTROL         "List1",IDC_REGISTRY,"SysListView32",LVS_SHOWSELALWAYS | 
+                    LVS_AUTOARRANGE | LVS_EDITLABELS | WS_BORDER | 
+                    WS_TABSTOP,0,20,257,171
+END
+#endif
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -1046,7 +1108,7 @@ BEGIN
         BOTTOMMARGIN, 172
     END
 
-    "IDD_PREFS$(VER060)", DIALOG
+    "IDD_PREFS_LOCALE$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 253
@@ -1078,7 +1140,7 @@ BEGIN
         BOTTOMMARGIN, 71
     END
 
-    "IDD_PACKAGE_PREFS$(VER060)", DIALOG
+    "IDD_PKG_PREFS_GENERAL$(VER060)", DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 318
@@ -1125,6 +1187,22 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 173
     END
+
+    "IDD_PREFS_GENERAL$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 253
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 153
+    END
+
+    "IDD_PKG_PREFS_PFS$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 318
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -1148,7 +1226,7 @@ VS_VERSION_INFO$(VER060) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,1,0
+ FILEVERSION 0,6,2,0
  PRODUCTVERSION 0,6,5,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -1167,7 +1245,7 @@ BEGIN
             VALUE "Comments", "Your portable app maker\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE\0"
-            VALUE "FileVersion", "0.6.1\0"
+            VALUE "FileVersion", "0.6.2\0"
             VALUE "InternalName", "JauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
@@ -1175,7 +1253,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.5\0"
-            VALUE "SpecialBuild", "20110513-001\0"
+            VALUE "SpecialBuild", "20110516-001\0"
         END
     END
     BLOCK "VarFileInfo"

@@ -168,12 +168,22 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 								_T("RichEdit"), _T("SysListView32"), _T("SysTreeView32"),
 								_T("msctls_trackbar32")
 							};
+							static bool   usetxt[] =
+							{
+								false, false, true,
+								false, true,  true,
+								false
+							};
 
 							for( int c = 0; c < SIZEOF(clsss); c++ )
 							{
-								if( _tcsicmp(clss, clsss[c]) == 0 )
+								if( _tcsicmp(clss,  clsss[c]) == 0 )
 								{
-									hCtl = GetWindow(hCtl, GW_HWNDPREV);
+									HWND hPrev =    GetWindow(hCtl, GW_HWNDPREV);
+
+									if(  hPrev || (!hPrev && !usetxt[c]) )
+										 hCtl  =    hPrev;
+
 									break;
 								}
 							}
