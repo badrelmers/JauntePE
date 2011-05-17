@@ -394,6 +394,10 @@ SOURCE=..\..\..\Source\JauntePE\Resource\new.ico
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\Resource\newfolder.ico
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\Resource\open.ico
 # End Source File
 # Begin Source File

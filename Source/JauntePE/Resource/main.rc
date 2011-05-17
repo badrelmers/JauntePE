@@ -60,6 +60,7 @@ IDI_TYPERESLIST         ICON    DISCARDABLE     "typeresourcelist.ico"
 IDI_TYPESZ              ICON    DISCARDABLE     "typesz.ico"
 IDI_BACK                ICON    DISCARDABLE     "back.ico"
 IDI_VIEWCHOOSE          ICON    DISCARDABLE     "viewchoose.ico"
+IDI_NEWFOLDER           ICON    DISCARDABLE     "newfolder.ico"
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -103,7 +104,7 @@ STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER |
 EXSTYLE WS_EX_CONTROLPARENT
 CAPTION "Untitled - JauntePE"
 MENU IDR_MENU_NEW
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         "List1",IDC_APPS,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
@@ -112,7 +113,7 @@ BEGIN
                     WS_EX_ACCEPTFILES
     CONTROL         "List1",IDC_SETTINGS,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHAREIMAGELISTS | LVS_NOCOLUMNHEADER | 
-                    LVS_NOSORTHEADER,151,22,257,192
+                    LVS_NOSORTHEADER,151,22,257,190
     CONTROL         "Tab1",IDC_TABS,"SysTabControl32",TCS_TOOLTIPS | 
                     WS_GROUP | WS_TABSTOP,143,4,274,216
     CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDFRAME,143,224,274,43
@@ -133,7 +134,7 @@ BEGIN
     CTEXT           "JauntePE 0.6.5 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,19,296,8
-    CTEXT           "App 0.6.2 Build 20110516-001",IDC_STATIC,7,32,296,8
+    CTEXT           "App 0.6.2 Build 20110517-001",IDC_STATIC,7,32,296,8
     CTEXT           "Launcher 0.6.2 Build 20110404-001",IDC_STATIC,7,40,296,
                     8
     CTEXT           "Runtime 0.6.5 Build 20110513-001",IDC_STATIC,7,48,296,8
@@ -1052,8 +1053,12 @@ STYLE WS_CHILD
 EXSTYLE WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg"
 BEGIN
-    COMBOBOX        IDC_DIRS,0,0,128,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    COMBOBOX        IDC_DIRS,0,0,214,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
                     WS_TABSTOP
+    ICON            IDI_NEWFOLDER,IDC_NEW,216,0,21,20,SS_NOTIFY,
+                    WS_EX_DLGMODALFRAME
+    ICON            IDI_VIEWCHOOSE,IDC_VIEW,236,0,21,20,SS_NOTIFY,
+                    WS_EX_DLGMODALFRAME
     CONTROL         "List1",IDC_CONTENTS,"SysListView32",LVS_SHOWSELALWAYS | 
                     LVS_AUTOARRANGE | LVS_EDITLABELS | WS_BORDER | 
                     WS_TABSTOP,0,20,257,171
@@ -1070,8 +1075,12 @@ STYLE WS_CHILD
 EXSTYLE WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg"
 BEGIN
-    COMBOBOX        IDC_KEYS,0,0,128,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    COMBOBOX        IDC_KEYS,0,0,214,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
                     WS_TABSTOP
+    ICON            IDI_NEWFOLDER,IDC_NEW,216,0,21,20,SS_NOTIFY,
+                    WS_EX_DLGMODALFRAME
+    ICON            IDI_VIEWCHOOSE,IDC_VIEW,236,0,21,20,SS_NOTIFY,
+                    WS_EX_DLGMODALFRAME
     CONTROL         "List1",IDC_REGISTRY,"SysListView32",LVS_SHOWSELALWAYS | 
                     LVS_AUTOARRANGE | LVS_EDITLABELS | WS_BORDER | 
                     WS_TABSTOP,0,20,257,171
@@ -1253,7 +1262,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.5\0"
-            VALUE "SpecialBuild", "20110516-001\0"
+            VALUE "SpecialBuild", "20110517-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -1496,6 +1505,28 @@ BEGIN
         MENUITEM "Copy\tCtrl+C",                ID_EDIT_COPY
         MENUITEM "Delete",                      ID_EDIT_DELETE
         MENUITEM "Rename",                      ID_EDIT_RENAME
+    END
+    POPUP "PFSNew"
+    BEGIN
+        MENUITEM "Add Desktop Folder",          ID_EDIT_NEW_DTOP
+        MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
+        MENUITEM "Add Documents Folder",        ID_EDIT_NEW_MYDOCS
+        MENUITEM "Add Program Files Folder",    ID_EDIT_NEW_PRGFILES
+        MENUITEM "Add System Folder",           ID_EDIT_NEW_SYST
+        MENUITEM "Add Windows Folder",          ID_EDIT_NEW_WIND
+        MENUITEM "Add C Drive Folder",          ID_EDIT_NEW_CDRV
+        MENUITEM SEPARATOR
+        MENUITEM "Add &New Folder",             ID_EDIT_NEW_FOLDER
+    END
+    POPUP "RegNew"
+    BEGIN
+        MENUITEM "Add Classes Root Key",        ID_EDIT_NEW_HKCR
+        MENUITEM "Add Current Config Key",      ID_EDIT_NEW_HKCC
+        MENUITEM "Add Current User Key",        ID_EDIT_NEW_HKCU
+        MENUITEM "Add Local Machine Key",       ID_EDIT_NEW_HKLM
+        MENUITEM "Add Users Key",               ID_EDIT_NEW_HKU
+        MENUITEM SEPARATOR
+        MENUITEM "Add &New Key",                ID_EDIT_NEW_KEY
     END
 END
 #endif

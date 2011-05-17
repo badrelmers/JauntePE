@@ -156,6 +156,7 @@
 #define IDD_EDIT_DWORD                  235
 #define IDI_VIEWCHOOSE                  235
 #define IDD_EDIT_MULTISZ                236
+#define IDI_NEWFOLDER                   236
 #define IDD_PREFS_GENERAL               237
 #define IDD_PKG_PREFS_PFS               238
 #define IDD_CONTENTS                    239
@@ -277,6 +278,8 @@
 #define IDC_CONTENTS                    1114
 #define IDC_KEYS                        1115
 #define IDC_REGISTRY                    1116
+#define IDC_VIEW                        1117
+#define IDC_NEW                         1118
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -355,9 +358,9 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        236
+#define _APS_NEXT_RESOURCE_VALUE        237
 #define _APS_NEXT_COMMAND_VALUE         40072
-#define _APS_NEXT_CONTROL_VALUE         1117
+#define _APS_NEXT_CONTROL_VALUE         1118
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

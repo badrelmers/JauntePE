@@ -41,9 +41,7 @@
 #define LVFF_FANCY_HEADER 0x80000000
 #define LVFF_FANCY_MASK   0xF0000000
 
-#define IDC_VIEW          32763
-//#define IDC_CONTENTS      32764
-//#define IDC_REGISTRY      32765
+#define IDC_MAINTABS     (32764-4)
 #define IDC_CONTLIST      32764
 #define IDC_CONTBTNS      32765
 #define IDC_TOOLBAR       32766
