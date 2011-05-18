@@ -58,7 +58,7 @@ tdPropSheetProc gpPropSheetProc =   NULL;
 tdWizardDlgProc gpWizardDlgProc =   NULL;
 PFNLVCOMPARE    gCompares[]     = { CompareNames, CompareMerged, CompareFolders, ComparePortPath, CompareSystPath };
 bool            gSortUp[]       = { false,        false,         false,          false,           false };
-uint            gSortCol        =   SIZEOF(gCompares) + 1;
+uint            gSortCol        =   SIZEOF(gCompares);
 
 }; // namespace pkgEdit
 
@@ -76,8 +76,6 @@ void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* Wizard
 // ----------------------------------------------------------------------------
 bool pkgEdit::Popup()
 {
-//	return DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_PACKAGE_PREFS), ghDlg, PackageDlgProc, (LPARAM)NULL) == IDOK;
-
 	DWORD   size  = sizeof(PROPSHEETPAGE);
 	DWORD   flags = PSP_PREMATURE;
 	tstring title = main::LoadText(_T("Package Settings"));
@@ -104,13 +102,6 @@ bool pkgEdit::Popup()
 // ----------------------------------------------------------------------------
 BOOL CALLBACK pkgEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-/*#ifdef _UNICODE
-//	static tchar yes[] = { 0x2022,  _T('\0') };
-	static tchar yes[] = { 0x25CF,  _T('\0') };
-#else
-	static tchar yes[] = { _T('*'), _T('\0') };
-#endif*/
-
 	switch( uMsg )
 	{
 	case WM_INITDIALOG:
@@ -505,7 +496,7 @@ bool pkgEdit::IsPathMerged(ctstring& path)
 // ----------------------------------------------------------------------------
 void pkgEdit::ToggleSortCol(HWND hList, uint col)
 {
-	if( col > SIZEOF(gCompares) ) return;
+	if( col     >=   SIZEOF(gCompares) ) return;
 
 	gSortUp[col] =  !gSortUp[col] || col != gSortCol;
 	gSortCol     =   col;
@@ -519,8 +510,8 @@ void pkgEdit::ToggleSortCol(HWND hList, uint col)
 	HDITEM hdi   = { HDI_FORMAT };
 
 	Header_GetItem(hHead, col, &hdi);
-	hdi.fmt |=    gSortUp[col] ? HDF_SORTUP   : HDF_SORTDOWN;
-	hdi.fmt &=  ~(gSortUp[col] ? HDF_SORTDOWN : HDF_SORTUP);
+	hdi.fmt |=     gSortUp[col] ? HDF_SORTUP   : HDF_SORTDOWN;
+	hdi.fmt &=   ~(gSortUp[col] ? HDF_SORTDOWN : HDF_SORTUP);
 	Header_SetItem(hHead, col, &hdi);
 
 	for( uint i = 0; i < n; i++ )
@@ -528,7 +519,7 @@ void pkgEdit::ToggleSortCol(HWND hList, uint col)
 		if( i != col )
 		{
 			Header_GetItem(hHead, i, &hdi);
-			hdi.fmt &= ~(HDF_SORTDOWN | HDF_SORTUP);
+			hdi.fmt &=   ~(HDF_SORTDOWN | HDF_SORTUP);
 			Header_SetItem(hHead, i, &hdi);
 		}
 	}

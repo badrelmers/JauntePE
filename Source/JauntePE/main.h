@@ -123,6 +123,7 @@ struct runtime
 	HFONT     hFntApps;  // second font used for the apps list view
 	HFONT     hFntCfgs;  // second font used for the settings list view
 	uint      cfRegDrop; // registered clipboard format id
+	bool      norefresh; // true if app is not to refresh contents listview
 #endif
 };
 
@@ -152,7 +153,7 @@ struct pkgDocs
 };
 
 // ----------------------------------------------------------------------------
-struct pkgFont
+struct pkgFnts
 {
 	tstrings paths;
 };

@@ -134,7 +134,7 @@ BEGIN
     CTEXT           "JauntePE 0.6.5 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,19,296,8
-    CTEXT           "App 0.6.2 Build 20110517-001",IDC_STATIC,7,32,296,8
+    CTEXT           "App 0.6.2 Build 20110518-001",IDC_STATIC,7,32,296,8
     CTEXT           "Launcher 0.6.2 Build 20110404-001",IDC_STATIC,7,40,296,
                     8
     CTEXT           "Runtime 0.6.5 Build 20110513-001",IDC_STATIC,7,48,296,8
@@ -1262,7 +1262,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.5\0"
-            VALUE "SpecialBuild", "20110517-001\0"
+            VALUE "SpecialBuild", "20110518-001\0"
         END
     END
     BLOCK "VarFileInfo"

@@ -81,7 +81,7 @@ void pkgMake::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* Wizard
 }
 
 // ----------------------------------------------------------------------------
-bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFont& pfont, LPCTSTR title)
+bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR title)
 {
 	pdata.prevPage      = 0;
 	pdata.appDataIsoCmd = 0;
@@ -174,7 +174,7 @@ bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFont&
 }
 
 // ----------------------------------------------------------------------------
-bool pkgMake::PopupAddAll(pkgApp& papp, pkgDocs& pdocs, pkgFont& pfont, LPCTSTR title)
+bool pkgMake::PopupAddAll(pkgApp& papp, pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR title)
 {
 	papp.type     = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
 	DWORD   size  = sizeof(PROPSHEETPAGE);
@@ -300,7 +300,7 @@ bool pkgMake::PopupAddDoc(pkgDocs& pdocs, LPCTSTR title)
 }
 
 // ----------------------------------------------------------------------------
-bool pkgMake::PopupAddFont(pkgFont& pfont, LPCTSTR title)
+bool pkgMake::PopupAddFont(pkgFnts& pfont, LPCTSTR title)
 {
 	DWORD   size  = sizeof(PROPSHEETPAGE);
 	DWORD   flags = PSP_PREMATURE | PSP_USETITLE;
@@ -2184,13 +2184,13 @@ BOOL CALLBACK pkgMake::AddDat3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 // ----------------------------------------------------------------------------
 BOOL CALLBACK pkgMake::AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	static pkgFont* pData = NULL;
+	static pkgFnts* pData = NULL;
 
 	switch( uMsg )
 	{
 	case WM_INITDIALOG:
 		{
-			pData  = (pkgFont*)(((PROPSHEETPAGE*)lParam)->lParam);
+			pData  = (pkgFnts*)(((PROPSHEETPAGE*)lParam)->lParam);
 			wParam = IDI_INSTALL;
 		}
 		break;
