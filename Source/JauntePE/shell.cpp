@@ -49,7 +49,7 @@ bool shell::FileOps(SHFILEOPSTRUCT& fo)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring shell::GetSpecialFolder(int s)
+tstring shell::GetSpecialFolder(int s, bool abbrev)
 {
 //	tstring ret = _T("<unknown>");
 	tstring ret = _T("");
@@ -57,65 +57,65 @@ tstring shell::GetSpecialFolder(int s)
 
 	switch( s )
 	{
-	case CSIDL_DESKTOP:                 typ = _T("User Desktop (virtual)"); break;
-	case CSIDL_INTERNET:                typ = _T("Internet Explorer (icon)"); break;
-	case CSIDL_PROGRAMS:                typ = _T("Start Menu Programs"); break;
-	case CSIDL_CONTROLS:                typ = _T("Control Panel"); break;
-	case CSIDL_PRINTERS:                typ = _T("Printers"); break;
-	case CSIDL_PERSONAL:                typ = _T("User Documents"); break;
-	case CSIDL_FAVORITES:               typ = _T("User Favorites"); break;
-	case CSIDL_STARTUP:                 typ = _T("Start Menu Startup"); break;
-	case CSIDL_RECENT:                  typ = _T("User Recent"); break;
-	case CSIDL_SENDTO:                  typ = _T("User SendTo"); break;
-	case CSIDL_BITBUCKET:               typ = _T("Recycle Bin"); break;
-	case CSIDL_STARTMENU:               typ = _T("Start Menu"); break;
+	case CSIDL_DESKTOP:                 typ = abbrev ? _T("Desktop")       : _T("User Desktop (virtual)");      break;
+	case CSIDL_INTERNET:                typ = abbrev ? _T("IE Icon")       : _T("Internet Explorer (icon)");    break;
+	case CSIDL_PROGRAMS:                typ = abbrev ? _T("Programs")      : _T("Start Menu Programs");         break;
+	case CSIDL_CONTROLS:                typ = abbrev ? _T("Control Panel") : _T("Control Panel");               break;
+	case CSIDL_PRINTERS:                typ = abbrev ? _T("Printers")      : _T("Printers");                    break;
+	case CSIDL_PERSONAL:                typ = abbrev ? _T("Documents")     : _T("User Documents");              break;
+	case CSIDL_FAVORITES:               typ = abbrev ? _T("Favorites")     : _T("User Favorites");              break;
+	case CSIDL_STARTUP:                 typ = abbrev ? _T("Startup")       : _T("Start Menu Startup");          break;
+	case CSIDL_RECENT:                  typ = abbrev ? _T("Recent")        : _T("User Recent");                 break;
+	case CSIDL_SENDTO:                  typ = abbrev ? _T("SendTo")        : _T("User SendTo");                 break;
+	case CSIDL_BITBUCKET:               typ = abbrev ? _T("Trash")         : _T("Recycle Bin");                 break;
+	case CSIDL_STARTMENU:               typ = abbrev ? _T("Start Menu")    : _T("Start Menu");                  break;
 #if _MSC_VER == 1200
-	case CSIDL_MYDOCUMENTS:             typ = _T("User Documents (icon)"); break;
+	case CSIDL_MYDOCUMENTS:             typ = abbrev ? _T("Documents")     : _T("User Documents (icon)");       break;
 #endif
-	case CSIDL_MYMUSIC:                 typ = _T("User Music"); break;
-	case CSIDL_MYVIDEO:                 typ = _T("User Videos"); break;
-	case CSIDL_DESKTOPDIRECTORY:        typ = _T("User Desktop"); break;
-	case CSIDL_DRIVES:                  typ = _T("Drives"); break;
-	case CSIDL_NETWORK:                 typ = _T("Network"); break;
-	case CSIDL_NETHOOD:                 typ = _T("Network Neighborhood"); break;
-	case CSIDL_FONTS:                   typ = _T("Fonts"); break;
-	case CSIDL_TEMPLATES:               typ = _T("Templates"); break;
-	case CSIDL_COMMON_STARTMENU:        typ = _T("Common Start Menu"); break;
-	case CSIDL_COMMON_PROGRAMS:         typ = _T("Common Start Menu Programs"); break;
-	case CSIDL_COMMON_STARTUP:          typ = _T("Common Start Menu Startup"); break;
-	case CSIDL_COMMON_DESKTOPDIRECTORY: typ = _T("Common Desktop"); break;
-	case CSIDL_APPDATA:                 typ = _T("User App Data"); break;
-	case CSIDL_PRINTHOOD:               typ = _T("Print Neighborhood"); break;
-	case CSIDL_LOCAL_APPDATA:           typ = _T("User Local App Data"); break;
-	case CSIDL_ALTSTARTUP:              typ = _T("User Alt Startup"); break;
-	case CSIDL_COMMON_ALTSTARTUP:       typ = _T("Common Alt Startup"); break;
-	case CSIDL_COMMON_FAVORITES:        typ = _T("Common Favorites"); break;
-	case CSIDL_INTERNET_CACHE:          typ = _T("Internet Cache"); break;
-	case CSIDL_COOKIES:                 typ = _T("Internet Cookies"); break;
-	case CSIDL_HISTORY:                 typ = _T("Internet History"); break;
-	case CSIDL_COMMON_APPDATA:          typ = _T("Common App Data"); break;
-	case CSIDL_WINDOWS:                 typ = _T("Windows"); break;
-	case CSIDL_SYSTEM:                  typ = _T("Windows System"); break;
-	case CSIDL_PROGRAM_FILES:           typ = _T("Program Files"); break;
-	case CSIDL_MYPICTURES:              typ = _T("User Pictures"); break;
-	case CSIDL_PROFILE:                 typ = _T("User Profile"); break;
-	case CSIDL_SYSTEMX86:               typ = _T("Windows System (RISC)"); break;
-	case CSIDL_PROGRAM_FILESX86:        typ = _T("Program Files (RISC)"); break;
-	case CSIDL_PROGRAM_FILES_COMMON:    typ = _T("Program Files Common"); break;
-	case CSIDL_PROGRAM_FILES_COMMONX86: typ = _T("Program Files Common (RISC)"); break;
-	case CSIDL_COMMON_TEMPLATES:        typ = _T("Common Templates"); break;
-	case CSIDL_COMMON_DOCUMENTS:        typ = _T("Common Documents"); break;
-	case CSIDL_COMMON_ADMINTOOLS:       typ = _T("Common Admin Tools"); break;
-	case CSIDL_ADMINTOOLS:              typ = _T("User Admin Tools"); break;
-	case CSIDL_CONNECTIONS:             typ = _T("Connections"); break;
-	case CSIDL_COMMON_MUSIC:            typ = _T("Common Music"); break;
-	case CSIDL_COMMON_PICTURES:         typ = _T("Common Pictures"); break;
-	case CSIDL_COMMON_VIDEO:            typ = _T("Common Videos"); break;
-	case CSIDL_RESOURCES:               typ = _T("Resources"); break;
-	case CSIDL_RESOURCES_LOCALIZED:     typ = _T("Local Resources"); break;
-	case CSIDL_COMMON_OEM_LINKS:        typ = _T("OEM Links"); break;
-	case CSIDL_CDBURN_AREA:             typ = _T("CD Burn Area"); break;
-	case CSIDL_COMPUTERSNEARME:         typ = _T("Computers Near Me"); break;
+	case CSIDL_MYMUSIC:                 typ = abbrev ? _T("Music")         : _T("User Music");                  break;
+	case CSIDL_MYVIDEO:                 typ = abbrev ? _T("Videos")        : _T("User Videos");                 break;
+	case CSIDL_DESKTOPDIRECTORY:        typ = abbrev ? _T("Desktop")       : _T("User Desktop");                break;
+	case CSIDL_DRIVES:                  typ = abbrev ? _T("Drives")        : _T("Drives");                      break;
+	case CSIDL_NETWORK:                 typ = abbrev ? _T("Network")       : _T("Network");                     break;
+	case CSIDL_NETHOOD:                 typ = abbrev ? _T("Hood")          : _T("Network Neighborhood");        break;
+	case CSIDL_FONTS:                   typ = abbrev ? _T("Fonts")         : _T("Fonts");                       break;
+	case CSIDL_TEMPLATES:               typ = abbrev ? _T("Templates")     : _T("Templates");                   break;
+	case CSIDL_COMMON_STARTMENU:        typ = abbrev ? _T("Start Menu")    : _T("Common Start Menu");           break;
+	case CSIDL_COMMON_PROGRAMS:         typ = abbrev ? _T("Programs")      : _T("Common Start Menu Programs");  break;
+	case CSIDL_COMMON_STARTUP:          typ = abbrev ? _T("Startup")       : _T("Common Start Menu Startup");   break;
+	case CSIDL_COMMON_DESKTOPDIRECTORY: typ = abbrev ? _T("Desktop")       : _T("Common Desktop");              break;
+	case CSIDL_APPDATA:                 typ = abbrev ? _T("App Data")      : _T("User App Data");               break;
+	case CSIDL_PRINTHOOD:               typ = abbrev ? _T("Hood")          : _T("Print Neighborhood");          break;
+	case CSIDL_LOCAL_APPDATA:           typ = abbrev ? _T("App Data")      : _T("User Local App Data");         break;
+	case CSIDL_ALTSTARTUP:              typ = abbrev ? _T("Startup")       : _T("User Alt Startup");            break;
+	case CSIDL_COMMON_ALTSTARTUP:       typ = abbrev ? _T("Startup")       : _T("Common Alt Startup");          break;
+	case CSIDL_COMMON_FAVORITES:        typ = abbrev ? _T("Favorites")     : _T("Common Favorites");            break;
+	case CSIDL_INTERNET_CACHE:          typ = abbrev ? _T("Cache")         : _T("Internet Cache");              break;
+	case CSIDL_COOKIES:                 typ = abbrev ? _T("Cookies")       : _T("Internet Cookies");            break;
+	case CSIDL_HISTORY:                 typ = abbrev ? _T("History")       : _T("Internet History");            break;
+	case CSIDL_COMMON_APPDATA:          typ = abbrev ? _T("App Data")      : _T("Common App Data");             break;
+	case CSIDL_WINDOWS:                 typ = abbrev ? _T("Windows")       : _T("Windows");                     break;
+	case CSIDL_SYSTEM:                  typ = abbrev ? _T("System")        : _T("Windows System");              break;
+	case CSIDL_PROGRAM_FILES:           typ = abbrev ? _T("Program Files") : _T("Program Files");               break;
+	case CSIDL_MYPICTURES:              typ = abbrev ? _T("Pictures")      : _T("User Pictures");               break;
+	case CSIDL_PROFILE:                 typ = abbrev ? _T("User Profile")  : _T("User Profile");                break;
+	case CSIDL_SYSTEMX86:               typ = abbrev ? _T("System")        : _T("Windows System (RISC)");       break;
+	case CSIDL_PROGRAM_FILESX86:        typ = abbrev ? _T("Program Files") : _T("Program Files (RISC)");        break;
+	case CSIDL_PROGRAM_FILES_COMMON:    typ = abbrev ? _T("Common")        : _T("Program Files Common");        break;
+	case CSIDL_PROGRAM_FILES_COMMONX86: typ = abbrev ? _T("Common")        : _T("Program Files Common (RISC)"); break;
+	case CSIDL_COMMON_TEMPLATES:        typ = abbrev ? _T("Templates")     : _T("Common Templates");            break;
+	case CSIDL_COMMON_DOCUMENTS:        typ = abbrev ? _T("Documents")     : _T("Common Documents");            break;
+	case CSIDL_COMMON_ADMINTOOLS:       typ = abbrev ? _T("Admin Tools")   : _T("Common Admin Tools");          break;
+	case CSIDL_ADMINTOOLS:              typ = abbrev ? _T("Admin Tools")   : _T("User Admin Tools");            break;
+	case CSIDL_CONNECTIONS:             typ = abbrev ? _T("Connections")   : _T("Connections");                 break;
+	case CSIDL_COMMON_MUSIC:            typ = abbrev ? _T("Music")         : _T("Common Music");                break;
+	case CSIDL_COMMON_PICTURES:         typ = abbrev ? _T("Pictures")      : _T("Common Pictures");             break;
+	case CSIDL_COMMON_VIDEO:            typ = abbrev ? _T("Videos")        : _T("Common Videos");               break;
+	case CSIDL_RESOURCES:               typ = abbrev ? _T("Resource")      : _T("Resources");                   break;
+	case CSIDL_RESOURCES_LOCALIZED:     typ = abbrev ? _T("Resources")     : _T("Local Resources");             break;
+	case CSIDL_COMMON_OEM_LINKS:        typ = abbrev ? _T("OEM Links")     : _T("OEM Links");                   break;
+	case CSIDL_CDBURN_AREA:             typ = abbrev ? _T("CD Burn Area")  : _T("CD Burn Area");                break;
+	case CSIDL_COMPUTERSNEARME:         typ = abbrev ? _T("Nearby")        : _T("Computers Near Me");           break;
 	}
 
 	if( typ ) ret = typ;
@@ -168,7 +168,7 @@ int shell::GetSpecialFolderName(ctstring& name)
 
 	for( int f = 0; f < 256; f++ )
 	{
-		if( GetSpecialFolder(f) == name )
+		if( GetSpecialFolder(f, false) == name )
 		{
 			ret = f;
 			break;

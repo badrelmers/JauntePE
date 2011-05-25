@@ -683,6 +683,30 @@ void main::GetIniSectsVals(BYTE* pIni, int nIni, iniData& data)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+tstring main::GetJPERegKeyName(HKEY hKey, bool friendly, bool abbrev)
+{
+	static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
+	static LPCTSTR keyls[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
+	static LPCTSTR keyfs[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
+	static LPCTSTR keyss[] = { _T("HKCR"),              _T("HKCC"),                _T("HKCU"),              _T("HKLM"),               _T("HKU")        };
+
+	tstring ret;
+
+	for( int k = 0; k < SIZEOF(hKeys); k++ )
+	{
+		if( hKey == hKeys[k] )
+		{
+			ret  =  friendly ? keyfs[k]            : (abbrev ? keyss[k] : keyls[k]);
+			ret  =  friendly ? main::LoadText(ret) : ret;
+			break;
+		}
+	}
+
+	return  ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 tstring main::GetJPESpecialFolder(int folder)
 {
 	// default redirected special folder relative paths
@@ -871,11 +895,14 @@ tstring main::GetJPESpecialFolderPath(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact)
+tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact, bool abbrev, int* spcl, tstring* subf)
 {
 	tstring fold;
 	tstring retp = path;
 	tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
+
+	if( spcl ) *spcl = -1;
+	if( subf ) *subf = _T("");
 
 	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
 	{
@@ -896,7 +923,10 @@ tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact)
 					if( size > len )
 					{
 						len  = size;
-						retp = main::LoadText(shell::GetSpecialFolder(f));
+						retp = main::LoadText(shell::GetSpecialFolder(f, abbrev));
+
+						if(  spcl )
+							*spcl = f;
 					}
 				}
 			}
@@ -907,7 +937,12 @@ tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact)
 					if( size > len )
 					{
 						len  = size;
-						retp = main::LoadText(shell::GetSpecialFolder(f));
+						retp = main::LoadText(shell::GetSpecialFolder(f, abbrev));
+
+						if(  spcl )
+							*spcl = f;
+						if(  subf )
+							*subf = jpep.substr(fold.size());
 					}
 				}
 			}
@@ -1539,7 +1574,7 @@ int64 main::SizeDir(LPCTSTR path)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool dirs, bool files, bool sorted, bool fndsubs)
+bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool dirs, bool files, bool sorted, bool fndsubs, bool names)
 {
 	WIN32_FIND_DATA wfd;
 	bool            isdir;
@@ -1554,15 +1589,15 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool d
 #ifdef _DEBUG
 		if( wfd.cFileName[0] != _T('.') )
 #else
-		if( _tcscmp(wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
+		if( _tcscmp (wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
 #endif
 		{
 			isdir = (wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
 
-			if( (dirs  && isdir) || (files && !isdir) )
+			if( (dirs && isdir) || (files && !isdir) )
 			{
 				fulpath = dirp + CHILDDIR + wfd.cFileName;
-				fndpaths.push_back(fulpath);
+				fndpaths.push_back(names  ? wfd.cFileName : fulpath);
 
 				if( fndsubs )
 				{

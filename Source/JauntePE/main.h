@@ -41,13 +41,71 @@
 #define LVFF_FANCY_HEADER 0x80000000
 #define LVFF_FANCY_MASK   0xF0000000
 
-#define IDC_MAINTABS     (32764-4)
+#define IDC_MAINTABS     (32763-4)
+#define IDC_CONTTREE      32763
 #define IDC_CONTLIST      32764
 #define IDC_CONTBTNS      32765
 #define IDC_TOOLBAR       32766
 #define IDC_STATUSBAR     32767
 
-#define SetDlgItemPath    PathSetDlgItemPath
+#define CURPACKAGVERS     4
+#define CURLAUNCHVERS     1
+
+#define GOBACKLABEL      _T(" ..")
+
+#define LVREG_DEFAULT     0x10000000
+
+#define OVLMERGEDINC      2
+#define OVLMERGEDEXC      3
+#define OVLINCLUDED       4
+#define OVLEXCLUDED       5
+#define NUMOVLAYS         5
+
+#define POPUPNEW          0
+#define POPUPOPEN         1
+#define POPUPADD          2
+#define POPUPAPPS         3
+#define POPUPPFSROOT      4
+#define POPUPPFSAPP       5
+#define POPUPPFSDOC       6
+#define POPUPPFSDIR       7
+#define POPUPREGROOT      8
+#define POPUPREGKEY       9
+#define POPUPREGVAL       10
+#define POPUPPFSNEW       11
+#define POPUPREGNEW       12
+
+#define TABPACKAGE        0
+#define TABLAUNCHER       1
+#define TABCONTENTS       2
+#define TABREGISTRY       3
+
+#define PAGECTRLID       _T("PageCtrlID")
+#define SCROLLBTNPUSHED  _T("ScrollBtnPushed")
+
+#define JPE_USER_DATA     0x4A504531
+#define WM_APP_APPINIT   (WM_APP+1)
+#define WM_APP_COMMAND   (WM_APP+2)
+#define WM_APP_LVRENAME  (WM_APP+3)
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#define SetDlgItemPath PathSetDlgItemPath
+
+#ifndef TreeView_SetExtendedStyle
+#define TVM_SETEXTENDEDSTYLE (TV_FIRST+44)
+#define TVS_EX_DOUBLEBUFFER   0x0004
+#define TreeView_SetExtendedStyle(hWnd, flags, flagmask) \
+		SendMessage((hWnd), TVM_SETEXTENDEDSTYLE, (WPARAM)flags, (LPARAM)flagmask)
+#endif
+
+#ifndef LVS_EX_AUTOAUTOARRANGE
+#define LVS_EX_AUTOAUTOARRANGE  0x01000000
+#endif
+
+#ifndef LVS_EX_HEADERINALLVIEWS
+#define LVS_EX_HEADERINALLVIEWS 0x02000000
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -60,6 +118,7 @@ struct props
 		config   = _T("");
 #ifdef VER060
 		oneclick =  true;
+		cnttree  =  false;
 		pfstype  =  2;  // default to large icon view
 		regtype  =  0;  // default to details view
 		locale   = _T("en-US");
@@ -72,6 +131,7 @@ struct props
 	tstring   config;   // default jpe launch/runtime config
 #ifdef VER060
 	bool      oneclick; // one click activation
+	bool      cnttree;  // show a tree view when showing a content tab
 	uint      pfstype;  // portable file system's view type
 	uint      regtype;  // portable registry's view type
 	tstring   locale;   // user's selected locale
@@ -220,32 +280,70 @@ private:
 };
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool AddApp(HWND hDlg, int ans, LPCTSTR apppath);
-bool AddDocs(HWND hDlg, ctstrings& paths);
-bool AddDocDirs(HWND hDlg, tstrings& paths);
-bool AddFonts(HWND hDlg, ctstrings& paths);
-bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool nooverride, tstring& jplRetPath);
-bool ExtractZip(HWND hDlg, ctstring& path);
-bool GetAppInPkg(HWND hDlg, tstring& path);
-bool GetAppInstall(HWND hDlg, tstring& path, bool& iszip);
-bool GetAppOutPkg(HWND hDlg, tstring& path);
-bool GetDirOutPkg(HWND hDlg, tstring& path);
-bool GetDocs(HWND hDlg, tstrings& paths);
-bool GetDocDirs(HWND hDlg, tstrings& paths);
-bool GetFonts(HWND hDlg, tstrings& paths);
-void NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
-void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
-int  SelApp(HWND hDlg, ctstring& path);
+bool    AddApp(HWND hDlg, int ans, LPCTSTR apppath);
+bool    AddDocs(HWND hDlg, ctstrings& paths);
+bool    AddDocDirs(HWND hDlg, tstrings& paths);
+bool    AddFonts(HWND hDlg, ctstrings& paths);
+bool    AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool nooverride, tstring& jplRetPath);
+bool    ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
+tstring ContentsDirGet();
+tstring ContentsRegGet(HKEY& hKey, tstring& hKeystr);
+bool    CopyDroppedFiles(HWND hList, HDROP hDrop);
+uint    ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add, uint type=MB_OK | MB_ICONINFORMATION);
+bool    ExtractZip(HWND hDlg, ctstring& path);
+bool    GetAppInPkg(HWND hDlg, tstring& path);
+bool    GetAppInstall(HWND hDlg, tstring& path, bool& iszip);
+bool    GetAppOutPkg(HWND hDlg, tstring& path);
+bool    GetDirOutPkg(HWND hDlg, tstring& path);
+bool    GetDocs(HWND hDlg, tstrings& paths);
+bool    GetDocDirs(HWND hDlg, tstrings& paths);
+bool    GetFonts(HWND hDlg, tstrings& paths);
+bool    GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
+//bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
+int64   GetPkgsSize(HWND hDlg, bool show);
+bool    IsKeyIncluded(ctstring& path);
+bool    IsKeyMerged(ctstring& path);
+bool    IsRuntimeOkay(HWND hDlg=NULL);
+void    LoadCfgWFS();
+void    MainUpdateLocale(HWND hDlg);
+void    NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
+bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
+bool    OpnPkg(HWND hDlg, ctstring& path);
+void    RenameLVItem(HWND hDlg, HWND hLV, int item);
+void    RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
+void    RunApp(HWND hDlg, HWND hFocus, int item, HDROP     hDrop);
+bool    SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs, bool saveJPE);
+bool    SavePkgAs(HWND hDlg, ctstring& wrkdir);
+bool    SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
+int     SelApp(HWND hDlg, ctstring& path);
+void    SelPFS(HWND hDlg, int item);
+void    SelReg(HWND hDlg, int item);
+void    SetAppsList(HWND hDlg, LPCTSTR path=NULL, LPCTSTR name=NULL);
+void    SetCfgsList(HWND hDlg, int tab=-1, bool szonly=false, bool updonly=false, bool updpaths=true);
+void    SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType);
+void    SetContentPath(HWND hDlg, ctstring& text, bool updpath);
+void    SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs);
+bool    SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstring& jplRetPath);
+void    SetListViewStyles(HWND hDlg);
+void    SetRegCurr(HKEY hKey, ctstring& path);
+void    SetWFSCurr(ctstring& path);
+void    SetTitle(HWND hDlg, bool chgd, bool chgdjpe=true);
+
+BOOL    CALLBACK BasicDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int     CALLBACK PropSheetProc(HWND hDlg, UINT uMsg, LPARAM lParam);
+BOOL    CALLBACK WizardDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+extern  CritSect gContents;
 
 #endif // VER060
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-extern props    gProps;
-extern runtime  gRuntime;
-extern tstrings gWndTxts;
-extern keyvals  gStrings;
-extern keyvals  gLocales;
-extern keyvals  gHelpers;
+extern  props    gProps;
+extern  runtime  gRuntime;
+extern  tstrings gWndTxts;
+extern  keyvals  gStrings;
+extern  keyvals  gLocales;
+extern  keyvals  gHelpers;
 
 #endif

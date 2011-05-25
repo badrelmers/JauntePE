@@ -210,7 +210,7 @@ BOOL CALLBACK pkgEdit::FilesysDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 				if( ppath.size() && spath.size() )
 				{
-					text1       =  shell::GetSpecialFolder(s);
+					text1       =  shell::GetSpecialFolder(s, false);
 					text1       =  main::LoadText(text1);
 					lvi.lParam  =  s;
 					lvi.pszText = (LPTSTR)text1.c_str();

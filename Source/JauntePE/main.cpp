@@ -34,18 +34,11 @@
 #include "zip.h"
 
 #include "main.h"
-#include "about.h"
 #include "pkgMake.h"
-#include "pkgEdit.h"
-#include "regEdit.h"
 #include "resource.h"
-#include "discovery.h"
-#include "prefsEdit.h"
-#include "launchEdit.h"
+//#include "discovery.h"
 
 #include <shlobj.h>
-#include <shlwapi.h>
-#include <uxtheme.h>
 
 #pragma  comment(lib,    "comctl32")
 #pragma  comment(lib,    "comdlg32")
@@ -65,20 +58,11 @@
 void     LoadProps(props& _props, bool all);
 void     StorProps(props& _props);
 
-uint     ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add, uint type=MB_OK | MB_ICONINFORMATION);
 void     SetTextModeText(ctstring& textMode, ctstring& locale, bool apply);
 
 BOOL     CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 DWORD    WINAPI   PFSDirChngsFunc(LPVOID pParam);
 DWORD    WINAPI   PorRegChngsFunc(LPVOID pParam);
-
-#define  PAGECTRLID      _T("PageCtrlID")
-#define  SCROLLBTNPUSHED _T("ScrollBtnPushed")
-
-#define  JPE_USER_DATA    0x4A504531
-#define  WM_APP_APPINIT  (WM_APP+1)
-#define  WM_APP_COMMAND  (WM_APP+2)
-#define  WM_APP_LVRENAME (WM_APP+3)
 
 props    gProps;
 runtime  gRuntime;
@@ -97,7 +81,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLin
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
 #endif
 {
-	InitCommonControls();
+	INITCOMMONCONTROLSEX  icc = { sizeof(icc), ICC_COOL_CLASSES | ICC_WIN95_CLASSES };
+	InitCommonControlsEx(&icc);
 
 //	Test();
 
@@ -232,6 +217,7 @@ void LoadProps(props& _props, bool all)
 			jkvTStr,  _T("HTMLPath"), &loaded.htmPath,
 			jkvTStr,  _T("Locale"),   &loaded.locale,
 			jkvBool,  _T("OneClick"), &loaded.oneclick,
+			jkvBool,  _T("CntTree"),  &loaded.cnttree,
 		};
 		jpeKeyVal jkvqs[] =
 		{
@@ -280,13 +266,15 @@ void StorProps(props& _props)
 {
 	LPCTSTR profile  = gRuntime.profile.c_str();
 	tstring oneclick = _props.oneclick ? _T("1") : _T("0");
+	tstring cnttree  = _props.cnttree  ? _T("1") : _T("0");
 	tstring pfstype  = string::totstr((ulong)_props.pfstype);
 	tstring regtype  = string::totstr((ulong)_props.regtype);
 
 	WritePrivateProfileString(_T("GeneralSettings"), _T("Locale"),   _props.locale.c_str(), profile);
-	WritePrivateProfileString(_T("GeneralSettings"), _T("OneClick"), oneclick.c_str(),      profile);
-	WritePrivateProfileString(_T("PFSView"),         _T("Type"),     pfstype.c_str(),       profile);
-	WritePrivateProfileString(_T("RegView"),         _T("Type"),     regtype.c_str(),       profile);
+	WritePrivateProfileString(_T("GeneralSettings"), _T("OneClick"),  oneclick.c_str(),     profile);
+	WritePrivateProfileString(_T("GeneralSettings"), _T("CntTree"),   cnttree.c_str(),      profile);
+	WritePrivateProfileString(_T("PFSView"),         _T("Type"),      pfstype.c_str(),      profile);
+	WritePrivateProfileString(_T("RegView"),         _T("Type"),      regtype.c_str(),      profile);
 
 	WritePrivateProfileString(_T("Recents"), NULL, NULL, profile); // clear the list first
 
@@ -536,55 +524,15 @@ private:
 };*/
 
 // ----------------------------------------------------------------------------
-#ifndef LVS_EX_AUTOAUTOARRANGE
-#define LVS_EX_AUTOAUTOARRANGE  0x01000000
-#endif
-
-#ifndef LVS_EX_HEADERINALLVIEWS
-#define LVS_EX_HEADERINALLVIEWS 0x02000000
-#endif
-
-#define CURPACKAGVERS     4
-#define CURLAUNCHVERS     1
-
-#define GOBACKLABEL      _T(" ..")
-
-#define LVREG_DEFAULT     0x10000000
-
-#define OVLMERGEDINC      2
-#define OVLMERGEDEXC      3
-#define OVLINCLUDED       4
-#define OVLEXCLUDED       5
-#define NUMOVLAYS         5
-
-#define POPUPNEW          0
-#define POPUPOPEN         1
-#define POPUPADD          2
-#define POPUPAPPS         3
-#define POPUPPFSROOT      4
-#define POPUPPFSAPP       5
-#define POPUPPFSDOC       6
-#define POPUPPFSDIR       7
-#define POPUPREGROOT      8
-#define POPUPREGKEY       9
-#define POPUPREGVAL       10
-#define POPUPPFSNEW       11
-#define POPUPREGNEW       12
-
-#define TABPACKAGE        0
-#define TABLAUNCHER       1
-#define TABCONTENTS       2
-#define TABREGISTRY       3
-
 // ----------------------------------------------------------------------------
 void    MainInit(HWND hDlg);
 BOOL    MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl);
 BOOL    MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 BOOL    MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 BOOL    MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
+BOOL    MainNotifyContTree(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 BOOL    MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
 BOOL    MainNotifySettings(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
-void    MainUpdateLocale(HWND hDlg);
 bool    AddApp(HWND hDlg, int ans, LPCTSTR apppath);
 void    AddAppsList(HWND hDlg, ctstring& path, int group, ctstring& cbld);
 bool    AddDocs(HWND hDlg, ctstrings& paths);
@@ -595,14 +543,10 @@ void    AddRecent(ctstring& path);
 void    ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath, ctstring& name, bool install, bool nooverride);
 void    ChgLauncherName(ctstring& launchpath, ctstring& name, bool namechk);
 void    ClearWFSLists();
-bool    ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
 void    ContentsLockBeg();
 void    ContentsLockEnd();
-tstring ContentsDirGet();
 void    ContentsDirSet(ctstring& path);
-tstring ContentsRegGet(HKEY& hKey, tstring& hKeystr);
 void    ContentsRegSet(HKEY  hKey, ctstring& path);
-bool    CopyDroppedFiles(HWND hList, HDROP hDrop);
 bool    ExtractZip(HWND hDlg, ctstring& path);
 bool    GetAppInPkg(HWND hDlg, tstring& path);
 bool    GetAppInstall(HWND hDlg, tstring& path, bool& iszip);
@@ -612,62 +556,35 @@ bool    GetDirOutPkg(HWND hDlg, tstring& path);
 bool    GetDocs(HWND hDlg, tstrings& paths);
 bool    GetDocDirs(HWND hDlg, tstrings& paths);
 bool    GetFonts(HWND hDlg, tstrings& paths);
-bool    GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
-//bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
-int64   GetPkgsSize(HWND hDlg, bool show);
-bool    IsKeyIncluded(ctstring& path);
-bool    IsKeyMerged(ctstring& path);
-bool    IsRuntimeOkay(HWND hDlg=NULL);
-void    LoadCfgWFS();
 bool    MergeCfg(ctstring& fromCfg, ctstring& toCfg, ctstring& comboSect);
 void    NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
-bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
-bool    OpnPkg(HWND hDlg, ctstring& path);
 void    RemoveRecent(ctstring& path);
-void    RenameLVItem(HWND hDlg, HWND hLV, int item);
-void    RunApp(HWND hDlg, HWND hFocus, int item, HDROP     hDrop);
-void    RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
 bool    RunAppWatch(runAppData& rad);
 bool    RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, bool unpkgd, const bool& quit, int& rc, DWORD& le);
-bool    SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs, bool saveJPE);
-bool    SavePkgAs(HWND hDlg, ctstring& wrkdir);
-bool    SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
 int     SelApp (HWND hDlg, ctstring& path);
 void    SelApp (HWND hDlg, int item);
 void    SelItem(HWND hLV,  int item);
-void    SelPFS (HWND hDlg, int item);
-void    SelReg (HWND hDlg, int item);
-void    SetAppsList(HWND hDlg, LPCTSTR path=NULL, LPCTSTR name=NULL);
-void    SetCfgsList(HWND hDlg, int tab=-1, bool szonly=false, bool updonly=false);
 void    SetCfgsListPackage (HWND hDlg, HWND hCfgs);
 void    SetCfgsListLauncher(HWND hDlg, HWND hCfgs, HWND hApps);
-void    SetCfgsListContents(HWND hDlg, HWND hData);
-void    SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updonly);
+void    SetCfgsListContents(HWND hDlg, HWND hCPFS, bool updpaths);
+void    SetCfgsListRegistry(HWND hDlg, HWND hCReg, bool updpaths, bool updonly);
 int     SetCfgsListLine(HWND hCfgs, LVITEM& lvi, LPCTSTR col1, LPCTSTR col2, LPARAM lParam, bool tabbed, bool wrap1);
-void    SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType);
-void    SetContentPaths(HWND hDlg, HWND hCtrl);
-void    SetContentPathsReg(HWND hCtrl, HKEY hBase, HKEY hCur, ctstring& curkey, HKEY hKey, LPCTSTR subKey, ctstring& keyname, ctstring& keypath, tstring& curr);
+void    SetContentPathsPFS(HWND hTree, HWND hPick, HTREEITEM hRoot, ctstring& jpedir, ctstring& curdir, ctstring& dir, tstring& curr);
+void    SetContentPathsReg(HWND hTree, HWND hPick, HTREEITEM hRoot, HKEY hBase, HKEY hCur, ctstring& curkey, HKEY hKey, LPCTSTR subKey, ctstring& keyname, ctstring& keypath, tstring& curr);
 void    SetHelpText(HWND hDlg, int id);
-bool    SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstring& jplRetPath);
-void    SetListViewStyles(HWND hDlg);
 void    SetRecentsMenu(HMENU hPopup);
-void    SetRegCurr(HKEY hKey, ctstring& path);
-void    SetTitle(HWND hDlg, bool chgd, bool chgdjpe=true);
-void    SetWFSCurr(ctstring& path);
 void    SortContents(HWND hList, int column, bool pfs);
 
 // ----------------------------------------------------------------------------
 DWORD   WINAPI   RunAppWatchFunc(LPVOID pParam);
 
 LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+LRESULT CALLBACK ContTreeWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK HelpTextWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK RegrListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void    CALLBACK RenameTimerProc(HWND hWnd, UINT uMsg, UINT   event,  DWORD  time);
 BOOL    CALLBACK RunAppDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL    CALLBACK BasicDlgProc   (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int     CALLBACK PropSheetProc  (HWND hDlg, UINT uMsg, LPARAM lParam);
-BOOL    CALLBACK WizardDlgProc  (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 // ----------------------------------------------------------------------------
 //JPEBrowser gJPEBrowser;
@@ -811,6 +728,7 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			ClearWork(hDlg, false, false);
 			SetCfgsList(hDlg, TABPACKAGE);
+//			SetCfgsListContents(hDlg, GetDlgItem(hDlg, IDC_CONTENTS), true);
 			LoadCfgWFS();
 		}
 		break;
@@ -951,12 +869,13 @@ void MainInit(HWND hDlg)
 	HIMAGELIST hILRegS =  ImageList_Create(16, 16, color | ILC_MASK, 0, 1);
 	HIMAGELIST hILTbrL =  ImageList_Create(32, 32, color | ILC_MASK, 0, 1);
 	HIMAGELIST hILBtnS =  ImageList_Create(16, 16, color | ILC_MASK, 0, 1);
-	HWND       hTree   =  CreateWindowEx  (0,                 WC_COMBOBOX,      NULL, CBS_DROPDOWNLIST | CBS_SORT          | WS_CHILD         | WS_TABSTOP   | WS_VSCROLL,                          0, 0, 0,   0,  hDlg, (HMENU)IDC_CONTLIST,  gRuntime.hModule, NULL);
-	HWND       hBtns   =  CreateWindowEx  (0,                 TOOLBARCLASSNAME, NULL, CCS_NODIVIDER    | CCS_NOPARENTALIGN | CCS_NORESIZE     | TBSTYLE_LIST | WS_CHILD  | WS_TABSTOP,              0, 0, 0,   0,  hDlg, (HMENU)IDC_CONTBTNS,  gRuntime.hModule, NULL);
-	HWND       hData   =  CreateWindowEx  (WS_EX_ACCEPTFILES, WC_LISTVIEW,      NULL, LVS_AUTOARRANGE  | LVS_EDITLABELS    | LVS_NOSORTHEADER | LVS_ICON     | WS_BORDER | WS_CHILD   | WS_TABSTOP, 0, 0, 0,   0,  hDlg, (HMENU)IDC_CONTENTS,  gRuntime.hModule, NULL);
-	HWND       hRegr   =  CreateWindowEx  (0,                 WC_LISTVIEW,      NULL, LVS_AUTOARRANGE  | LVS_EDITLABELS    | LVS_NOSORTHEADER | LVS_REPORT   | WS_BORDER | WS_CHILD   | WS_TABSTOP, 0, 0, 0,   0,  hDlg, (HMENU)IDC_REGISTRY,  gRuntime.hModule, NULL);
-	HWND       hTBar   =  CreateWindowEx  (0,                 TOOLBARCLASSNAME, NULL, CCS_NODIVIDER    | CCS_NOPARENTALIGN | CCS_NORESIZE     | TBSTYLE_FLAT | WS_CHILD  | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR,   gRuntime.hModule, NULL);
-	HWND       hSBar   =  CreateWindowEx  (0,                 STATUSCLASSNAME,  NULL, WS_CHILD         | WS_VISIBLE,                                                                                0, 0, 0,   0,  hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
+	HWND       hTree   =  CreateWindowEx  (0,                 WC_TREEVIEW,      NULL, TVS_HASBUTTONS   | TVS_HASLINES      | TVS_SHOWSELALWAYS | WS_BORDER    | WS_CHILD  | WS_TABSTOP | WS_VISIBLE, 0, 0, 0,   0,  hDlg, (HMENU)IDC_CONTTREE,  gRuntime.hModule, NULL);
+	HWND       hPick   =  CreateWindowEx  (0,                 WC_COMBOBOX,      NULL, CBS_DROPDOWNLIST | CBS_SORT          | WS_CHILD          | WS_TABSTOP   | WS_VSCROLL,                          0, 0, 0,   0,  hDlg, (HMENU)IDC_CONTLIST,  gRuntime.hModule, NULL);
+	HWND       hBtns   =  CreateWindowEx  (0,                 TOOLBARCLASSNAME, NULL, CCS_NODIVIDER    | CCS_NOPARENTALIGN | CCS_NORESIZE      | TBSTYLE_LIST | WS_CHILD  | WS_TABSTOP,              0, 0, 0,   0,  hDlg, (HMENU)IDC_CONTBTNS,  gRuntime.hModule, NULL);
+	HWND       hCPFS   =  CreateWindowEx  (WS_EX_ACCEPTFILES, WC_LISTVIEW,      NULL, LVS_AUTOARRANGE  | LVS_EDITLABELS    | LVS_NOSORTHEADER  | LVS_ICON     | WS_BORDER | WS_CHILD   | WS_TABSTOP, 0, 0, 0,   0,  hDlg, (HMENU)IDC_CONTENTS,  gRuntime.hModule, NULL);
+	HWND       hCReg   =  CreateWindowEx  (0,                 WC_LISTVIEW,      NULL, LVS_AUTOARRANGE  | LVS_EDITLABELS    | LVS_NOSORTHEADER  | LVS_REPORT   | WS_BORDER | WS_CHILD   | WS_TABSTOP, 0, 0, 0,   0,  hDlg, (HMENU)IDC_REGISTRY,  gRuntime.hModule, NULL);
+	HWND       hTBar   =  CreateWindowEx  (0,                 TOOLBARCLASSNAME, NULL, CCS_NODIVIDER    | CCS_NOPARENTALIGN | CCS_NORESIZE      | TBSTYLE_FLAT | WS_CHILD  | WS_TABSTOP | WS_VISIBLE, 4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR,   gRuntime.hModule, NULL);
+	HWND       hSBar   =  CreateWindowEx  (0,                 STATUSCLASSNAME,  NULL, WS_CHILD         | WS_VISIBLE,                                                                                 0, 0, 0,   0,  hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
 
 	main::LoadText(hMenu);
 
@@ -989,31 +908,38 @@ void MainInit(HWND hDlg)
 
 		wndProc = GetWindowLong(hTree, GWL_WNDPROC);
 		SetProp(hTree, JPEWNDPROC, (HANDLE)wndProc);
-		SetWindowLong(hTree, GWL_WNDPROC, (LONG)HelpTextWndProc);
+		SetWindowLong(hTree, GWL_WNDPROC, (LONG)ContTreeWndProc);
 
-		wndProc = GetWindowLong(hData, GWL_WNDPROC);
-		SetProp(hData, JPEWNDPROC, (HANDLE)wndProc);
-		SetWindowLong(hData, GWL_WNDPROC, (LONG)DataListWndProc);
+		wndProc = GetWindowLong(hPick, GWL_WNDPROC);
+		SetProp(hPick, JPEWNDPROC, (HANDLE)wndProc);
+		SetWindowLong(hPick, GWL_WNDPROC, (LONG)HelpTextWndProc);
 
-		wndProc = GetWindowLong(hRegr, GWL_WNDPROC);
-		SetProp(hRegr, JPEWNDPROC, (HANDLE)wndProc);
-		SetWindowLong(hRegr, GWL_WNDPROC, (LONG)RegrListWndProc);
+		wndProc = GetWindowLong(hCPFS, GWL_WNDPROC);
+		SetProp(hCPFS, JPEWNDPROC, (HANDLE)wndProc);
+		SetWindowLong(hCPFS, GWL_WNDPROC, (LONG)DataListWndProc);
+
+		wndProc = GetWindowLong(hCReg, GWL_WNDPROC);
+		SetProp(hCReg, JPEWNDPROC, (HANDLE)wndProc);
+		SetWindowLong(hCReg, GWL_WNDPROC, (LONG)RegrListWndProc);
 	}
 	{
+		GetWindowRect(hApps,  &wr);
+		MapWindowPoints(NULL, hDlg, (POINT*)&wr,  2);
+		SetWindowPos (hTree,  hApps, wr.left,     wr.top,             wr.right-wr.left,     wr.bottom-wr.top, 0);
 		GetWindowRect(hCfgs,  &wr);
 		MapWindowPoints(NULL, hDlg, (POINT*)&wr,  2);
-		SetWindowPos (hTree,  hCfgs, wr.left,     wr.top,             wr.right-wr.left-52, (wr.bottom-wr.top)*2/3,      0);
-		GetWindowRect(hTree,  &cr);  cr.bottom -= cr.top;
-		SetWindowPos (hBtns,  hTree, wr.right-48, wr.top,             48,                   cr.bottom,                  0);
-		SetWindowPos (hData,  hBtns, wr.left,     wr.top+cr.bottom+4, wr.right-wr.left,     wr.bottom-wr.top-cr.bottom, 0);
+		SetWindowPos (hPick,  hCfgs, wr.left,     wr.top,             wr.right-wr.left-52, (wr.bottom-wr.top)*2/3, 0);
+		GetWindowRect(hPick,  &cr);  cr.bottom -= cr.top;
+		SetWindowPos (hBtns,  hPick, wr.right-48, wr.top,             48,                   cr.bottom, 0);
+		SetWindowPos (hCPFS,  hBtns, wr.left,     wr.top+cr.bottom+4, wr.right-wr.left,     wr.bottom-wr.top-cr.bottom, 0);
 
-		SendMessage(hTree, WM_SETFONT,      (WPARAM)SendMessage(hData, WM_GETFONT, 0, 0), 0);
-		SendMessage(hTree, CB_SETEXTENDEDUI, TRUE,  0);
+		SendMessage(hPick, WM_SETFONT,      (WPARAM)SendMessage(hCPFS, WM_GETFONT, 0, 0), 0);
+		SendMessage(hPick, CB_SETEXTENDEDUI, TRUE,  0);
 	}
 	{
-		GetWindowRect(hData,  &wr);
+		GetWindowRect(hCPFS,  &wr);
 		MapWindowPoints(NULL, hDlg, (POINT*)&wr, 2);
-		SetWindowPos (hRegr,  hData, wr.left, wr.top, wr.right-wr.left, wr.bottom-wr.top, 0);
+		SetWindowPos (hCReg,  hCPFS, wr.left, wr.top, wr.right-wr.left, wr.bottom-wr.top, 0);
 	}
 	{
 		HWND hTTip = TabCtrl_GetToolTips(hTabs);
@@ -1097,7 +1023,7 @@ void MainInit(HWND hDlg)
 			tbBtns[i].iString   = (int)_T("");
 		}
 
-		GetWindowRect(hTree, &wr);
+		GetWindowRect(hPick, &wr);
 		SendMessage(hBtns, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
 		SendMessage(hBtns, TB_SETEXTENDEDSTYLE, 0,                tbExStyle);
 		SendMessage(hBtns, TB_SETBITMAPSIZE,    0,                MAKELPARAM(16, 16));
@@ -1129,6 +1055,11 @@ void MainInit(HWND hDlg)
 		}
 	}
 
+	TreeView_SetImageList(hTree, hILRegS, TVSIL_NORMAL);
+
+	if( main::IsVistaPlus() )
+		TreeView_SetExtendedStyle(hTree, TVS_EX_DOUBLEBUFFER, TVS_EX_DOUBLEBUFFER);
+
 	GetClientRect          (hApps,    &cr);
 	ListView_InsertColumn  (hApps, 0, &lvca);
 	ListView_SetColumnWidth(hApps, 0,  cr.right);
@@ -1141,11 +1072,11 @@ void MainInit(HWND hDlg)
 	ListView_SetColumnWidth(hCfgs, 1,  cr.right-80);
 	ListView_SetHoverTime  (hCfgs, 0x7FFFFFFF);
 
-	ListView_SetImageList(hData, hILDatL, LVSIL_NORMAL);
-	ListView_SetImageList(hData, hILDatS, LVSIL_SMALL);
+	ListView_SetImageList(hCPFS, hILDatL, LVSIL_NORMAL);
+	ListView_SetImageList(hCPFS, hILDatS, LVSIL_SMALL);
 
-	ListView_SetImageList(hRegr, hILRegL, LVSIL_NORMAL);
-	ListView_SetImageList(hRegr, hILRegS, LVSIL_SMALL);
+	ListView_SetImageList(hCReg, hILRegL, LVSIL_NORMAL);
+	ListView_SetImageList(hCReg, hILRegS, LVSIL_SMALL);
 
 	SetListViewStyles(hDlg); // must go before SetCfgsView calls
 
@@ -1221,1567 +1152,6 @@ void MainInit(HWND hDlg)
 	SetCfgsList(hDlg,   TABPACKAGE);
 	SelApp     (hDlg,   0);
 //	LoadCfgWFS ();
-}
-
-// ----------------------------------------------------------------------------
-BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
-{
-	BOOL ret = FALSE;
-
-//	if( cmdID != BN_CLICKED ) return ret;
-
-	switch( ctrlID )
-	{
-	case  ID_APP_ABOUT:
-//	case IDC_APP_ABOUT:
-		{
-			about::Init(gRuntime.hModule, hDlg, BasicDlgProc);
-			about::Popup();
-		}
-		break;
-
-//	case IDCANCEL:
-	case ID_APP_EXIT:
-		{
-			if( !ClearWork(hDlg, true, true) ) break;
-
-//			EndDialog(hDlg, IDOK);
-			DestroyWindow(hDlg);
-		}
-		break;
-
-	case  ID_FILE_NEW:
-	case IDC_FILE_NEW:
-		{
-			if( !SavePkgPrompted(hDlg, gRuntime.wrkpath) ) break;
-
-			pkgApp  papp;
-			pkgData pdata;
-			pkgDocs pdocs;
-			pkgFnts pfont;
-	
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
-
-			if( pkgMake::PopupNewAll(pdata, papp, pdocs, pfont, _T("New Portable Package Wizard")) )
-			{
-				if( pdata.appDataIsoCmd )
-					NewPkg(hDlg, false,  pdata.appDataIsoCmd, pdata.appDataIgnCmd, pdata.usrDataIsoCmd, pdata.usrDataIgnCmd, false, pdata.name.c_str());
-
-				if( papp.type && papp.path.size() )
-					AddApp(hDlg, papp.type, papp.path.c_str());
-
-				if( pdocs.paths.size() )
-					AddDocs(hDlg, pdocs.paths);
-
-				if( pfont.paths.size() )
-					AddFonts(hDlg, pfont.paths);
-			}
-		}
-		break;
-
-	case  ID_FILE_OPEN:
-	case IDC_FILE_OPEN:
-		{
-			tstring path;
-			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath + _T("\\..") : _T("");
-			tstring titl = _T("Browse to and select the ") JPEAPPNM _T(" 0.6.0 or newer package folder to open:");
-			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, true, path);
-
-			if( gotp )
-				OpnPkg(hDlg, path);
-		}
-		break;
-
-	case  ID_FILE_ADD_APP:
-	case IDC_FILE_ADD_APP:
-		{
-			pkgApp papp;
-
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
-
-			if( pkgMake::PopupAddApp(papp, _T("Add App to Package Wizard")) )
-			{
-				if( papp.type && papp.path.size() )
-					AddApp(hDlg, papp.type, papp.path.c_str());
-			}
-			else
-			{
-				gRuntime.appinst = false;
-			}
-		}
-		break;
-
-	case  ID_FILE_RUN_APP:
-	case IDC_FILE_RUN_APP:
-		{
-			int item  =  ListView_GetNextItem(GetDlgItem(hDlg, IDC_APPS), -1, LVNI_SELECTED);
-			if( item != -1 )
-			{
-				RunApp(hDlg, hDlg, item, _T(""));
-			}
-		}
-		break;
-
-	case ID_FILE_SAVE:
-		{
-			if( gRuntime.pkgpath.empty() )
-			{
-				SavePkgAs(hDlg, gRuntime.wrkpath);;
-			}
-			else
-			if( SavePkg(hDlg, gRuntime.wrkpath, gRuntime.pkgpath, true, gRuntime.jpechgd) )
-			{
-				GetPkgsSize(hDlg, false);
-				SetAppsList(hDlg, gRuntime.pkgpath.c_str());
-				SetCfgsList(hDlg);
-				SetTitle   (hDlg, false, false);
-			}
-		}
-		break;
-
-	case ID_FILE_SAVE_AS:
-		{
-			SavePkgAs(hDlg, gRuntime.wrkpath);
-		}
-		break;
-
-	case IDC_EDIT_ADD:
-		{
-			pkgApp  papp;
-			pkgDocs pdocs;
-			pkgFnts pfont;
-
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
-
-			if( pkgMake::PopupAddAll(papp, pdocs, pfont, _T("Add to Package Wizard")) )
-			{
-				if( papp.type && papp.path.size() )
-					AddApp(hDlg, papp.type, papp.path.c_str());
-
-				if( pdocs.paths.size() )
-					AddDocs(hDlg, pdocs.paths);
-
-				if( pfont.paths.size() )
-					AddFonts(hDlg, pfont.paths);
-			}
-			else
-			{
-				gRuntime.appinst = false;
-			}
-		}
-		break;
-
-	case ID_EDIT_ADDDOC:
-		{
-			pkgDocs pdocs;
-
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
-
-			if( pkgMake::PopupAddDoc(pdocs, _T("Add Documents to Package Wizard")) )
-			{
-				if( pdocs.paths.size() )
-					AddDocs(hDlg, pdocs.paths);
-			}
-		}
-		break;
-
-	case ID_EDIT_ADDFONT:
-		{
-			pkgFnts pfont;
-
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
-
-			if( pkgMake::PopupAddFont(pfont, _T("Add Fonts to Package Wizard")) )
-			{
-				if( pfont.paths.size() )
-					AddFonts(hDlg, pfont.paths);
-			}
-		}
-		break;
-
-	case ID_EDIT_COPY:
-		{
-			HWND hTabs  = GetDlgItem(hDlg, IDC_TABS);
-			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
-			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
-
-			if( TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
-			{
-				tstring   path;
-				tstrings  paths;
-				tchar     text[1024];
-				uint      pbytes =  0;
-				int       item   = -1;
-
-				while( (item = ListView_GetNextItem(hData, item, LVNI_SELECTED)) != -1 )
-				{
-					*text = _T('\0');
-					ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
-
-					if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
-					{
-						path = ContentsDirGet() + _T("\\") + text;
-
-						if( path::Exists(path) )
-						{
-							paths.push_back(path);
-							pbytes += (path.size()+1)*sizeof(tchar);
-						}
-					}
-				}
-
-				if( !paths.size() )        break;
-				if( !OpenClipboard(hDlg) ) break;
-				if( !EmptyClipboard() )
-				{
-					CloseClipboard();
-					break;
-				}
-
-				uint    flags   =  GMEM_MOVEABLE | GMEM_DDESHARE;
-				uint    mbytes  =  sizeof(DROPFILES)+pbytes+sizeof(tchar);
-				HGLOBAL hGlobal =  GlobalAlloc(flags, mbytes);
-				BYTE*   pData   = (BYTE*)GlobalLock(hGlobal);
-
-				if( hGlobal )
-				{
-					if( pData )
-					{
-						FillMemory(pData, mbytes, 0);
-
-						DROPFILES* pDF = (DROPFILES*)pData;
-						pDF->pFiles    =  sizeof(DROPFILES);
-						pDF->pt.x      =  0;
-						pDF->pt.y      =  0;
-						pDF->fNC       =  TRUE;
-#ifdef _UNICODE
-						pDF->fWide     =  TRUE;
-#else
-						pDF->fWide     =  FALSE;
-#endif
-						BYTE* pPath    =  pData + pDF->pFiles;
-
-						for( size_t p  =  0; p < paths.size(); p++ )
-						{
-							pbytes =  (paths[p].size()+1)*sizeof(tchar);
-							CopyMemory(pPath, paths[p].c_str(), pbytes);
-							pPath +=   pbytes;
-						}
-					}
-
-					GlobalUnlock(hGlobal);
-					SetClipboardData(CF_HDROP, hGlobal);
-				}
-
-				CloseClipboard();
-			}
-			else
-			if( TabCtrl_GetCurSel(hTabs) == TABREGISTRY )
-			{
-				HKEY      hcur;
-				tstrings  paths;
-				jpeRegKey reg, sub;
-				tchar     text[1024];
-				tstring   path,  hcursz;
-				tstring   delim  =  _T("\\\\");
-				tstring   curr   =   ContentsRegGet(hcur, hcursz);
-				tstring   jpereg =   gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-				uint      pbytes =  (jpereg.size()+1)*sizeof(tchar);
-				LVITEM    lvi    = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), 0, -1 };
-
-				if( !jpeRegKey::Init(jpereg.c_str()) ) break;
-				if(  reg.Open(hcur, curr.c_str()) != ERROR_SUCCESS ) break;
-
-				paths.push_back(jpereg);
-
-				while( (lvi.iItem = ListView_GetNextItem(hRegr, lvi.iItem, LVNI_SELECTED)) != -1 )
-				{
-					path  = _T("");
-					*text = _T('\0');
-
-					if( ListView_GetItem(hRegr, &lvi) && *text && _tcscmp(text, GOBACKLABEL) != 0 )
-					{
-						if( lvi.lParam == 0 && sub.Open(reg.Key(), text) == ERROR_SUCCESS )
-						{
-							sub.Close();
-							path = text;
-						}
-						else
-						if( lvi.lParam == 1 && reg.QueryValueEx(text, NULL, NULL, NULL, NULL) == ERROR_SUCCESS )
-						{
-							path = text;
-						}
-					}
-
-					if( path.size() )
-					{
-						path = string::totstr(lvi.lParam) + delim + hcursz + delim + curr + delim + path;
-						paths.push_back(path);
-						pbytes += (path.size()+1)*sizeof(tchar);
-					}
-				}
-
-				reg.Close();
-
-				if(  paths.size() < 2 )    break;
-				if( !OpenClipboard(hDlg) ) break;
-				if( !EmptyClipboard() )
-				{
-					CloseClipboard();
-					break;
-				}
-
-				uint    flags   =  GMEM_MOVEABLE | GMEM_DDESHARE;
-				uint    mbytes  =  sizeof(DROPREGS)+pbytes+sizeof(tchar);
-				HGLOBAL hGlobal =  GlobalAlloc(flags, mbytes);
-				BYTE*   pData   = (BYTE*)GlobalLock(hGlobal);
-
-				if( hGlobal )
-				{
-					if( pData )
-					{
-						FillMemory(pData, mbytes, 0);
-
-						DROPREGS* pDF = (DROPREGS*)pData;
-						pDF->pPaths   =  sizeof(DROPREGS);
-#ifdef _UNICODE
-						pDF->ucPaths  =  TRUE;
-#else
-						pDF->ucPaths  =  FALSE;
-#endif
-						BYTE* pPath   =  pData + pDF->pPaths;
-
-						for( size_t p =  0; p < paths.size(); p++ )
-						{
-							pbytes =  (paths[p].size()+1)*sizeof(tchar);
-							CopyMemory(pPath, paths[p].c_str(), pbytes);
-							pPath +=   pbytes;
-						}
-					}
-
-					GlobalUnlock(hGlobal);
-					SetClipboardData(gRuntime.cfRegDrop, hGlobal);
-				}
-
-				CloseClipboard();
-			}
-		}
-		break;
-
-	case ID_EDIT_CPY_LAUNCHER:
-		{
-			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-			if(  item == -1 ) break;
-
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
-
-			if( !ListView_GetItem(hApps, &lvi) ) break;
-
-			size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
-			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
-
-			if( path::Exists(gRuntime.launchs[launcher]) )
-			{
-				int     numb = 0;
-				tstring name = string::split(gRuntime.launchs[launcher], false, false, true,  false);
-				tstring fext = string::split(gRuntime.launchs[launcher], false, false, false, true);
-				tstring post,  newp;
-
-				pkgLauncher                                lcfg;
-				GetLauncherCfg(gRuntime.launchs[launcher], lcfg);
-
-				do
-				{
-					post = _T(" (") + string::totstr(++numb) + _T(")");
-					newp = gRuntime.wrkpath + _T("\\") + name + post + fext;
-				}
-				while( path::Exists(newp) );
-
-				lcfg.name += post;
-
-				SetLauncherCfg(hDlg, newp, lcfg, newp);
-
-				SetAppsList(hDlg);
-				SelApp     (hDlg, newp);
-				SetCfgsList(hDlg, TABLAUNCHER);
-				SetTitle   (hDlg, true, false);
-			}
-		}
-		break;
-
-	case ID_EDIT_DEL_LAUNCHER:
-		{
-			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-			if(  item == -1 ) break;
-
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
-
-			if( !ListView_GetItem(hApps, &lvi) ) break;
-
-			size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
-			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
-
-			if( path::Exists(gRuntime.launchs[launcher]) )
-			{
-				gRuntime.deletes.push_back(gRuntime.launchs[launcher]);
-
-				SetAppsList(hDlg);
-				SetCfgsList(hDlg);
-				SetTitle   (hDlg, true, false);
-			}
-		}
-		break;
-
-	case ID_EDIT_DELETE:
-		{
-			bool okay   = false;
-			HWND hTabs  = GetDlgItem(hDlg, IDC_TABS);
-			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
-			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
-
-			if( TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
-			{
-				tstring path;
-				tchar   text[1024];
-				int     item = -1;
-
-				while( (item =  ListView_GetNextItem(hData, item, LVNI_SELECTED)) != -1 )
-				{
-					*text = _T('\0');
-					ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
-
-					if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
-					{
-						path = ContentsDirGet() + _T("\\") + text;
-
-						if( path::Exists(path) )
-						{
-							if( path::IsDir(path) )
-							{
-								if( main::CleanDir(path.c_str(), _T("*.*")) )
-								{
-									RemoveDirectory(path.c_str());
-									okay = true;
-								}
-							}
-							else
-							{
-								okay |= (DeleteFile(path.c_str()) == TRUE);
-							}
-						}
-					}
-				}
-			}
-			else
-			if( TabCtrl_GetCurSel(hTabs) == TABREGISTRY )
-			{
-				HKEY      hcur;
-				jpeRegKey reg;
-				tstring   hcursz;
-				tstring   curr   = ContentsRegGet(hcur,  hcursz);
-				tstring   jpereg = gRuntime.wrkpath  +  _T("\\JPE\\jauntePE.reg");
-				bool      root   = hcur == 0 && curr == _T("");
-
-				if(  root )                            break;
-				if( !path::Exists(jpereg) )            break;
-				if( !jpeRegKey::Init(jpereg.c_str()) ) break;
-
-				bool    iskey;
-				tstring path;
-				tchar   text[1024];
-				LVITEM  lvi  = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), -1 };
-
-				while( (lvi.iItem = ListView_GetNextItem(hRegr, lvi.iItem, LVNI_SELECTED)) != -1 )
-				{
-					*text = _T('\0');
-
-					if( ListView_GetItem(hRegr, &lvi) && *text && _tcscmp(text, GOBACKLABEL) != 0 )
-					{
-						iskey = lvi.lParam == 0;
-						path  = curr;
-						path += path.size() && iskey ? _T("\\") : _T("");
-						path += iskey                ?  text    : _T("");
-
-						if( iskey )
-						{
-							if( reg.Open(hcur, NULL) == ERROR_SUCCESS )
-							{
-								okay = reg.DeleteSubKeyTree(path.c_str());
-								reg.Close();
-							}
-						}
-						else
-						{
-							if( reg.Open(hcur, path.c_str()) == ERROR_SUCCESS )
-							{
-								if( reg.QueryValueEx(text, NULL, NULL, NULL, NULL) == ERROR_SUCCESS )
-									okay = reg.DeleteValue(text) == ERROR_SUCCESS;
-
-								reg.Close();
-							}
-						}
-					}
-				}
-
-				if( okay )
-					jpeRegKey::Dump();
-			}
-
-			if( okay )
-			{
-				GetPkgsSize(hDlg, false);
-				SetCfgsList(hDlg);
-				SetTitle   (hDlg, true);
-			}
-		}
-		break;
-
-	case ID_EDIT_LAUNCH_PREFS:
-		{
-			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-			if(  item == -1 ) break;
-
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
-
-			if( !ListView_GetItem(hApps, &lvi) ) break;
-
-			size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
-			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
-
-			if( path::Exists(gRuntime.launchs[launcher]) )
-			{
-				pkgLauncher prefsold;
-				GetLauncherCfg(gRuntime.launchs[launcher], prefsold);
-				pkgLauncher prefsnew = prefsold;
-
-				launchEdit::Init(gRuntime.hModule, hDlg, BasicDlgProc);
-
-				if( launchEdit::Popup(&prefsnew) )
-				{
-					if( prefsnew != prefsold )
-					{
-						if( prefsnew.lexe   != prefsold.lexe && prefsnew.lexe.size() )
-						{
-							tstringi launcho = gRuntime.launchs[launcher];
-							tstringi launchn = gRuntime.wrkpath + _T("\\") + prefsnew.lexe;
-							launchn         += string::split(launcho, false, false, false, true);
-							bool     newf    = path::Exists(launcho) && !path::Exists(launchn);
-							bool     same    = launcho == launchn;
-
-							if( newf || same )
-							{
-								if( newf )
-								{
-									gRuntime.deletes.push_back(launcho);
-									CopyFile(launcho.c_str(),  launchn.c_str(), FALSE);
-								}
-								else
-									MoveFile(launcho.c_str(),  launchn.c_str());
-
-								gRuntime.launchs[launcher] = launchn;
-							}
-						}
-
-						tstring                                                    lpath;
-						SetLauncherCfg(hDlg, gRuntime.launchs[launcher], prefsnew, lpath);
-						SelApp(hDlg, lpath);
-					}
-				}
-			}
-		}
-		break;
-
-/*	case ID_EDIT_MERGE:
-	case ID_EDIT_REDIRECT:
-		{
-			HWND hData =  GetDlgItem(hDlg, IDC_CONTENTS);
-			int  item  =  ListView_GetNextItem(hData, -1, LVNI_SELECTED);
-			if(  item == -1 ) break;
-
-			tchar                                text[1024] = _T("");
-			ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
-
-			tstring   tfp, key;
-			bool      redir   = ctrlID == ID_EDIT_REDIRECT;
-			tstring   cfgp    = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
-			tstring   path    = ContentsDirGet() + _T("\\") + text;
-			tstring   sfp     = main::GetJPESpecialFolderSystSubf(path);
-			tstring   sect    = redir ? _T("FilesystemInclude")       : _T("FilesystemIgnore");
-			bool      erase   = redir ? !pkgEdit::IsPathIncluded(sfp) : !pkgEdit::IsPathMerged(sfp);
-			tstrings& wfslist = redir ?  gRuntime.wfsincv             :  gRuntime.wfsignv;
-
-			if( erase )
-			{
-				tstringIt it  = wfslist.begin();
-
-				for( size_t i = 0; i < wfslist.size(); i++, it++ )
-				{
-					if( _tcsicmp(wfslist[i].c_str(), sfp.c_str()) == 0 )
-					{
-						wfslist.erase(it);
-						break;
-					}
-				}
-			}
-			else
-			{
-				wfslist.push_back(sfp);
-			}
-
-			for( size_t i = 0; i < wfslist.size()+1; i++ )
-			{
-				key = string::totstr((int)(i+1));
-				WritePrivateProfileString(sect.c_str(), key.c_str(), NULL, cfgp.c_str());
-			}
-
-			for( size_t i = 0; i < wfslist.size(); i++ )
-			{
-				key = string::totstr((int)(i+1));
-				tfp = main::GetSpecialFolderPathTokenize(wfslist[i]);
-
-				WritePrivateProfileString(sect.c_str(), key.c_str(), tfp.c_str(), cfgp.c_str());
-			}
-
-			SetCfgsList(hDlg);
-			SetTitle(hDlg, true);
-		}
-		break;*/
-
-	case ID_EDIT_NEW_CDRV:
-		{
-			tstring dir = gRuntime.wrkpath + _T("\\JPE\\CDrive");
-
-			CreateDirectory(dir.c_str(), NULL);
-
-			SetCfgsList(hDlg);
-			SetTitle(hDlg, true);
-		}
-		break;
-
-	case ID_EDIT_NEW_DTOP:
-	case ID_EDIT_NEW_FONTS:
-	case ID_EDIT_NEW_MYDOCS:
-	case ID_EDIT_NEW_PRGFILES:
-	case ID_EDIT_NEW_SYST:
-	case ID_EDIT_NEW_WIND:
-		{
-			int sfn = -1;
-
-			switch( ctrlID )
-			{
-			case ID_EDIT_NEW_DTOP:     sfn = CSIDL_DESKTOP;       break;
-			case ID_EDIT_NEW_FONTS:    sfn = CSIDL_FONTS;         break;
-			case ID_EDIT_NEW_MYDOCS:   sfn = CSIDL_PERSONAL;      break;
-			case ID_EDIT_NEW_PRGFILES: sfn = CSIDL_PROGRAM_FILES; break;
-			case ID_EDIT_NEW_SYST:     sfn = CSIDL_SYSTEM;        break;
-			case ID_EDIT_NEW_WIND:     sfn = CSIDL_WINDOWS;       break;
-			}
-
-			if( sfn >= 0 )
-			{
-				main::CreateJPEDirHierarchy(sfn);
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
-			}
-		}
-		break;
-
-	case ID_EDIT_NEW_HKCR:
-	case ID_EDIT_NEW_HKCC:
-	case ID_EDIT_NEW_HKCU:
-	case ID_EDIT_NEW_HKLM:
-	case ID_EDIT_NEW_HKU:
-		{
-			tstring jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-
-			if( !jpeRegKey::Init(jpereg.c_str()) ) break;
-
-			HKEY hKey = NULL;
-
-			switch( ctrlID )
-			{
-			case ID_EDIT_NEW_HKCR: hKey = HKEY_CLASSES_ROOT;   break;
-			case ID_EDIT_NEW_HKCC: hKey = HKEY_CURRENT_CONFIG; break;
-			case ID_EDIT_NEW_HKCU: hKey = HKEY_CURRENT_USER;   break;
-			case ID_EDIT_NEW_HKLM: hKey = HKEY_LOCAL_MACHINE;  break;
-			case ID_EDIT_NEW_HKU:  hKey = HKEY_USERS;          break;
-			}
-
-			jpeRegKey reg;
-			bool      okay = true;
-			tstring   dumy = JPEAPPNM _T("DummyKey");
-			LPCTSTR   dusz = dumy.c_str();
-			okay           = okay && reg.Create(hKey, dusz) == ERROR_SUCCESS;
-			okay           = okay && reg.Close()            == ERROR_SUCCESS;
-			okay           = okay && reg.Open(hKey, NULL)   == ERROR_SUCCESS;
-			okay           = okay && reg.DeleteSubKey(dusz) == ERROR_SUCCESS;
-			okay           = okay && reg.Close()            == ERROR_SUCCESS;
-			okay           = okay && jpeRegKey::Dump();
-
-			if( okay )
-			{
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
-			}
-		}
-		break;
-
-	case ID_EDIT_NEW_FOLDER:
-		{
-			tstring curr = ContentsDirGet();
-			bool    root = curr == (gRuntime.wrkpath + _T("\\JPE"));
-
-			if( root )
-			{
-				ErrorMsg(hDlg,
-					_T("Adding to the portable file system root is not allowed.\n\n")
-					_T("Left click on the appropriate folder icon to browse into it first.\n")
-					_T("If the appropriate folder does not yet exist, right click to add it."),
-					_T(""));
-			}
-			else
-			{
-				int     nbr   = 1;
-				tstring newf  = main::LoadText(_T("New Folder"));
-				tstring name  = newf;
-				HWND    hData = GetDlgItem(hDlg, IDC_CONTENTS);
-				tstring base  = curr + _T("\\");
-				tstring dir   = base + name;
-
-				while( !CreateDirectory(dir.c_str(), NULL) )
-				{
-					name = newf + _T(" (") + string::totstr(nbr++) + _T(")");
-					dir  = base + name;
-				}
-
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
-
-				LVFINDINFO fi    = { LVFI_STRING, name.c_str() };
-				int        item  =   ListView_FindItem(hData, -1, &fi);
-//				if(        item !=  -1 )
-//						   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
-				if(        item !=  -1 )
-						   RenameLVItem(hDlg, hData, item);
-			}
-		}
-		break;
-
-	case ID_EDIT_NEW_KEY:
-	case ID_EDIT_NEW_BINARY:
-	case ID_EDIT_NEW_DWORD:
-	case ID_EDIT_NEW_STRING:
-	case ID_EDIT_NEW_ESTRING:
-	case ID_EDIT_NEW_MSTRING:
-		{
-			tstring hcursz;
-			HKEY    hcur = NULL;
-			tstring curr = ContentsRegGet(hcur, hcursz);
-			bool    root = hcur == 0 && curr == _T("");
-
-			if( root )
-			{
-				ErrorMsg(hDlg,
-					_T("Adding to the portable registry root is not allowed.\n\n")
-					_T("Left click on the appropriate key icon to browse into it first.\n")
-					_T("If the appropriate key does not yet exist, right click to add it."),
-					_T(""));
-			}
-			else
-			{
-				DWORD type = -1;
-
-				switch( ctrlID )
-				{
-				case ID_EDIT_NEW_KEY:     type = 0;             break;
-				case ID_EDIT_NEW_BINARY:  type = REG_BINARY;    break;
-				case ID_EDIT_NEW_DWORD:   type = REG_DWORD;     break;
-				case ID_EDIT_NEW_STRING:  type = REG_SZ;        break;
-				case ID_EDIT_NEW_ESTRING: type = REG_EXPAND_SZ; break;
-				case ID_EDIT_NEW_MSTRING: type = REG_MULTI_SZ;  break;
-				}
-
-				if( type == -1 ) break;
-
-				jpeRegKey reg1, reg2;
-				bool      okay   = false;
-				LPCTSTR   label  = type == 0 ? _T("New Key") : _T("New Value");
-				tstring   newobj = main::LoadText(label);
-				tstring   jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-
-				if( !path::Exists(jpereg) )                           break;
-				if( !jpeRegKey::Init(jpereg.c_str()) )                break;
-				if( reg1.Open(hcur, curr.c_str() ) != ERROR_SUCCESS ) break;
-
-				if( type == 0 )
-				{
-					if( reg2.Create(reg1.Key(), newobj.c_str()) == ERROR_SUCCESS )
-					{
-						reg2.Close();
-						okay = true;
-					}
-				}
-				else
-				{
-					DWORD  regdw =  0;
-					tchar* regsz = _T("\0\0");
-					BYTE*  data  =  NULL;
-					DWORD  szdt  =  0;
-
-					switch( type )
-					{
-					case REG_SZ:        data = (BYTE*) regsz; szdt = sizeof(tchar);   break;
-					case REG_BINARY:    data = (BYTE*)&regdw; szdt = 1;               break;
-					case REG_DWORD:     data = (BYTE*)&regdw; szdt = sizeof(regdw);   break;
-					case REG_EXPAND_SZ: data = (BYTE*) regsz; szdt = sizeof(tchar);   break;
-					case REG_MULTI_SZ:  data = (BYTE*) regsz; szdt = sizeof(tchar)*2; break;
-					}
-
-					if( reg1.SetValueEx(newobj.c_str(), 0, type, data, szdt) == ERROR_SUCCESS )
-					{
-						okay = true;
-					}
-				}
-
-				reg1.Close();
-
-				if( okay )
-				{
-					jpeRegKey::Dump();
-					SetCfgsList(hDlg);
-					SetTitle(hDlg, true);
-
-					HWND       hRegr =   GetDlgItem(hDlg, IDC_REGISTRY);
-					LVFINDINFO fi    = { LVFI_STRING, newobj.c_str() };
-					int        item  =   ListView_FindItem(hRegr, -1, &fi);
-//					if(        item !=  -1 )
-//							   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
-					if(        item !=  -1 )
-							   RenameLVItem(hDlg, hRegr, item);
-				}
-			}
-		}
-		break;
-
-	case ID_EDIT_PASTE:
-		{
-			HWND hFocus = GetFocus();
-			HWND hApps  = GetDlgItem(hDlg, IDC_APPS);
-			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
-			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
-
-			if( hFocus == hApps )
-			{
-				int item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-				if( item != -1 )
-				{
-					if( OpenClipboard(hDlg) )
-					{
-						HDROP hDrop = (HDROP)GetClipboardData(CF_HDROP);
-
-						if( hDrop )
-						{
-							RunApp(hDlg, hDlg, item, hDrop);
-
-							CloseClipboard();
-							break;
-						}
-					}
-				}
-			}
-			else
-			if( hFocus == hData && TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABCONTENTS )
-			{
-				if( OpenClipboard(hDlg) )
-				{
-					HDROP hDrop = (HDROP)GetClipboardData(CF_HDROP);
-
-					if( hDrop )
-					{
-						if( !CopyDroppedFiles(hData, hDrop) )
-						{
-						}
-					}
-
-					CloseClipboard();
-				}
-			}
-			else
-			if( hFocus == hRegr && TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABREGISTRY )
-			{
-				tstring hcursz;
-				HKEY    hcur = NULL;
-				tstring curr = ContentsRegGet(hcur, hcursz);
-				bool    root = hcur == 0 && curr == _T("");
-
-				if( root )
-				{
-					ErrorMsg(hDlg,
-						_T("Pasting to the portable registry root is not allowed.\n\n")
-						_T("Left click on the appropriate key icon to browse into it first.\n")
-						_T("If the appropriate key does not yet exist, right click to add it."),
-						_T(""));
-					break;
-				}
-
-				tstring jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-
-				if( !jpeRegKey::Init(jpereg.c_str()) ) break;
-				if( !OpenClipboard(hDlg) )             break;
-
-				HANDLE hDrop = GetClipboardData(gRuntime.cfRegDrop);
-				PVOID  pDrop = GlobalLock(hDrop);
-
-				if( !pDrop )
-				{
-					CloseClipboard();
-					break;
-				}
-
-				static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
-				static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
-
-				bool      okay     =  true;
-				DROPREGS* pDropReg = (DROPREGS*)pDrop;
-				LPCTSTR   pFiles   = (LPCTSTR)((BYTE*)pDropReg + pDropReg->pPaths);
-
-				pFiles += _tcslen(pFiles) + 1; // ignore portable reg path for now
-
-//				path = string::totstr(lvi.lParam) + delim + hcursz + delim + curr + delim + name;
-//				          11111111112222222222333333333344444444445555555555
-//				012345678901234567890123456789012345678901234567890123456789
-//				0\\HKEY_CURRENT_USER\\Software\Microsoft\\CurrentVersion
-
-				BYTE*     data;
-				HKEY      frhKey;
-				bool      frvalue;
-				DWORD     type,   szdt;
-				jpeRegKey regfr,  regto;
-				tstring   delim   = _T("\\\\"), frpath, frhcursz, frcurr, frname, tocurr;
-				size_t    delimsz =  delim.size(), delim1, delim2, delim3;
-
-				while( *pFiles && okay )
-				{
-					frpath   = pFiles;
-					delim1   = frpath.find  (delim,          0);
-					delim2   = frpath.find  (delim,          delim1+delimsz);
-					delim3   = frpath.find  (delim,          delim2+delimsz);
-					frvalue  = frpath.substr(0,              delim1) == _T("1");
-					frhcursz = frpath.substr(delim1+delimsz, delim2-delim1-delimsz);
-					frcurr   = frpath.substr(delim2+delimsz, delim3-delim2-delimsz);
-					frname   = frpath.substr(delim3+delimsz);
-					frhKey   = NULL;
-
-					for( int k = 0; k < SIZEOF(hKeys); k++ )
-					{
-						if( frhcursz == keyps[k] )
-						{
-							frhKey   =  hKeys[k];
-							break;
-						}
-					}
-
-					if( frhKey &&  frvalue )
-					{
-						type   = 0;
-						data   = NULL;
-						szdt   = 0;
-						okay   = okay && regfr.Open(frhKey, frcurr.c_str()) == ERROR_SUCCESS;
-						okay   = okay && regto.Open(hcur,   curr.c_str())   == ERROR_SUCCESS;
-						okay   = okay && regfr.QueryValueEx(frname.c_str(), 0, &type, data, &szdt) == ERROR_SUCCESS;
-						okay   = okay && (data = new BYTE[szdt+1]) != NULL;
-						okay   = okay && regfr.QueryValueEx(frname.c_str(), 0, &type, data, &szdt) == ERROR_SUCCESS;
-						okay   = okay && regto.SetValueEx  (frname.c_str(), 0,  type, data,  szdt) == ERROR_SUCCESS;
-						okay   = okay && regfr.Close() == ERROR_SUCCESS;
-						okay   = okay && regto.Close() == ERROR_SUCCESS;
-						if( data ) delete [] data;
-					}
-					else
-					if( frhKey && !frvalue )
-					{
-						frcurr = frcurr.size() ? frcurr + _T("\\") + frname : frname;
-						tocurr = curr.size()   ? curr   + _T("\\") + frname : frname;
-						okay   = okay && regfr.Open  (frhKey, frcurr.c_str()) == ERROR_SUCCESS;
-						okay   = okay && regto.Create(hcur,   tocurr.c_str()) == ERROR_SUCCESS;
-						okay   = okay && regfr.CopyTo(regto);
-						okay   = okay && regfr.Close() == ERROR_SUCCESS;
-						okay   = okay && regto.Close() == ERROR_SUCCESS;
-					}
-
-					pFiles += frpath.size() + 1;
-				}
-
-				GlobalUnlock(hDrop);
-
-				if( okay )
-				{
-					jpeRegKey::Dump();
-
-					SetCfgsList(hDlg);
-					SetTitle(hDlg, true);
-
-//					HWND       hRegr =   GetDlgItem(hDlg, IDC_REGISTRY);
-//					LVFINDINFO fi    = { LVFI_STRING, newobj.c_str() };
-//					int        item  =   ListView_FindItem(hRegr, -1, &fi);
-//					if(        item !=  -1 )
-//						   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
-				}
-			}
-
-			CloseClipboard();
-		}
-		break;
-
-	case ID_EDIT_PKG_PREFS:
-		{
-			tstring cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
-			int     curcfg  = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgpath.c_str());
-
-			if( curcfg != CURPACKAGVERS )
-			{
-				tstring  msg = _T("The Package Settings Special folders list's storage and ")
-							   _T("merge indicators are invalid if the package is not using ")
-							   _T("the current version configuration.\n\n")
-							   _T("Use Edit->Upgrade Package to upgrade the package's ")
-							   _T("configuration so that it is current.");
-
-				ErrorMsg(hDlg, msg.c_str(), _T(""));
-				break;
-			}
-
-			pkgEdit::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
-
-			if( pkgEdit::Popup() )
-			{
-				LoadCfgWFS();
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
-			}
-		}
-		break;
-
-	case ID_EDIT_REFRESH:
-		{
-			if( !gRuntime.norefresh )
-				SetCfgsList(hDlg);
-
-			gRuntime.norefresh = false; // force refresh usage back on
-		}
-		break;
-
-	case ID_EDIT_REN_LAUNCHER:
-		{
-			HWND hApps  =  GetDlgItem(hDlg, IDC_APPS);
-			int  item   =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-			if(  item  != -1 )
-				 ListView_EditLabel(hApps, item);
-		}
-		break;
-
-	case ID_EDIT_RENAME:
-		{
-			HWND hFocus = GetFocus();
-			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
-			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
-
-			if( hFocus == hData && TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABCONTENTS )
-			{
-				if( ListView_GetSelectedCount(hData) == 1 )
-				{
-					int item =   ListView_GetNextItem(hData, -1, LVNI_SELECTED);
-					if( item != -1 )
-					{
-						tchar                                text[1024] = _T("");
-						ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
-
-						if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
-						{
-							tstring path = ContentsDirGet() + _T("\\") + text;
-
-							if( path::Exists(path) )
-							   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
-						}
-					}
-				}
-			}
-			else
-			if( hFocus == hRegr && TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABREGISTRY )
-			{
-				if( ListView_GetSelectedCount(hRegr) != 1 ) break;
-
-				int item =   ListView_GetNextItem(hRegr, -1, LVNI_SELECTED);
-				if( item == -1 ) break;
-
-				tchar  text[1024] =  _T("");
-				LVITEM lvi        = { LVIF_PARAM | LVIF_TEXT, item, 0, 0, 0, text, SIZEOF(text), -1 };
-
-				if( !ListView_GetItem(hRegr, &lvi) )  break;
-				if( !text[0] )                        break;
-				if( _tcscmp(text, GOBACKLABEL) == 0 ) break;
-
-				HKEY      hcur;
-				jpeRegKey reg;
-				tstring   hcursz;
-				bool      iskey  = lvi.lParam ==  0;
-				tstring   curr   = ContentsRegGet(hcur, hcursz);
-				tstring   path   = curr;
-				path            += path.size() && iskey ?  _T("\\") : _T("");
-				path            += iskey                ?   text    : _T("");
-				tstring   jpereg = gRuntime.wrkpath     +  _T("\\JPE\\jauntePE.reg");
-				bool      root   = hcur == 0 && curr    == _T("");
-
-				if(  root )                                          break;
-				if( !path::Exists(jpereg) )                          break;
-				if( !jpeRegKey::Init(jpereg.c_str()) )               break;
-				if(  reg.Open(hcur, path.c_str()) != ERROR_SUCCESS ) break;
-
-				if( iskey || (!iskey && reg.QueryValueEx(text, NULL, NULL, NULL, NULL) == ERROR_SUCCESS) )
-				{
-					PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
-				}
-
-				reg.Close();
-			}
-		}
-		break;
-
-	case ID_EDIT_SET_DEF:
-		{
-			HWND hData =  GetDlgItem(hDlg, IDC_CONTENTS);
-			int  item  =  ListView_GetNextItem(hData, -1, LVNI_SELECTED);
-			if(  item == -1 ) break;
-
-			tchar                                text[1024] = _T("");
-			ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
-			if( !text[0] ) break;
-
-			tstring                path;
-			if( !GetAppInPkg(hDlg, path) ) break;
-//			tstring                   path;
-//			if( !GetAppLauncher(hDlg, path) ) break;
-
-			tstring sfp      =  main::GetJPESpecialFolderPath(path);
-			tstring jpesfp   =  gRuntime.wrkpath + _T("\\JPE\\") + sfp;
-			tstring pathend  =  path.substr(jpesfp.size());
-			int     sfpn     =  main::GetJPESpecialFolderName(sfp);
-			tstring exeregp  = _T("\"%JPE") + string::totstr(sfpn) + _T("L%") + pathend + _T("\" \"%1\"");
-			tstring docext   =  string::split(text, false, false, false, true);
-			docext           =  docext.size() > 1 ? docext.substr(1) : _T("");
-			tstring docfile  =  docext + _T("file");
-			tstring docdesc  =  docext + _T(" Document");
-			tstring jpereg   =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-			tstring jpecfg   =  gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
-
-			if( !IsRuntimeOkay(hDlg) ) break;
-
-			jpeRegKey reg;
-
-			if( !jpeRegKey::Init(jpereg.c_str()) )
-			{
-				ErrorMsg(hDlg, _T("Unable to initialize the portable registry."), _T(""));
-				break;
-			}
-
-			bool    okayc    =  true;
-			bool    okays    =  true;
-			tstring hkcrkey1 = _T(".")   +  docext;
-			tstring hkcrkey2 =  docext   + _T("file");
-			tstring hkcrkey3 =  hkcrkey2 + _T("\\shell\\open\\command");
-			tstring hkcukey1 = _T("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.") + docext;
-
-			okayc = okayc && reg.Create(HKEY_CLASSES_ROOT, hkcrkey1.c_str()) == ERROR_SUCCESS;
-			okays = okayc && reg.SetValue(NULL, REG_SZ, docfile.c_str(), docfile.size()*sizeof(tchar)) == ERROR_SUCCESS;
-			okayc = okayc && reg.Close() == ERROR_SUCCESS;
-			okayc = okayc && reg.Create(HKEY_CLASSES_ROOT, hkcrkey2.c_str()) == ERROR_SUCCESS;
-			okays = okayc && reg.SetValue(NULL, REG_SZ, docdesc.c_str(), docdesc.size()*sizeof(tchar)) == ERROR_SUCCESS;
-			okayc = okayc && reg.Close() == ERROR_SUCCESS;
-			okayc = okayc && reg.Create(HKEY_CLASSES_ROOT, hkcrkey3.c_str()) == ERROR_SUCCESS;
-			okays = okayc && reg.SetValue(NULL, REG_SZ, exeregp.c_str(), exeregp.size()*sizeof(tchar)) == ERROR_SUCCESS;
-			okayc = okayc && reg.Close() == ERROR_SUCCESS;
-
-			if( okayc && okays )
-			{
-				jpeRegKey::Dump();
-
-				WritePrivateProfileString(_T("RegistryInclude"), _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
-				WritePrivateProfileString(_T("RegistryInclude"), _T("89"), hkcukey1.c_str(), jpecfg.c_str());
-
-				WritePrivateProfileString(_T("RegistryIgnore"),  _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
-				WritePrivateProfileString(_T("RegistryIgnore"),  _T("89"), hkcukey1.c_str(), jpecfg.c_str());
-
-				if( GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, jpecfg.c_str()) != 1 )
-				{
-					ErrorMsg(hDlg, _T("The package does not include portable registry storage.\n\n")
-								   _T("Which means the portable app you chose to use as the doc ")
-								   _T("type's default app will not be used except via ") JPEAPPNM
-								   _T("'s Package Contents tab."), _T(""));
-				}
-
-				GetPkgsSize(hDlg, false);
-				SetCfgsList(hDlg);
-				SetTitle   (hDlg, true);
-			}
-			else
-			{
-				ErrorMsg(hDlg, _T("Unable to complete the request due to a portable registry error."), _T(""));
-				SetCfgsList(hDlg);
-			}
-		}
-		break;
-
-	case ID_EDIT_SETTINGS:
-		{
-			prefsEdit::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
-
-			if( prefsEdit::Popup() )
-			{
-				MainUpdateLocale(hDlg);
-				SetListViewStyles(hDlg);
-			}
-		}
-		break;
-
-	case ID_EDIT_UPGRADERT:
-		{
-			pkgLauncher lcfg;
-//			int         type, vers;
-			tstring     apth, fpth, lpth;
-			tstring     curDir     = ContentsDirGet();
-			tstring     jpeDir     = gRuntime.wrkpath + _T("\\JPE\\");
-			tstring     jplCurPath = gRuntime.dir     + _T("\\Toolbox\\JPEPortable.exe");
-//			tstring     cfgCurPath = boxDir           + _T("Configs\\");
-			tstring     cfgNewPath = jpeDir           + _T("JauntePE_jauntePE.ini");
-			tstring     dllCurPath = gRuntime.dir     + _T("\\Runtime\\jauntePE\\min\\jauntePE.dll");
-			tstring     dllNewPath = jpeDir           + _T("jauntePE.dll");
-			tstring     regCurPath = jpeDir           + _T("jauntePE.reg");
-			int         curcfg     = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgNewPath.c_str());
-			LPCTSTR     jpthsz     = jpeDir.c_str();
-			size_t      jpthlen    = jpeDir.size();
-			bool        installer  = false;
-			bool        packaged   = false;
-			bool        changed    = false;
-			bool        regokay    = IsRuntimeOkay();
-
-			main::SetCursor(true);
-			main::SetStatusText(hDlg, main::LoadText(_T("Upgrading...")));
-
-			if( CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE) )
-			{
-				changed = true;
-
-				if( !regokay )
-				{
-					jpeRegKey reg;
-
-					if( jpeRegKey::Init(regCurPath.c_str()) )
-						jpeRegKey::Dump();
-				}
-
-				if( curcfg != CURPACKAGVERS )
-				{
-					tstrings regexck = gRuntime.regexck;
-					tstrings regexcv = gRuntime.regexcv;
-					tstrings reginck = gRuntime.reginck;
-					tstrings regincv = gRuntime.regincv;
-					tstrings regignk = gRuntime.regignk;
-					tstrings regignv = gRuntime.regignv;
-					tstrings wfsexck = gRuntime.wfsexck;
-					tstrings wfsexcv = gRuntime.wfsexcv;
-					tstrings wfsinck = gRuntime.wfsinck;
-					tstrings wfsincv = gRuntime.wfsincv;
-					tstrings wfsignk = gRuntime.wfsignk;
-					tstrings wfsignv = gRuntime.wfsignv;
-					tstrings wfspclk = gRuntime.wfspclk;
-					tstrings wfspclv = gRuntime.wfspclv;
-
-					gContents.Lock();
-					NewWorkSetup(0, 0, 0, 0);
-					SetWFSCurr(curDir);
-					LoadCfgWFS();
-					gContents.Unlock();
-
-					for( size_t i = 0; i < regexck.size(); i++ )
-						WritePrivateProfileString(_T("RegistryExclude"), regexck[i].c_str(), regexcv[i].c_str(), cfgNewPath.c_str());
-
-					for( size_t i = 0; i < reginck.size(); i++ )
-						WritePrivateProfileString(_T("RegistryInclude"), reginck[i].c_str(), regincv[i].c_str(), cfgNewPath.c_str());
-
-					for( size_t i = 0; i < regignk.size(); i++ )
-						WritePrivateProfileString(_T("RegistryIgnore"),  regignk[i].c_str(), regignv[i].c_str(), cfgNewPath.c_str());
-
-					if( curcfg == 1 && wfsexcv.size() == 1 && wfsexcv[0] == _T("*") )
-					{
-						// skip excs and incs since they'll conflict with new method
-					}
-					else
-					{
-						for( size_t i = 0; i < wfsexck.size(); i++ )
-						{
-							tstring path = main::GetSpecialFolderPathTokenize(wfsexcv[i]);
-							WritePrivateProfileString(_T("FilesystemExclude"), wfsexck[i].c_str(), path.c_str(), cfgNewPath.c_str());
-						}
-
-						for( size_t i = 0; i < wfsinck.size(); i++ )
-						{
-							tstring path = main::GetSpecialFolderPathTokenize(wfsincv[i]);
-							WritePrivateProfileString(_T("FilesystemInclude"), wfsinck[i].c_str(), path.c_str(), cfgNewPath.c_str());
-						}
-					}
-
-					for( size_t i = 0; i < wfsignk.size(); i++ )
-					{
-						tstring path = main::GetSpecialFolderPathTokenize(wfsignv[i]);
-						WritePrivateProfileString(_T("FilesystemIgnore"), wfsignk[i].c_str(), path.c_str(), cfgNewPath.c_str());
-					}
-
-					for( size_t i = 0; i < wfspclk.size(); i++ )
-						WritePrivateProfileString(_T("SpecialFolders"), wfspclk[i].c_str(), wfspclv[i].c_str(), cfgNewPath.c_str());
-				}
-
-				version cver(jplCurPath);
-				wstring cbld = cver.GetSpecialBuild(), lbld;
-
-				for( size_t l = 0; l < gRuntime.launchs.size(); l++ )
-				{
-					version lver(gRuntime.launchs[l]);
-					lbld =  lver.GetSpecialBuild();
-
-//					if( !GetLauncherCfg(gRuntime.launchs[l], type, vers, apth) )
-					if( !GetLauncherCfg(gRuntime.launchs[l], lcfg) || (lbld != cbld)  )
-					{
-						apth = lcfg.apath;
-						fpth = main::Detokenize(apth);
-						fpth = path::RelPathToAbs(gRuntime.wrkpath, fpth);
-
-						if( path::IsApp(fpth) )
-						{
-//							installer = type == 0;
-//							packaged  = fpth.size() > jpthlen && 
-//									   _tcsnicmp(fpth.substr(0, jpthlen).c_str(), jpthsz, jpthlen) == 0;
-
-//							AddLauncher(hDlg, fpth.c_str(), installer, packaged, false, lpth);
-							SetLauncherCfg(hDlg, gRuntime.launchs[l], lcfg, lpth);
-						}
-					}
-				}
-
-				main::SetStatusText(hDlg);
-				main::SetCursor(false);
-
-				GetPkgsSize(hDlg, false);
-				SetCfgsList(hDlg);
-				SetTitle   (hDlg, changed, changed);
-			}
-			else
-			{
-			}
-		}
-		break;
-
-	case IDC_NEW:
-	case IDC_VIEW:
-		{
-			RECT                                            br;
-			SendMessage(hCtrl, TB_GETRECT, ctrlID, (LPARAM)&br);
-			MapWindowPoints(hCtrl, NULL, (POINT*)&br, 2);
-
-			bool  pfs        =  TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABCONTENTS;
-			HMENU hMenu      =  LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
-			int   subMenu    = -1;
-			int   subsubMenu = -1;
-
-			switch( ctrlID )
-			{
-			case IDC_NEW:
-				{
-					subMenu    = pfs ? POPUPPFSNEW  : POPUPREGNEW;
-				}
-				break;
-
-			case IDC_VIEW:
-				{
-					subMenu    = pfs ? POPUPPFSROOT : POPUPREGROOT;
-					subsubMenu = 0;
-				}
-				break;
-			}
-
-			if( subMenu > -1 )
-			{
-				HMENU hPopup = GetSubMenu(hMenu, subMenu);
-
-				if( subsubMenu > -1 )
-					hPopup     =  GetSubMenu(hPopup, subsubMenu);
-
-				if( hPopup )
-				{
-					main::LoadText(hPopup);
-
-					if( ctrlID == IDC_VIEW )
-					{
-						uint type = pfs ? gProps.pfstype : gProps.regtype;
-
-						CheckMenuItem(hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (type == 0 ? MF_CHECKED : MF_UNCHECKED));
-						CheckMenuItem(hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (type == 1 ? MF_CHECKED : MF_UNCHECKED));
-						CheckMenuItem(hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (type == 2 ? MF_CHECKED : MF_UNCHECKED));
-						CheckMenuItem(hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (type == 3 ? MF_CHECKED : MF_UNCHECKED));
-						CheckMenuItem(hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (type == 4 ? MF_CHECKED : MF_UNCHECKED));
-					}
-
-//					SetFocus(GetDlgItem(hDlg, pfs ? IDC_CONTENTS : IDC_REGISTRY));
-					TrackPopupMenu(hPopup, 0, br.left, br.bottom, 0, hDlg, 0);
-				}
-			}
-
-			DestroyMenu(hMenu);
-		}
-		break;
-
-	case ID_VIEW_LVDETAILS:
-	case ID_VIEW_LVDETREE:
-	case ID_VIEW_LVLRGICO:
-	case ID_VIEW_LVSMLICO:
-	case ID_VIEW_LVLIST:
-		{
-			HWND hTabs = GetDlgItem(hDlg, IDC_TABS);
-			bool ispfs = TabCtrl_GetCurSel(hTabs) == TABCONTENTS;
-			bool isreg = TabCtrl_GetCurSel(hTabs) == TABREGISTRY;
-
-			if( ispfs || isreg )
-			{
-				if( ispfs )
-					SetFocus(GetDlgItem(hDlg, IDC_CONTENTS));
-				if( isreg )
-					SetFocus(GetDlgItem(hDlg, IDC_REGISTRY));
-
-				SetCfgsView(hDlg, false, ispfs, ctrlID);
-				SetCfgsList(hDlg);
-			}
-		}
-		break;
-
-	case IDC_ADD_FONT:
-		{
-			tstrings           paths;
-			if( GetFonts(hDlg, paths) )
-				AddFonts(hDlg, paths);
-		}
-		break;
-
-	case IDC_IMPORT_DATA:
-		{
-			tstrings          paths;
-			if( GetDocs(hDlg, paths) )
-				AddDocs(hDlg, paths);
-		}
-		break;
-
-	case IDC_IMPORT_DATADIR:
-		{
-			tstrings             paths;
-			if( GetDocDirs(hDlg, paths) )
-				AddDocDirs(hDlg, paths);
-		}
-		break;
-
-	case IDC_LAUNCHPKG:
-		{
-			HWND hCtrl =  GetDlgItem(hDlg, IDC_CONTENTS);
-			int  item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if(  item != -1 )
-			{
-				tchar                                text[1024] = _T("");
-				ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
-
-				tstring path = ContentsDirGet() + _T("\\") + text;
-
-				if( path::IsApp(path) )
-				{
-					tstring                                         lpath;
-					if( AddLauncher(hDlg, path, false, true, false, lpath) )
-						SelApp(hDlg, lpath);
-				}
-			}
-		}
-		break;
-
-	case IDC_CONTLIST:
-		{
-/*			if( cmdID == CBN_DROPDOWN )
-			{
-				SetContentPaths(hDlg, hCtrl);
-			}
-			else*/
-			if( cmdID == CBN_SELENDOK )
-			{
-				tstring text = main::GetWndText(hCtrl);
-				uint    ctab = TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS));
-
-				if( ctab == TABCONTENTS )
-				{
-					tstring root   = main::LoadText(_T("<Root Folder>"));
-					bool    atroot = text ==  root;
-					int     sfn    = atroot     ? -1     :  shell::GetSpecialFolderName(text);
-					tstring rpath  = sfn  == -1 ? text   :  main::GetJPESpecialFolder(sfn);
-					tstring fpath  = gRuntime.wrkpath +    _T("\\JPE");
-					fpath         += atroot     ? _T("") : _T("\\") + rpath;
-
-					if( path::IsDir(fpath) )
-					{
-						SetWFSCurr (fpath);
-						SetCfgsList(hDlg, TABCONTENTS);
-					}
-				}
-				else
-				if( ctab == TABREGISTRY )
-				{
-					static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
-//					static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
-					static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
-					tstrings       bases;
-
-					int  key   = -1;
-					for( int n =  0; n < SIZEOF(names); n++ )
-					{
-						bases.push_back(main::LoadText(names[n]));
-
-						if( _tcsncmp(text.c_str(), bases[n].c_str(), bases[n].size()) == 0 )
-						{
-							key = n;
-							break;
-						}
-					}
-
-					tstring root   =  main::LoadText(_T("<Root Key>"));
-					bool    atroot =  text   == root || key == -1;
-					bool    atbase = !atroot && text == bases[key];
-					tstring bpath  =  atroot            ? _T("") :  bases[key];
-					int     bsize  =  atroot            ?  0     :  bpath.size();
-					tstring fpath  =  atroot || atbase  ? _T("") : &text[bsize+1];
-					HKEY    fkey   =  atroot            ?  NULL  :  hKeys[key];
-
-					SetRegCurr (fkey, fpath);
-					SetCfgsList(hDlg, TABREGISTRY);
-				}
-			}
-		}
-		break;
-
-	default:
-		{
-			if( ctrlID >= IDC_PACKAGE_1 )
-			{
-				if( ctrlID - IDC_PACKAGE_1 < gProps.recents.size() )
-					PostMessage(hDlg, WM_APP_COMMAND, IDC_FILE_OPEN, ctrlID);
-			}
-		}
-		break;
-	}
-
-	return ret;
 }
 /*
 // ----------------------------------------------------------------------------
@@ -2880,40 +1250,45 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 	{
 		if( cmdID == TCN_SELCHANGE )
 		{
-			int  tab     =   TabCtrl_GetCurSel(hCtrl);
+			bool tree    =   gProps.cnttree;
+			int  cstab   =   TabCtrl_GetCurSel(hCtrl);
+			HWND hApps   =   GetDlgItem(hDlg, IDC_APPS);
 			HWND hCfgs   =   GetDlgItem(hDlg, IDC_SETTINGS);
-			HWND hTree   =   GetDlgItem(hDlg, IDC_CONTLIST);
+			HWND hTree   =   GetDlgItem(hDlg, IDC_CONTTREE);
+			HWND hPick   =   GetDlgItem(hDlg, IDC_CONTLIST);
 			HWND hBtns   =   GetDlgItem(hDlg, IDC_CONTBTNS);
-			HWND hData   =   GetDlgItem(hDlg, IDC_CONTENTS);
-			HWND hRegr   =   GetDlgItem(hDlg, IDC_REGISTRY);
-			HWND hWnds[] = { hCfgs, hCfgs, hData, hRegr };
-			HWND hShow   =   hWnds[tab];
-			bool useTree =   tab == 2 || tab == 3;
+			HWND hCPFS   =   GetDlgItem(hDlg, IDC_CONTENTS);
+			HWND hCReg   =   GetDlgItem(hDlg, IDC_REGISTRY);
+			HWND hWnds[] = { hCfgs, hCfgs, hCPFS, hCReg };
+			HWND hShoT   =   hWnds[cstab];
+			BOOL shoCnts =   cstab   == TABCONTENTS || cstab == TABREGISTRY;
+			int  cmdCnts =   shoCnts ?  SW_SHOW : SW_HIDE;
+			BOOL shoTree =   shoCnts && tree;
+			HWND hShoC   =   shoTree ?  hTree   : hApps;
+			HWND hHidC   =  !shoTree ?  hTree   : hApps;
 
-			EnableWindow(hShow,  TRUE);
-			ShowWindow  (hShow,  SW_SHOW);
-
-			EnableWindow(hTree,  useTree ? TRUE    : FALSE);
-			ShowWindow  (hTree,  useTree ? SW_SHOW : SW_HIDE);
-
-			EnableWindow(hBtns,  useTree ? TRUE    : FALSE);
-			ShowWindow  (hBtns,  useTree ? SW_SHOW : SW_HIDE);
+			EnableWindow(hShoT,  TRUE);    ShowWindow(hShoT, SW_SHOW);
+			EnableWindow(hPick,  shoCnts); ShowWindow(hPick, cmdCnts);
+			EnableWindow(hBtns,  shoCnts); ShowWindow(hBtns, cmdCnts);
+			EnableWindow(hShoC,  TRUE);    ShowWindow(hShoC, SW_SHOW);
+			EnableWindow(hHidC,  FALSE);   ShowWindow(hHidC, SW_HIDE);
 
 			for( int w = 0; w <  SIZEOF(hWnds); w++ )
 			{
-				if( hWnds[w] !=  hShow )
+				if( hWnds[w] !=  hShoT )
 				{
 					EnableWindow(hWnds[w], FALSE);
 					ShowWindow  (hWnds[w], SW_HIDE);
 				}
 			}
 
-			DragAcceptFiles(hData, tab == 2);
+			DragAcceptFiles(hCPFS, cstab == 2);
 
-			if( hShow != hCfgs )
-				SetFocus(hShow);
+			if( hShoT != hCfgs )
+				SetFocus(hShoT);
 
-			SetCfgsList (hDlg, tab);
+			SetCfgsList(hDlg, cstab);
+//			SetCfgsList(hDlg, cstab, false, false, false);
 		}
 
 		return ret;
@@ -3023,24 +1398,19 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 	}
 
 	if( ctrlID == IDC_APPS )
-	{
 		ret = MainNotifyApps(hDlg, cmdID, ctrlID, hCtrl, pNMH);
-	}
 
 	if( ctrlID == IDC_CONTENTS )
-	{
 		ret = MainNotifyContents(hDlg, cmdID, ctrlID, hCtrl, pNMH);
-	}
+
+	if( ctrlID == IDC_CONTTREE )
+		ret = MainNotifyContTree(hDlg, cmdID, ctrlID, hCtrl, pNMH);
 
 	if( ctrlID == IDC_REGISTRY )
-	{
 		ret = MainNotifyRegistry(hDlg, cmdID, ctrlID, hCtrl, pNMH);
-	}
 
 	if( ctrlID == IDC_SETTINGS )
-	{
 		ret = MainNotifySettings(hDlg, cmdID, ctrlID, hCtrl, pNMH);
-	}
 
 	return ret;
 }
@@ -3271,666 +1641,83 @@ BOOL MainNotifyApps(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH
 }
 
 // ----------------------------------------------------------------------------
-BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
+BOOL MainNotifyContTree(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 {
-	BOOL    ret  = FALSE;
-	tstring curr = ContentsDirGet();
-	bool    root = curr == (gRuntime.wrkpath + _T("\\JPE"));
+	BOOL ret = FALSE;
 
 	switch( cmdID )
 	{
-	case LVN_ITEMACTIVATE:
+	case TVN_SELCHANGED:
 		{
-			KillTimer(hDlg, 0);
+			if( !gProps.cnttree ) break;
 
-			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
+			LPNMTREEVIEW pNMTV = (LPNMTREEVIEW)pNMH;
 
-			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if( item == -1 ) break;
+			if( (pNMTV->itemNew.mask  & TVIF_STATE)    != TVIF_STATE )    break;
+			if( (pNMTV->itemNew.state & TVIS_SELECTED) != TVIS_SELECTED ) break;
 
-//			tchar                                text[1024] = _T("");
-//			ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
-//			tstring name = text;
-//
-//			if( name.empty() ) break;
+			tchar   text[1024] =  _T("");
+			TVITEM  tvi        = { TVIF_PARAM | TVIF_TEXT, pNMTV->itemNew.hItem, 0, 0, text, SIZEOF(text), 0, 0, 0, -1 };
 
-//			if( root )
-//				name = main::GetJPESpecialFolder(shell::GetSpecialFolderName(name));
+			if( !TreeView_GetItem(hCtrl, &tvi) ) break;
 
-			tchar  text[1024] =  _T("");
-			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1 };
+			tstring tstr, path1, path2;
+			tstring rfld  = main::LoadText(_T("<Root Folder>"));
+			tstring rkey  = main::LoadText(_T("<Root Key>"));
+			bool    pfs   = TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABCONTENTS;
 
-			if( !ListView_GetItem(hCtrl, &lvi) ) break;
-			if( !text[0] )                       break;
-
-			tstring name    =  text;
-
-			if( lvi.lParam != -1 )
+			if( tvi.lParam != -1 )
 			{
-				name        =  main::GetJPESpecialFolder(lvi.lParam);
-				size_t pos  =  name.find(_T("\\"));
-
-				if( pos    !=  tstring::npos )
-					name    =  name.substr(pos+1);
-			}
-
-			tstring path    =  curr + _T("\\") + name;
-
-			if( name == GOBACKLABEL )
-			{
-				path =   curr + _T("\\..");
-
-				tchar                             curr[1024];
-				GetCurrentDirectory(SIZEOF(curr), curr);
-				SetCurrentDirectory(path.c_str());
-				GetCurrentDirectory(SIZEOF(text), text);
-				SetCurrentDirectory(curr);
-				SetWFSCurr(text);
-				SetCfgsList(hDlg, TABCONTENTS);
-				break;
-			}
-
-			if( !path::Exists(path) )
-			{
-				SetCfgsList(hDlg, TABCONTENTS);
-				break;
-			}
-
-			if( path::IsDir(path) )
-			{
-				SetWFSCurr(path);
-				SetCfgsList(hDlg, TABCONTENTS);
-				break;
-			}
-
-			if( path::IsApp(path) )
-			{
-				tstring    file = string::split(path, false, false, true, true);
-				tstringi   lpth = gRuntime.wrkpath + _T("\\") + file;
-				tstringiIt it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
-
-				if( it  == gRuntime.launchs.end() )
+				if( pfs )
 				{
-					lpth = gRuntime.pkgpath + _T("\\") + file;
-					it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
-				}
-
-				if( it  != gRuntime.launchs.end() )
-				{
-					int item  =  SelApp(hDlg, *it);
-					if( item != -1 )
-						RunApp(hDlg, hDlg, item, _T(""));
+					path1 = shell::GetSpecialFolder(tvi.lParam, false);
+					path2 = main ::GetJPESpecialFolder(tvi.lParam);
 				}
 				else
 				{
-					tstring msg = _T("There is no launcher for this app.\n\nRight click to add one.\n\nWould you like one added now.");
-
-					if( ErrorMsg(hDlg, msg, _T(""), MB_YESNO | MB_ICONQUESTION) == IDYES )
-						PostMessage(hDlg, WM_COMMAND, IDC_LAUNCHPKG, 0);
+					path1 = main ::GetJPERegKeyName((HKEY)tvi.lParam);
+					path2 = path1;
 				}
-
-				break;
 			}
-
-			// find the associated portable app path for the non-executable file, if any
-
-			LONG    valsiz;
-//			tstring hex,    docext, hkey;
-			tstring docext, hkey;
-//			bool    gotapp, gotext, gotval;
-			bool    gotapp, gotext, gotval, okayo, okayq;
-
-			tchar   val[1024] = _T("");
-//			tstring hkcr      = _T("HKEY_CLASSES_ROOT\\");
-			tstring jpereg    =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-			docext            =  string::split(text, false, false, false, true);
-
-			if( !IsRuntimeOkay(hDlg) ) break;
-
-			jpeRegKey reg;
-
-			if( !jpeRegKey::Init(jpereg.c_str()) )
+			else
 			{
-				ErrorMsg(hDlg, _T("Unable to initialize the portable registry."), _T(""));
-				break;
-			}
+				path1 = path2 = text;
 
-			while( true )
-			{
-				gotapp = false;
-				gotext = false;
-				gotval = false;
-//				hkey   = hkcr + docext + _T("\\shell\\open\\command");
-				hkey   = docext + _T("\\shell\\open\\command");
-				valsiz = SIZEOF(val);
-				okayo  = reg.Open(HKEY_CLASSES_ROOT, hkey.c_str())   == ERROR_SUCCESS;
-				okayq  = okayo && reg.QueryValue(NULL, val, &valsiz) == ERROR_SUCCESS;
-				okayo  = okayo && reg.Close()                        == ERROR_SUCCESS;
-
-//				if( GetPrivateProfileString(hkey.c_str(), _T("@"), _T(""), val, SIZEOF(val), jpereg.c_str()) )
-
-				if( okayo && okayq )
+				while(  tvi.hItem = TreeView_GetNextItem(hCtrl, tvi.hItem, TVGN_PARENT) )
 				{
-					gotapp = true;
-					gotval = true;
-				}
-				else
-				{
-//					hkey   = hkcr + docext;
-					hkey   = docext;
-					valsiz = SIZEOF(val);
-					okayo  = reg.Open(HKEY_CLASSES_ROOT, hkey.c_str())   == ERROR_SUCCESS;
-					okayq  = okayo && reg.QueryValue(NULL, val, &valsiz) == ERROR_SUCCESS;
-					okayo  = okayo && reg.Close()                        == ERROR_SUCCESS;
+					if( !TreeView_GetItem(hCtrl, &tvi) ) break;
 
-//					if( GetPrivateProfileString(hkey.c_str(), _T("@"), _T(""), val, SIZEOF(val), jpereg.c_str()) )
-					if( okayo && okayq )
+					if( tvi.lParam != -1 )
 					{
-						gotext = true;
-						gotval = true;
-					}
-				}
-
-				if( gotval )
-				{
-/*					hex = val;
-
-					if( hex.size() <  8 )                break;
-					if( hex.substr(0, 4) != _T("hex(") ) break;
-					if( hex.substr(5, 2) != _T("):") )   break;
-
-					switch( hex[4] )
-					{
-					case _T('1'):
-					case _T('2'):
+						if( pfs )
 						{
-							docext = string::fromhext(&hex[7]);
+							path1 = shell::GetSpecialFolder(tvi.lParam, false) + _T("\\") + path1;
+							path2 = main ::GetJPESpecialFolder(tvi.lParam)     + _T("\\") + path2;
 						}
-						break;
-
-					default:
+						else
 						{
-							gotapp = gotext = gotval = false;
+							path1 = main ::GetJPERegKeyName((HKEY)tvi.lParam)  + _T("\\") + path1;
+							path2 = path1;
 						}
+
 						break;
-					}*/
-
-					if( valsiz && *val )
-						docext =   val;
-					else
-						gotapp =   gotext = gotval = false;
-				}
-
-				if( gotapp )
-				{
-					tstring app = docext;
-					size_t  beg = app.find(_T("%JPE"));
-					size_t  end = app.find(_T("L%"));
-
-					if( beg != tstring::npos && end != tstring::npos && end == beg+6 )
-					{
-						int spn = _ttoi(app.c_str()+beg+4);
-						app     = gRuntime.wrkpath + _T("\\JPE\\") + main::GetJPESpecialFolder(spn) + app.substr(end+2);
-					}
-
-					beg = app.find(_T("%1"));
-
-					if( beg != tstring::npos )
-					{
-						app.replace(beg, 3, _T(""));
-					}
-
-					while( (beg = app.find(_T("\""))) != tstring::npos )
-						app.replace(beg, 1, _T(""));
-
-					tstring    file = string::split(app, false, false, true, true);
-					file            = string::strip(file);
-					tstringi   lpth = gRuntime.wrkpath + _T("\\") + file;
-					tstringiIt it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
-
-					if( it  == gRuntime.launchs.end() )
-					{
-						lpth = gRuntime.pkgpath + _T("\\") + file;
-						it   = std::find(gRuntime.launchs.begin(), gRuntime.launchs.end(), lpth);
-					}
-
-					if( it  != gRuntime.launchs.end() )
-					{
-						path = _T("\"") + main::GetJPESpecialFolderSystSubf(path) + _T("\"");
-
-						int item  =  SelApp(hDlg, *it);
-						if( item != -1 )
-							RunApp(hDlg, hDlg, item, path);
-					}
-
-					break;
-				}
-				else
-				if( gotext )
-				{
-					// continue looping, looking for the entry with the shell open command
-				}
-				else
-					break;
-			}
-
-			if( !gotapp )
-			{
-				tstring  msg = _T("There is no in-package app associated with this doc type.\n\nRight click to select one.\n\nWould you like to select one now?");
-
-				if( ErrorMsg(hDlg, msg, _T(""), MB_YESNO | MB_ICONQUESTION) == IDYES )
-					PostMessage(hDlg, WM_COMMAND, ID_EDIT_SET_DEF, 0);
-			}
-		}
-		break;
-
-	case LVN_BEGINLABELEDIT:
-		{
-			tchar         text[1024] = _T("");
-			NMLVDISPINFO* pDI        = (NMLVDISPINFO*)pNMH;
-
-			ListView_GetItemText(hCtrl, pDI->item.iItem, 0, text, SIZEOF(text));
-
-			if( *text )
-			{
-				tstring name  = text;
-				HWND    hEdit = ListView_GetEditControl(hCtrl);
-				if(     hEdit )
-						SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
-			}
-		}
-		break;
-
-	case LVN_ENDLABELEDIT:
-		{
-			tchar         oldName[1024];
-			NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
-			LVITEM        lvi = { LVIF_TEXT, pDI->item.iItem, 0, 0, 0, oldName, SIZEOF(oldName) };
-
-			if( !pDI->item.pszText )             break;
-			if( !pDI->item.pszText[0] )          break;
-			if( !ListView_GetItem(hCtrl, &lvi) ) break;
-
-			tstring wfsCurr = ContentsDirGet();
-			tstring newName = string::strip(pDI->item.pszText);
-			tstring oldPath = wfsCurr + _T("\\") + oldName;
-			tstring newPath = wfsCurr + _T("\\") + newName;
-
-			if( path::Exists(newPath) && _tcsicmp(newPath.c_str(), oldPath.c_str()) != 0 ) break;
-
-			MoveFile(oldPath.c_str(), newPath.c_str());
-
-			SetCfgsList(hDlg);
-			SetTitle(hDlg, true);
-			SelPFS(hDlg, lvi.iItem);
-
-			ret = TRUE;
-		}
-		break;
-
-	case NM_RCLICK:
-		{
-			NMLISTVIEW* pLV     = (NMLISTVIEW*)pNMH;
-			int         submenu = -1;
-			bool        redird  =  true;
-			bool        merged  =  true;
-
-			if( pLV->iItem == -1 )
-			{
-				submenu = POPUPPFSROOT;
-			}
-			else
-			{
-				tchar                                      text[1024] = _T("");
-				ListView_GetItemText(hCtrl, pLV->iItem, 0, text, SIZEOF(text));
-
-				tstring path = ContentsDirGet() + _T("\\") + text;
-				tstring sfp  = main::GetJPESpecialFolderSystSubf(path);
-
-				redird = pkgEdit::IsPathIncluded(sfp);
-				merged = pkgEdit::IsPathMerged(sfp);
-
-				if( path::IsApp(path) )
-				{
-					submenu = POPUPPFSAPP;
-				}
-				else
-				if( path::IsDir(path) )
-				{
-					submenu = tstring(text) != GOBACKLABEL ? POPUPPFSDIR : submenu;
-				}
-				else
-				{
-					submenu = POPUPPFSDOC;
-				}
-			}
-
-			if( submenu >= 0 )
-			{
-				HMENU hMenu  = LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
-				HMENU hPopup = GetSubMenu(hMenu, submenu);
-
-				if( hPopup )
-				{
-					CheckMenuItem  (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
-
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.pfstype == 0 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.pfstype == 1 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.pfstype == 2 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.pfstype == 3 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.pfstype == 4 ? MF_CHECKED : MF_UNCHECKED));
-
-					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
-					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);
-
-					MapWindowPoints(hCtrl,  NULL, (POINT*)&pLV->ptAction, 2);
-
-					main::LoadText (hPopup);
-					TrackPopupMenu (hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
-				}
-
-				DestroyMenu(hMenu);
-			}
-		}
-		break;
-	}
-
-	return ret;
-}
-
-// ----------------------------------------------------------------------------
-BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
-{
-	tstring hcursz;
-	HKEY    hcur = 0;
-	BOOL    ret  = FALSE;
-	tstring curr = ContentsRegGet(hcur, hcursz);
-	bool    root = hcur == 0 && curr == _T("");
-
-	switch( cmdID )
-	{
-	case LVN_ITEMACTIVATE:
-		{
-			KillTimer(hDlg, 0);
-
-			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
-
-			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
-			if( item == -1 ) break;
-
-			tchar  text[1024] =  _T("");
-			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1 };
-
-			if( !ListView_GetItem(hCtrl, &lvi) ) break;
-			if( !text[0] )                       break;
-
-			tstring name = text;
-
-			if( root )
-			{
-				switch( item )
-				{
-				case 0: hcur = HKEY_CLASSES_ROOT;   break;
-				case 1: hcur = HKEY_CURRENT_CONFIG; break;
-				case 2: hcur = HKEY_CURRENT_USER;   break;
-				case 3: hcur = HKEY_LOCAL_MACHINE;  break;
-				case 4: hcur = HKEY_USERS;          break;
-				}
-
-				SetRegCurr (hcur, curr);
-				SetCfgsList(hDlg, TABREGISTRY);
-				break;
-			}
-
-			if( name == GOBACKLABEL )
-			{
-				if( curr.size() )
-				{
-					size_t pos =  curr.find_last_of(_T("\\"));
-					curr = pos == tstring::npos ? _T("") : curr.substr(0, pos);
-				}
-				else
-				{
-					hcur = 0;
-				}
-
-				SetRegCurr (hcur, curr);
-				SetCfgsList(hDlg, TABREGISTRY);
-				break;
-			}
-
-			if( !lvi.lParam ) // key selection
-			{
-				if( curr.size() )
-					curr += _T("\\");
-				curr += name;
-				SetRegCurr (hcur, curr);
-				SetCfgsList(hDlg, TABREGISTRY);
-				break;
-			}
-
-			tstring label  =  name;
-			bool    defval = (lvi.lParam & LVREG_DEFAULT) == LVREG_DEFAULT;
-
-			if( defval )
-			{
-				lvi.lParam &= ~(LVREG_DEFAULT);
-				name        = _T("");
-			}
-
-			jpeRegKey reg;
-			tstring   jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-			bool      okay   = jpeRegKey::Init(jpereg.c_str());
-			bool      update = false;
-
-			if( okay )
-			{
-				ctstring title1 = main::LoadText(_T("Edit String Value"));
-				ctstring title2 = main::LoadText(_T("Edit Expanded String Value"));
-
-				regEdit::Init(gRuntime.hModule, hDlg, title1, title2, BasicDlgProc);
-
-				okay = regEdit::Popup(reg, hcur, curr, name, label, lvi.lParam-1, update);
-			}
-
-			if( okay )
-			{
-				if( update )
-				{
-					gRuntime.norefresh = true; // ignore next contents refresh
-					SetCfgsList(hDlg, -1, false, true);
-					SetTitle(hDlg, true);
-				}
-			}
-			else
-			{
-				ErrorMsg(hDlg, JPEAPPNM _T(" was unable to process your request.\n\nA portable registry related error occurred."), _T(""));
-			}
-		}
-		break;
-
-/*	case LVN_BEGINLABELEDIT:
-		{
-			tchar         text[1024] = _T("");
-			NMLVDISPINFO* pDI        = (NMLVDISPINFO*)pNMH;
-
-			ListView_GetItemText(hCtrl, pDI->item.iItem, 0, text, SIZEOF(text));
-
-			if( *text )
-			{
-				tstring name  = text;
-				HWND    hEdit = ListView_GetEditControl(hCtrl);
-				if(     hEdit )
-						SendMessage(hEdit, EM_SETLIMITTEXT, 50, 0);
-			}
-		}
-		break;*/
-
-	case LVN_ENDLABELEDIT:
-		{
-			tchar         oldName[1024];
-			NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
-			LVITEM        lvi = { LVIF_TEXT | LVIF_PARAM, pDI->item.iItem, 0, 0, 0, oldName, SIZEOF(oldName), 0, -1 };
-
-			if( !pDI->item.pszText )             break;
-			if( !pDI->item.pszText[0] )          break;
-			if( !ListView_GetItem(hCtrl, &lvi) ) break;
-
-			HKEY      hcur;
-			jpeRegKey regPar, regOld, regNew, regSub;
-			tstring   hcursz;
-			bool      okay    = true;
-			bool      iskey   = lvi.lParam == 0;
-			tstring   regCurr = ContentsRegGet(hcur, hcursz);
-			tstring   newName = string::strip(pDI->item.pszText);
-			tstring   jpereg  = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-
-			if( !path::Exists(jpereg) )            break;
-			if( !jpeRegKey::Init(jpereg.c_str()) ) break;
-
-			if( iskey )
-			{
-				tstring preKey = regCurr.size() ? regCurr + _T("\\") : _T("");
-				tstring oldKey = preKey + oldName;
-				tstring newKey = preKey + newName;
-
-				if( regNew.Open(hcur, newKey.c_str()) == ERROR_SUCCESS )
-				{
-					regNew.Close();
-					ErrorMsg(hDlg, _T("The specified name already exists."), _T(""));
-					break;
-				}
-
-				if( regOld.Open(hcur, oldKey.c_str()) != ERROR_SUCCESS )
-					break;
-
-				if( regPar.Open(hcur, NULL)           != ERROR_SUCCESS )
-				{
-					regOld.Close();
-					break;
-				}
-
-				if( regNew.Create(hcur, newKey.c_str()) != ERROR_SUCCESS )
-				{
-					regPar.Close();
-					regOld.Close();
-					break;
-				}
-
-				okay = okay && regOld.CopyTo(regNew);
-
-				regOld.Close();
-				regNew.Close();
-
-				if( okay )
-					okay = regPar.DeleteSubKeyTree(oldKey.c_str());
-
-				regPar.Close();
-			}
-			else
-			{
-				if( regPar.Open(hcur, regCurr.c_str()) != ERROR_SUCCESS ) break;
-
-				DWORD szdt = 0, type;
-				BYTE* data = NULL;
-
-				if( okay = (regPar.QueryValueEx(newName.c_str(), NULL, &type, data, &type) == ERROR_SUCCESS) )
-					okay =  false;
-				else
-				if( okay = (regPar.QueryValueEx(oldName, NULL, &type, data, &szdt) == ERROR_SUCCESS) )
-				{
-					data =  new BYTE[szdt+1];
-
-					if( okay = (regPar.QueryValueEx(oldName, NULL, &type, data, &szdt) == ERROR_SUCCESS) )
-					{
-						if( okay = (regPar.SetValueEx (newName.c_str(), NULL, type, data, szdt) == ERROR_SUCCESS) )
-							okay =  regPar.DeleteValue(oldName) == ERROR_SUCCESS;
-					}
-
-					delete [] data;
-				}
-
-				regPar.Close();
-			}
-
-			if( okay )
-			{
-				jpeRegKey::Dump();
-
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
-				SelReg(hDlg, lvi.iItem);
-
-				ret = TRUE;
-			}
-		}
-		break;
-
-	case NM_RCLICK:
-		{
-			NMLISTVIEW* pLV     = (NMLISTVIEW*)pNMH;
-			int         submenu = -1;
-			bool        redird  =  true;
-			bool        merged  =  true;
-
-			if( pLV->iItem == -1 )
-			{
-				submenu = POPUPREGROOT;
-			}
-			else
-			{
-				tchar  text[1024] =  _T("");
-				LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, pLV->iItem, 0, 0, 0, text, SIZEOF(text), 0, -1 };
-
-				if( !ListView_GetItem(hCtrl, &lvi) ) break;
-
-				tstring name = text;
-
-				if( name.size() && name != GOBACKLABEL )
-				{
-					tstring path = hcursz + _T("\\") + curr + _T("\\") + name;
-					redird       = IsKeyIncluded(path);
-					merged       = IsKeyMerged(path);
-
-					if( !lvi.lParam )
-					{
-						submenu = POPUPREGKEY;
 					}
 					else
 					{
-						submenu = POPUPREGVAL;
+						tstr = text;
+
+						if( tstr != rfld && tstr != rkey )
+						{
+							path1 = tstr + _T("\\") + path1;
+							path2 = tstr + _T("\\") + path2;
+						}
 					}
 				}
 			}
 
-			if( submenu >= 0 )
-			{
-				HMENU hMenu  = LoadMenu(gRuntime.hModule, MAKEINTRESOURCE(IDR_POPUP));
-				HMENU hPopup = GetSubMenu(hMenu, submenu);
+			SendDlgItemMessage(hDlg, IDC_CONTLIST, CB_SELECTSTRING, -1, (LPARAM)path1.c_str());
+			SetContentPath(hDlg, path2, false);
 
-				if( hPopup )
-				{
-					CheckMenuItem  (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
-
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.regtype == 0 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.regtype == 1 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.regtype == 2 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.regtype == 3 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.regtype == 4 ? MF_CHECKED : MF_UNCHECKED));
-
-					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
-					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);
-
-					MapWindowPoints(hCtrl,  NULL, (POINT*)&pLV->ptAction, 2);
-
-					main::LoadText (hPopup);
-					TrackPopupMenu (hPopup, 0, pLV->ptAction.x, pLV->ptAction.y, 0, hDlg, 0);
-				}
-
-				DestroyMenu(hMenu);
-			}
 		}
 		break;
 	}
@@ -4735,16 +2522,18 @@ tstring ContentsRegGet(HKEY& hKey, tstring& hKeystr)
 	HKEY    key = gRuntime.regckey;
 	tstring ret = gRuntime.regcurr;
 	gContents.Unlock();
-	hKey = key;
+	hKey =  key;
 
-	switch( (DWORD)hKey )
-	{
-	case HKEY_CLASSES_ROOT:   hKeystr = _T("HKEY_CLASSES_ROOT");   break;
-	case HKEY_CURRENT_CONFIG: hKeystr = _T("HKEY_CURRENT_CONFIG"); break;
-	case HKEY_CURRENT_USER:   hKeystr = _T("HKEY_CURRENT_USER");   break;
-	case HKEY_LOCAL_MACHINE:  hKeystr = _T("HKEY_LOCAL_MACHINE");  break;
-	case HKEY_USERS:          hKeystr = _T("HKEY_USERS");          break;
-	}
+//	switch( (DWORD)hKey )
+//	{
+//	case HKEY_CLASSES_ROOT:   hKeystr = _T("HKEY_CLASSES_ROOT");   break;
+//	case HKEY_CURRENT_CONFIG: hKeystr = _T("HKEY_CURRENT_CONFIG"); break;
+//	case HKEY_CURRENT_USER:   hKeystr = _T("HKEY_CURRENT_USER");   break;
+//	case HKEY_LOCAL_MACHINE:  hKeystr = _T("HKEY_LOCAL_MACHINE");  break;
+//	case HKEY_USERS:          hKeystr = _T("HKEY_USERS");          break;
+//	}
+
+	hKeystr = main::GetJPERegKeyName(hKey, false, false);
 
 	return ret;
 }
@@ -6444,918 +4233,15 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 		//       to indicate to the user that no launchers were found
 	}
 }
-/*
-// ----------------------------------------------------------------------------
-void SetCfgsList1(HWND hDlg, int tab, bool szonly, bool updonly)
-{
-	tstring lvtext;
-	tstring lvtab   =  _T("  ");
-	tstring notcurr =   main::LoadText(_T("< not current >"));
-	tstring notgivn =   main::LoadText(_T("< not given >"));
-	tstring unknown =   main::LoadText(_T("< unknown >"));
-	LVITEM  lvi     = { LVIF_TEXT | LVIF_PARAM, -1, 0 };
-	HWND    hApps   =   GetDlgItem(hDlg, IDC_APPS);
-	HWND    hTabs   =   GetDlgItem(hDlg, IDC_TABS);
-	HWND    hCfgs   =   GetDlgItem(hDlg, IDC_SETTINGS);
-	HWND    hData   =   GetDlgItem(hDlg, IDC_CONTENTS);
-	HWND    hRegr   =   GetDlgItem(hDlg, IDC_REGISTRY);
-	int     curtab  =   TabCtrl_GetCurSel(hTabs);
-
-	if( curtab !=  tab && tab != -1 ) return;
-
-	if( tab    ==  -1 )          tab     = curtab;
-	if( tab    !=  TABREGISTRY ) updonly = false;
-
-	if( tab == TABPACKAGE && szonly )
-	{
-		tstring    size =   string::tosize(gRuntime.pkgsz64);
-		lvtext          =   lvtab + main::LoadText(_T("Size:"));
-		LVFINDINFO fi   = { LVFI_STRING, lvtext.c_str(), };
-		int        item =   ListView_FindItem(hCfgs, -1, &fi);
-
-		if( item != -1 )
-			ListView_SetItemText(hCfgs, item, 1, (LPTSTR)size.c_str());
-
-		return;
-	}
-
-	tchar curText[1024] =  _T("");
-	HWND  hWnds[]       = { hCfgs, hCfgs, hData, hRegr };
-	HWND  curList       =   hWnds[tab];
-	int   curItem       =   ListView_GetNextItem(curList, -1, LVNI_SELECTED);
-	
-	ListView_GetItemText(curList, curItem, 0, curText, SIZEOF(curText));
-
-	szonly = szonly && tab == TABPACKAGE;
-
-	if( !szonly )
-		SendMessage(curList, WM_SETREDRAW, FALSE, 0);
-
-//	if( !updonly && tab >=  TABCONTENTS )
-//	if( !updonly )
-	if( !updonly && !szonly )
-		ListView_DeleteAllItems(curList);
-
-	if( tab < TABCONTENTS )
-	{
-		RECT                              cr;
-		GetClientRect          (hCfgs,   &cr);
-		ListView_SetColumnWidth(hCfgs, 0, 80);
-		ListView_SetColumnWidth(hCfgs, 1, cr.right-80);
-	}
-
-	if( tab == TABPACKAGE )
-	{
-		tchar   txtbuff[1024];
-		int     curcfg  = -1;
-		bool    curdll  =  false;
-		int     rtptype =  gRuntime.pkgtype;
-		int     rtpdata =  gRuntime.pkgdata;
-		tstring appmsg1 =  main::LoadText(_T("Almost all changes are stored portably."));
-		tstring applvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
-		tstring applvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
-		tstring applvl2 =  main::LoadText(_T("App Data, Program Files, and Windows changes are stored portably.")) + _T(" ");
-		tstring applvl3 =  appmsg1 + _T(" ");
-		tstring applvl5 =  appmsg1 + _T(" ");
-		tstring applvl6 =  appmsg1 + _T(" ");
-		tstring applvl7 =  appmsg1 + _T(" ");
-		tstring appiso0 =  main::LoadText(_T("All system folder's contents are visible."));
-		tstring appiso1 =  main::LoadText(_T("The Program Files system folder's contents are not visible."));
-		tstring usrlvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
-		tstring usrlvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
-		tstring usrlvl2 =  main::LoadText(_T("Documents changes are stored portably.")) + _T(" ");
-		tstring usrlvl3 =  appmsg1 + _T(" ");
-		tstring usrlvl5 =  appmsg1 + _T(" ");
-		tstring usrlvl6 =  appmsg1 + _T(" ");
-		tstring usrlvl7 =  appmsg1 + _T(" ");
-		tstring usriso0 =  main::LoadText(_T("All system folder's contents are visible."));
-		tstring usriso1 =  main::LoadText(_T("The Documents system folder's contents are not visible."));
-		tstring pkgdir  =  string::split(gRuntime.pkgpath, true, true);
-		tstring jpepath =  gRuntime.wrkpath + _T("\\JPE");
-		tstring cfgpath =  gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
-		LPTSTR  pkgname = (LPTSTR)(gRuntime.pkgname.size() ? gRuntime.pkgname.c_str() : notgivn.c_str());
-		LPTSTR  pkgpath = (LPTSTR)(gRuntime.pkgpath.size() ? pkgdir.c_str() : notgivn.c_str());
-		tstring pkgtype =  unknown;
-		tstring pkgdata =  unknown;
-		tstring pkgsize =  string::tosize(gRuntime.pkgsz64);
-		tstring applevl =  unknown;
-		tstring appisol =  unknown;
-		tstring usrlevl =  unknown;
-		tstring usrisol =  unknown;
-		tstring isoreg  =  unknown;
-		tstring isowfs  =  unknown;
-		tstring isoprc  =  unknown;
-		tstring prttype =  unknown;
-		tstring prtpver =  unknown;
-		tstring prtsbld =  unknown;
-
-		switch( rtptype )
-		{
-		case -1: pkgtype = _T("Default");                               break;
-		case  0: pkgtype = _T("None");                                  break;
-		case  1: pkgtype = _T("Basic");                                 break;
-		case  2: pkgtype = _T("Basic Plus");                            break;
-		case  3: pkgtype = _T("Restricted");                            break;
-		case  4: pkgtype = _T("Sandbox");                               break;
-		case  5: pkgtype = _T("User Profile");       rtpdata = rtptype; break;
-		case  6: pkgtype = _T("All Users Profiles"); rtpdata = rtptype; break;
-		case  7: pkgtype = _T("C Drive");            rtpdata = rtptype; break;
-		}
-
-		switch( rtpdata )
-		{
-		case -1: pkgdata = _T("Default");            break;
-		case  0: pkgdata = _T("None");               break;
-		case  1: pkgdata = _T("Basic");              break;
-		case  2: pkgdata = _T("Basic Plus");         break;
-		case  3: pkgdata = _T("Restricted");         break;
-		case  4: pkgdata = _T("Sandbox");            break;
-		case  5: pkgdata = _T("User Profile");       break;
-		case  6: pkgdata = _T("All Users Profiles"); break;
-		case  7: pkgdata = _T("C Drive");            break;
-		}
-
-		pkgtype = main::LoadText(pkgtype);
-		pkgdata = main::LoadText(pkgdata);
-		curcfg  = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgpath.c_str());
-
-		if( curcfg  == -1 )
-		{
-			pkgtype  =  unknown;
-			pkgdata  =  unknown;
-		}
-		else
-		if( curcfg  !=  CURPACKAGVERS )
-		{
-			pkgtype += _T(" ") + notcurr;
-			pkgdata += _T(" ") + notcurr;
-		}
-
-		if( curcfg  >   0 )
-		{
-			switch( rtptype )
-			{
-			case -1: applevl = applvl0; appisol = appiso0; break;
-			case  0: applevl = applvl1; appisol = appiso0; break;
-			case  1: applevl = applvl2; appisol = appiso0; break;
-			case  2: applevl = applvl2; appisol = appiso1; break;
-			case  3: applevl = applvl3; appisol = appiso0; break;
-			case  4: applevl = applvl3; appisol = appiso1; break;
-			case  5: applevl = applvl5; appisol = appiso0; break;
-			case  6: applevl = applvl6; appisol = appiso0; break;
-			case  7: applevl = applvl7; appisol = appiso0; break;
-			}
-
-			switch( rtpdata )
-			{
-			case -1: usrlevl = usrlvl0; usrisol = usriso0; break;
-			case  0: usrlevl = usrlvl1; usrisol = usriso0; break;
-			case  1: usrlevl = usrlvl2; usrisol = usriso0; break;
-			case  2: usrlevl = usrlvl2; usrisol = usriso1; break;
-			case  3: usrlevl = usrlvl3; usrisol = usriso0; break;
-			case  4: usrlevl = usrlvl3; usrisol = usriso1; break;
-			case  5: usrlevl = usrlvl5; usrisol = usriso0; break;
-			case  6: usrlevl = usrlvl6; usrisol = usriso0; break;
-			case  7: usrlevl = usrlvl7; usrisol = usriso0; break;
-			}
-		}
-
-		switch( GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, cfgpath.c_str()) )
-		{
-		case 0: isoreg = _T("Not stored portably"); break;
-		case 1: isoreg = _T("Stored portably");     break;
-		}
-
-		isoreg = main::LoadText(isoreg);
-
-		if( GetPrivateProfileSection(_T("RegistryExclude"), txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) ||
-			GetPrivateProfileSection(_T("RegistryInclude"), txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) ||
-			GetPrivateProfileSection(_T("RegistryIgnore"),  txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) )
-			isoreg += _T(" (") + main::LoadText(_T("with exceptions")) + _T(")");
-
-		switch( GetPrivateProfileInt(_T("Filesystem"), _T("Use"), -1, cfgpath.c_str()) )
-		{
-		case 0: isowfs = _T("Not stored portably"); break;
-		case 1: isowfs = _T("Stored portably");     break;
-		}
-
-		isowfs = main::LoadText(isowfs);
-
-		if( GetPrivateProfileSection(_T("FilesystemExclude"), txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) ||
-			GetPrivateProfileSection(_T("FilesystemInclude"), txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) ||
-			GetPrivateProfileSection(_T("FilesystemIgnore"),  txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) )
-			isowfs += _T(" (") + main::LoadText(_T("with exceptions")) + _T(")");
-
-		switch( GetPrivateProfileInt(_T("Redirection"), _T("RedirMisc"), -1, cfgpath.c_str()) )
-		{
-		case 0: isoprc = _T("Not run portably"); break;
-		case 1: isoprc = _T("Run portably");     break;
-		}
-
-		isoprc = main::LoadText(isoprc);
-
-		if( GetPrivateProfileSection(_T("ChildExclude"), txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) ||
-			GetPrivateProfileSection(_T("ChildInclude"), txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) )
-			isoprc += _T(" (") + main::LoadText(_T("with exceptions")) + _T(")");
-
-		{
-			tstring     dllpath = gRuntime.wrkpath + _T("\\JPE\\jauntePE.dll");
-			version ver(dllpath);
-
-			wstring dlldesc = ver.GetFileDescription();
-//			wstring dllpver = ver.GetProductVersion();
-			wstring dllpver = ver.GetFileVersion();
-			wstring dllsbld = ver.GetSpecialBuild();
-#ifdef _UNICODE
-			prttype         = dlldesc;
-			prtpver         = dllpver;
-			prtsbld         = dllsbld;
-#else
-			prttype         = string::totstr(dlldesc);
-			prtpver         = string::totstr(dllpver);
-			prtsbld         = string::totstr(dllsbld);
-#endif
-			{
-				tstring     curpath = gRuntime.dir + _T("\\Runtime\\jauntePE\\min\\jauntePE.dll");
-				version ver(curpath);
-				wstring cursbld     = ver.GetSpecialBuild();
-				curdll              = dllsbld == cursbld;
-			}
-		}
-
-		if( prttype.find(_T("(def)")) != tstring::npos )
-			prttype = _T("Default");
-		else
-		if( prttype.find(_T("(log)")) != tstring::npos )
-			prttype = _T("Debug logging");
-		else
-		if( prttype.find(_T("(lrg)")) != tstring::npos )
-			prttype = _T("Large");
-		else
-		if( prttype.find(_T("(min)")) != tstring::npos )
-			prttype = _T("Minimum");
-		else
-			prttype = unknown;
-
-		prttype     = main::LoadText(prttype);
-
-		SetCfgsListLine(hCfgs, lvi, _T("General"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
-
-		lvi.lParam  = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, _T("Type:"), pkgtype.c_str(), lvi.lParam, true, true);
-
-		lvi.lParam  = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, _T("Data:"), pkgdata.c_str(), lvi.lParam, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T("Name:"), pkgname, 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T("Location:"), pkgpath, 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T("Size:"), pkgsize.c_str(), 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-		SetCfgsListLine(hCfgs, lvi, _T("Isolation"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
-
-		lvi.lParam  = curcfg == CURPACKAGVERS && applevl != unknown ? 0 : LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, _T("Application:"), applevl.c_str(), lvi.lParam, true, true);
-
-		if( applevl != unknown || appisol != unknown )
-			SetCfgsListLine(hCfgs, lvi, _T(""), appisol.c_str(), lvi.lParam, false, false);
-
-		lvi.lParam  = curcfg == CURPACKAGVERS && usrlevl != unknown ? 0 : LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, _T("User Data:"), usrlevl.c_str(), lvi.lParam, true, true);
-
-		if( usrlevl != unknown || usrisol != unknown )
-		{
-			lvi.lParam = usrisol != unknown ? 0 : LVFF_FANCY_ERROR;
-			SetCfgsListLine(hCfgs, lvi, _T(""), usrisol.c_str(), lvi.lParam, false, false);
-		}
-
-		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-		SetCfgsListLine(hCfgs, lvi, _T("Portability"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
-		SetCfgsListLine(hCfgs, lvi, _T("Registry:"), isoreg.c_str(), 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T("File system:"), isowfs.c_str(), 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T("Child apps:"), isoprc.c_str(), 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-
-		lvtext     = main::LoadText(_T("Runtime"));
-		lvtext    += curdll ? _T("") : _T(" ")  + notcurr;
-		lvi.lParam = curdll ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, lvtext.c_str(), NULL, lvi.lParam, false, false);
-		SetCfgsListLine(hCfgs, lvi, _T("Type:"), prttype.c_str(), 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T("Version:"), prtpver.c_str(), 0, true, true);
-		SetCfgsListLine(hCfgs, lvi, _T("Build date:"), prtsbld.c_str(), 0, true, true);
-
-//		while( ListView_DeleteItem(hCfgs, ++lvi.iItem) );
-	}
-	else
-	if( tab == TABLAUNCHER )
-	{
-		int item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
-		if( item == -1 )
-		{
-//			ListView_DeleteAllItems(hCfgs);
-			lvi.iItem++;
-			lvi.pszText = _T("");
-			lvi.lParam  =  0;
-			ListView_InsertItem (hCfgs, &lvi);
-			lvi.iItem++;
-			ListView_InsertItem (hCfgs, &lvi);
-			lvtext      =  main::LoadText(_T("< no application launcher selected >"));
-			ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lvtext.c_str());
-		}
-		else
-		{
-			vervals vi;
-			tstring apth;
-			int     type = -1;
-			int     vers = -1;
-			tchar   name[64], path[MAX_PATH] = _T("");
-
-			LVITEM  lvip = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, name, SIZEOF(name) };
-			ListView_GetItem(hApps, &lvip);
-
-			int     curcfg  = -1;
-			bool    curlex  =  false;
-			bool    appfnd  =  false;
-			tstring lexpver =  unknown;
-			tstring lexsbld =  unknown;
-			tstring ltype   =  unknown;
-			tstring lprio   =  unknown;
-			tstring lwtyp   =  unknown;
-			tstring lpth    =  gRuntime.launchs[lvip.lParam];
-			tstring ldir    =  string::split(lpth, true,  true,  false, false);
-			tstring lexe    =  string::split(lpth, false, false, true,  true);
-			bool    temp    =  ldir == gRuntime.wrkpath + _T("\\");
-			tstring lloc    =  temp ?  _T("Work folder") : _T("Package folder");
-
-			pkgLauncher          lset;
-			GetLauncherCfg(lpth, lset);
-
-			type =  lset.ltype;
-			vers =  lset.vers;
-			apth =  lset.apath;
-
-			_tcscpy(name, lset.name.c_str());
-
-			tstring fpth = main::Detokenize(apth);
-			fpth         = path::RelPathToAbs(gRuntime.wrkpath, fpth);
-			appfnd       = path::Exists(fpth);
-
-			if( appfnd )
-				version::GetAllInfo(fpth, vi);
-
-			switch( type )
-			{
-			case 0: ltype = main::LoadText(_T("Installer"));          break;
-			case 1: ltype = main::LoadText(_T("In-package App"));     break;
-			case 2: ltype = main::LoadText(_T("Out-of-package App")); break;
-			}
-
-			curcfg = vers;
-
-			if( curcfg == -1 )
-				ltype   =  unknown;
-			else
-			if( curcfg !=  CURLAUNCHVERS )
-				ltype  += _T(" ") + notcurr;
-
-			switch( lset.priority )
-			{
-			case 0: lprio = main::LoadText(_T("Normal"));   break;
-			case 1: lprio = main::LoadText(_T("Idle"));     break;
-			case 2: lprio = main::LoadText(_T("High"));     break;
-			case 3: lprio = main::LoadText(_T("Realtime")); break;
-			}
-
-			switch( lset.wtype )
-			{
-			case 0: lwtyp = main::LoadText(_T("Normal"));    break;
-			case 1: lwtyp = main::LoadText(_T("Hidden"));    break;
-			case 2: lwtyp = main::LoadText(_T("Minimized")); break;
-			case 3: lwtyp = main::LoadText(_T("Maximized")); break;
-			}
-
-			{
-				version ver(lpth);
-
-//				wstring exepver = ver.GetProductVersion();
-				wstring exepver = ver.GetFileVersion();
-				wstring exesbld = ver.GetSpecialBuild();
-#ifdef _UNICODE
-				lexpver         = exepver;
-				lexsbld         = exesbld;
-#else
-				lexpver         = string::totstr(exepver);
-				lexsbld         = string::totstr(exesbld);
-#endif
-				{
-					tstring     curpath = gRuntime.dir + _T("\\Toolbox\\JPEPortable.exe");
-					version ver(curpath);
-					wstring cursbld     = ver.GetSpecialBuild();
-					curlex              = exesbld == cursbld;
-				}
-			}
-
-			tstring adir = string::split(apth, true,  true,  false, false);
-			tstring aexe = string::split(apth, false, false, true,  true);
-
-			lvtext     = main::LoadText(_T("Launcher"));
-			lvtext    += curcfg == CURLAUNCHVERS && curlex ? _T("") : _T(" ") + notcurr;
-			lvi.lParam = curlex ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
-			SetCfgsListLine(hCfgs, lvi, lvtext.c_str(), NULL, lvi.lParam, false, false);
-			SetCfgsListLine(hCfgs, lvi, _T("Name:"), name, 0, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T("Executable:"), lexe.c_str(), 0, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T("Location:"), lloc.c_str(), 0, true, true);
-
-			lvi.lParam = curcfg == CURLAUNCHVERS ? 0 : LVFF_FANCY_ERROR;
-			SetCfgsListLine(hCfgs, lvi, _T("Type:"), ltype.c_str(), lvi.lParam, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T("Version:"), lexpver.c_str(), 0, true, true);
-
-			lvi.lParam = curlex ? 0 : LVFF_FANCY_ERROR;
-			SetCfgsListLine(hCfgs, lvi, _T("Build date:"), lexsbld.c_str(), lvi.lParam, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-			SetCfgsListLine(hCfgs, lvi, _T("Application"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
-
-			lvi.lParam = appfnd ? 0 : LVFF_FANCY_ERROR;
-			SetCfgsListLine(hCfgs, lvi, _T("Executable:"), aexe.c_str(), lvi.lParam, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T("Location:"), adir.c_str(), 0, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-			SetCfgsListLine(hCfgs, lvi, _T("Application Launch Settings"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
-			SetCfgsListLine(hCfgs, lvi, _T("Run priority:"), lprio.c_str(), 0, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T("Run window:"), lwtyp.c_str(), 0, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T("Run params:"), lset.parms.c_str(), 0, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T("PATH paths:"), lset.paths.c_str(), 0, true, true);
-			SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-			SetCfgsListLine(hCfgs, lvi, _T("Application Version Information"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
-
-			for( vervalIt it = vi.begin(); it != vi.end(); ++it )
-			{
-				if( it->second.size() )
-				{
-					lvi.iItem++;
-#ifdef _UNICODE
-					lvtext      =  lvtab + main::LoadText(it->first + _T(":"));
-#else
-					tstring it1 =  string::WCharToChar(it->first);
-					lvtext      =  lvtab + main::LoadText(it1 + _T(":"));
-#endif
-					lvi.pszText = (LPTSTR)lvtext.c_str();
-					lvi.lParam  =  0;
-
-//					if( lvi.iItem > ListView_GetItemCount(hCfgs) )
-						ListView_InsertItem(hCfgs, &lvi);
-//					else
-//						ListView_SetItem   (hCfgs, &lvi);
-#ifdef _UNICODE
-					lvtext      =  string::strip(it->second);
-					ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lvtext.c_str());
-#else
-					tstring it2 =  string::WCharToChar(it->second);
-					lvtext      =  string::strip(it2);
-					ListView_SetItemText(hCfgs,  lvi.iItem, 1, (LPTSTR)lvtext.c_str());
-#endif
-				}
-			}
-
-//			while( ListView_DeleteItem(hCfgs, ++lvi.iItem) );
-		}
-	}
-	else
-	if( tab == TABCONTENTS )
-	{
-		SHFILEINFO sfi;
-		tstrings   paths,  files;
-		int        idx,    ovi,    sfn;
-		bool       dir,    merged, included;
-		tstring    path,   sfp,    size, date, attr;
-		tstring    curr    = ContentsDirGet();
-		HIMAGELIST hILDatL = ListView_GetImageList(hData, LVSIL_NORMAL);
-		HIMAGELIST hILDatS = ListView_GetImageList(hData, LVSIL_SMALL);
-		tstring    jpedir  = gRuntime.wrkpath + _T("\\JPE");
-		bool       root    = curr ==  jpedir;
-
-		lvi.mask   = LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
-		lvi.iImage = NUMOVLAYS - 1;
-
-		if( !root )
-			paths.push_back(GOBACKLABEL);
-
-		main::FindFiles(curr.c_str(), _T("*.*"), paths, true,  false, true);
-		main::FindFiles(curr.c_str(), _T("*.*"), files, false, true,  true);
-
-		for( tstringIt fIt = files.begin(); fIt != files.end(); ++fIt )
-			paths.push_back(*fIt);
-
-		ImageList_SetImageCount(hILDatL, NUMOVLAYS+paths.size());
-		ImageList_SetImageCount(hILDatS, NUMOVLAYS+paths.size());
-
-		for( tstringIt it = paths.begin(); it != paths.end(); ++it )
-		{
-			path = *it;
-			sfi.hIcon =  0;
-			sfn       = -1;
-
-			if( path == GOBACKLABEL )
-			{
-				SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-				lvi.state = INDEXTOOVERLAYMASK(1);
-				dir       = true;
-			}
-			else
-			{
-				dir = path::IsDir(path);
-				if( root && !dir ) continue;
-
-				if( string::split(path, false, false, false, true) == _T(".lnk") )
-				{
-					tstring exep, wdir, icop, jpep;
-					tchar   exef[1024] = _T("");
-					int     icon       = -1;
-
-					shell::GetLinkInfo(path, &exep, &wdir, NULL, NULL, &icop, &icon);
-
-					if( !icop.size() && exep.size() && wdir.size() )
-					{
-						int sfne  =  shell::GetSpecialFolder(exep, exep);
-						if( sfne != -1 )
-						{
-							jpep  =  main::GetJPESpecialFolder(sfne);
-							exep  =  jpedir + _T("\\") + jpep + exep;
-						}
-
-						int sfnd  =  shell::GetSpecialFolder(wdir, wdir);
-						if( sfnd != -1 )
-						{
-							jpep  =  main::GetJPESpecialFolder(sfnd);
-							wdir  =  jpedir + _T("\\") + jpep + wdir;
-						}
-
-						if( path::IsApp(exep) && path::IsDir(wdir) )
-						{
-							FindExecutable(exep.c_str(), wdir.c_str(), exef);
-							icop  =  exef;
-							icon  =  0;
-						}
-					}
-
-					if( icop.size() && icon != -1 )
-					{
-						icop = main::GetJPESpecialFolderSystSubf(icop);
-
-						if( path::Exists(icop) )
-						{
-							sfi.hIcon = ExtractIcon(gRuntime.hModule, icop.c_str(), icon);
-						}
-						else
-						{
-							SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-						}
-					}
-					else
-					{
-						SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-					}
-				}
-				else
-				{
-					SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-				}
-
-				sfp       =  main::GetJPESpecialFolderSystSubf(path);
-				merged    =  pkgEdit::IsPathMerged(sfp);
-				included  =  pkgEdit::IsPathIncluded(sfp);
-				ovi       =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-				lvi.state =  INDEXTOOVERLAYMASK(ovi);
-
-				if( dir  && (sfn = main::GetJPESpecialFolder(path, true)) != -1 )
-				{
-					path  =  shell::GetSpecialFolder(sfn);
-					path  =  path.size() ? main::LoadText(path) : *it;
-				}
-			}
-
-			ImageList_ReplaceIcon(hILDatL, lvi.iImage+1, sfi.hIcon);
-			ImageList_ReplaceIcon(hILDatS, lvi.iImage+1, sfi.hIcon);
-
-			lvi.iItem++;
-			lvi.iImage++;
-			lvi.stateMask =  LVIS_OVERLAYMASK;
-			lvtext        =  string::split(path, false, false, true, true);
-			lvi.pszText   = (LPTSTR)lvtext.c_str();
-			lvi.lParam    =  sfn;
-
-			idx           =  ListView_InsertItem(hData, &lvi);
-
-			if( !dir )
-			{
-				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_TYPENAME);
-
-				size = string::tosize(path::Size(path));
-				date = string::todate(path::Date(path));
-				attr = string::toattr(path::Attr(path));
-
-				ListView_SetItemText(hData, idx, 1,  sfi.szTypeName);
-				ListView_SetItemText(hData, idx, 2, (LPTSTR)size.c_str());
-				ListView_SetItemText(hData, idx, 3, (LPTSTR)date.c_str());
-				ListView_SetItemText(hData, idx, 4, (LPTSTR)attr.c_str());
-			}
-
-			if( sfi.hIcon )
-				DestroyIcon(sfi.hIcon);
-		}
-
-		SetContentPaths(hDlg, GetDlgItem(hDlg, IDC_CONTLIST));
-	}
-	else
-	if( tab == TABREGISTRY )
-	{
-		tstring jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-
-		if( path::Exists(jpereg) )
-		{
-			HKEY      hKey;
-			tstring   hcursz;
-			jpeRegKey reg;
-			int       idx,    ovi;
-			bool      merged, included;
-			tstring   curr =  ContentsRegGet(hKey, hcursz);
-
-			lvi.mask       =  LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
-			lvi.stateMask  =  LVIS_OVERLAYMASK;
-			lvi.iItem      = -1;
-
-			if( jpeRegKey::Init(jpereg.c_str()) )
-			{
-				if( !hKey && !curr.size() )
-				{
-					static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
-					static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
-					static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
-
-					for( int k = 0; k < SIZEOF(hKeys); k++ )
-					{
-						merged      =  IsKeyMerged  (keyps[k]);
-						included    =  IsKeyIncluded(keyps[k]);
-						ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-
-						lvi.iItem++;
-						lvi.iImage  =  NUMOVLAYS;
-						lvtext      =  main::LoadText(names[k]);
-						lvi.pszText = (LPTSTR)lvtext.c_str();
-						lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-						lvi.lParam  =  0; // mark as a key
-						idx         =  ListView_InsertItem(hRegr, &lvi);
-
-						ListView_SetItemText(hRegr, idx, 1, _T(""));
-						ListView_SetItemText(hRegr, idx, 2, _T(""));
-
-						reg.Close();
-					}
-				}
-				else
-				{
-					if( reg.Open(hKey, curr.c_str()) == ERROR_SUCCESS )
-					{
-						if( !updonly )
-						{
-							lvi.iItem++;
-							lvi.iImage  = NUMOVLAYS;
-							lvi.pszText = GOBACKLABEL;
-							lvi.state   = INDEXTOOVERLAYMASK(1);
-							lvi.lParam  = 0; // mark as a key
-							idx         = ListView_InsertItem(hRegr, &lvi);
-
-							ListView_SetItemText(hRegr, idx, 1, _T(""));
-							ListView_SetItemText(hRegr, idx, 2, _T(""));
-						}
-
-						bool      chop;
-						BYTE*     data;
-						tstringsi names;
-						tchar     name[MAX_PATH];
-						tstring   path,  tstr, dstr;
-						tstring   badv = main::LoadText(_T("< value missing >"));
-						tstringi  defv = tstringi(main::LoadText(_T("<Default>")));
-						tstring   mpty = main::LoadText(_T("< value not set >"));
-						DWORD     sznm = SIZEOF(name), szdt = 0, type;
-						size_t    k    = 0, v = 0;
-
-						if( !updonly )
-						{
-							while( reg.Enum(k++, name, sznm) == ERROR_SUCCESS )
-							{
-								if( name[0] && sznm )
-									names.push_back(tstringi(name));
-								name[0] = _T('\0');
-							}
-
-							std::sort(names.begin(), names.end());
-
-							for( k = 0; k < names.size(); k++ )
-							{
-								path        =  hcursz + _T("\\") + curr + _T("\\") + names[k];
-								merged      =  IsKeyMerged  (path);
-								included    =  IsKeyIncluded(path);
-								ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-
-								lvi.iItem++;
-								lvi.iImage  =  NUMOVLAYS;
-								lvi.pszText = (LPTSTR)names[k].c_str();
-								lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-								lvi.lParam  =  0; // mark as a key
-								idx         =  ListView_InsertItem(hRegr, &lvi);
-
-								ListView_SetItemText(hRegr, idx, 1, _T(""));
-								ListView_SetItemText(hRegr, idx, 2, _T(""));
-							}
-
-							while( reg.EnumValue(v++, name, &sznm, NULL, NULL, NULL, NULL) == ERROR_SUCCESS )
-							{
-								names.push_back(tstringi(name));
-
-								name[0] = _T('\0');
-								sznm    =  SIZEOF(name);
-							}
-
-							std::sort(names.begin(), names.end());
-						}
-						else
-						{
-							if( curText    == defv )
-								curText[0] = _T('\0');;
-
-							names.push_back(tstringi(curText));
-						}
-
-						for( v = 0; v < names.size(); v++ )
-						{
-							if( reg.QueryValueEx(names[v].c_str(), NULL, &type, NULL, &szdt) != ERROR_SUCCESS ) continue;
-
-							path        =  hcursz + _T("\\") + curr + _T("\\") + names[v];
-							merged      =  IsKeyMerged  (path);
-							included    =  IsKeyIncluded(path);
-							ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-
-							lvi.iItem++;
-							lvi.iImage  =  type + NUMOVLAYS + 1;
-							lvi.pszText = (LPTSTR)names[v].c_str();
-							lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-							lvi.lParam  =  type + 1; // mark as a value
-
-							if( names[v].empty() )
-							{
-								lvi.pszText = (LPTSTR)defv.c_str();
-								lvi.lParam |=  LVREG_DEFAULT;
-							}
-
-							if( updonly )
-								idx = curItem;
-							else
-								idx = ListView_InsertItem(hRegr, &lvi);
-
-							switch( type )
-							{
-							case REG_SZ:        tstr = main::LoadText(_T("String"));          break;
-							case REG_EXPAND_SZ: tstr = main::LoadText(_T("Expanded String")); break;
-							case REG_BINARY:    tstr = main::LoadText(_T("Binary"));          break;
-							case REG_DWORD:     tstr = main::LoadText(_T("DWORD (32 bit)"));  break;
-							case REG_MULTI_SZ:  tstr = main::LoadText(_T("Multi-Strings"));   break;
-							default:            tstr = main::LoadText(_T("Unknown"));         break;
-							}
-
-							if( szdt )
-							{
-								data = new BYTE[szdt+1];
-
-								if( reg.QueryValueEx(names[v].c_str(), NULL, NULL, data, &szdt) == ERROR_SUCCESS )
-								{
-									chop = szdt > 50 && type == REG_BINARY;
-									szdt = chop ? 50 :  szdt;
-
-									switch( type )
-									{
-									case REG_SZ:        dstr = (LPCTSTR)data;                        break;
-									case REG_EXPAND_SZ: dstr = (LPCTSTR)data;                        break;
-									case REG_BINARY:    dstr =  string::tohext(data, szdt, _T(' ')); break;
-									case REG_DWORD:     dstr =  string::totstr(*((ulong*)data));     break;
-									case REG_MULTI_SZ:  dstr = _T("");                               break;
-									default:            dstr = _T("");                               break;
-									}
-
-									if( chop )
-										dstr += _T("...");
-									else
-									if( dstr.empty() && names[v].empty() )
-										dstr = mpty;
-								}
-								else
-								{
-									dstr = badv;
-								}
-
-								delete [] data;
-							}
-							else
-							if( names[v].empty() )
-							{
-								dstr = mpty;
-							}
-
-							ListView_SetItemText(hRegr, idx, 1, (LPTSTR)tstr.c_str());
-							ListView_SetItemText(hRegr, idx, 2, (LPTSTR)dstr.c_str());
-
-							tstr = _T("");
-							dstr = _T("");
-							szdt =  0;
-						}
-
-						reg.Close();
-					}
-				}
-			}
-		}
-
-		SetContentPaths(hDlg, GetDlgItem(hDlg, IDC_CONTLIST));
-	}
-
-	bool nstab1 = tab == TABLAUNCHER && ListView_GetNextItem(hApps, -1, LVNI_SELECTED) == -1;
-
-	if( tab < TABCONTENTS && !nstab1 )
-	{
-		tchar text[1024];
-		int   mw = 0, iw;
-		int   ni = ListView_GetItemCount(curList);
-
-		lvi.mask       = LVIF_TEXT | LVIF_PARAM;
-		lvi.pszText    = text;
-		lvi.cchTextMax = SIZEOF(text);
-
-		for( lvi.iItem = 0; lvi.iItem < ni; lvi.iItem++ )
-		{
-			if( ListView_GetItem(hCfgs, &lvi) && *text )
-			{
-				if( (lvi.lParam  & LVFF_FANCY_HEADER) != LVFF_FANCY_HEADER )
-				{
-					if( mw < (iw = ListView_GetStringWidth(hCfgs, text)) )
-						mw =  iw;
-				}
-			}
-		}
-
-		ListView_SetColumnWidth(hCfgs, 0, mw+8);
-		ListView_SetColumnWidth(hCfgs, 1, LVSCW_AUTOSIZE);
-	}
-	else
-	if( nstab1 )
-	{
-		tchar                             text[1024] = _T("");
-		ListView_GetItemText(hCfgs, 1, 1, text, SIZEOF(text));
-
-		if( *text )
-		{
-			RECT                  cr;
-			GetClientRect(hCfgs, &cr);
-
-			int sw =  ListView_GetStringWidth(hCfgs, text);
-			int cw = (cr.right - sw)/2;
-
-			ListView_SetColumnWidth(hCfgs, 0, cw);
-			ListView_SetColumnWidth(hCfgs, 1, LVSCW_AUTOSIZE);
-		}
-	}
-
-	if( curItem != -1 && !updonly )
-	{
-		tchar                                     text[1024] = _T("");
-		ListView_GetItemText(curList, curItem, 0, text, SIZEOF(text));
-
-		if( *text && *curText && _tcscmp(text, curText) == 0 )
-		{
-			ListView_SetItemState (curList, curItem, LVNI_SELECTED, LVNI_SELECTED);
-			ListView_EnsureVisible(curList, curItem, FALSE);
-		}
-		else
-		{
-			LVFINDINFO fi   = { LVFI_STRING, curText };
-			int        item =   ListView_FindItem(curList, -1, &fi);
-
-			if( item != -1 )
-			{
-				ListView_SetItemState (curList, item, LVNI_SELECTED, LVNI_SELECTED);
-				ListView_EnsureVisible(curList, item, FALSE);
-			}
-		}
-	}
-
-	if( !szonly )
-		SendMessage(curList, WM_SETREDRAW, TRUE, 0);
-}*/
 
 // ----------------------------------------------------------------------------
-void SetCfgsList(HWND hDlg, int tab, bool szonly, bool updonly)
+void SetCfgsList(HWND hDlg, int tab, bool szonly, bool updonly, bool updpaths)
 {
 	HWND hApps  =  GetDlgItem(hDlg,  IDC_APPS);
 	HWND hTabs  =  GetDlgItem(hDlg,  IDC_TABS);
 	HWND hCfgs  =  GetDlgItem(hDlg,  IDC_SETTINGS);
-	HWND hData  =  GetDlgItem(hDlg,  IDC_CONTENTS);
-	HWND hRegr  =  GetDlgItem(hDlg,  IDC_REGISTRY);
+	HWND hCPFS  =  GetDlgItem(hDlg,  IDC_CONTENTS);
+	HWND hCReg  =  GetDlgItem(hDlg,  IDC_REGISTRY);
 	int  cstab  =  TabCtrl_GetCurSel(hTabs);
 
 	if(  cstab !=  tab && tab != -1 ) return;
@@ -7381,7 +4267,7 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly, bool updonly)
 	}
 
 	tchar curText[1024] =     _T("");
-	HWND  hWnds []      =    { hCfgs, hCfgs, hData, hRegr };
+	HWND  hWnds []      =    { hCfgs, hCfgs, hCPFS, hCReg };
 	bool  select[]      =    { false, false, true,  true  };
 	HWND  curList       =      tab >= 0 && tab < SIZEOF(hWnds) ? hWnds[tab] : NULL;
 	int   curItem       =      curList && select[tab] ? ListView_GetNextItem(curList, -1, LVNI_SELECTED) : -1;
@@ -7394,10 +4280,10 @@ void SetCfgsList(HWND hDlg, int tab, bool szonly, bool updonly)
 
 	switch( tab )
 	{
-	case TABPACKAGE:  SetCfgsListPackage (hDlg, hCfgs);          break;
-	case TABLAUNCHER: SetCfgsListLauncher(hDlg, hCfgs, hApps);   break;
-	case TABCONTENTS: SetCfgsListContents(hDlg, hData);          break;
-	case TABREGISTRY: SetCfgsListRegistry(hDlg, hRegr, updonly); break;
+	case TABPACKAGE:  SetCfgsListPackage (hDlg, hCfgs);                    break;
+	case TABLAUNCHER: SetCfgsListLauncher(hDlg, hCfgs, hApps);             break;
+	case TABCONTENTS: SetCfgsListContents(hDlg, hCPFS, updpaths);          break;
+	case TABREGISTRY: SetCfgsListRegistry(hDlg, hCReg, updpaths, updonly); break;
 	}
 
 	if( curItem != -1 && !updonly )
@@ -7923,378 +4809,6 @@ void SetCfgsListLauncher(HWND hDlg, HWND hCfgs, HWND hApps)
 }
 
 // ----------------------------------------------------------------------------
-void SetCfgsListContents(HWND hDlg, HWND hData)
-{
-	SHFILEINFO sfi;
-	tstring    lvtext;
-	tstrings   paths, files;
-	int        idx,   ovi,    sfn;
-	bool       dir,   merged, included;
-	tstring    path,  sfp,    size, date, attr;
-
-	uint       mask    =   LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
-	LVITEM     lvi     = { mask, -1, 0, 0, 0, 0, 0, NUMOVLAYS-1 };
-	HIMAGELIST hILDatL =   ListView_GetImageList(hData, LVSIL_NORMAL);
-	HIMAGELIST hILDatS =   ListView_GetImageList(hData, LVSIL_SMALL);
-	tstring    jpedir  =   gRuntime.wrkpath + _T("\\JPE");
-	tstring    curr    =   ContentsDirGet();
-	bool       root    =   curr ==  jpedir;
-
-	if( !root )
-		paths.push_back(GOBACKLABEL);
-
-	SetContentPaths(hDlg, GetDlgItem(hDlg, IDC_CONTLIST));
-
-	main::FindFiles(curr.c_str(), _T("*.*"), paths, true,  false, true);
-	main::FindFiles(curr.c_str(), _T("*.*"), files, false, true,  true);
-
-	for( tstringIt fIt = files.begin(); fIt != files.end(); ++fIt )
-		paths.push_back(*fIt);
-
-	ImageList_SetImageCount(hILDatL, NUMOVLAYS+paths.size());
-	ImageList_SetImageCount(hILDatS, NUMOVLAYS+paths.size());
-
-	for( tstringIt it = paths.begin(); it != paths.end(); ++it )
-	{
-		path      = *it;
-		sfi.hIcon =  0;
-		sfn       = -1;
-
-		if( path == GOBACKLABEL )
-		{
-			SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-			lvi.state = INDEXTOOVERLAYMASK(1);
-			dir       = true;
-		}
-		else
-		{
-			dir = path::IsDir(path);
-			if( root && !dir ) continue;
-
-			if( string::split(path, false, false, false, true) == _T(".lnk") )
-			{
-				tstring exep, wdir, icop, jpep;
-				tchar   exef[1024] = _T("");
-				int     icon       = -1;
-
-				shell::GetLinkInfo(path, &exep, &wdir, NULL, NULL, &icop, &icon);
-
-				if( !icop.size() && exep.size() && wdir.size() )
-				{
-					int sfne  =  shell::GetSpecialFolder(exep, exep);
-					if( sfne != -1 )
-					{
-						jpep  =  main::GetJPESpecialFolder(sfne);
-						exep  =  jpedir + _T("\\") + jpep + exep;
-					}
-
-					int sfnd  =  shell::GetSpecialFolder(wdir, wdir);
-					if( sfnd != -1 )
-					{
-						jpep  =  main::GetJPESpecialFolder(sfnd);
-						wdir  =  jpedir + _T("\\") + jpep + wdir;
-					}
-
-					if( path::IsApp(exep) && path::IsDir(wdir) )
-					{
-						FindExecutable(exep.c_str(), wdir.c_str(), exef);
-						icop  =  exef;
-						icon  =  0;
-					}
-				}
-
-				if( icop.size() && icon != -1 )
-				{
-					icop = main::GetJPESpecialFolderSystSubf(icop);
-
-					if( path::Exists(icop) )
-					{
-						sfi.hIcon = ExtractIcon(gRuntime.hModule, icop.c_str(), icon);
-					}
-					else
-					{
-						SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-					}
-				}
-				else
-				{
-					SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-				}
-			}
-			else
-			{
-				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-			}
-
-			sfp       =  main::GetJPESpecialFolderSystSubf(path);
-			merged    =  pkgEdit::IsPathMerged(sfp);
-			included  =  pkgEdit::IsPathIncluded(sfp);
-			ovi       =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-			lvi.state =  INDEXTOOVERLAYMASK(ovi);
-
-			if( dir  && (sfn = main::GetJPESpecialFolder(path, true)) != -1 )
-			{
-				path  =  shell::GetSpecialFolder(sfn);
-				path  =  path.size() ? main::LoadText(path) : *it;
-			}
-		}
-
-		ImageList_ReplaceIcon(hILDatL, lvi.iImage+1, sfi.hIcon);
-		ImageList_ReplaceIcon(hILDatS, lvi.iImage+1, sfi.hIcon);
-
-		lvi.iItem++;
-		lvi.iImage++;
-		lvi.stateMask =  LVIS_OVERLAYMASK;
-		lvtext        =  string::split(path, false, false, true, true);
-		lvi.pszText   = (LPTSTR)lvtext.c_str();
-		lvi.lParam    =  sfn;
-
-		idx           =  ListView_InsertItem(hData, &lvi);
-
-		if( !dir )
-		{
-			SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_TYPENAME);
-
-			size = string::tosize(path::Size(path));
-			date = string::todate(path::Date(path));
-			attr = string::toattr(path::Attr(path));
-
-			ListView_SetItemText(hData, idx, 1,  sfi.szTypeName);
-			ListView_SetItemText(hData, idx, 2, (LPTSTR)size.c_str());
-			ListView_SetItemText(hData, idx, 3, (LPTSTR)date.c_str());
-			ListView_SetItemText(hData, idx, 4, (LPTSTR)attr.c_str());
-		}
-
-		if( sfi.hIcon )
-			DestroyIcon(sfi.hIcon);
-	}
-}
-
-// ----------------------------------------------------------------------------
-void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updonly)
-{
-	tstring lvtext;
-	LVITEM  lvi    = { LVIF_TEXT | LVIF_PARAM, -1, 0 };
-	tstring jpereg =   gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-
-	tchar curText[1024] = _T("");
-	int   curItem       =  ListView_GetNextItem(hRegr, -1, LVNI_SELECTED);
-	
-	ListView_GetItemText(hRegr, curItem, 0, curText, SIZEOF(curText));
-
-	if( !updonly )
-		SetContentPaths(hDlg, GetDlgItem(hDlg, IDC_CONTLIST));
-
-	if( !path::Exists(jpereg) ) return;
-
-	HKEY      hKey;
-	tstring   hcursz;
-	jpeRegKey reg;
-	int       idx,    ovi;
-	bool      merged, included;
-	tstring   curr =  ContentsRegGet(hKey, hcursz);
-
-	lvi.mask       =  LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
-	lvi.stateMask  =  LVIS_OVERLAYMASK;
-	lvi.iItem      = -1;
-
-	if( !jpeRegKey::Init(jpereg.c_str()) ) return;
-
-	if( !hKey && !curr.size() )
-	{
-		static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
-		static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
-		static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
-
-		for( int k = 0; k < SIZEOF(hKeys); k++ )
-		{
-			merged      =  IsKeyMerged  (keyps[k]);
-			included    =  IsKeyIncluded(keyps[k]);
-			ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-
-			lvi.iItem++;
-			lvi.iImage  =  NUMOVLAYS;
-			lvtext      =  main::LoadText(names[k]);
-			lvi.pszText = (LPTSTR)lvtext.c_str();
-			lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-			lvi.lParam  =  0; // mark as a key
-			idx         =  ListView_InsertItem(hRegr, &lvi);
-
-			ListView_SetItemText(hRegr, idx, 1, _T(""));
-			ListView_SetItemText(hRegr, idx, 2, _T(""));
-
-			reg.Close();
-		}
-
-		return;
-	}
-
-	if( reg.Open(hKey, curr.c_str()) != ERROR_SUCCESS ) return;
-
-	if( !updonly )
-	{
-		lvi.iItem++;
-		lvi.iImage  = NUMOVLAYS;
-		lvi.pszText = GOBACKLABEL;
-		lvi.state   = INDEXTOOVERLAYMASK(1);
-		lvi.lParam  = 0; // mark as a key
-		idx         = ListView_InsertItem(hRegr, &lvi);
-
-		ListView_SetItemText(hRegr, idx, 1, _T(""));
-		ListView_SetItemText(hRegr, idx, 2, _T(""));
-	}
-
-	bool      chop;
-	BYTE*     data;
-	tstringsi names;
-	tchar     name[MAX_PATH];
-	tstring   path,  tstr, dstr;
-	tstring   badv = main::LoadText(_T("< value missing >"));
-	tstringi  defv = tstringi(main::LoadText(_T("<Default>")));
-	tstring   mpty = main::LoadText(_T("< value not set >"));
-	DWORD     sznm = SIZEOF(name), szdt = 0, type;
-	size_t    k    = 0, v = 0;
-
-	if( !updonly )
-	{
-		while( reg.Enum(k++, name, sznm) == ERROR_SUCCESS )
-		{
-			if( name[0] && sznm )
-				names.push_back(tstringi(name));
-			name[0] = _T('\0');
-		}
-
-		std::sort(names.begin(), names.end());
-
-		for( k = 0; k < names.size(); k++ )
-		{
-			path        =  hcursz + _T("\\") + curr + _T("\\") + names[k];
-			merged      =  IsKeyMerged  (path);
-			included    =  IsKeyIncluded(path);
-			ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-
-			lvi.iItem++;
-			lvi.iImage  =  NUMOVLAYS;
-			lvi.pszText = (LPTSTR)names[k].c_str();
-			lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-			lvi.lParam  =  0; // mark as a key
-			idx         =  ListView_InsertItem(hRegr, &lvi);
-
-			ListView_SetItemText(hRegr, idx, 1, _T(""));
-			ListView_SetItemText(hRegr, idx, 2, _T(""));
-		}
-
-		while( reg.EnumValue(v++, name, &sznm, NULL, NULL, NULL, NULL) == ERROR_SUCCESS )
-		{
-			names.push_back(tstringi(name));
-
-			name[0] = _T('\0');
-			sznm    =  SIZEOF(name);
-		}
-
-		std::sort(names.begin(), names.end());
-	}
-	else
-	{
-		if( curText    == defv )
-			curText[0] = _T('\0');
-
-		names.push_back(tstringi(curText));
-	}
-
-	tstring regsz       = main::LoadText(_T("String"));
-	tstring regexpandsz = main::LoadText(_T("Expanded String"));
-	tstring regbinary   = main::LoadText(_T("Binary"));
-	tstring regdword    = main::LoadText(_T("DWORD (32 bit)"));
-	tstring regmultisz  = main::LoadText(_T("Multi-Strings"));
-	tstring regunknown  = main::LoadText(_T("Unknown"));
-
-	for( v = 0; v < names.size(); v++ )
-	{
-		if( reg.QueryValueEx(names[v].c_str(), NULL, &type, NULL, &szdt) != ERROR_SUCCESS ) continue;
-
-		path        =  hcursz + _T("\\") + curr + _T("\\") + names[v];
-		merged      =  IsKeyMerged  (path);
-		included    =  IsKeyIncluded(path);
-		ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
-
-		lvi.iItem++;
-		lvi.iImage  =  type + NUMOVLAYS + 1;
-		lvi.pszText = (LPTSTR)names[v].c_str();
-		lvi.state   =  INDEXTOOVERLAYMASK(ovi);
-		lvi.lParam  =  type + 1; // mark as a value
-
-		if( names[v].empty() )
-		{
-			lvi.pszText = (LPTSTR)defv.c_str();
-			lvi.lParam |=  LVREG_DEFAULT;
-		}
-
-		if( updonly )
-			idx = curItem;
-		else
-			idx = ListView_InsertItem(hRegr, &lvi);
-
-		switch( type )
-		{
-		case REG_SZ:        tstr = regsz;       break;
-		case REG_EXPAND_SZ: tstr = regexpandsz; break;
-		case REG_BINARY:    tstr = regbinary;   break;
-		case REG_DWORD:     tstr = regdword;    break;
-		case REG_MULTI_SZ:  tstr = regmultisz;  break;
-		default:            tstr = regunknown;  break;
-		}
-
-		if( szdt )
-		{
-			data = new BYTE[szdt+1];
-
-			if( reg.QueryValueEx(names[v].c_str(), NULL, NULL, data, &szdt) == ERROR_SUCCESS )
-			{
-				chop = szdt > 50 && type == REG_BINARY;
-				szdt = chop ? 50 :  szdt;
-
-				switch( type )
-				{
-				case REG_SZ:        dstr = (LPCTSTR)data;                        break;
-				case REG_EXPAND_SZ: dstr = (LPCTSTR)data;                        break;
-				case REG_BINARY:    dstr =  string::tohext(data, szdt, _T(' ')); break;
-				case REG_DWORD:     dstr =  string::totstr(*((ulong*)data));     break;
-				case REG_MULTI_SZ:  dstr = _T("");                               break;
-				default:            dstr = _T("");                               break;
-				}
-
-				if( chop )
-					dstr += _T("...");
-				else
-				if( dstr.empty() && names[v].empty() )
-					dstr = mpty;
-			}
-			else
-			{
-				dstr = badv;
-			}
-
-			delete [] data;
-		}
-		else
-		if( names[v].empty() )
-		{
-			dstr = mpty;
-		}
-
-		ListView_SetItemText(hRegr, idx, 1, (LPTSTR)tstr.c_str());
-		ListView_SetItemText(hRegr, idx, 2, (LPTSTR)dstr.c_str());
-
-		tstr = _T("");
-		dstr = _T("");
-		szdt =  0;
-	}
-
-	reg.Close();
-}
-
-// ----------------------------------------------------------------------------
 int SetCfgsListLine(HWND hCfgs, LVITEM& lvi, LPCTSTR col1, LPCTSTR col2, LPARAM lParam, bool tabbed, bool wrap1)
 {
 	tstring lvtext,  lvnext;
@@ -8476,56 +4990,139 @@ void SetCfgsView(HWND hDlg, bool init, bool pfs, uint viewType)
 }
 
 // ----------------------------------------------------------------------------
-void SetContentPaths(HWND hDlg, HWND hCtrl)
+void SetContentPath(HWND hDlg, ctstring& text, bool updpaths)
 {
-	int     item;
-	tstring curr,  path;
-	uint    ctab = TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS));
-
-	SendMessage(hCtrl, CB_RESETCONTENT, 0, 0);
+	int ctab = TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS));
 
 	if( ctab == TABCONTENTS )
 	{
-		tstrings rdirs, sdirs;
-		tstringi jpedir = gRuntime.wrkpath + _T("\\JPE");
-		tstringi curdir = ContentsDirGet();
+		tstring root   = main::LoadText(_T("<Root Folder>"));
+		bool    atroot = text ==  root;
+		int     sfn    = atroot     ? -1     :  shell::GetSpecialFolderName(text);
+		tstring rpath  = sfn  == -1 ? text   :  main::GetJPESpecialFolder(sfn);
+		tstring fpath  = gRuntime.wrkpath +    _T("\\JPE");
+		fpath         += atroot     ? _T("") : _T("\\") + rpath;
 
-		main::FindFiles(jpedir.c_str(), _T("*.*"), rdirs, true, false, true);
+		if( path::IsDir(fpath) )
+		{
+			SetWFSCurr (fpath);
+			SetCfgsList(hDlg, TABCONTENTS, false, false, updpaths);
+		}
+	}
+	else
+	if( ctab == TABREGISTRY )
+	{
+		static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
+//		static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
+//		static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
+		tstrings       bases;
+
+		int  key   = -1;
+//		for( int n =  0; n < SIZEOF(names); n++ )
+		for( int k =  0; k < SIZEOF(hKeys); k++ )
+		{
+//			bases.push_back(main::LoadText(names[n]));
+			bases.push_back(main::GetJPERegKeyName(hKeys[k]));
+
+//			if( _tcsncmp(text.c_str(), bases[n].c_str(), bases[n].size()) == 0 )
+			if( _tcsncmp(text.c_str(), bases[k].c_str(), bases[k].size()) == 0 )
+			{
+//				key = n;
+				key = k;
+				break;
+			}
+		}
+
+		tstring root   =  main::LoadText(_T("<Root Key>"));
+		bool    atroot =  text   == root || key == -1;
+		bool    atbase = !atroot && text == bases[key];
+		tstring bpath  =  atroot            ? _T("") :  bases[key];
+		int     bsize  =  atroot            ?  0     :  bpath.size();
+		tstring fpath  =  atroot || atbase  ? _T("") : &text[bsize+1];
+		HKEY    fkey   =  atroot            ?  NULL  :  hKeys[key];
+
+		SetRegCurr (fkey, fpath);
+		SetCfgsList(hDlg, TABREGISTRY, false, false, updpaths);
+	}
+}
+
+// ----------------------------------------------------------------------------
+void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
+{
+	int            item,     sfp1, sfp2, ret1;
+	tstring        curr,     path, subf, tpath,  name;
+	HTREEITEM      hTVI  =   NULL, hRoot = NULL, hItem = NULL;
+	TVINSERTSTRUCT tvi   = { TVI_ROOT, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED, 0, 0, 5, 5, 0, -1 };
+//	uint           ctab  =   TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS));
+	uint           ctab  =   pfs ? TABCONTENTS : TABREGISTRY;
+
+	if( hTree )
+	{
+		SendMessage(hTree, WM_SETREDRAW, FALSE, 0);
+		hTVI = TreeView_GetSelection(hTree);
+		TreeView_DeleteAllItems(hTree);
+	}
+
+	if( hPick )
+		SendMessage(hPick, CB_RESETCONTENT, 0, 0);
+
+	if( ctab == TABCONTENTS )
+	{
+		tstrings dirs;
+		tstringi curdir = ContentsDirGet();
+		tstringi jpedir = gRuntime.wrkpath + _T("\\JPE");
+
+		main::FindFiles(jpedir.c_str(), _T("*.*"), dirs, true, false, true);
 
 		path = main::LoadText(_T("<Root Folder>"));
-		item = SendMessage(hCtrl, CB_ADDSTRING, 0, (LPARAM)path.c_str());
+
+		if( hTree )
+		{
+			tvi.itemex.lParam   = -1;
+			tvi.itemex.pszText  = (LPTSTR)path.c_str();
+			hRoot = tvi.hParent =  TreeView_InsertItem(hTree, &tvi);
+			tvi.itemex.state    =  tvi.itemex.stateMask = 0;
+			item  = 1;
+		}
+
+		if( hPick )
+		{
+			item  = SendMessage(hPick, CB_ADDSTRING,   0,    (LPARAM)path.c_str());
+			ret1  = SendMessage(hPick, CB_SETITEMDATA, item, -1);
+		}
 
 		if( item != CB_ERR && jpedir == curdir )
 			curr  = path;
 
-		for( size_t rd = 0; rd < rdirs.size(); rd++ )
+		for( size_t d = 0; d < dirs.size(); d++ )
 		{
-			path      = main::GetJPESpecialFolderSyst(rdirs[rd], true);
-			if( path == rdirs[rd] )
+			path      = main::GetJPESpecialFolderSyst(dirs[d], false, false, &sfp1, &subf);
+			if( sfp1 == -1 )
 				path  = path.substr(jpedir.size()+1);
+			else
+			if( subf.size() )
+				path += subf;
 
-			item = SendMessage(hCtrl, CB_ADDSTRING, 0, (LPARAM)path.c_str());
-
-			if( item != CB_ERR && tstringi(rdirs[rd]) == curdir )
-				curr  = path;
-		}
-
-		for( size_t rd = 0; rd < rdirs.size(); rd++ )
-		{
-			sdirs.clear();
-			main::FindFiles(rdirs[rd].c_str(), _T("*.*"), sdirs, true, false, true, true);
-
-			for( size_t sd = 0; sd < sdirs.size(); sd++ )
+			if( hTree )
 			{
-				path      = main::GetJPESpecialFolderSyst(sdirs[sd], true);
-				if( path == sdirs[sd] )
-					path  = path.substr(jpedir.size()+1);
-
-				item = SendMessage(hCtrl, CB_ADDSTRING, 0, (LPARAM)path.c_str());
-
-				if( item != CB_ERR && tstringi(sdirs[sd]) == curdir )
-					curr  = path;
+				tpath = main::GetJPESpecialFolderSyst(dirs[d], true, true, &sfp2, NULL);
+				tpath = sfp2 == -1 ?  dirs[d].substr(jpedir.size()+1) : tpath;
+				tvi.itemex.lParam  =  sfp2;
+				tvi.itemex.pszText = (LPTSTR)tpath.c_str();
+				hItem = TreeView_InsertItem(hTree, &tvi);
+				item  = 1;
 			}
+
+			if( hPick )
+			{
+				item  = SendMessage(hPick, CB_ADDSTRING,   0,   (LPARAM)path.c_str());
+				ret1  = SendMessage(hPick, CB_SETITEMDATA, item, sfp1);
+			}
+
+			if( item != CB_ERR && tstringi(dirs[d]) == curdir )
+				curr  = path;
+
+			SetContentPathsPFS(hTree, hPick, hItem, jpedir, curdir, dirs[d], curr);
 		}
 	}
 	else
@@ -8537,7 +5134,21 @@ void SetContentPaths(HWND hDlg, HWND hCtrl)
 		tstring jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 
 		path = main::LoadText(_T("<Root Key>"));
-		item = SendMessage(hCtrl, CB_ADDSTRING, 0, (LPARAM)path.c_str());
+
+		if( hTree )
+		{
+			tvi.itemex.lParam   = -1;
+			tvi.itemex.pszText  = (LPTSTR)path.c_str();
+			hRoot = tvi.hParent =  TreeView_InsertItem(hTree, &tvi);
+			tvi.itemex.state    =  tvi.itemex.stateMask = 0;
+			item  = 1;
+		}
+
+		if( hPick )
+		{
+			item  = SendMessage(hPick, CB_ADDSTRING,   0,    (LPARAM)path.c_str());
+			ret1  = SendMessage(hPick, CB_SETITEMDATA, item, -1);
+		}
 
 		if( item != CB_ERR && !hKey && curkey.empty() )
 			curr  = path;
@@ -8550,63 +5161,139 @@ void SetContentPaths(HWND hDlg, HWND hCtrl)
 			{
 				static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
 //				static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
-				static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
+//				static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
 
 				for( int k = 0; k < SIZEOF(hKeys); k++ )
 				{
 					if( reg.Open(hKeys[k], NULL) == ERROR_SUCCESS )
 					{
-						path = main::LoadText(names[k]);
-						item = SendMessage(hCtrl, CB_ADDSTRING, 0, (LPARAM)path.c_str());
+//						path = main::LoadText(names[k]);
+						path = main::GetJPERegKeyName(hKeys[k]);
+
+						if( hTree )
+						{
+							tvi.itemex.lParam  = (LPARAM)hKeys[k];
+							tvi.itemex.pszText = (LPTSTR)path.c_str();
+							hItem = TreeView_InsertItem(hTree, &tvi);
+							item  = 1;
+						}
+
+						if( hPick )
+						{
+							item  = SendMessage(hPick, CB_ADDSTRING,   0,    (LPARAM)path.c_str());
+							ret1  = SendMessage(hPick, CB_SETITEMDATA, item, (LPARAM)hKeys[k]);
+						}
 
 						if( item != CB_ERR && hKey == hKeys[k] && curkey.empty() )
 							curr  = path;
 
 						reg.Close();
 					}
-				}
 
-				for( int k = 0; k < SIZEOF(hKeys); k++ )
-				{
-					SetContentPathsReg(hCtrl, hKeys[k], hKey, curkey, hKeys[k], NULL, main::LoadText(names[k]), _T(""), curr);
+//					SetContentPathsReg(hTree, hPick, hItem, hKeys[k], hKey, curkey, hKeys[k], NULL, main::LoadText(names[k]), _T(""), curr);
+					SetContentPathsReg(hTree, hPick, hItem, hKeys[k], hKey, curkey, hKeys[k], NULL, main::GetJPERegKeyName(hKeys[k]), _T(""), curr);
 				}
 			}
 		}
 	}
 
-	int     maxw   =  0;
-	tchar*  text   =  NULL;
-	HDC     hDC    =  GetDC(hCtrl);
-	HFONT   hFont  = (HFONT)SendMessage(hCtrl, WM_GETFONT, 0, 0);
-	HGDIOBJ hFontO =  SelectObject(hDC, hFont);
-	int     cnt    =  SendMessage(hCtrl, CB_GETCOUNT, 0, 0);
-
-	for( int i = 0; i < cnt; i++ )
+	if( hTree )
 	{
-		text    =   new tchar[SendMessage(hCtrl, CB_GETLBTEXTLEN, i, 0)+2];
-		text[0] =  _T('\0');
-		SendMessage(hCtrl, CB_GETLBTEXT, i, (LPARAM)text);
-		maxw    =   max(maxw, (int)(GetTabbedTextExtent(hDC, text, _tcslen(text), 0, NULL) & 0xFFFF));
-		delete []   text;
+		if( hTVI )
+		{
+//			TVITEM tvi = { TVIF_STATE, hTVI, TVIS_SELECTED, TVIS_SELECTED };
+			bool   cnttree = gProps.cnttree;
+			gProps.cnttree = false;
+			TreeView_SelectItem(hTree, hTVI);
+//			TreeView_SetItem(hTree, &tvi);
+			gProps.cnttree = cnttree;
+		}
+
+		SendMessage(hTree, WM_SETREDRAW, TRUE, 0);
 	}
 
-	if( curr.size() )
-		SendMessage(hCtrl, CB_SELECTSTRING, -1, (LPARAM)curr.c_str());
+	if( hPick )
+	{
+		int     maxw   =  0;
+		tchar*  text   =  NULL;
+		HDC     hDC    =  GetDC(hPick);
+		HFONT   hFont  = (HFONT)SendMessage(hPick, WM_GETFONT, 0, 0);
+		HGDIOBJ hFontO =  SelectObject(hDC, hFont);
+		int     cnt    =  SendMessage(hPick, CB_GETCOUNT, 0, 0);
 
-	maxw += GetSystemMetrics(SM_CXEDGE)*4;
-	SendMessage(hCtrl, CB_SETDROPPEDWIDTH, maxw, 0);
-	SelectObject(hDC, hFontO);
-	ReleaseDC(hCtrl, hDC);
+		for( int i = 0; i < cnt; i++ )
+		{
+			text    =   new tchar[SendMessage(hPick, CB_GETLBTEXTLEN, i, 0)+2];
+			text[0] =  _T('\0');
+			SendMessage(hPick, CB_GETLBTEXT, i, (LPARAM)text);
+			maxw    =   max(maxw, (int)(GetTabbedTextExtent(hDC, text, _tcslen(text), 0, NULL) & 0xFFFF));
+			delete []   text;
+		}
+
+		if( curr.size() )
+			SendMessage(hPick, CB_SELECTSTRING, -1, (LPARAM)curr.c_str());
+
+		maxw += GetSystemMetrics(SM_CXEDGE)*4;
+		SendMessage(hPick, CB_SETDROPPEDWIDTH, maxw, 0);
+		SelectObject(hDC, hFontO);
+		ReleaseDC(hPick, hDC);
+	}
 }
 
 // ----------------------------------------------------------------------------
-void SetContentPathsReg(HWND hCtrl, HKEY hBase, HKEY hCur, ctstring& curkey, HKEY hKey, LPCTSTR subKey, ctstring& keyname, ctstring& keypath, tstring& curr)
+void SetContentPathsPFS(HWND hTree, HWND hPick, HTREEITEM hRoot, ctstring& jpedir, ctstring& curdir, ctstring& dir, tstring& curr)
 {
-	jpeRegKey reg;
-	int       item;
-	tstring   path, keyp;
-	tchar     name[1024] = _T("");
-	DWORD     i          =  0;
+	tstrings       sdirs;
+	int            item,     sfp1,  sfp2, ret1;
+	tstring        pathf,    path,  subf, tpath;
+	HTREEITEM      hItem =   hRoot;
+	TVINSERTSTRUCT tvi   = { hRoot, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED, 0, 0, 5, 5, 0, -1 };
+
+	main::FindFiles(dir.c_str(), _T("*.*"), sdirs, true, false, true, false, true);
+
+	for( size_t d = 0; d < sdirs.size(); d++ )
+	{
+		pathf     = dir + _T("\\") + sdirs[d];
+		path      = main::GetJPESpecialFolderSyst(pathf, false, false, &sfp1, &subf);
+		if( sfp1 == -1 )
+			path  = pathf.substr(jpedir.size()+1);
+		else
+		if( subf.size() )
+			path += subf;
+
+		if( hTree )
+		{
+			tpath = main::GetJPESpecialFolderSyst(pathf, true, true, &sfp2, NULL);
+			tpath = sfp2 == -1 ?  sdirs[d] : tpath;
+			tvi.itemex.lParam  =  sfp2;
+			tvi.itemex.pszText = (LPTSTR)tpath.c_str();
+			hItem = TreeView_InsertItem(hTree, &tvi);
+			item  = 1;
+		}
+
+		if( hPick )
+		{
+			item  = SendMessage(hPick, CB_ADDSTRING,   0,   (LPARAM)path.c_str());
+			ret1  = SendMessage(hPick, CB_SETITEMDATA, item, sfp1);
+		}
+
+		if( item != CB_ERR && tstringi(pathf) == curdir )
+			curr  = path;
+
+		SetContentPathsPFS(hTree, hPick, hItem, jpedir, curdir, pathf, curr);
+	}
+}
+
+// ----------------------------------------------------------------------------
+void SetContentPathsReg(HWND hTree, HWND hPick, HTREEITEM hRoot, HKEY hBase, HKEY hCur, ctstring& curkey, HKEY hKey, LPCTSTR subKey, ctstring& keyname, ctstring& keypath, tstring& curr)
+{
+	jpeRegKey      reg;
+	int            item, ret1;
+	tstring        path, keyp;
+	HTREEITEM      hItem      =   hRoot;
+	TVINSERTSTRUCT tvi        = { hRoot, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED, 0, 0, 5, 5, 0, -1 };
+	tchar          name[1024] =  _T("");
+	DWORD          i          =   0;
 
 	if( reg.Open(hKey, subKey) == ERROR_SUCCESS )
 	{
@@ -8614,12 +5301,25 @@ void SetContentPathsReg(HWND hCtrl, HKEY hBase, HKEY hCur, ctstring& curkey, HKE
 		{
 			path = keyname + _T("\\") + name;
 			keyp = keypath.size() ? keypath + _T("\\") + name : name;
-			item = SendMessage(hCtrl, CB_ADDSTRING, 0, (LPARAM)path.c_str());
+
+			if( hTree )
+			{
+				tvi.itemex.lParam  = -1;
+				tvi.itemex.pszText = (LPTSTR)name;
+				hItem = TreeView_InsertItem(hTree, &tvi);
+				item  = 1;
+			}
+
+			if( hPick )
+			{
+				item  = SendMessage(hPick, CB_ADDSTRING,   0,    (LPARAM)path.c_str());
+				ret1  = SendMessage(hPick, CB_SETITEMDATA, item, (LPARAM)hBase);
+			}
 
 			if( item != CB_ERR && hCur == hBase && curkey == keyp )
 				curr  = path;
 
-			SetContentPathsReg(hCtrl, hBase, hCur, curkey, reg.Key(), name, path, keyp, curr);
+			SetContentPathsReg(hTree, hPick, hItem, hBase, hCur, curkey, reg.Key(), name, path, keyp, curr);
 		}
 
 		reg.Close();
@@ -8698,7 +5398,7 @@ void SetHelpText(HWND hDlg, int id)
 		break;
 
 	case IDC_CONTLIST:
-//		labl = _T("Contents Folders");
+//		labl = _T("Portable Contents Folders");
 		if( ispfs )
 			text = _T("Displays the current portable file system folder's path. ")
 				   _T("Use the dropdown arrow to get a list of portable file system folders ")
@@ -8708,6 +5408,17 @@ void SetHelpText(HWND hDlg, int id)
 			text = _T("Displays the current portable registry key's path. ")
 				   _T("Use the dropdown arrow to get a list of portable registry keys ")
 				   _T("that you can quickly switch to by selecting one.");
+		break;
+
+	case IDC_CONTTREE:
+//		labl = _T("Portable Registry Keys");
+		if( ispfs )
+			text = _T("Displays the portable file system folder hierarchy. ")
+				   _T("Select a folder to have its contents displayed in the Package Contents tab.");
+		else
+		if( isreg )
+			text = _T("Displays the portable registry key hierarchy. ")
+				   _T("Select a key to have its contents displayed in the Portable Registry tab.");
 		break;
 
 	case IDC_DEFAULT:
@@ -9281,8 +5992,8 @@ void SetListViewStyles(HWND hDlg)
 {
 	HWND hApps    = GetDlgItem(hDlg, IDC_APPS);
 	HWND hCfgs    = GetDlgItem(hDlg, IDC_SETTINGS);
-	HWND hData    = GetDlgItem(hDlg, IDC_CONTENTS);
-	HWND hRegr    = GetDlgItem(hDlg, IDC_REGISTRY);
+	HWND hCPFS    = GetDlgItem(hDlg, IDC_CONTENTS);
+	HWND hCReg    = GetDlgItem(hDlg, IDC_REGISTRY);
 
 	uint exStyle1 = LVS_EX_FULLROWSELECT | LVS_EX_TRACKSELECT;
 	exStyle1     |= main::IsXPPlus()     ? LVS_EX_DOUBLEBUFFER : 0;
@@ -9295,8 +6006,8 @@ void SetListViewStyles(HWND hDlg)
 
 	ListView_SetExtendedListViewStyle(hCfgs, exStyle1);
 	ListView_SetExtendedListViewStyle(hApps, exStyle2);
-	ListView_SetExtendedListViewStyle(hData, exStyle2);
-	ListView_SetExtendedListViewStyle(hRegr, exStyle2);
+	ListView_SetExtendedListViewStyle(hCPFS, exStyle2);
+	ListView_SetExtendedListViewStyle(hCReg, exStyle2);
 }
 
 // ----------------------------------------------------------------------------
@@ -9627,6 +6338,68 @@ LRESULT CALLBACK AppsListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 				SelItem(hWnd, item);
 
 				RunApp(hDlg, hDlg, item, hDrop);
+			}
+		}
+		break;
+	}
+
+	return CallWindowProc(wndProc, hWnd, uMsg, wParam, lParam);
+}
+
+// ----------------------------------------------------------------------------
+LRESULT CALLBACK ContTreeWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	WNDPROC wndProc = (WNDPROC)GetProp(hWnd, JPEWNDPROC);
+
+	switch( uMsg )
+	{
+	case WM_MOUSEMOVE:
+		{
+			return HelpTextWndProc(hWnd, uMsg, wParam, lParam);
+		}
+		break;
+
+	case WM_DROPFILES:
+		{
+/*			LVHITTESTINFO  hti;
+			HDROP          hDrop = (HDROP)wParam;
+			if(           !hDrop )  break;
+
+			DragQueryPoint(hDrop, &hti.pt);
+
+			int item =   ListView_HitTest(hWnd, &hti);
+			if( item == -1 )
+			{
+				// NOTE: do something with the paths array here, like determining what type
+				//       of paths were dropped (apps, fonts, data, folders, etc.) and then
+				//       prompt the user for what they want done with it (install, import,
+				//       create launcher, etc.)
+			}
+			else
+			{
+				HWND hDlg  = GetParent(hWnd);
+//				UINT state = LVIS_FOCUSED | LVIS_SELECTED;
+
+//				ListView_SetItemState (hWnd, -1,    0,     state);
+//				ListView_SetItemState (hWnd,  item, state, state);
+//				ListView_EnsureVisible(hWnd,  item, FALSE);
+				SelItem(hWnd, item);
+
+				RunApp(hDlg, hDlg, item, hDrop);
+			}*/
+		}
+		break;
+
+	case WM_SETCURSOR:
+		{
+			TVHITTESTINFO hti;
+			GetCursorPos(&hti.pt);
+			MapWindowPoints(NULL, hWnd, &hti.pt, 1);
+
+			if( TreeView_HitTest(hWnd, &hti) && (hti.flags & TVHT_ONITEM) != 0 )
+			{
+				SetCursor(LoadCursor(NULL, IDC_HAND));
+				return TRUE;
 			}
 		}
 		break;

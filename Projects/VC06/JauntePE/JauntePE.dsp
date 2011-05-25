@@ -162,6 +162,10 @@ SOURCE=..\..\..\Source\JauntePE\about.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\commands.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\dialog.cpp
 # End Source File
 # Begin Source File
@@ -206,6 +210,10 @@ SOURCE=..\..\..\Source\JauntePE\path.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\pfsTabDlg.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\pkgEdit.cpp
 # End Source File
 # Begin Source File
@@ -230,6 +238,10 @@ SOURCE=..\..\..\Source\JauntePE\registry.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\regTabDlg.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\shell.cpp
 # End Source File
 # Begin Source File
@@ -239,6 +251,10 @@ SOURCE=..\..\..\Source\JauntePE\string.cpp
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\support.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\treeView.cpp
 # End Source File
 # Begin Source File
 
@@ -343,6 +359,10 @@ SOURCE=..\..\..\Source\JauntePE\string.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\support.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\treeView.h
 # End Source File
 # Begin Source File
 

@@ -3,6 +3,14 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
+Build 20110525-001 bumps the gui's file version to 0.6.3.
+
+The gui was modified to make a navigable tree list hierarchy available when the
+Package Contents or Portable Registry tab is current. When shown, the tree list
+will overlay the launcher list. Switching to the Package or Launcher tab will
+cause the tree list to be hidden.
+
+--------------------------------------------------------------------------------
 Build 20110513-001 bumps the runtime's file version to 0.6.5. JauntePE's product
 build will also be bumped from this build forward to keep it consistent with the
 newest component's file version. Use JauntePE's Edit->Upgrade Package feature to

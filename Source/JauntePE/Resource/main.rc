@@ -134,7 +134,7 @@ BEGIN
     CTEXT           "JauntePE 0.6.5 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,19,296,8
-    CTEXT           "App 0.6.2 Build 20110518-001",IDC_STATIC,7,32,296,8
+    CTEXT           "App 0.6.3 Build 20110525-001",IDC_STATIC,7,32,296,8
     CTEXT           "Launcher 0.6.2 Build 20110404-001",IDC_STATIC,7,40,296,
                     8
     CTEXT           "Runtime 0.6.5 Build 20110513-001",IDC_STATIC,7,48,296,8
@@ -1022,8 +1022,10 @@ EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         "&One click activation for lists",IDC_ONECLICK,"Button",
+    CONTROL         "Lists &one click activation",IDC_ONECLICK,"Button",
                     BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,7,246,10
+    CONTROL         "Content tabs hierarchy &tree",IDC_CNTTREE,"Button",
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,18,246,10
 END
 #endif
 
@@ -1235,7 +1237,7 @@ VS_VERSION_INFO$(VER060) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,2,0
+ FILEVERSION 0,6,3,0
  PRODUCTVERSION 0,6,5,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -1254,7 +1256,7 @@ BEGIN
             VALUE "Comments", "Your portable app maker\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE\0"
-            VALUE "FileVersion", "0.6.2\0"
+            VALUE "FileVersion", "0.6.3\0"
             VALUE "InternalName", "JauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
@@ -1262,7 +1264,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.5\0"
-            VALUE "SpecialBuild", "20110518-001\0"
+            VALUE "SpecialBuild", "20110525-001\0"
         END
     END
     BLOCK "VarFileInfo"

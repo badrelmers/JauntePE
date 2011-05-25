@@ -197,6 +197,7 @@
 #define IDC_CHECK1                      1033
 #define IDC_ONECLICK                    1033
 #define IDC_CHECK10                     1034
+#define IDC_CNTTREE                     1034
 #define IDC_LIST                        1035
 #define IDC_UP                          1036
 #define IDC_DOWN                        1037
