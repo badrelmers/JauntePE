@@ -167,13 +167,10 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			// find the associated portable app path for the non-executable file, if any
 
 			LONG    valsiz;
-//			tstring hex,    docext, hkey;
 			tstring docext, hkey;
-//			bool    gotapp, gotext, gotval;
 			bool    gotapp, gotext, gotval, okayo, okayq;
 
 			tchar   val[1024] = _T("");
-//			tstring hkcr      = _T("HKEY_CLASSES_ROOT\\");
 			tstring jpereg    =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 			docext            =  string::split(text, false, false, false, true);
 
@@ -181,7 +178,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 			jpeRegKey reg;
 
-			if( !jpeRegKey::Init(jpereg.c_str()) )
+			if( !PkgRegInit() )
 			{
 				ErrorMsg(hDlg, _T("Unable to initialize the portable registry."), _T(""));
 				break;
@@ -192,14 +189,11 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				gotapp = false;
 				gotext = false;
 				gotval = false;
-//				hkey   = hkcr + docext + _T("\\shell\\open\\command");
 				hkey   = docext + _T("\\shell\\open\\command");
 				valsiz = SIZEOF(val);
 				okayo  = reg.Open(HKEY_CLASSES_ROOT, hkey.c_str())   == ERROR_SUCCESS;
 				okayq  = okayo && reg.QueryValue(NULL, val, &valsiz) == ERROR_SUCCESS;
 				okayo  = okayo && reg.Close()                        == ERROR_SUCCESS;
-
-//				if( GetPrivateProfileString(hkey.c_str(), _T("@"), _T(""), val, SIZEOF(val), jpereg.c_str()) )
 
 				if( okayo && okayq )
 				{
@@ -208,14 +202,12 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				}
 				else
 				{
-//					hkey   = hkcr + docext;
 					hkey   = docext;
 					valsiz = SIZEOF(val);
 					okayo  = reg.Open(HKEY_CLASSES_ROOT, hkey.c_str())   == ERROR_SUCCESS;
 					okayq  = okayo && reg.QueryValue(NULL, val, &valsiz) == ERROR_SUCCESS;
 					okayo  = okayo && reg.Close()                        == ERROR_SUCCESS;
 
-//					if( GetPrivateProfileString(hkey.c_str(), _T("@"), _T(""), val, SIZEOF(val), jpereg.c_str()) )
 					if( okayo && okayq )
 					{
 						gotext = true;
@@ -225,28 +217,6 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 				if( gotval )
 				{
-/*					hex = val;
-
-					if( hex.size() <  8 )                break;
-					if( hex.substr(0, 4) != _T("hex(") ) break;
-					if( hex.substr(5, 2) != _T("):") )   break;
-
-					switch( hex[4] )
-					{
-					case _T('1'):
-					case _T('2'):
-						{
-							docext = string::fromhext(&hex[7]);
-						}
-						break;
-
-					default:
-						{
-							gotapp = gotext = gotval = false;
-						}
-						break;
-					}*/
-
 					if( valsiz && *val )
 						docext =   val;
 					else
@@ -305,6 +275,8 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				else
 					break;
 			}
+
+			PkgRegDeInit();
 
 			if( !gotapp )
 			{
@@ -466,8 +438,9 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 	for( tstringIt fIt = files.begin(); fIt != files.end(); ++fIt )
 		paths.push_back(*fIt);
 
-	ImageList_SetImageCount(hILDatL, NUMOVLAYS+paths.size());
-	ImageList_SetImageCount(hILDatS, NUMOVLAYS+paths.size());
+	int minIco = NUMOVLAYS + max(paths.size(), 1);
+	ImageList_SetImageCount(hILDatL, minIco);
+	ImageList_SetImageCount(hILDatS, minIco);
 
 	for( tstringIt it = paths.begin(); it != paths.end(); ++it )
 	{
@@ -478,7 +451,7 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 		if( path == GOBACKLABEL )
 		{
 			SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
-			lvi.state = INDEXTOOVERLAYMASK(1);
+			lvi.state = INDEXTOOVERLAYMASK(OVLGOBACK);
 			dir       = true;
 		}
 		else
@@ -582,5 +555,13 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 
 		if( sfi.hIcon )
 			DestroyIcon(sfi.hIcon);
+	}
+
+	if( gProps.cnttree && lvi.iImage == NUMOVLAYS-1 )
+	{
+		SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
+		ImageList_ReplaceIcon(hILDatL, lvi.iImage+1, sfi.hIcon);
+		ImageList_ReplaceIcon(hILDatS, lvi.iImage+1, sfi.hIcon);
+		DestroyIcon(sfi.hIcon);
 	}
 }

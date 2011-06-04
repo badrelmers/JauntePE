@@ -3,6 +3,24 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
+Build 20110604-001 bumps the gui's file version to 0.6.4 and the runtime's file
+version to 0.6.6, which bumps the JauntePE's product build also. Use JauntePE's
+Edit->Upgrade Package feature to upgrade an existing JauntePE package to make
+use of this new runtime version.
+
+The gui was modified to begin adding advanced package configuration editing
+capabilities. An initial page was added for tweaking some of the high-level
+registry related settings via "type" combinations. The gui was also modified to
+correct a few quirky bugs on 2K and XP.
+
+The runtime was modified to fix a problem with attempting to update read-only
+portable registry files. It was also modified to correct a portable registry
+related bug on 2K and XP. A new portable registry usage mode was also added that
+allows concurrently running apps to share their changes with each other. This
+mode is still a work-in-progress but the basics have been tested and seem to
+be working okay.
+
+--------------------------------------------------------------------------------
 Build 20110525-001 bumps the gui's file version to 0.6.3.
 
 The gui was modified to make a navigable tree list hierarchy available when the

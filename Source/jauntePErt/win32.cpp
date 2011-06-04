@@ -3594,6 +3594,9 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 					jkvBool,  "RegMerge",      &gPipeData.regMerge,
 					jkvBool,  "RegIgnDel",     &gPipeData.regIgnDel,
 					jkvByte,  "RegTokens",     &reg::gRegTokens,
+					#ifdef     REGDBASE
+					jkvBool,  "RegDBase",      &reg::gMemKeys.dbase,
+					#endif
 					#endif
 					#ifdef     WFSPLUGIN
 					jkvBool,  "ExcludeAppDir", &gPipeData.excAppDir,
@@ -4149,6 +4152,9 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 			if( !gPipeData.justPipeDat )
 #endif
 			{
+#ifdef REGDBASE
+				bool regdbase = false;
+#endif
 				static jpeKeyVal jkvs[] =
 				{
 					jkvBool,  "LaunchApp",     &gPipeData.launchApp,
@@ -4190,6 +4196,9 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					jkvBool,  "RegMerge",      &gPipeData.regMerge,
 					jkvBool,  "RegIgnDel",     &gPipeData.regIgnDel,
 					jkvByte,  "RegTokens",     &reg::gRegTokens,
+					#ifdef     REGDBASE
+					jkvBool,  "RegDBase",      &regdbase,
+					#endif
 					#endif
 					#ifdef     WFSPLUGIN
 					jkvBool,  "ExcludeAppDir", &gPipeData.excAppDir,
@@ -4209,7 +4218,9 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					LOGMIS("SetPrfA: Retrieving [Redirection] settings", (LPCSTR)NULL, true);
 
 					GetIniSectVals("Redirection", jkvs, SIZEOF(jkvs));
-
+#ifdef REGDBASE
+					reg::gMemKeys.DBase(regdbase);
+#endif
 					static WCHAR epid[16], epsd[16], epst[16];
 					static bool  gpid = false;
 

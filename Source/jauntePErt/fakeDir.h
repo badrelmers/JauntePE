@@ -49,25 +49,25 @@ public:
 
 	BOOL   SDirCreate(LPCWSTR dpath);
 	BOOL   SDirDelete(LPCWSTR dpath);
-	BOOL   SDirGetChg(HANDLE  hSDir, LPVOID pBuffer, DWORD bufLen, BOOL watchSubtree, DWORD filter, LPDWORD pBytesRet, OVERLAPPED* pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE CompletionCB) const;
-	HANDLE SDirGetChg(LPCWSTR dpath,                               BOOL watchSubtree, DWORD filter) const;
+	BOOL   SDirGetChg(HANDLE  hSDir, LPVOID pBuffer, DWORD bufLen, BOOL watchSubtree, DWORD filter, LPDWORD pBytesRet, OVERLAPPED* pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE CompletionCB);
+	HANDLE SDirGetChg(LPCWSTR dpath,                               BOOL watchSubtree, DWORD filter);
 
-	DWORD  FileAttrs (LPCWSTR fpath) const;
-	BOOL   FileAttrs (HANDLE  hFile, BY_HANDLE_FILE_INFORMATION* bhfi) const;
-	BOOL   FileAttrs (LPCWSTR fpath, WIN32_FIND_DATAW* wfd) const;
-	BOOL   FileAttrs (LPCWSTR fpath, DWORD      attrs) const;
+	DWORD  FileAttrs (LPCWSTR fpath);
+	BOOL   FileAttrs (HANDLE  hFile, BY_HANDLE_FILE_INFORMATION* bhfi);
+	BOOL   FileAttrs (LPCWSTR fpath, WIN32_FIND_DATAW* wfd);
+	BOOL   FileAttrs (LPCWSTR fpath, DWORD      attrs);
 	BOOL   FileCopy  (LPCWSTR fpath, LPCWSTR    npath,    BOOL  errIfFound);
 	HANDLE FileCreate(LPCWSTR fpath, DWORD      access,   DWORD share, DWORD  disp,  DWORD attrs,  HANDLE  hTmplt);
 	BOOL   FileDelete(LPCWSTR fpath);
-	DWORD  FileLPath (LPCWSTR spath, LPWSTR     fpath,    DWORD buflen) const;
+	DWORD  FileLPath (LPCWSTR spath, LPWSTR     fpath,    DWORD buflen);
 	HANDLE FileMapper(HANDLE  hFile, DWORD      protect,  DWORD maxSizeHigh,  DWORD  maxSizeLow,   LPCWSTR name);
 	BOOL   FileMove  (LPCWSTR fpath, LPCWSTR    npath);
 	HFILE  FileOpen  (LPCWSTR fpath, OFSTRUCT*  ofs,      UINT  style);
 	DWORD  FilePosit (HANDLE  hFile, LONG       moveDist, PLONG pMoveHigh,    DWORD  method);
 	BOOL   FileRead  (HANDLE  hFile, VOID*      pBuffer,  DWORD bytesToRead,  DWORD* bytesRead,    OVERLAPPED* pOverlapped);
-	DWORD  FileSize  (HANDLE  hFile, DWORD*     pSizeHigh) const;
-	DWORD  FileSPath (LPCWSTR fpath, LPWSTR     spath,    DWORD buflen) const;
-	BOOL   FileTime  (HANDLE  hFile, LPFILETIME pCreationTime,  LPFILETIME    pLastAccessTime,     LPFILETIME  pLastWriteTime) const;
+	DWORD  FileSize  (HANDLE  hFile, DWORD*     pSizeHigh);
+	DWORD  FileSPath (LPCWSTR fpath, LPWSTR     spath,    DWORD buflen);
+	BOOL   FileTime  (HANDLE  hFile, LPFILETIME pCreationTime,  LPFILETIME    pLastAccessTime,     LPFILETIME  pLastWriteTime);
 	LPVOID FileView  (HANDLE  hMap,  DWORD      access,   DWORD offsetHigh,   DWORD  offsetLow,    DWORD       size);
 	BOOL   FileWrite (HANDLE  hFile, LPCVOID    pBuffer,  DWORD bytesToWrite, DWORD* bytesWritten, OVERLAPPED* pOverlapped);
 
@@ -111,9 +111,9 @@ private:
 	// ------------------------------------------------------------------------
 	struct chgparms
 	{
-		const fakeDir* pFake;
-		DWORD dOffs;
-		DWORD sOffs;
+		fakeDir* pFake;
+		DWORD    dOffs;
+		DWORD    sOffs;
 	};
 
 	struct chgnotify
@@ -252,10 +252,10 @@ private:
 	WFDUC* EntryFind   (LPCWSTR file,  LPBYTE& pData, bool    write= false) const;
 	WFDUC* EntryMake   (LPCWSTR file,  LPCWSTR orig,  LPBYTE& pData, DWORD& sData, DWORD& doffs, DWORD& moffs, bool write=false);
 	BOOL   EntryRename (LPCWSTR file,  LPCWSTR name)  const;
-	bool   EntryLock   () const { if( _notValid ) { SetLastError(ERROR_ACCESS_DENIED); return false; } _access.Lock(); return true; }
-	void   EntryUnlock () const { _access.Unlock(); }
-//	bool   EntryLock   () const { return true; }
-//	void   EntryUnlock () const { }
+	bool   EntryLock   () { if( _notValid ) { SetLastError(ERROR_ACCESS_DENIED); return false; } _access.Lock(); return true; }
+	void   EntryUnlock () { _access.Unlock(); }
+//	bool   EntryLock   () { return true; }
+//	void   EntryUnlock () { }
 
 	void   EntryChanged(const chgnotify* pNotifys, int count) const;
 
@@ -263,7 +263,7 @@ private:
 	WFDUC* EntryGood   (LPBYTE& pData, DWORD&  sData, DWORD&  doffs, DWORD& moffs, bool   write) const;
 
 	 handleIt HandyFind(HANDLE  hFile, LPCSTR  funct, DWORD&  err);
-	chandleIt HandyFind(HANDLE  hFile, LPCSTR  funct, DWORD&  err) const;
+//	chandleIt HandyFind(HANDLE  hFile, LPCSTR  funct, DWORD&  err);
 
 	static DWORD WINAPI SDirGetChgThrdProc(LPVOID pParam);
 

@@ -258,7 +258,9 @@ bool regEdit::Popup(regKey& reg, HKEY hcur, ctstring& curr, ctstring& name, ctst
 	{
 		if( okay = (reg.Close() == ERROR_SUCCESS) )
 		{
-			if( update && !jpeRegKey::Dump() )
+			jpeRegKey::DeInit();
+
+			if( update && !jpeRegKey::Dump(false) )
 				okay   =   false;
 		}
 	}

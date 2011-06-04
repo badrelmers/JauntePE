@@ -63,8 +63,9 @@ protected:
 class jpeRegKey : public regKey
 {
 public:
-	static bool Init(LPCTSTR regpath);
-	static bool Dump();
+	static bool Init(LPCTSTR regpath, bool share);
+	static void DeInit();
+	static bool Dump(bool force);
 
 	static tstring GetPrf() { return _regpath; }
 

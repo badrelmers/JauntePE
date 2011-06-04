@@ -150,8 +150,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			}
 
 			jpeRegKey reg;
-			tstring   jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-			bool      okay   = jpeRegKey::Init(jpereg.c_str());
+			bool      okay   = PkgRegInit();
 			bool      update = false;
 
 			if( okay )
@@ -163,6 +162,8 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 				okay = regEdit::Popup(reg, hcur, curr, name, label, lvi.lParam-1, update);
 			}
+
+			PkgRegDeInit();
 
 			if( okay )
 			{
@@ -216,8 +217,8 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			tstring   newName = string::strip(pDI->item.pszText);
 			tstring   jpereg  = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 
-			if( !path::Exists(jpereg) )            break;
-			if( !jpeRegKey::Init(jpereg.c_str()) ) break;
+			if( !path::Exists(jpereg) ) break;
+			if( !PkgRegInit() )         break;
 
 			if( iskey )
 			{
@@ -228,16 +229,21 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				if( regNew.Open(hcur, newKey.c_str()) == ERROR_SUCCESS )
 				{
 					regNew.Close();
+					PkgRegDeInit();
 					ErrorMsg(hDlg, _T("The specified name already exists."), _T(""));
 					break;
 				}
 
 				if( regOld.Open(hcur, oldKey.c_str()) != ERROR_SUCCESS )
+				{
+					PkgRegDeInit();
 					break;
+				}
 
 				if( regPar.Open(hcur, NULL)           != ERROR_SUCCESS )
 				{
 					regOld.Close();
+					PkgRegDeInit();
 					break;
 				}
 
@@ -245,6 +251,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				{
 					regPar.Close();
 					regOld.Close();
+					PkgRegDeInit();
 					break;
 				}
 
@@ -284,9 +291,11 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				regPar.Close();
 			}
 
+			PkgRegDeInit();
+
 			if( okay )
 			{
-				jpeRegKey::Dump();
+				jpeRegKey::Dump(false);
 
 				SetCfgsList(hDlg);
 				SetTitle(hDlg, true);
@@ -397,26 +406,21 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 	lvi.stateMask  =  LVIS_OVERLAYMASK;
 	lvi.iItem      = -1;
 
-	if( !jpeRegKey::Init(jpereg.c_str()) ) return;
+	if( !PkgRegInit() ) return;
 
 	if( !hKey && !curr.size() )
 	{
-		static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
-//		static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
-//		static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
+		static HKEY hKeys[] = { HKEY_CLASSES_ROOT, HKEY_CURRENT_CONFIG, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, HKEY_USERS };
 
 		for( int k = 0; k < SIZEOF(hKeys); k++ )
 		{
 			keyp        =  main::GetJPERegKeyName(hKeys[k], false, false);
-//			merged      =  IsKeyMerged  (keyps[k]);
-//			included    =  IsKeyIncluded(keyps[k]);
 			merged      =  IsKeyMerged  (keyp);
 			included    =  IsKeyIncluded(keyp);
 			ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
 
 			lvi.iItem++;
 			lvi.iImage  =  NUMOVLAYS;
-//			lvtext      =  main::LoadText(names[k]);
 			lvtext      =  main::GetJPERegKeyName(hKeys[k]);
 			lvi.pszText = (LPTSTR)lvtext.c_str();
 			lvi.state   =  INDEXTOOVERLAYMASK(ovi);
@@ -429,17 +433,22 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 			reg.Close();
 		}
 
+		PkgRegDeInit();
 		return;
 	}
 
-	if( reg.Open(hKey, curr.c_str()) != ERROR_SUCCESS ) return;
+	if( reg.Open(hKey, curr.c_str()) != ERROR_SUCCESS )
+	{
+		PkgRegDeInit();
+		return;
+	}
 
 	if( !updonly )
 	{
 		lvi.iItem++;
 		lvi.iImage  = NUMOVLAYS;
 		lvi.pszText = GOBACKLABEL;
-		lvi.state   = INDEXTOOVERLAYMASK(1);
+		lvi.state   = INDEXTOOVERLAYMASK(OVLGOBACK);
 		lvi.lParam  = 0; // mark as a key
 		idx         = ListView_InsertItem(hRegr, &lvi);
 
@@ -595,4 +604,6 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 	}
 
 	reg.Close();
+
+	PkgRegDeInit();
 }

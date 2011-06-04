@@ -25,7 +25,6 @@
 #include "dialog.h"
 #include "string.h"
 #include "shell.h"
-#include "main.h"
 
 #include <shlobj.h>
 #include <shlwapi.h>
@@ -43,8 +42,10 @@ int  CALLBACK ComparePortPath(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
 int  CALLBACK CompareSystPath(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort);
 
 BOOL CALLBACK GeneralDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-BOOL CALLBACK FilesysDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
+void          SetRegTypeDesc (HWND hDlg,  int  type);
 void          ToggleSortCol  (HWND hList, uint col);
 
 typedef BOOL (CALLBACK *tdBasicDlgProc) (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
@@ -59,18 +60,26 @@ tdWizardDlgProc gpWizardDlgProc =   NULL;
 PFNLVCOMPARE    gCompares[]     = { CompareNames, CompareMerged, CompareFolders, ComparePortPath, CompareSystPath };
 bool            gSortUp[]       = { false,        false,         false,          false,           false };
 uint            gSortCol        =   SIZEOF(gCompares);
+uint            gShowAdvancedID =   0;
 
 }; // namespace pkgEdit
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifdef TESTADVPAGES
+void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID)
+#else
 void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc)
+#endif
 {
 	ghModule        =  hModule;
 	ghDlg           =  hDlg;
 	gpBasicDlgProc  = (tdBasicDlgProc) BasicDlgProc;
 	gpPropSheetProc = (tdPropSheetProc)PropSheetProc;
 	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
+#ifdef TESTADVPAGES
+	gShowAdvancedID =  showAdvID;
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -81,13 +90,25 @@ bool pkgEdit::Popup()
 	tstring title = main::LoadText(_T("Package Settings"));
 	LPCTSTR ttls  = title.c_str();
 
+#ifdef TESTADVPAGES
 	PROPSHEETPAGE psp[] =
 	{
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_PKG_PREFS_GENERAL), NULL,
-		NULL, GeneralDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_PKG_PREFS_PFS),     NULL,
-		NULL, FilesysDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
+		size, flags, ghModule,  MAKEINTRESOURCE(IDD_PKG_PREFS_GENERAL), NULL,
+		NULL, GeneralDlgProc,  (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
+		size, flags, ghModule,  MAKEINTRESOURCE(IDD_PKG_PREFS_PFS),     NULL,
+		NULL, FilesystDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
 	};
+#else
+	PROPSHEETPAGE psp[] =
+	{
+		size, flags, ghModule,  MAKEINTRESOURCE(IDD_PKG_PREFS_GENERAL), NULL,
+		NULL, GeneralDlgProc,  (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
+		size, flags, ghModule,  MAKEINTRESOURCE(IDD_PKG_PREFS_PFS),     NULL,
+		NULL, FilesystDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
+		size, flags, ghModule,  MAKEINTRESOURCE(IDD_PKG_PREFS_REG),     NULL,
+		NULL, RegistryDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL,    NULL,
+	};
+#endif
 
 	PROPSHEETHEADER psh =
 	{
@@ -102,6 +123,10 @@ bool pkgEdit::Popup()
 // ----------------------------------------------------------------------------
 BOOL CALLBACK pkgEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+#ifdef TESTADVPAGES
+	static bool showAdv = false;
+#endif
+
 	switch( uMsg )
 	{
 	case WM_INITDIALOG:
@@ -115,20 +140,29 @@ BOOL CALLBACK pkgEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			dlg::SetCtlTxt(hDlg, IDC_NAME, gRuntime.pkgname);
  			SetDlgItemPath(hDlg, IDC_PATH, pkgpath.c_str());
-		}
-		break;
 
-	case WM_NOTIFY:
-		{
-			LPNMHDR pNMH = (LPNMHDR)lParam;
-
-			if( pNMH->code == PSN_APPLY )
-				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+#ifdef TESTADVPAGES
+			showAdv = false;
+#else
+			DestroyWindow(GetDlgItem(hDlg, IDC_ADVANCED));
+#endif
 		}
 		break;
 
 	case WM_COMMAND:
 		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_ADVANCED )
+			{
+#ifdef TESTADVPAGES
+				if( !showAdv )
+				{
+					PostMessage(ghDlg, gShowAdvancedID, 0, (LPARAM)GetParent(hDlg));
+					EnableWindow(GetDlgItem(hDlg, IDC_ADVANCED), FALSE);
+					showAdv = true;
+				}
+#endif
+			}
+			else
 			if( HIWORD(wParam) == EN_UPDATE && LOWORD(wParam) == IDC_NAME )
 			{
 				size_t  pos;
@@ -154,6 +188,21 @@ BOOL CALLBACK pkgEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			}
 		}
 		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+//			else
+//			if( pNMH->code == PSN_SETACTIVE )
+//			{
+//				LPPSHNOTIFY pPSN = (LPPSHNOTIFY)lParam;
+//				hPSH             =  pPSN->hdr.hwndFrom;
+//			}
+		}
+		break;
 	}
 
 	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
@@ -161,7 +210,7 @@ BOOL CALLBACK pkgEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-BOOL CALLBACK pkgEdit::FilesysDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK pkgEdit::FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 #ifdef _UNICODE
 //	static tchar yes[] = { 0x2022,  _T('\0') };
@@ -321,6 +370,172 @@ BOOL CALLBACK pkgEdit::FilesysDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 				ToggleSortCol(pNMLV->hdr.hwndFrom, pNMLV->iSubItem);
 			}
+		}
+		break;
+	}
+
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static  uint ids[] = { IDC_CUSTOM, IDC_NONE, IDC_BASIC, IDC_BASICPLUS, IDC_RESTRICTED, IDC_SANDBOX, IDC_READONLY, IDC_ROPLUS };
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
+
+			uint id      =   IDC_BASIC;
+
+			int regtype  =   gRuntime.regtype + 1;
+
+			if( regtype >= 0 && regtype < SIZEOF(ids) )
+				id       = ids[regtype];
+
+			for( int i   = 0; i < SIZEOF(ids); i++ )
+			{
+				CheckDlgButton(hDlg, ids[i], id == ids[i] ? BST_CHECKED : BST_UNCHECKED);
+
+				if( id == ids[i] )
+					SetRegTypeDesc(hDlg, i);
+			}
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED )
+			{
+				for( int i = 0; i < SIZEOF(ids); i++ )
+				{
+					if( LOWORD(wParam) == ids[i] )
+					{
+						SetRegTypeDesc(hDlg, i);
+						break;
+					}
+				}
+			}
+
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
+			{
+				if( IsDlgButtonChecked(hDlg, IDC_CUSTOM) == BST_CHECKED )
+				{
+					gRuntime.regtype = -1;
+				}
+				else
+				{
+					tstring reguse, regfill, regmem, regigndel, regmerge, regtokens, regdbase;
+					tstring yes = _T("1"), no = _T("0"), three = _T("3"), five = _T("5");
+
+					if( IsDlgButtonChecked(hDlg, IDC_NONE) == BST_CHECKED )
+					{
+						gRuntime.regtype = 0;
+						reguse = no;
+					}
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_BASIC) == BST_CHECKED )
+					{
+						gRuntime.regtype = 1;
+						reguse           = yes;
+						regfill          = yes;
+						regmem           = three;
+						regigndel        = yes;
+						regmerge         = yes;
+						regtokens        = yes;
+						regdbase         = no;
+					}
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_BASICPLUS) == BST_CHECKED )
+					{
+						gRuntime.regtype = 2;
+						reguse           = yes;
+						regfill          = yes;
+						regmem           = three;
+						regigndel        = yes;
+						regmerge         = yes;
+						regtokens        = yes;
+						regdbase         = yes;
+					}
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_RESTRICTED) == BST_CHECKED )
+					{
+						gRuntime.regtype = 3;
+						reguse           = yes;
+						regfill          = yes;
+						regmem           = three;
+						regigndel        = no;
+						regmerge         = no;
+						regtokens        = yes;
+						regdbase         = no;
+					}
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_SANDBOX) == BST_CHECKED )
+					{
+						gRuntime.regtype = 4;
+						reguse           = yes;
+						regfill          = yes;
+						regmem           = three;
+						regigndel        = no;
+						regmerge         = no;
+						regtokens        = yes;
+						regdbase         = yes;
+					}
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_READONLY) == BST_CHECKED )
+					{
+						gRuntime.regtype = 5;
+						reguse           = yes;
+						regfill          = yes;
+						regmem           = five;
+						regigndel        = yes;
+						regmerge         = yes;
+						regtokens        = yes;
+						regdbase         = no;
+					}
+					else
+					if( IsDlgButtonChecked(hDlg, IDC_ROPLUS) == BST_CHECKED )
+					{
+						gRuntime.regtype = 6;
+						reguse           = yes;
+						regfill          = yes;
+						regmem           = five;
+						regigndel        = yes;
+						regmerge         = no;
+						regtokens        = yes;
+						regdbase         = yes;
+					}
+
+					tstring cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+
+					if( reguse.size() )
+						WritePrivateProfileString(_T("Registry"),    _T("Use"),          reguse.c_str(),    cfgpath.c_str());
+					if( regfill.size() )
+						WritePrivateProfileString(_T("Redirection"), _T("FillRegistry"), regfill.c_str(),   cfgpath.c_str());
+					if( regmem.size() )
+						WritePrivateProfileString(_T("Redirection"), _T("MemRegistry"),  regmem.c_str(),    cfgpath.c_str());
+					if( regigndel.size() )
+						WritePrivateProfileString(_T("Redirection"), _T("RegIgnDel"),    regigndel.c_str(), cfgpath.c_str());
+					if( regmerge.size() )
+						WritePrivateProfileString(_T("Redirection"), _T("RegMerge"),     regmerge.c_str(),  cfgpath.c_str());
+					if( regtokens.size() )
+						WritePrivateProfileString(_T("Redirection"), _T("RegTokens"),    regtokens.c_str(), cfgpath.c_str());
+					if( regdbase.size() )
+						WritePrivateProfileString(_T("Redirection"), _T("RegDBase"),     regdbase.c_str(),  cfgpath.c_str());
+				}
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
 		}
 		break;
 	}
@@ -494,6 +709,83 @@ bool pkgEdit::IsPathMerged(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
+void pkgEdit::SetRegTypeDesc(HWND hDlg, int type)
+{
+	static LPCTSTR text0[] =
+	{
+		_T("Custom setup that does not match any of the above types"),
+		_T(""),
+		_T(""),
+		_T(""),
+	};
+	static LPCTSTR text1[] =
+	{
+		_T("No registry changes are stored portably. All changes are made to the system registry."),
+		_T(""),
+		_T(""),
+		_T(""),
+	};
+	static LPCTSTR text2[] =
+	{
+		_T("Registry changes related to typical app usage are stored portably."),
+		_T("Registry changes are written to the file store at process end."),
+		_T("Apps see a full registry hierarchy that combines portable entries with system entries, with portable entries taking precedence if in both."),
+		_T("Each app keeps a copy of the portable registry that is isolated from other apps."),
+	};
+	static LPCTSTR text3[] =
+	{
+		_T("Registry changes related to typical app usage are stored portably."),
+		_T("Registry changes are written to and read from the file store as they occur."),
+		_T("Apps see a full registry hierarchy that combines portable entries with system entries, with portable entries taking precedence if in both."),
+		_T("Each app shares the portable registry with other apps, and the JPE gui. Each app also keeps a copy of the portable registry in memory for fast access."),
+	};
+	static LPCTSTR text4[] =
+	{
+		_T("Registry changes related to typical app usage are stored portably."),
+		_T("Registry changes are written to the file store at process end."),
+		_T("Apps see a full registry hierarchy that contains only the entries from the portable registry, or any temporary keys necessary to present a full hierarchy to the apps."),
+		_T("Each app keeps a copy of the portable registry that is isolated from other apps."),
+	};
+	static LPCTSTR text5[] =
+	{
+		_T("Registry changes related to typical app usage are stored portably."),
+		_T("Registry changes are written to and read from the file store as they occur."),
+		_T("Apps see a full registry hierarchy that contains only the entries from the portable registry, or any temporary keys necessary to present a full hierarchy to the apps."),
+		_T("Each app shares the portable registry with other apps, and the JPE gui. Each app also keeps a copy of the portable registry in memory for fast access."),
+	};
+	static LPCTSTR text6[] =
+	{
+		_T("Registry changes related to typical app usage are stored portably."),
+		_T("Registry changes are never written to the file store at any time."),
+		_T("Apps see a full registry hierarchy that combines portable entries with system entries, with portable entries taking precedence if in both."),
+		_T("Each app keeps a copy of the portable registry that is isolated from other apps."),
+	};
+	static LPCTSTR text7[] =
+	{
+		_T("Registry changes related to typical app usage are stored portably."),
+		_T("Registry changes are never written to the file store at any time."),
+		_T("Apps see a full registry hierarchy that contains only the entries from the portable registry, or any temporary keys necessary to present a full hierarchy to the apps."),
+		_T("Each app keeps a copy of the portable registry that is isolated from other apps."),
+	};
+	static LPCTSTR* texts[] = { text0, text1, text2, text3, text4, text5, text6, text7 };
+
+	tstring text,  desc;
+	int     ntxt = SIZEOF(text0);
+
+	for( int t = 0; t < ntxt; t++ )
+	{
+		if( texts[type][t] && *texts[type][t] )
+			text =  main::LoadText(texts[type][t]);
+		else
+			text = _T("");
+
+		desc += text + _T("\n\n");
+	}
+
+	SetDlgItemText(hDlg, IDC_TEXT1, desc.c_str());
+}
+
+// ----------------------------------------------------------------------------
 void pkgEdit::ToggleSortCol(HWND hList, uint col)
 {
 	if( col     >=   SIZEOF(gCompares) ) return;
@@ -524,3 +816,27 @@ void pkgEdit::ToggleSortCol(HWND hList, uint col)
 		}
 	}
 }
+
+#ifdef TESTADVPAGES
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void pkgEdit::ShowAdvanced(HWND hPSDlg)
+{
+	DWORD size  = sizeof(PROPSHEETPAGE);
+	DWORD flags = PSP_PREMATURE;
+
+	PROPSHEETPAGE psp =
+	{
+		size, flags, ghModule,  MAKEINTRESOURCE(IDD_PKG_PREFS_REG),  NULL,
+		NULL, RegistryDlgProc, (LPARAM)NULL, NULL, NULL, NULL, NULL, NULL,
+	};
+
+	HPROPSHEETPAGE hPage = CreatePropertySheetPage(&psp);
+
+	// NOTE: can't get this to work w/o generating a user breakpoint in ntdll on Vista
+	// while in debug mode, even after following MS's online instructions.
+	// Also won't work on 2K and XP in release builds.
+
+	PropSheet_AddPage(hPSDlg, &hPage);
+}
+#endif

@@ -87,6 +87,7 @@
 #define  INMEMREG    // in-memory portable registry usage
 #define  CONFIGREG   // ini (config) portable registry usage
 #define  REGNOTIFY   // portable reg chg notifications - usable, but doesn't handle all cases yet
+#undef   REGDBASE    // portable reg database usage (instead of just file load/dump ability)
 #undef   INMEMWFS    // in-memory portable wfs ala in-memory portable reg - not finished
 #undef   WFSNOTIFY   // portable wfs chg notifications - not fully tested
 #define  REDIRPRF    // comment out to get an idea of how much ini profile hooking costs
@@ -104,6 +105,7 @@
 #undef  _TGT9x                      // drop 9x support
 #undef  _JPEANSI                    // unicode internal primary lists and output logs
 #undef   CONFIGREG                  // ini (config) portable registry usage
+#define  REGDBASE                   // portable reg database usage (instead of just file load/dump ability)
 #undef   REDIRPRF                   // comment out to get an idea of how much ini profile hooking costs
 #define _USENTDLL                   // hook some of the ntdll api functions
 #define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
@@ -285,6 +287,7 @@
 #undef   INMEMREG
 #define  CONFIGREG
 #undef   REGNOTIFY
+#undef   REGDBASE
 #endif
 
 #ifndef  WFSPLUGIN
@@ -903,7 +906,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 
 #if defined(REGPLUGIN) && defined(INMEMREG)
 	if( gPipeData.filReg )
-		reg::MemRegCreateHierarchy();
+		reg::MemRegCreateHierarchy(false);
 
 	#ifdef _LOGBUILD
 	if( gPipeData.redirReg && gPipeData.memReg )
@@ -1055,9 +1058,14 @@ BOOL ProcessDetach(HMODULE hDLL)
 	{
 //		reg::MemRegClearOutTemps();
 
+#ifdef REGDBASE
+		if( reg::gMemKeys.DBase() )
+			reg::MemRegUnload(false);
+		else
+#endif
 		if( gPipeData.memReg == 2 || gPipeData.memReg == 3 || reg::gMemKeysSave )
 		{
-			reg::MemRegUnload();
+			reg::MemRegUnload(false);
 		}
 	}
 #endif
@@ -1267,9 +1275,14 @@ BOOL ProcessDetach(HMODULE hDLL)
 	{
 //		reg::MemRegClearOutTemps();
 
+#ifdef REGDBASE
+		if( reg::gMemKeys.DBase() )
+			reg::MemRegUnload(false);
+		else
+#endif
 		if( gPipeData.memReg == 2 || gPipeData.memReg == 3 || reg::gMemKeysSave )
 		{
-			reg::MemRegUnload();
+			reg::MemRegUnload(false);
 		}
 	}
 #endif

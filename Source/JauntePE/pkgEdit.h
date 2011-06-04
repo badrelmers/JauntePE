@@ -23,19 +23,28 @@
 #define _pkgEdit_h_
 
 #include "frameWork.h"
+#include "main.h" // must go here to get TESTADVPAGES (needs redesign)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 namespace pkgEdit
 {
 
+#ifdef TESTADVPAGES
+void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID);
+#else
 void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc);
+#endif
+
 bool Popup();
 
 tstring GetJPESpecialFolder(int folder);
 bool    IsPathIncluded(ctstring& path);
 bool    IsPathMerged(ctstring& path);
 
+#ifdef TESTADVPAGES
+void    ShowAdvanced(HWND hPSDlg); // called when "showAdvID" is received
+#endif
 };
 
 #endif

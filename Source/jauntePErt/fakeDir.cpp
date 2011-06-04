@@ -419,10 +419,10 @@ DWORD WINAPI fakeDir::SDirGetChgThrdProc(LPVOID pParam)
 
 	if( !pParms || !pParms->pFake ) return 1;
 
-	const  fakeDir* pFake = pParms->pFake;
-	DWORD  dofes =  pParms->dOffs, sofes = pParms->sOffs, seDat, mofes;
-	LPBYTE peDat =  pFake->EntryData(pFake->_hChgMap, dofes, sofes, true, seDat, mofes);
-	if(   !peDat )  return 2;
+	fakeDir* pFake = pParms->pFake;
+	DWORD    dofes = pParms->dOffs, sofes = pParms->sOffs, seDat, mofes;
+	LPBYTE   peDat = pFake->EntryData(pFake->_hChgMap, dofes, sofes, true, seDat, mofes);
+	if(     !peDat ) return 2;
 
 	chgentry* pEntry = (chgentry*)(peDat + (dofes - mofes));
 	HANDLE    hEvent =  CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -500,7 +500,7 @@ DWORD WINAPI fakeDir::SDirGetChgThrdProc(LPVOID pParam)
 }
 
 // ----------------------------------------------------------------------------
-BOOL fakeDir::SDirGetChg(HANDLE hSDir, LPVOID pBuffer, DWORD bufLen, BOOL watchSubtree, DWORD filter, LPDWORD pBytesRet, OVERLAPPED* pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE CompletionCB) const
+BOOL fakeDir::SDirGetChg(HANDLE hSDir, LPVOID pBuffer, DWORD bufLen, BOOL watchSubtree, DWORD filter, LPDWORD pBytesRet, OVERLAPPED* pOverlapped, LPOVERLAPPED_COMPLETION_ROUTINE CompletionCB)
 {
 	LOGWFS("fakeDir::SDirGetChg(1) - entering", (LPCSTR)NULL, true);
 
@@ -733,7 +733,7 @@ BOOL fakeDir::SDirGetChg(HANDLE hSDir, LPVOID pBuffer, DWORD bufLen, BOOL watchS
 }
 
 // ----------------------------------------------------------------------------
-HANDLE fakeDir::SDirGetChg(LPCWSTR dpath, BOOL watchSubtree, DWORD filter) const
+HANDLE fakeDir::SDirGetChg(LPCWSTR dpath, BOOL watchSubtree, DWORD filter)
 {
 	LOGWFS("fakeDir::SDirGetChg(2) - entering", dpath, true);
 
@@ -772,7 +772,7 @@ HANDLE fakeDir::SDirGetChg(LPCWSTR dpath, BOOL watchSubtree, DWORD filter) const
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-DWORD fakeDir::FileAttrs(LPCWSTR fpath) const
+DWORD fakeDir::FileAttrs(LPCWSTR fpath)
 {
 	DWORD ret = 0xFFFFFFFF;
 	DWORD err = 0;
@@ -821,7 +821,7 @@ DWORD fakeDir::FileAttrs(LPCWSTR fpath) const
 }
 
 // ----------------------------------------------------------------------------
-BOOL fakeDir::FileAttrs(HANDLE hFile, BY_HANDLE_FILE_INFORMATION* bhfi) const
+BOOL fakeDir::FileAttrs(HANDLE hFile, BY_HANDLE_FILE_INFORMATION* bhfi)
 {
 	LOGWFS("fakeDir::FileAttrs(2) - entering", (LPCSTR)NULL, true);
 
@@ -860,7 +860,7 @@ BOOL fakeDir::FileAttrs(HANDLE hFile, BY_HANDLE_FILE_INFORMATION* bhfi) const
 }
 
 // ----------------------------------------------------------------------------
-BOOL fakeDir::FileAttrs(LPCWSTR fpath, WIN32_FIND_DATAW* wfd) const
+BOOL fakeDir::FileAttrs(LPCWSTR fpath, WIN32_FIND_DATAW* wfd)
 {
 	BOOL  ret = FALSE;
 	DWORD err = 0;
@@ -934,7 +934,7 @@ BOOL fakeDir::FileAttrs(LPCWSTR fpath, WIN32_FIND_DATAW* wfd) const
 }
 
 // ----------------------------------------------------------------------------
-BOOL fakeDir::FileAttrs(LPCWSTR fpath, DWORD attrs) const
+BOOL fakeDir::FileAttrs(LPCWSTR fpath, DWORD attrs)
 {
 	BOOL  ret = FALSE;
 	DWORD err = 0;
@@ -1289,7 +1289,7 @@ BOOL fakeDir::FileDelete(LPCWSTR fpath)
 }
 
 // ----------------------------------------------------------------------------
-DWORD fakeDir::FileLPath(LPCWSTR spath, LPWSTR fpath, DWORD buflen) const
+DWORD fakeDir::FileLPath(LPCWSTR spath, LPWSTR fpath, DWORD buflen)
 {
 	DWORD ret = 0;
 	DWORD err = 0;
@@ -1602,7 +1602,7 @@ BOOL fakeDir::FileRead(HANDLE hFile, VOID* pBuffer, DWORD bytesToRead, DWORD* by
 }
 
 // ----------------------------------------------------------------------------
-DWORD fakeDir::FileSize(HANDLE hFile, DWORD* pSizeHigh) const
+DWORD fakeDir::FileSize(HANDLE hFile, DWORD* pSizeHigh)
 {
 	LOGWFS("fakeDir::FileSize - entering", (LPCSTR)NULL, true);
 
@@ -1626,7 +1626,7 @@ DWORD fakeDir::FileSize(HANDLE hFile, DWORD* pSizeHigh) const
 }
 
 // ----------------------------------------------------------------------------
-DWORD fakeDir::FileSPath(LPCWSTR fpath, LPWSTR spath, DWORD buflen) const
+DWORD fakeDir::FileSPath(LPCWSTR fpath, LPWSTR spath, DWORD buflen)
 {
 	DWORD ret = 0;
 	DWORD err = 0;
@@ -1678,7 +1678,7 @@ DWORD fakeDir::FileSPath(LPCWSTR fpath, LPWSTR spath, DWORD buflen) const
 }
 
 // ----------------------------------------------------------------------------
-BOOL fakeDir::FileTime(HANDLE hFile, LPFILETIME pCreationTime, LPFILETIME pLastAccessTime, LPFILETIME pLastWriteTime) const
+BOOL fakeDir::FileTime(HANDLE hFile, LPFILETIME pCreationTime, LPFILETIME pLastAccessTime, LPFILETIME pLastWriteTime)
 {
 	LOGWFS("fakeDir::FileTime - entering", (LPCSTR)NULL, true);
 
@@ -2731,9 +2731,9 @@ fakeDir::handleIt fakeDir::HandyFind(HANDLE hFile, LPCSTR funct, DWORD& err)
 
 	return it;
 }
-
+/*
 // ----------------------------------------------------------------------------
-fakeDir::chandleIt fakeDir::HandyFind(HANDLE hFile, LPCSTR funct, DWORD& err) const
+fakeDir::chandleIt fakeDir::HandyFind(HANDLE hFile, LPCSTR funct, DWORD& err)
 {
 	chandleIt it = _handles.end();
 
@@ -2768,7 +2768,7 @@ fakeDir::chandleIt fakeDir::HandyFind(HANDLE hFile, LPCSTR funct, DWORD& err) co
 		err = ERROR_INVALID_PARAMETER;
 
 	return it;
-}
+}*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

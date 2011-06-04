@@ -1684,8 +1684,9 @@ bool RegProfileSet(bool& userMemReg)
 #endif
 	userMemReg      = true;
 
-	wstring muxName = L"JPEPortaReg.<" + str::wcsb2f(profile) + L">.mutex";
-	gMemRegFile.Create(muxName.c_str());
+//#ifdef REGDBASE
+	gMemKeys.Init(profile);
+//#endif
 
 	LockMemRegFile();
 

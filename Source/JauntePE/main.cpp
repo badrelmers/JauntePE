@@ -34,11 +34,13 @@
 #include "zip.h"
 
 #include "main.h"
+#include "pkgEdit.h"
 #include "pkgMake.h"
 #include "resource.h"
 //#include "discovery.h"
 
 #include <shlobj.h>
+#include <crtdbg.h>
 
 #pragma  comment(lib,    "comctl32")
 #pragma  comment(lib,    "comdlg32")
@@ -81,6 +83,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLin
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
 #endif
 {
+#ifdef _DEBUGCHK
+//	_CrtSetDbgFlag(_CRTDBG_LEAK_CHECK_DF | _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG));
+	_CrtMemState s1, s2, s3;
+	_CrtMemCheckpoint(&s1);
+#endif
 	INITCOMMONCONTROLSEX  icc = { sizeof(icc), ICC_COOL_CLASSES | ICC_WIN95_CLASSES };
 	InitCommonControlsEx(&icc);
 
@@ -199,6 +206,17 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 	CloseHandle(hMutex);
 	StorProps(gProps);
 
+#ifdef _DEBUGCHK
+//	_CrtDumpMemoryLeaks();
+	_CrtMemCheckpoint(&s2);
+
+	if( _CrtMemDifference(&s3, &s1, &s2) )
+	{
+		_RPT0(_CRT_WARN, "\n\nCrt Memory Dump Stats\n\n");
+		_CrtMemDumpStatistics(&s3);
+		_RPT0(_CRT_WARN, "\n\n");
+	}
+#endif
 	return 0;
 }
 
@@ -574,6 +592,7 @@ void    SetContentPathsReg(HWND hTree, HWND hPick, HTREEITEM hRoot, HKEY hBase, 
 void    SetHelpText(HWND hDlg, int id);
 void    SetRecentsMenu(HMENU hPopup);
 void    SortContents(HWND hList, int column, bool pfs);
+void    TabSwitch(HWND hDlg);
 
 // ----------------------------------------------------------------------------
 DWORD   WINAPI   RunAppWatchFunc(LPVOID pParam);
@@ -838,6 +857,14 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			}
 		}
 		break;
+
+#ifdef TESTADVPAGES
+	case WM_APP_SHOWADV:
+		{
+			pkgEdit::ShowAdvanced((HWND)lParam);
+		}
+		break;
+#endif
 	}
 
 	return ret;
@@ -923,7 +950,9 @@ void MainInit(HWND hDlg)
 		SetWindowLong(hCReg, GWL_WNDPROC, (LONG)RegrListWndProc);
 	}
 	{
-		GetWindowRect(hApps,  &wr);
+		RECT ar;
+		GetWindowRect(hApps,  &ar);  wr = ar;
+		MapWindowPoints(NULL, hDlg, (POINT*)&ar,  2);
 		MapWindowPoints(NULL, hDlg, (POINT*)&wr,  2);
 		SetWindowPos (hTree,  hApps, wr.left,     wr.top,             wr.right-wr.left,     wr.bottom-wr.top, 0);
 		GetWindowRect(hCfgs,  &wr);
@@ -931,7 +960,8 @@ void MainInit(HWND hDlg)
 		SetWindowPos (hPick,  hCfgs, wr.left,     wr.top,             wr.right-wr.left-52, (wr.bottom-wr.top)*2/3, 0);
 		GetWindowRect(hPick,  &cr);  cr.bottom -= cr.top;
 		SetWindowPos (hBtns,  hPick, wr.right-48, wr.top,             48,                   cr.bottom, 0);
-		SetWindowPos (hCPFS,  hBtns, wr.left,     wr.top+cr.bottom+4, wr.right-wr.left,     wr.bottom-wr.top-cr.bottom, 0);
+//		SetWindowPos (hCPFS,  hBtns, wr.left,     wr.top+cr.bottom+4, wr.right-wr.left,     wr.bottom-wr.top-cr.bottom, 0);
+		SetWindowPos (hCPFS,  hBtns, wr.left,     ar.top,             wr.right-wr.left,     wr.bottom-ar.top,           0);
 
 		SendMessage(hPick, WM_SETFONT,      (WPARAM)SendMessage(hCPFS, WM_GETFONT, 0, 0), 0);
 		SendMessage(hPick, CB_SETEXTENDEDUI, TRUE,  0);
@@ -1055,7 +1085,7 @@ void MainInit(HWND hDlg)
 		}
 	}
 
-	TreeView_SetImageList(hTree, hILRegS, TVSIL_NORMAL);
+//	TreeView_SetImageList(hTree, hILDatS, TVSIL_NORMAL);
 
 	if( main::IsVistaPlus() )
 		TreeView_SetExtendedStyle(hTree, TVS_EX_DOUBLEBUFFER, TVS_EX_DOUBLEBUFFER);
@@ -1149,9 +1179,11 @@ void MainInit(HWND hDlg)
 
 //	ClearWork  (hDlg,   false, false);
 	SetAppsList(hDlg,  _T(""));
-	SetCfgsList(hDlg,   TABPACKAGE);
+//	SetCfgsList(hDlg,   TABPACKAGE);
 	SelApp     (hDlg,   0);
 //	LoadCfgWFS ();
+
+	TabSwitch(hDlg);
 }
 /*
 // ----------------------------------------------------------------------------
@@ -1250,45 +1282,7 @@ BOOL MainNotify(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 	{
 		if( cmdID == TCN_SELCHANGE )
 		{
-			bool tree    =   gProps.cnttree;
-			int  cstab   =   TabCtrl_GetCurSel(hCtrl);
-			HWND hApps   =   GetDlgItem(hDlg, IDC_APPS);
-			HWND hCfgs   =   GetDlgItem(hDlg, IDC_SETTINGS);
-			HWND hTree   =   GetDlgItem(hDlg, IDC_CONTTREE);
-			HWND hPick   =   GetDlgItem(hDlg, IDC_CONTLIST);
-			HWND hBtns   =   GetDlgItem(hDlg, IDC_CONTBTNS);
-			HWND hCPFS   =   GetDlgItem(hDlg, IDC_CONTENTS);
-			HWND hCReg   =   GetDlgItem(hDlg, IDC_REGISTRY);
-			HWND hWnds[] = { hCfgs, hCfgs, hCPFS, hCReg };
-			HWND hShoT   =   hWnds[cstab];
-			BOOL shoCnts =   cstab   == TABCONTENTS || cstab == TABREGISTRY;
-			int  cmdCnts =   shoCnts ?  SW_SHOW : SW_HIDE;
-			BOOL shoTree =   shoCnts && tree;
-			HWND hShoC   =   shoTree ?  hTree   : hApps;
-			HWND hHidC   =  !shoTree ?  hTree   : hApps;
-
-			EnableWindow(hShoT,  TRUE);    ShowWindow(hShoT, SW_SHOW);
-			EnableWindow(hPick,  shoCnts); ShowWindow(hPick, cmdCnts);
-			EnableWindow(hBtns,  shoCnts); ShowWindow(hBtns, cmdCnts);
-			EnableWindow(hShoC,  TRUE);    ShowWindow(hShoC, SW_SHOW);
-			EnableWindow(hHidC,  FALSE);   ShowWindow(hHidC, SW_HIDE);
-
-			for( int w = 0; w <  SIZEOF(hWnds); w++ )
-			{
-				if( hWnds[w] !=  hShoT )
-				{
-					EnableWindow(hWnds[w], FALSE);
-					ShowWindow  (hWnds[w], SW_HIDE);
-				}
-			}
-
-			DragAcceptFiles(hCPFS, cstab == 2);
-
-			if( hShoT != hCfgs )
-				SetFocus(hShoT);
-
-			SetCfgsList(hDlg, cstab);
-//			SetCfgsList(hDlg, cstab, false, false, false);
+			TabSwitch(hDlg);
 		}
 
 		return ret;
@@ -2102,7 +2096,8 @@ void AddAppsList(HWND hDlg, ctstring& path, int group, ctstring& cbld)
 				eitem.launch |= LVFF_FANCY_ERROR;
 
 //			if( !ExtractIconEx(eIt->c_str(), 0, &hIco, NULL, 1) )
-			if( !SHGetFileInfo(eIt->c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS) )
+//			if( !SHGetFileInfo(eIt->c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS) )
+			if( !SHGetFileInfo(eIt->c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_LARGEICON) )
 			{
 //				hIco = LoadIcon(NULL, IDI_APPLICATION);
 				sfi.hIcon = LoadIcon(NULL, IDI_APPLICATION);
@@ -3175,6 +3170,7 @@ void LoadCfgWFS()
 	tstring  cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
 
 	gRuntime.regredi = GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, cfgpath.c_str()) == 1;
+	gRuntime.regtype = GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, cfgpath.c_str());
 
 	main::GetIniSectVals(_T("RegistryExclude"), NULL, NULL, cfgpath.c_str(), keys, vals);
 	gRuntime.regexck = keys;
@@ -3221,6 +3217,39 @@ void LoadCfgWFS()
 //	main::GetSpecialFolderPaths(vals);
 	gRuntime.wfspclk = keys;
 	gRuntime.wfspclv = vals;
+
+	if( gRuntime.regtype ==  1 )
+	{
+		gRuntime.regtype  = -1; // default to custom
+
+		bool regfill      =  GetPrivateProfileInt(_T("Redirection"), _T("FillRegistry"), -1, cfgpath.c_str()) == 1;
+		int  regmem       =  GetPrivateProfileInt(_T("Redirection"), _T("MemRegistry"),  -1, cfgpath.c_str());
+		bool regigndel    =  GetPrivateProfileInt(_T("Redirection"), _T("RegIgnDel"),    -1, cfgpath.c_str()) == 1;
+		bool regmerge     =  GetPrivateProfileInt(_T("Redirection"), _T("RegMerge"),     -1, cfgpath.c_str()) == 1;
+		bool regtokens    =  GetPrivateProfileInt(_T("Redirection"), _T("RegTokens"),    -1, cfgpath.c_str()) == 1;
+		bool regdbase     =  GetPrivateProfileInt(_T("Redirection"), _T("RegDBase"),     -1, cfgpath.c_str()) == 1;
+
+		if( regfill && regmem == 3 &&  regigndel &&  regmerge && regtokens && !regdbase )
+			gRuntime.regtype  =  1; // basic - standalone
+		else
+		if( regfill && regmem == 3 &&  regigndel &&  regmerge && regtokens &&  regdbase )
+			gRuntime.regtype  =  2; // basic plus - concurrent
+		else
+		if( regfill && regmem == 3 && !regigndel && !regmerge && regtokens && !regdbase )
+			gRuntime.regtype  =  3; // restricted - standalone isolated
+		else
+		if( regfill && regmem == 3 && !regigndel && !regmerge && regtokens &&  regdbase )
+			gRuntime.regtype  =  4; // sandbox - concurrent isolated
+		else
+		if( regfill && regmem == 5 &&  regigndel &&  regmerge && regtokens && !regdbase )
+			gRuntime.regtype  =  5; // read-only - standalone
+		else
+		if( regfill && regmem == 5 &&  regigndel && !regmerge && regtokens && !regdbase )
+			gRuntime.regtype  =  6; // read-only restricted - standalone isolated
+	}
+	else
+	if( gRuntime.regtype >  1 || gRuntime.regtype < 0 )
+		gRuntime.regtype = -1; // custom
 }
 
 // ----------------------------------------------------------------------------
@@ -3466,6 +3495,20 @@ bool OpnPkg(HWND hDlg, ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
+bool PkgRegInit(LPCTSTR path)
+{
+	tstring jpereg = path ? path : gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+	bool    share  = gRuntime.regtype == 2 || gRuntime.regtype == 4;
+	return  jpeRegKey::Init(jpereg.c_str(), share);
+}
+
+// ----------------------------------------------------------------------------
+void PkgRegDeInit()
+{
+	jpeRegKey::DeInit();
+}
+
+// ----------------------------------------------------------------------------
 void RemoveRecent(ctstring& path)
 {
 	tstringIt it = std::find(gProps.recents.begin(), gProps.recents.end(), path);
@@ -3525,7 +3568,7 @@ void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 
 	if( okay )
 	{
-#ifdef _DEBUG
+#ifdef _DEBUGRUN
 		tchar                                text[1024];
 		ListView_GetItemText(hApps, item, 0, text, SIZEOF(text));
 
@@ -3538,8 +3581,11 @@ void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 				DeleteFile(launch.c_str());
 			return;
 		}
-#endif
+
+		static runAppData rad;
+#else
 		runAppData rad;
+#endif
 
 		rad.hDlg   = hDlg;
 		rad.hFocus = hFocus;
@@ -3585,7 +3631,12 @@ void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 // ----------------------------------------------------------------------------
 bool RunAppWatch(runAppData& rad)
 {
+#ifdef _DEBUGRUN
+	CreateDialogParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_RUN_APP), rad.hFocus, RunAppDlgProc, (LPARAM)&rad);
+	bool   okay = true;
+#else
 	bool   okay = DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_MAIN_RUN_APP), rad.hFocus, RunAppDlgProc, (LPARAM)&rad) == IDOK;
+#endif
 	return okay;
 }
 
@@ -3616,7 +3667,13 @@ BOOL CALLBACK RunAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				CloseHandle(hThread);
 
 				if( stop )
+				{
+#ifdef _DEBUGRUN
+					DestroyWindow(hDlg);
+#else
 					EndDialog(hDlg, IDCANCEL);
+#endif
+				}
 			}
 
 			return TRUE;
@@ -3631,9 +3688,15 @@ BOOL CALLBACK RunAppDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				{
 				case IDOK:
 				case IDCANCEL:
-					EndDialog(hDlg, IDOK);
-					if( pRAD )
-						pRAD->quit = true;
+					{
+#ifdef _DEBUGRUN
+						DestroyWindow(hDlg);
+#else
+						EndDialog(hDlg, IDOK);
+#endif
+						if( pRAD )
+							pRAD->quit = true;
+					}
 					break;
 				}
 			}
@@ -3703,7 +3766,8 @@ bool RunAppWatchJob(HWND hDlg, HWND hMsg, ctstring& launch, ctstring& parms, boo
 #ifdef _DEBUG
 	if( CreateProcess(launch.c_str(), (LPTSTR)cmdline.c_str(), NULL, NULL, FALSE, CREATE_SUSPENDED | NORMAL_PRIORITY_CLASS | CREATE_BREAKAWAY_FROM_JOB, NULL, NULL, &si, &pi) )
 #else
-	if( CreateProcess(launch.c_str(), (LPTSTR)cmdline.c_str(), NULL, NULL, FALSE, CREATE_SUSPENDED | NORMAL_PRIORITY_CLASS, NULL, NULL, &si, &pi) )
+//	if( CreateProcess(launch.c_str(), (LPTSTR)cmdline.c_str(), NULL, NULL, FALSE, CREATE_SUSPENDED | NORMAL_PRIORITY_CLASS, NULL, NULL, &si, &pi) )
+	if( CreateProcess(launch.c_str(), (LPTSTR)cmdline.c_str(), NULL, NULL, FALSE, CREATE_SUSPENDED | NORMAL_PRIORITY_CLASS | CREATE_BREAKAWAY_FROM_JOB, NULL, NULL, &si, &pi) )
 #endif
 	{
 		HANDLE hJob = CreateJobObject(NULL, JPEAPPNM _T("_InstallJob"));
@@ -5049,10 +5113,13 @@ void SetContentPath(HWND hDlg, ctstring& text, bool updpaths)
 // ----------------------------------------------------------------------------
 void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 {
+	int            ovi;
+	tstring        sfp;
+	bool           included, merged;
 	int            item,     sfp1, sfp2, ret1;
 	tstring        curr,     path, subf, tpath,  name;
 	HTREEITEM      hTVI  =   NULL, hRoot = NULL, hItem = NULL;
-	TVINSERTSTRUCT tvi   = { TVI_ROOT, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED, 0, 0, 5, 5, 0, -1 };
+	TVINSERTSTRUCT tvi   = { TVI_ROOT, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED | TVIS_OVERLAYMASK, 0, 0, NUMOVLAYS, NUMOVLAYS, 0, -1 };
 //	uint           ctab  =   TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS));
 	uint           ctab  =   pfs ? TABCONTENTS : TABREGISTRY;
 
@@ -5061,6 +5128,10 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 		SendMessage(hTree, WM_SETREDRAW, FALSE, 0);
 		hTVI = TreeView_GetSelection(hTree);
 		TreeView_DeleteAllItems(hTree);
+
+		HWND       hLV = GetDlgItem(hDlg, pfs ? IDC_CONTENTS : IDC_REGISTRY);
+		HIMAGELIST hIL = ListView_GetImageList(hLV, LVSIL_SMALL);
+		TreeView_SetImageList(hTree, hIL, TVSIL_NORMAL);
 	}
 
 	if( hPick )
@@ -5081,7 +5152,6 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 			tvi.itemex.lParam   = -1;
 			tvi.itemex.pszText  = (LPTSTR)path.c_str();
 			hRoot = tvi.hParent =  TreeView_InsertItem(hTree, &tvi);
-			tvi.itemex.state    =  tvi.itemex.stateMask = 0;
 			item  = 1;
 		}
 
@@ -5109,8 +5179,13 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 				tpath = sfp2 == -1 ?  dirs[d].substr(jpedir.size()+1) : tpath;
 				tvi.itemex.lParam  =  sfp2;
 				tvi.itemex.pszText = (LPTSTR)tpath.c_str();
-				hItem = TreeView_InsertItem(hTree, &tvi);
-				item  = 1;
+				sfp                =  main::GetJPESpecialFolderSystSubf(dirs[d]);
+				merged             =  pkgEdit::IsPathMerged(sfp);
+				included           =  pkgEdit::IsPathIncluded(sfp);
+				ovi                =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+				tvi.itemex.state   =  INDEXTOOVERLAYMASK(ovi);
+				hItem              =  TreeView_InsertItem(hTree, &tvi);
+				item               =  1;
 			}
 
 			if( hPick )
@@ -5140,7 +5215,6 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 			tvi.itemex.lParam   = -1;
 			tvi.itemex.pszText  = (LPTSTR)path.c_str();
 			hRoot = tvi.hParent =  TreeView_InsertItem(hTree, &tvi);
-			tvi.itemex.state    =  tvi.itemex.stateMask = 0;
 			item  = 1;
 		}
 
@@ -5157,25 +5231,26 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 		{
 			jpeRegKey reg;
 
-			if( jpeRegKey::Init(jpereg.c_str()) )
+			if( PkgRegInit() )
 			{
-				static HKEY    hKeys[] = {     HKEY_CLASSES_ROOT,       HKEY_CURRENT_CONFIG,       HKEY_CURRENT_USER,       HKEY_LOCAL_MACHINE,       HKEY_USERS   };
-//				static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
-//				static LPCTSTR names[] = { _T("Classes Root"),      _T("Current Config"),      _T("Current User"),      _T("Local Machine"),      _T("Users")      };
+				static HKEY hKeys[] = { HKEY_CLASSES_ROOT, HKEY_CURRENT_CONFIG, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, HKEY_USERS };
 
 				for( int k = 0; k < SIZEOF(hKeys); k++ )
 				{
 					if( reg.Open(hKeys[k], NULL) == ERROR_SUCCESS )
 					{
-//						path = main::LoadText(names[k]);
 						path = main::GetJPERegKeyName(hKeys[k]);
 
 						if( hTree )
 						{
 							tvi.itemex.lParam  = (LPARAM)hKeys[k];
 							tvi.itemex.pszText = (LPTSTR)path.c_str();
-							hItem = TreeView_InsertItem(hTree, &tvi);
-							item  = 1;
+							merged             =  IsKeyMerged(path);
+							included           =  IsKeyIncluded(path);
+							ovi                =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+							tvi.itemex.state   =  INDEXTOOVERLAYMASK(ovi);
+							hItem              =  TreeView_InsertItem(hTree, &tvi);
+							item               =  1;
 						}
 
 						if( hPick )
@@ -5193,6 +5268,8 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 //					SetContentPathsReg(hTree, hPick, hItem, hKeys[k], hKey, curkey, hKeys[k], NULL, main::LoadText(names[k]), _T(""), curr);
 					SetContentPathsReg(hTree, hPick, hItem, hKeys[k], hKey, curkey, hKeys[k], NULL, main::GetJPERegKeyName(hKeys[k]), _T(""), curr);
 				}
+
+				PkgRegDeInit();
 			}
 		}
 	}
@@ -5243,11 +5320,14 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 // ----------------------------------------------------------------------------
 void SetContentPathsPFS(HWND hTree, HWND hPick, HTREEITEM hRoot, ctstring& jpedir, ctstring& curdir, ctstring& dir, tstring& curr)
 {
+	int            ovi;
+	tstring        sfp;
 	tstrings       sdirs;
+	bool           included, merged;
 	int            item,     sfp1,  sfp2, ret1;
 	tstring        pathf,    path,  subf, tpath;
 	HTREEITEM      hItem =   hRoot;
-	TVINSERTSTRUCT tvi   = { hRoot, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED, 0, 0, 5, 5, 0, -1 };
+	TVINSERTSTRUCT tvi   = { hRoot, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED | TVIS_OVERLAYMASK, 0, 0, NUMOVLAYS, NUMOVLAYS, 0, -1 };
 
 	main::FindFiles(dir.c_str(), _T("*.*"), sdirs, true, false, true, false, true);
 
@@ -5267,8 +5347,13 @@ void SetContentPathsPFS(HWND hTree, HWND hPick, HTREEITEM hRoot, ctstring& jpedi
 			tpath = sfp2 == -1 ?  sdirs[d] : tpath;
 			tvi.itemex.lParam  =  sfp2;
 			tvi.itemex.pszText = (LPTSTR)tpath.c_str();
-			hItem = TreeView_InsertItem(hTree, &tvi);
-			item  = 1;
+			sfp                =  main::GetJPESpecialFolderSystSubf(pathf);
+			merged             =  pkgEdit::IsPathMerged(sfp);
+			included           =  pkgEdit::IsPathIncluded(sfp);
+			ovi                =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+			tvi.itemex.state   =  INDEXTOOVERLAYMASK(ovi);
+			hItem              =  TreeView_InsertItem(hTree, &tvi);
+			item               =  1;
 		}
 
 		if( hPick )
@@ -5277,7 +5362,7 @@ void SetContentPathsPFS(HWND hTree, HWND hPick, HTREEITEM hRoot, ctstring& jpedi
 			ret1  = SendMessage(hPick, CB_SETITEMDATA, item, sfp1);
 		}
 
-		if( item != CB_ERR && tstringi(pathf) == curdir )
+		if( item != CB_ERR && tstringi(pathf) == tstringi(curdir) )
 			curr  = path;
 
 		SetContentPathsPFS(hTree, hPick, hItem, jpedir, curdir, pathf, curr);
@@ -5287,11 +5372,13 @@ void SetContentPathsPFS(HWND hTree, HWND hPick, HTREEITEM hRoot, ctstring& jpedi
 // ----------------------------------------------------------------------------
 void SetContentPathsReg(HWND hTree, HWND hPick, HTREEITEM hRoot, HKEY hBase, HKEY hCur, ctstring& curkey, HKEY hKey, LPCTSTR subKey, ctstring& keyname, ctstring& keypath, tstring& curr)
 {
+	int            ovi;
 	jpeRegKey      reg;
-	int            item, ret1;
-	tstring        path, keyp;
+	int            item,      ret1;
+	tstring        path,      keyp;
+	bool           included,  merged;
 	HTREEITEM      hItem      =   hRoot;
-	TVINSERTSTRUCT tvi        = { hRoot, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED, 0, 0, 5, 5, 0, -1 };
+	TVINSERTSTRUCT tvi        = { hRoot, TVI_SORT, TVIF_IMAGE | TVIF_PARAM | TVIF_SELECTEDIMAGE | TVIF_STATE | TVIF_TEXT, 0, TVIS_EXPANDED, TVIS_EXPANDED | TVIS_OVERLAYMASK, 0, 0, NUMOVLAYS, NUMOVLAYS, 0, -1 };
 	tchar          name[1024] =  _T("");
 	DWORD          i          =   0;
 
@@ -5306,8 +5393,12 @@ void SetContentPathsReg(HWND hTree, HWND hPick, HTREEITEM hRoot, HKEY hBase, HKE
 			{
 				tvi.itemex.lParam  = -1;
 				tvi.itemex.pszText = (LPTSTR)name;
-				hItem = TreeView_InsertItem(hTree, &tvi);
-				item  = 1;
+				merged             =  IsKeyMerged(keyp);
+				included           =  IsKeyIncluded(keyp);
+				ovi                =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
+				tvi.itemex.state   =  INDEXTOOVERLAYMASK(ovi);
+				hItem              =  TreeView_InsertItem(hTree, &tvi);
+				item               =  1;
 			}
 
 			if( hPick )
@@ -6131,6 +6222,52 @@ int CALLBACK SortContentsCompare(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSo
 		return _tcsicmp(text1, text2);
 	else
 		return _tcsicmp(text2, text1);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void TabSwitch(HWND hDlg)
+{
+	bool tree    =   gProps.cnttree;
+	HWND hApps   =   GetDlgItem(hDlg, IDC_APPS);
+	HWND hCfgs   =   GetDlgItem(hDlg, IDC_SETTINGS);
+	HWND hTabs   =   GetDlgItem(hDlg, IDC_TABS);
+	HWND hTree   =   GetDlgItem(hDlg, IDC_CONTTREE);
+	HWND hPick   =   GetDlgItem(hDlg, IDC_CONTLIST);
+	HWND hBtns   =   GetDlgItem(hDlg, IDC_CONTBTNS);
+	HWND hCPFS   =   GetDlgItem(hDlg, IDC_CONTENTS);
+	HWND hCReg   =   GetDlgItem(hDlg, IDC_REGISTRY);
+	int  cstab   =   TabCtrl_GetCurSel(hTabs);
+	HWND hWnds[] = { hCfgs, hCfgs, hCPFS, hCReg };
+	HWND hShoT   =   hWnds[cstab];
+	BOOL shoCnts =   cstab   == TABCONTENTS || cstab == TABREGISTRY;
+	int  cmdCnts =   shoCnts ?  SW_SHOW : SW_HIDE;
+	BOOL shoTree =   shoCnts && tree;
+	HWND hShoC   =   shoTree ?  hTree   : hApps;
+	HWND hHidC   =  !shoTree ?  hTree   : hApps;
+
+	EnableWindow(hShoT,  TRUE);    ShowWindow(hShoT, SW_SHOW);
+	EnableWindow(hPick,  shoCnts); ShowWindow(hPick, cmdCnts);
+	EnableWindow(hBtns,  shoCnts); ShowWindow(hBtns, cmdCnts);
+	EnableWindow(hShoC,  TRUE);    ShowWindow(hShoC, SW_SHOW);
+	EnableWindow(hHidC,  FALSE);   ShowWindow(hHidC, SW_HIDE);
+
+	for( int w = 0; w <  SIZEOF(hWnds); w++ )
+	{
+		if( hWnds[w] !=  hShoT )
+		{
+			EnableWindow(hWnds[w], FALSE);
+			ShowWindow  (hWnds[w], SW_HIDE);
+		}
+	}
+
+	DragAcceptFiles(hCPFS, cstab == 2);
+
+	if( hShoT != hCfgs )
+		SetFocus(hShoT);
+
+	SetCfgsList(hDlg, cstab);
+//	SetCfgsList(hDlg, cstab, false, false, false);
 }
 
 // ----------------------------------------------------------------------------

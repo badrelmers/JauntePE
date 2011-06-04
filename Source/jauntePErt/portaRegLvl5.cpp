@@ -76,8 +76,19 @@ typedef const memRegID cmemRegID;
 class memRegVal
 {
 public:
-	 memRegVal() { type = REG_NONE; clear(); }
-	~memRegVal() { clear(); }
+	 memRegVal()
+	 {
+		 type = REG_NONE;
+#ifdef REGDBASE
+		 offs = 0;
+#endif
+		 clear();
+	 }
+
+	~memRegVal()
+	{
+		clear();
+	}
 
 	size_t size () const { return val.size(); }
 	void   clear()       { val.clear(); }
@@ -141,25 +152,38 @@ public:
 		return dif;
 	}
 
-	BYTE type;
+	BYTE  type;
+#ifdef REGDBASE
+	DWORD offs; // val's file store byte offset location (offset to val's size store)
+#endif
 
 private:
 	std::vector<BYTE> val;
 };
 
-typedef const memRegVal                               cmemRegVal;
-typedef std::map<memRegID, memRegVal>                  memRegVals;
-typedef std::map<memRegID, memRegVal>::iterator        memRegValIt;
-typedef std::map<memRegID, memRegVal>::const_iterator cmemRegValIt;
-typedef std::map<memRegID, memRegVal>::value_type      memRegValVT;
+typedef const memRegVal                                cmemRegVal;
+typedef std::map <memRegID, memRegVal>                  memRegVals;
+typedef std::map <memRegID, memRegVal>::iterator        memRegValIt;
+typedef std::map <memRegID, memRegVal>::const_iterator cmemRegValIt;
+typedef std::map <memRegID, memRegVal>::value_type      memRegValVT;
+typedef std::pair<memRegValIt, bool>                    memRegValP;
 
 class memRegKey
 {
 public:
-	 memRegKey() { temp = chgd = false; }
+	 memRegKey()
+	 {
+		 temp = chgd = false;
+#ifdef REGDBASE
+		 offs = 0;
+#endif
+	 }
 
 	bool       temp;
 	bool       chgd;
+#ifdef REGDBASE
+	DWORD      offs; // key's file store byte offset location (offset to key name's size store)
+#endif
 	memRegVals vals;
 };
 
@@ -172,9 +196,20 @@ typedef std::map<memRegID, memRegKey>::value_type      memRegKeyVT;
 class memRegistry : public memRegKeys
 {
 public:
-#ifdef USELOCK
-	inline void Lock  () { lock.Lock();   }
-	inline void Unlock() { lock.Unlock(); }
+#ifdef REGDBASE
+	memRegistry()
+	{
+		file   = NULL;
+		dbase  = false; // default to end-of-process updating only
+		dbsize = 0;
+	}
+
+	void  DBase (bool  share) { dbase  = share; }
+	bool  DBase () const      { return dbase;   }
+
+	void  DBSize(DWORD size)  { dbsize = size;  }
+	DWORD DBSize() const      { return dbsize;  }
+#endif
 
 	void Reserve(size_t n)
 	{
@@ -193,16 +228,87 @@ public:
 		erase(itb, ite);
 	}
 
+//#ifdef REGDBASE
+	void Init(LPCWSTR path)
+	{
+		wstring muxName = L"JPEPortaReg.<" + str::wcsb2f(path) + L">.lock";
+		lockFile.Create(muxName.c_str());
+	}
+
+	void DeInit()
+	{
+		lockFile.Destroy();
+	}
+
+#ifdef REGDBASE
+	bool Open(LPCWSTR path)
+	{
+		Lock();
+		LockFile();
+
+		bool ret = (file = CreateFileW(path, GENERIC_READ | GENERIC_WRITE,
+									   FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING,
+									   FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS,
+									   0)) != INVALID_HANDLE_VALUE;
+		if( ret )
+			dbsize = GetFileSize(file, NULL);
+
+		UnlockFile();
+		Unlock();
+
+		return ret;
+	}
+
+	void Close()
+	{
+		Lock();
+		LockFile();
+
+		CloseHandle(file);
+		file   = NULL;
+		dbsize = 0;
+
+		UnlockFile();
+		Unlock();
+	}
+
+	HANDLE File() const { return file; }
+
+private:
+	HANDLE file;
+	bool   dbase; // true if wanting updates immediately read from and written to disk
+	DWORD  dbsize;
+#endif
+
+#ifdef USELOCK
+public:
+	inline void Lock  ()     { lock.Lock();   }
+	inline void Unlock()     { lock.Unlock(); }
+	inline void LockFile  () { lockFile.Lock();   }
+	inline void UnlockFile() { lockFile.Unlock(); }
+
 private:
 	utl::CritSect lock;
+	utl::Mutex    lockFile;
 #else
-	inline void Lock  () {}
-	inline void Unlock() {}
+public:
+	inline void Lock  ()     {}
+	inline void Unlock()     {}
+	inline void LockFile  () {}
+	inline void UnlockFile() {}
 #endif
 };
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifdef REGDBASE
+bool MemRegSyncUp();
+bool MemRegCheckBinaryVal(memRegValIt& vit, bool update);
+void MemRegWriteBinaryHdr(bool open1st);
+void MemRegWriteBinaryKey(memRegKeyIt& kit, bool remove);
+void MemRegWriteBinaryVal(cmemRegID&   kid, memRegValIt& vit, DWORD prevSize, bool remove);
+#endif
+
 memRegistry gMemKeys;
 bool        gMemKeysMapd = false;
 bool        gMemKeysChgd = false;
@@ -211,9 +317,8 @@ bool        gMemKeysSave = false;
 inline void LockMemReg  () { gMemKeys.Lock();   }
 inline void UnlockMemReg() { gMemKeys.Unlock(); }
 
-utl::Mutex  gMemRegFile;
-inline void LockMemRegFile  () { gMemRegFile.Lock();   }
-inline void UnlockMemRegFile() { gMemRegFile.Unlock(); }
+inline void LockMemRegFile  () { gMemKeys.LockFile();   }
+inline void UnlockMemRegFile() { gMemKeys.UnlockFile(); }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -359,7 +464,14 @@ memRegKeyIt MemRegAddKey(castring& key, bool temp, bool chgd)
 	LOGREG (msg.c_str(), NULL, key.c_str(), true);
 #endif
 
-	return gMemKeys.insert(memRegKeyVT(id, mk)).first;
+	memRegKeyIt ret = gMemKeys.insert(memRegKeyVT(id, mk)).first;
+
+#ifdef REGDBASE
+	if( mk.chgd && gMemKeys.DBase() && ret != gMemKeys.end() )
+		MemRegWriteBinaryKey(ret, false);
+#endif
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -384,12 +496,19 @@ memRegKeyIt MemRegAddKey(cwstring& key, bool temp, bool chgd)
 	LOGREG (msg.c_str(), NULL, key.c_str(), true);
 #endif
 
-	return gMemKeys.insert(memRegKeyVT(id, mk)).first;
+	memRegKeyIt ret = gMemKeys.insert(memRegKeyVT(id, mk)).first;
+
+#ifdef REGDBASE
+	if( mk.chgd && gMemKeys.DBase() && ret != gMemKeys.end() )
+		MemRegWriteBinaryKey(ret, false);
+#endif
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-memRegValIt MemRegAddVal(memRegKeyIt& sit, castring& name, BYTE type, BYTE* val, int size)
+memRegValIt MemRegAddVal(memRegKeyIt& sit, castring& name, BYTE type, BYTE* val, int size, bool store)
 {
 	memRegID  id;
 	memRegVal mv;
@@ -405,11 +524,18 @@ memRegValIt MemRegAddVal(memRegKeyIt& sit, castring& name, BYTE type, BYTE* val,
 	sit->second.chgd |= !sit->second.temp;
 	gMemKeysChgd     |=  sit->second.chgd;
 
-	return sit->second.vals.insert(memRegValVT(id, mv)).first;
+	memRegValIt ret   =  sit->second.vals.insert(memRegValVT(id, mv)).first;
+
+#ifdef REGDBASE
+	if( store && gMemKeys.DBase() && ret != sit->second.vals.end() )
+		MemRegWriteBinaryVal(sit->first, ret, size, false);
+#endif
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
-memRegValIt MemRegAddVal(memRegKeyIt& sit, cwstring& name, BYTE type, BYTE* val, int size)
+memRegValIt MemRegAddVal(memRegKeyIt& sit, cwstring& name, BYTE type, BYTE* val, int size, bool store)
 {
 	memRegID  id;
 	memRegVal mv;
@@ -424,7 +550,14 @@ memRegValIt MemRegAddVal(memRegKeyIt& sit, cwstring& name, BYTE type, BYTE* val,
 	sit->second.chgd |= !sit->second.temp;
 	gMemKeysChgd     |=  sit->second.chgd;
 
-	return sit->second.vals.insert(memRegValVT(id, mv)).first;
+	memRegValIt ret   =  sit->second.vals.insert(memRegValVT(id, mv)).first;
+
+#ifdef REGDBASE
+	if( store && gMemKeys.DBase() && ret != sit->second.vals.end() )
+		MemRegWriteBinaryVal(sit->first, ret, size, false);
+#endif
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -440,6 +573,11 @@ bool MemRegDelKey(castring& key)
 		sit->second.chgd |=  upd;
 		gMemKeysChgd     |=  sit->second.chgd;
 		gMemKeys.erase(sit);
+
+#ifdef REGDBASE
+		if( upd && gMemKeys.DBase() )
+			MemRegWriteBinaryKey(sit, true);
+#endif
 	}
 
 	return upd;
@@ -457,6 +595,11 @@ bool MemRegDelKey(cwstring& key)
 		sit->second.chgd |=  upd;
 		gMemKeysChgd     |=  sit->second.chgd;
 		gMemKeys.erase(sit);
+
+#ifdef REGDBASE
+		if( upd && gMemKeys.DBase() )
+			MemRegWriteBinaryKey(sit, true);
+#endif
 	}
 
 	return upd;
@@ -479,6 +622,11 @@ bool MemRegDelVal(castring& key, castring& val)
 			sit->second.chgd |=  upd;
 			gMemKeysChgd     |=  sit->second.chgd;
 			sit->second.vals.erase(vit);
+
+#ifdef REGDBASE
+			if( upd && gMemKeys.DBase() )
+				MemRegWriteBinaryVal(sit->first, vit, 0, true);
+#endif
 		}
 	}
 
@@ -501,6 +649,11 @@ bool MemRegDelVal(cwstring& key, cwstring& val)
 			sit->second.chgd |=  upd;
 			gMemKeysChgd     |=  sit->second.chgd;
 			sit->second.vals.erase(vit);
+
+#ifdef REGDBASE
+			if( upd && gMemKeys.DBase() )
+				MemRegWriteBinaryVal(sit->first, vit, 0, true);
+#endif
 		}
 	}
 
@@ -560,8 +713,16 @@ bool MemRegGetKeyVals(cwstring& key, wstringsA& ret)
 
 			if( vit->first.wname != REG_CLASSNMSZW )
 			{
+#ifdef REGDBASE
+				if( !gMemKeys.DBase() ||
+					(gMemKeys.DBase() && vit->second.offs && MemRegCheckBinaryVal(vit, false)) )
+				{
+#endif
 				LOGREG("MemRegGetKeyVals: adding to return array", NULL, vit->first.wname.c_str(), true);
 				ret.push_back(vit->first.wname);
+#ifdef REGDBASE
+				}
+#endif
 			}
 
 //			ret.insert(vit->first.wname);
@@ -581,11 +742,16 @@ bool MemRegGetKeyVals(cwstring& key, wstringsA& ret)
 // ----------------------------------------------------------------------------
 bool MemRegGetVal(castring& key, castring& val, BYTE* data, DWORD* size, DWORD* type, LONG& ret)
 {
-	memRegKeyIt  sit = MemRegGetKeyIt(key);
+	memRegKeyIt sit = MemRegGetKeyIt(key);
 	if( sit == gMemKeys.end() )         return false;
 
-	cmemRegValIt vit = MemRegGetValIt(sit, val);
+	memRegValIt vit = MemRegGetValIt(sit, val);
 	if( vit == sit->second.vals.end() ) return false;
+
+#ifdef REGDBASE
+	if( gMemKeys.DBase() && (!vit->second.offs || !MemRegCheckBinaryVal(vit, true)) )
+		return false;
+#endif
 
 	ret = ERROR_SUCCESS;
 
@@ -644,11 +810,16 @@ bool MemRegGetVal(castring& key, castring& val, BYTE* data, DWORD* size, DWORD* 
 // ----------------------------------------------------------------------------
 bool MemRegGetVal(cwstring& key, cwstring& val, BYTE* data, DWORD* size, DWORD* type, LONG& ret)
 {
-	memRegKeyIt  sit = MemRegGetKeyIt(key);
+	memRegKeyIt sit = MemRegGetKeyIt(key);
 	if( sit == gMemKeys.end() )         return false;
 
-	cmemRegValIt vit = MemRegGetValIt(sit, val);
+	memRegValIt vit = MemRegGetValIt(sit, val);
 	if( vit == sit->second.vals.end() ) return false;
+
+#ifdef REGDBASE
+	if( gMemKeys.DBase() && (!vit->second.offs || !MemRegCheckBinaryVal(vit, true)) )
+		return false;
+#endif
 
 	ret = ERROR_SUCCESS;
 
@@ -714,7 +885,7 @@ bool MemRegSetVal(castring& key, castring& val, const BYTE* data, DWORD size, DW
 		memRegValIt vit  = MemRegGetValIt(sit, val);
 
 		if( vit == sdat.vals.end() )
-			vit  = MemRegAddVal(sit, val, REG_NONE, NULL, 0);
+			vit  = MemRegAddVal(sit, val, REG_NONE, NULL, 0, false);
 
 		if( vit != sdat.vals.end() )
 		{
@@ -735,6 +906,10 @@ bool MemRegSetVal(castring& key, castring& val, const BYTE* data, DWORD size, DW
 
 				if( str ) vdat.str((LPCSTR)data, size);
 				else      vdat.set(data, size);
+#ifdef REGDBASE
+				if( gMemKeys.DBase() )
+					MemRegWriteBinaryVal(sit->first, vit, vsiz, false);
+#endif
 			}
 		}
 
@@ -758,12 +933,14 @@ bool MemRegSetVal(cwstring& key, cwstring& val, const BYTE* data, DWORD size, DW
 		memRegValIt vit  = MemRegGetValIt(sit, val);
 
 		if( vit == sdat.vals.end() )
-			vit  = MemRegAddVal(sit, val, REG_NONE, NULL, 0);
+			vit  = MemRegAddVal(sit, val, REG_NONE, NULL, 0, false);
 
 		if( vit != sdat.vals.end() )
 		{
 			memRegVal& vdat = vit->second;
-
+#ifdef REGDBASE
+			DWORD      vsiz = vdat.size();
+#endif
 			if( (type == vdat.type) && (size == vdat.size()) )
 			{
 				upd = vdat.dif(data, size, 1);
@@ -773,6 +950,10 @@ bool MemRegSetVal(cwstring& key, cwstring& val, const BYTE* data, DWORD size, DW
 			{
 				vdat.type = (BYTE)type;
 				vdat.set(data, size);
+#ifdef REGDBASE
+				if( gMemKeys.DBase() )
+					MemRegWriteBinaryVal(sit->first, vit, vsiz, false);
+#endif
 			}
 		}
 
@@ -858,6 +1039,7 @@ utl::bfile* MemRegOpen(LPCSTR mapname, bool regmap)
 			LOGTOINI("MemRegLoad: ***** FAILED TO OPEN .REG MEMORY FILE *****", true);
 			LOGTOINI(mapname, true);
 			LOGTOINI("MemRegLoad: *******************************************", true);
+			prf->close();
 			delete prf;
 			prf = NULL;
 		}
@@ -866,11 +1048,12 @@ utl::bfile* MemRegOpen(LPCSTR mapname, bool regmap)
 	{
 		prf = (utl::bfile*)new utl::ffile;
 
-		if( !prf->open(GetPrfA()) )
+		if( !prf->open(GetPrfW()) )
 		{
 			LOGTOINI("MemRegLoad: ***** FAILED TO OPEN .REG DRIVE FILE *****", true);
-			LOGTOINI(GetPrfA(), true);
+			LOGTOINI(GetPrfW(), true);
 			LOGTOINI("MemRegLoad: ******************************************", true);
+			prf->close();
 			delete prf;
 			prf = NULL;
 		}
@@ -942,15 +1125,19 @@ bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 	const int   max    = 65535;
 	BYTE        sechdr = 0xFF;
 	BYTE*       buf    = new BYTE[max];
+#ifdef REGDBASE
+	bool        ignore;
+	DWORD       offset;
+#endif
 	int         len;
 	bool        temp;
 	BYTE        filhdr[4];
 	BYTE        md5sum[16];
 	BYTE        type;
 	memRegKeyIt mkIt;
+	memRegValP  mvp;
 	memRegVal   mv;
 	memRegID    id;
-//	astring     s;
 	wstring     s;
 
 	LockMemReg();
@@ -964,11 +1151,18 @@ bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 
 	while( prf->read(&type, 1) )
 	{
+#ifdef REGDBASE
+		offset = prf->curpos() -  1;
+		ignore = (type & 0xF0) == 0xE0;
+
+		if( ignore )
+		{
+			type = type &  0x0F;
+			type = type == 0x0F ? 0xFF : type;
+		}
+#endif
 		prf->read(&len, 4);   // length of name (in bytes)
 		prf->read(buf,  len); // name
-
-//		buf[len] = 0;
-//		s        = (LPCSTR)buf;
 
 		buf[len]   = 0;
 		buf[len+1] = 0; // in case it's a unicode string
@@ -980,20 +1174,31 @@ bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 
 		if( type == sechdr )
 		{
-//			s    =  s.substr(1, s.size()-2);
+#ifdef REGDBASE
+			if( !ignore )
+			{
+#endif
 			if( jpever0 )
-				s=  s.substr(1, s.size()-2);
+				s=  s.substr(1,  s.size()-2);
 			temp =  TmpDotRegKey(s);
 			mkIt =  MemRegAddKey(s, temp, false);
+
+#ifdef REGDBASE
+			if( mkIt != gMemKeys.end() )
+				mkIt->second.offs = offset; // save file offset to the section's type
+
+			}
+#endif
 		}
 		else
 		{
 			prf->read(&len, 4);   // length of data
 			prf->read(buf,  len); // data
 
-//			id.aname = s;
-//			id.wname = CharToWChar (id.aname);
-//			id.hash  = str::tcshash(id.aname.c_str());
+#ifdef REGDBASE
+			if( !ignore )
+			{
+#endif
 			id.wname = s;
 			id.aname = WCharToChar(s);
 			id.hash  = str::tcshash(id.wname.c_str());
@@ -1001,7 +1206,15 @@ bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 
 			mv.set(buf, len);
 			MemRegLoadTokens(mkIt, id, mv, len);
-			mkIt->second.vals.insert(memRegValVT(id, mv));
+
+			mvp      = mkIt->second.vals.insert(memRegValVT(id, mv));
+
+#ifdef REGDBASE
+			if( mvp.first != mkIt->second.vals.end() )
+				mvp.first->second.offs = offset; // save file offset to the value's type
+
+			}
+#endif
 		}
 	}
 
@@ -1012,6 +1225,11 @@ bool MemRegLoadBinary(LPCSTR mapname, bool regmap)
 	delete prf;
 
 	UnlockMemRegFile();
+
+#ifdef REGDBASE
+	if( gMemKeys.DBase() )
+		return gMemKeys.Open(GetPrfW());
+#endif
 
 	return true;
 }
@@ -1094,7 +1312,7 @@ bool MemRegLoadMap(LPCSTR name, bool& binary)
 
 	binary         = false;
 	bool   ret     = false;
-	HANDLE hRegMap = OpenFileMappingA(FILE_MAP_READ, FALSE, name);
+	HANDLE hRegMap = name && *name ? OpenFileMappingA(FILE_MAP_READ, FALSE, name) : NULL;
 
 	if( hRegMap )
 	{
@@ -1499,21 +1717,47 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname, cmemRegValIt* regvalIt);
 
 // ----------------------------------------------------------------------------
-bool MemRegUnload()
+bool MemRegUnload(bool closeOnly)
 {
-	if( !gMemKeysChgd && !gMemKeysSave ) return true;
+#ifdef REGDBASE
+	if( gMemKeys.DBase() )
+	{
+		gMemKeys.Close();
+
+		if( closeOnly )
+			return true;
+	}
+	else
+#endif
+	if(!gMemKeysChgd && !gMemKeysSave )
+		return true;
 
 	wchar_t pid[64];
+	HANDLE  hprf = NULL;
 	HANDLE  file = NULL;
 	wstring prfp = GetPrfW();
 	wstring tmp1 = prfp + L"." + _ultow(GetCurrentProcessId(), pid, 10);
 	wstring tmp2 = prfp + L".bak";
+	DWORD   attr = GetFileAttributesW(prfp.c_str());
+	DWORD   atro = FILE_ATTRIBUTE_READONLY;
+
+	if( attr != 0xFFFFFFFF && ((attr & atro) == atro) ) return true;
+
+	LockMemRegFile();
+
+	if( (hprf = CreateFileW(prfp.c_str(), GENERIC_READ | GENERIC_WRITE, 0, 0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0)) == INVALID_HANDLE_VALUE )
+	{
+		UnlockMemRegFile();
+		return true; // something else is also using the reg file so leave it alone
+	}
 
 	if( (file = CreateFileW(tmp1.c_str(), GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, 0)) == INVALID_HANDLE_VALUE )
 	{
 		LOGTOINI("MemRegUnload: ***** FAILED TO OPEN .REG FILE *****", true);
 		LOGTOINI(GetPrfA(), true);
 		LOGTOINI("MemRegUnload: ************************************", true);
+		CloseHandle(hprf);
+		UnlockMemRegFile();
 		return false;
 	}
 
@@ -1582,12 +1826,17 @@ bool MemRegUnload()
 	UnlockMemReg();
 
 	CloseHandle(file);
+	CloseHandle(hprf);
 
-	LockMemRegFile();
 	MoveFileW  (prfp.c_str(), tmp2.c_str());
 	MoveFileW  (tmp1.c_str(), prfp.c_str());
 	DeleteFileW(tmp2.c_str());
+
 	UnlockMemRegFile();
+
+#ifdef REGDBASE
+	MemRegWriteBinaryHdr(true);
+#endif
 
 	return true;
 }
@@ -1596,7 +1845,7 @@ bool MemRegUnload()
 void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname, const wstring& whexval)
 {
 	DWORD writ;
-	int   namelen = wname.size()*sizeof(wchar_t);
+	DWORD namelen = wname.size()*sizeof(wchar_t);
 
 	if( namelen )
 	{
@@ -1607,13 +1856,13 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 
 	astring ahexval   = WCharToChar(whexval);
 	LPCSTR  hexvalp   = ahexval.c_str();
-	int     hexvallen = ahexval.size();
+	DWORD   hexvallen = ahexval.size();
 
 	if( hexvallen )
 	{
 		BYTE* val = new BYTE[hexvallen/3+1];
-		int   num = 0;
-		int   hex = 0;
+		DWORD num = 0;
+		DWORD hex = 0;
 
 		while( hex < hexvallen )
 		{
@@ -1633,7 +1882,7 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname, cmemRegValIt* regvalIt)
 {
 	DWORD writ;
-	int   namelen = wname.size()*sizeof(wchar_t);
+	DWORD namelen = wname.size()*sizeof(wchar_t);
 
 	if( namelen )
 	{
@@ -1654,6 +1903,314 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 		}
 	}
 }
+
+#ifdef REGDBASE
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegSyncUp()
+{
+	HANDLE file;
+	bool   chgd = false;
+
+	LockMemReg();
+	LockMemRegFile();
+
+	do
+	{
+		DWORD ppos, size, read;
+
+		if( (file = gMemKeys.File())                          == NULL )       break;
+		if( (ppos = SetFilePointer(file, 0, 0, FILE_CURRENT)) == 0xFFFFFFFF ) break;
+		if(         SetFilePointer(file, 4, 0, FILE_BEGIN)    == 0xFFFFFFFF ) break;
+		if( !ReadFile(file, &size, 4, &read, 0) )                             break;
+
+		DWORD  szb4 =  gMemKeys.DBSize();
+		chgd = read == 4 && szb4 < size;
+
+		if( !chgd )                                                           break;
+		if(         SetFilePointer(file, szb4, 0, FILE_BEGIN) == 0xFFFFFFFF ) break;
+
+		wstring     s;
+		memRegID    id;
+		memRegVal   mv;
+		memRegValP  mvp;
+		memRegKeyIt mkIt;
+		BYTE        type;
+		DWORD       offset,  len;
+		bool        temp,    ignore;
+		BYTE        sechdr = 0xFF;
+		BYTE*       buf    = new BYTE[size-szb4];
+
+		while( ReadFile(file, &type, 1, &read, 0) && read )
+		{
+			offset =  SetFilePointer(file, 0, 0, FILE_CURRENT) - 1;
+			ignore = (type & 0xF0) == 0xE0;
+
+			if( ignore )
+			{
+				type = type &  0x0F;
+				type = type == 0x0F ? 0xFF : type;
+			}
+
+			ReadFile(file, &len, 4,   &read, 0); // length of name (in bytes)
+			ReadFile(file, buf,  len, &read, 0); // name
+
+			buf[len]   = 0;
+			buf[len+1] = 0;   // in case it's a unicode string
+
+			s = (LPCWSTR)buf; // ver 1 binary names are unicode
+
+			if( type == sechdr )
+			{
+				if( !ignore )
+				{
+					temp = TmpDotRegKey(s);
+					mkIt = MemRegAddKey(s, temp, false);
+
+					if( mkIt != gMemKeys.end() )
+						mkIt->second.offs = offset; // save file offset to the section's type
+				}
+			}
+			else
+			{
+				ReadFile(file, &len, 4,   &read, 0); // length of data
+				ReadFile(file, buf,  len, &read, 0); // data
+
+				if( !ignore )
+				{
+					id.wname = s;
+					id.aname = WCharToChar(s);
+					id.hash  = str::tcshash(id.wname.c_str());
+					mv.type  = type;
+
+					mv.set(buf, len);
+					MemRegLoadTokens(mkIt, id, mv, len);
+
+					mvp = mkIt->second.vals.insert(memRegValVT(id, mv));
+
+					if( mvp.first != mkIt->second.vals.end() )
+						mvp.first->second.offs = offset; // save file offset to the value's type
+				}
+			}
+		}
+
+		SetFilePointer(file, ppos, 0, FILE_BEGIN);
+
+		gMemKeys.DBSize(size);
+
+		delete [] buf;
+	}
+	while( false );
+
+	UnlockMemRegFile();
+	UnlockMemReg();
+
+	return chgd;
+}
+#endif
+
+#ifdef REGDBASE
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool MemRegCheckBinaryVal(memRegValIt& vit, bool update)
+{
+	HANDLE file;
+	bool   okay = true;
+
+	LockMemReg();
+	LockMemRegFile();
+
+	if( file = gMemKeys.File() )
+	{
+		BYTE  type;
+		DWORD read = 0;
+
+		SetFilePointer(file, vit->second.offs, 0, FILE_BEGIN);
+		ReadFile(file, &type, 1, &read, 0);
+
+		if( read == 1 && (type & 0xF0) == 0xE0 )
+		{
+			vit->second.offs = 0; // mark as deleted
+			okay             = false;
+		}
+		else
+		if( update )
+		{
+			DWORD offs = 4 + vit->first.wname.size()*sizeof(wchar_t);
+			SetFilePointer(file, offs, 0, FILE_CURRENT); // skip name size & name
+
+			DWORD size = 0;
+			ReadFile(file, &size, 4, &read, 0);
+
+			if( read == 4 && size )
+			{
+				BYTE* data = new BYTE[size];
+				ReadFile(file, data, size, &read, 0);
+				if( read == size )
+					vit->second.set(data, size);
+				delete [] data;
+			}
+		}
+	}
+
+	UnlockMemRegFile();
+	UnlockMemReg();
+
+	return okay;
+}
+#endif
+
+#ifdef REGDBASE
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void MemRegWriteBinaryHdr(bool open1st)
+{
+	HANDLE file;
+
+	LockMemReg();
+	LockMemRegFile();
+
+	if( open1st )
+		gMemKeys.Open(GetPrfW());
+
+	if( file = gMemKeys.File() )
+	{
+		DWORD writ, size = GetFileSize(file, NULL);
+		SetFilePointer(file, 4, 0, FILE_BEGIN); // point to where file size gets stored
+		WriteFile(file, &size, 4, &writ, 0);    // store it
+		gMemKeys.DBSize(size);
+	}
+
+	if( open1st )
+		gMemKeys.Close();
+
+	UnlockMemRegFile();
+	UnlockMemReg();
+}
+#endif
+
+#ifdef REGDBASE
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void MemRegWriteBinaryKey(memRegKeyIt& kit, bool remove)
+{
+	HANDLE file;
+
+	LockMemReg();
+	LockMemRegFile();
+
+	if( file = gMemKeys.File() )
+	{
+		DWORD writ;
+		DWORD offs = kit->second.offs;
+
+		if( offs )
+		{
+			SetFilePointer(file, offs, 0, FILE_BEGIN); // point to key's type
+
+			if( remove )
+			{
+				BYTE type        = 0xEF;               // deleted key type
+				WriteFile(file, &type, 1, &writ, 0);   // make it ignored
+				kit->second.offs = 0;                  // mark as deleted
+			}
+		}
+
+		if( !remove )
+		{
+			if( !offs )
+			{
+				BYTE  sechdr     = 0xFF;
+				DWORD nlen       = kit->first.wname.size()*sizeof(wchar_t);
+				kit->second.offs = SetFilePointer(file, 0, 0,  FILE_END);
+
+				WriteFile(file, &sechdr,                   1,    &writ, 0);
+				WriteFile(file, &nlen,                     4,    &writ, 0);
+				WriteFile(file,  kit->first.wname.c_str(), nlen, &writ, 0);
+
+				MemRegWriteBinaryHdr(false);
+			}
+		}
+	}
+
+	UnlockMemRegFile();
+	UnlockMemReg();
+}
+#endif
+
+#ifdef REGDBASE
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool remove)
+{
+	HANDLE file;
+
+	LockMemReg();
+	LockMemRegFile();
+
+	if( file = gMemKeys.File() )
+	{
+		DWORD       nlen,   writ;
+		cmemRegID&  vid  =  vit->first;
+		memRegVal&  vdat =  vit->second;
+		DWORD       size =  vdat.size();
+		DWORD       offs =  vdat.offs;
+		const BYTE* data = &vdat.get().front();
+
+		if( offs )
+		{
+			SetFilePointer(file, offs, 0, FILE_BEGIN);     // point to value's type
+
+			if( remove || size > prevSize )
+			{
+				BYTE type = vdat.type  |  0xE0;            // deleted value type
+				WriteFile(file, &type, 1, &writ, 0);       // make it ignored
+				vdat.offs = 0;                             // mark as deleted
+				SetFilePointer(file, -1, 0, FILE_CURRENT); // point to value's type
+			}
+		}
+
+		if( !remove )
+		{
+			bool append = size > prevSize || !offs;
+
+			if( append )
+			{
+				BYTE  sechdr =   0xFF;
+				nlen         =   kid.wname.size()*sizeof(wchar_t);
+				DWORD koffs  =   SetFilePointer(file, 0, 0, FILE_END);
+
+				WriteFile(file, &sechdr,            1,    &writ, 0);
+				WriteFile(file, &nlen,              4,    &writ, 0);
+				WriteFile(file,  kid.wname.c_str(), nlen, &writ, 0);
+
+				nlen         =   vid.wname.size()*sizeof(wchar_t);
+				vdat.offs    =   SetFilePointer(file, 0, 0, FILE_END);
+
+				WriteFile(file, &vdat.type,         1,    &writ, 0);
+				WriteFile(file, &nlen,              4,    &writ, 0);
+				WriteFile(file,  vid.wname.c_str(), nlen, &writ, 0);
+			}
+			else
+			{
+				nlen         =   5 + vid.wname.size()*sizeof(wchar_t);
+				SetFilePointer(file, nlen, 0, FILE_CURRENT); // point to value's size
+			}
+
+			WriteFile(file, &size, 4, &writ, 0);
+
+			if( data && size )
+				WriteFile(file, data, size, &writ, 0);
+
+			if( append )
+				MemRegWriteBinaryHdr(false);
+		}
+	}
+
+	UnlockMemRegFile();
+	UnlockMemReg();
+}
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1717,7 +2274,7 @@ static HKEY hbase[] =
 };
 
 // ----------------------------------------------------------------------------
-void MemRegCreateHierarchy(memRegKeyIt& it)
+void MemRegCreateHierarchy(memRegKeyIt& it, bool store)
 {
 	LOGTOINI("***** MemRegCreateHierarchy(path): entry", true);
 
@@ -1734,7 +2291,7 @@ void MemRegCreateHierarchy(memRegKeyIt& it)
 		{
 //			nIt = MemRegAddKey(s.c_str(), true,  false);
 			nIt = MemRegAddKey(s.c_str(), false, false);
-			MemRegAddVal(nIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"", sizeof(WCHAR));
+			MemRegAddVal(nIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"", sizeof(WCHAR), store);
 		}
 
 		b = e + 1;
@@ -1744,7 +2301,7 @@ void MemRegCreateHierarchy(memRegKeyIt& it)
 }
 
 // ----------------------------------------------------------------------------
-void MemRegCreateHierarchy()
+void MemRegCreateHierarchy(bool store)
 {
 	LOGTOINI("***** MemRegCreateHierarchy: entry", true);
 
@@ -1766,7 +2323,7 @@ void MemRegCreateHierarchy()
 
 	for( memRegKeyIt it = gMemKeys.begin(); it != gMemKeys.end(); ++it )
 	{
-		MemRegCreateHierarchy(it);
+		MemRegCreateHierarchy(it, store);
 	}
 
 	UnlockMemReg();

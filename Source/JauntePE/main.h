@@ -55,6 +55,7 @@
 
 #define LVREG_DEFAULT     0x10000000
 
+#define OVLGOBACK         1
 #define OVLMERGEDINC      2
 #define OVLMERGEDEXC      3
 #define OVLINCLUDED       4
@@ -83,10 +84,16 @@
 #define PAGECTRLID       _T("PageCtrlID")
 #define SCROLLBTNPUSHED  _T("ScrollBtnPushed")
 
+#undef  TESTADVPAGES // define to have advanced pages only shown when advanced button used
+
 #define JPE_USER_DATA     0x4A504531
 #define WM_APP_APPINIT   (WM_APP+1)
 #define WM_APP_COMMAND   (WM_APP+2)
 #define WM_APP_LVRENAME  (WM_APP+3)
+
+#ifdef  TESTADVPAGES
+#define WM_APP_SHOWADV   (WM_APP+4)
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -164,6 +171,7 @@ struct runtime
 	tstringsi launchs;   // current package's launchers list
 	tstringsi deletes;   // launchers marked for deletion
 	bool      regredi;   // current package's registry redirection indicator
+	int       regtype;   // current package's registry usage type (none, ...)
 	tstrings  regexck;   // current package's registry excludes key list
 	tstrings  regexcv;   // current package's registry excludes val list
 	tstrings  reginck;   // current package's registry includes key list
@@ -309,6 +317,8 @@ void    MainUpdateLocale(HWND hDlg);
 void    NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
 bool    OpnPkg(HWND hDlg, ctstring& path);
+bool    PkgRegInit(LPCTSTR path=NULL);
+void    PkgRegDeInit();
 void    RenameLVItem(HWND hDlg, HWND hLV, int item);
 void    RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms);
 void    RunApp(HWND hDlg, HWND hFocus, int item, HDROP     hDrop);

@@ -161,6 +161,7 @@
 #define IDD_PKG_PREFS_PFS               238
 #define IDD_CONTENTS                    239
 #define IDD_REGISTRY                    240
+#define IDD_PKG_PREFS_REG               241
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -180,6 +181,7 @@
 #define IDC_DESKTOP                     1018
 #define IDC_BUTTON1                     1018
 #define IDC_CREATE                      1018
+#define IDC_ADVANCED                    1018
 #define IDC_TOKENIZER                   1019
 #define IDC_LAUNCH2                     1020
 #define IDC_BUTTON2                     1021
@@ -223,7 +225,9 @@
 #define IDC_SANDBOX                     1056
 #define IDC_SNAPSHOTS                   1057
 #define IDC_DONTSHOW                    1058
+#define IDC_READONLY                    1058
 #define IDC_TAB                         1059
+#define IDC_ROPLUS                      1059
 #define IDC_ABOUT_ICON                  1060
 #define IDC_APPS                        1061
 #define IDC_FILE_NEW                    1062
@@ -361,7 +365,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        237
 #define _APS_NEXT_COMMAND_VALUE         40072
-#define _APS_NEXT_CONTROL_VALUE         1118
+#define _APS_NEXT_CONTROL_VALUE         1120
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

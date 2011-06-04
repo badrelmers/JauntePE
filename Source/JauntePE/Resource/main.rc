@@ -131,13 +131,13 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.5 Beta",IDC_STATIC,7,7,296,8
+    CTEXT           "JauntePE 0.6.6 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,19,296,8
-    CTEXT           "App 0.6.3 Build 20110525-001",IDC_STATIC,7,32,296,8
+    CTEXT           "App 0.6.4 Build 20110604-001",IDC_STATIC,7,32,296,8
     CTEXT           "Launcher 0.6.2 Build 20110404-001",IDC_STATIC,7,40,296,
                     8
-    CTEXT           "Runtime 0.6.5 Build 20110513-001",IDC_STATIC,7,48,296,8
+    CTEXT           "Runtime 0.6.6 Build 20110604-001",IDC_STATIC,7,48,296,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
                     IDC_STATIC,7,63,296,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
@@ -796,6 +796,7 @@ BEGIN
     EDITTEXT        IDC_NAME,17,17,291,12,ES_AUTOHSCROLL
     LTEXT           "Package path:",IDC_STATIC,7,37,100,8
     LTEXT           "?",IDC_PATH,17,47,291,8
+    PUSHBUTTON      "&Advanced",IDC_ADVANCED,113,108,100,14
 END
 #endif
 
@@ -1089,6 +1090,38 @@ BEGIN
 END
 #endif
 
+#if defined(APSTUDIO_INVOKED) || defined(VER060)
+#if defined(APSTUDIO_INVOKED)
+IDD_PKG_PREFS_REG$(VER060) DIALOGEX 0, 0, 325, 230
+#else
+IDD_PKG_PREFS_REG DIALOGEX 0, 0, 325, 230
+#endif
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Registry Type"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "&None",IDC_NONE,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
+                    WS_TABSTOP,7,7,311,10
+    CONTROL         "&Basic ( Standalone )",IDC_BASIC,"Button",
+                    BS_AUTORADIOBUTTON,7,17,311,10
+    CONTROL         "Basic &Plus ( Concurrent - runtime not finished - for testing only )",
+                    IDC_BASICPLUS,"Button",BS_AUTORADIOBUTTON,7,27,295,10
+    CONTROL         "&Restricted ( Standalone Isolated )",IDC_RESTRICTED,
+                    "Button",BS_AUTORADIOBUTTON,7,37,311,10
+    CONTROL         "&Sandbox ( Concurrent Isolated - runtime not finished - for testing only )",
+                    IDC_SANDBOX,"Button",BS_AUTORADIOBUTTON,7,47,311,10
+    CONTROL         "Read-&only ( Standalone)",IDC_READONLY,"Button",
+                    BS_AUTORADIOBUTTON,7,57,311,10
+    CONTROL         "&Read-only Restricted ( Standalone Isolated )",
+                    IDC_ROPLUS,"Button",BS_AUTORADIOBUTTON,7,67,311,10
+    CONTROL         "&Custom",IDC_CUSTOM,"Button",BS_AUTORADIOBUTTON | 
+                    WS_DISABLED,7,77,311,10
+    GROUPBOX        "Details",IDC_STATIC,7,91,311,104,WS_GROUP
+    LTEXT           "?",IDC_TEXT1,17,104,293,80
+END
+#endif
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -1214,6 +1247,14 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 223
     END
+
+    "IDD_PKG_PREFS_REG$(VER060)", DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 318
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -1237,8 +1278,8 @@ VS_VERSION_INFO$(VER060) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,3,0
- PRODUCTVERSION 0,6,5,0
+ FILEVERSION 0,6,4,0
+ PRODUCTVERSION 0,6,6,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -1256,15 +1297,15 @@ BEGIN
             VALUE "Comments", "Your portable app maker\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE\0"
-            VALUE "FileVersion", "0.6.3\0"
+            VALUE "FileVersion", "0.6.4\0"
             VALUE "InternalName", "JauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePE.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.6.5\0"
-            VALUE "SpecialBuild", "20110525-001\0"
+            VALUE "ProductVersion", "0.6.6\0"
+            VALUE "SpecialBuild", "20110604-001\0"
         END
     END
     BLOCK "VarFileInfo"

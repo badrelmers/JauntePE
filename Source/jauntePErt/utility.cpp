@@ -386,6 +386,7 @@ public:
 	Mutex()
 	{
 		hMutex = 0;
+		uses   = 0;
 	}
 
 	~Mutex()
@@ -397,12 +398,14 @@ public:
 	{
 		if( hMutex == 0 )
 			hMutex =  CreateMutexA(0, FALSE, name);
+		uses = 0;
 	}
 
 	inline void Create(LPCWSTR name)
 	{
 		if( hMutex == 0 )
 			hMutex =  CreateMutexW(0, FALSE, name);
+		uses = 0;
 	}
 
 	inline void Destroy()
@@ -411,23 +414,27 @@ public:
 		{
 			ext::CloseHandle(hMutex);
 			hMutex = 0;
+			uses   = 0;
 		}
 	}
 
-	inline void Lock() const
+	inline void Lock()
 	{
-		if( hMutex )
+		if( hMutex && !uses )
 			WaitForSingleObject(hMutex, INFINITE);
+		uses++;
 	}
 
-	inline void Unlock() const
+	inline void Unlock()
 	{
-		if( hMutex )
+		uses--;
+		if( hMutex && !uses )
 			ReleaseMutex(hMutex);
 	}
 
 private:
 	HANDLE hMutex;
+	DWORD  uses;
 };
 
 // ----------------------------------------------------------------------------
@@ -436,11 +443,12 @@ class bfile
 {
 public:
 	bfile() {};
-	virtual bool open (LPCSTR   path)             { return false; };
-	virtual bool open (LPCWSTR  path)             { return false; };
-	virtual bool read (void*    buffer, int size) { return false; };
-	virtual bool gets (char*    string, int size) { return false; };
-	virtual bool gets (wchar_t* string, int size) { return false; };
+	virtual bool open(LPCSTR   path)             { return false; };
+	virtual bool open(LPCWSTR  path)             { return false; };
+	virtual bool read(void*    buffer, int size) { return false; };
+	virtual bool gets(char*    string, int size) { return false; };
+	virtual bool gets(wchar_t* string, int size) { return false; };
+	virtual unsigned long curpos() const { return 0; };
 	virtual void close() {};
 };
 
@@ -479,9 +487,13 @@ public:
 		return fgetws(string, size, pFile) == string;
 	}
 
+	unsigned long curpos() const { fpos_t ret = 0; fgetpos(pFile, &ret); return (int)ret; }
+
 	void close()
 	{
-		fclose(pFile);
+		if( pFile )
+			fclose(pFile);
+		pFile = NULL;
 	}
 
 private:
@@ -602,6 +614,8 @@ public:
 
 		return !done;
 	}
+
+	unsigned long curpos() const { return pos; }
 
 	void close()
 	{

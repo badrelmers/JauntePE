@@ -303,8 +303,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				uint      pbytes =  (jpereg.size()+1)*sizeof(tchar);
 				LVITEM    lvi    = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), 0, -1 };
 
-				if( !jpeRegKey::Init(jpereg.c_str()) ) break;
-				if(  reg.Open(hcur, curr.c_str()) != ERROR_SUCCESS ) break;
+				if( !PkgRegInit() ) break;
+
+				if( reg.Open(hcur, curr.c_str()) != ERROR_SUCCESS )
+				{
+					PkgRegDeInit();
+					break;
+				}
 
 				paths.push_back(jpereg);
 
@@ -336,6 +341,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				}
 
 				reg.Close();
+
+				PkgRegDeInit();
 
 				if(  paths.size() < 2 )    break;
 				if( !OpenClipboard(hDlg) ) break;
@@ -498,9 +505,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tstring   jpereg = gRuntime.wrkpath  +  _T("\\JPE\\jauntePE.reg");
 				bool      root   = hcur == 0 && curr == _T("");
 
-				if(  root )                            break;
-				if( !path::Exists(jpereg) )            break;
-				if( !jpeRegKey::Init(jpereg.c_str()) ) break;
+				if(  root )                 break;
+				if( !path::Exists(jpereg) ) break;
+				if( !PkgRegInit() )         break;
 
 				bool    iskey;
 				tstring path;
@@ -539,8 +546,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					}
 				}
 
+				PkgRegDeInit();
+
 				if( okay )
-					jpeRegKey::Dump();
+					jpeRegKey::Dump(false);
 			}
 
 			if( okay )
@@ -709,9 +718,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_NEW_HKLM:
 	case ID_EDIT_NEW_HKU:
 		{
-			tstring jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-
-			if( !jpeRegKey::Init(jpereg.c_str()) ) break;
+			if( !PkgRegInit() ) break;
 
 			HKEY hKey = NULL;
 
@@ -733,7 +740,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			okay           = okay && reg.Open(hKey, NULL)   == ERROR_SUCCESS;
 			okay           = okay && reg.DeleteSubKey(dusz) == ERROR_SUCCESS;
 			okay           = okay && reg.Close()            == ERROR_SUCCESS;
-			okay           = okay && jpeRegKey::Dump();
+			PkgRegDeInit();
+			okay           = okay && jpeRegKey::Dump(true);
 
 			if( okay )
 			{
@@ -826,9 +834,14 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tstring   newobj = main::LoadText(label);
 				tstring   jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 
-				if( !path::Exists(jpereg) )                           break;
-				if( !jpeRegKey::Init(jpereg.c_str()) )                break;
-				if( reg1.Open(hcur, curr.c_str() ) != ERROR_SUCCESS ) break;
+				if( !path::Exists(jpereg) ) break;
+				if( !PkgRegInit() )         break;
+
+				if( reg1.Open(hcur, curr.c_str() ) != ERROR_SUCCESS )
+				{
+					PkgRegDeInit();
+					break;
+				}
 
 				if( type == 0 )
 				{
@@ -862,17 +875,17 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				reg1.Close();
 
+				PkgRegDeInit();
+
 				if( okay )
 				{
-					jpeRegKey::Dump();
+					jpeRegKey::Dump(false);
 					SetCfgsList(hDlg);
 					SetTitle(hDlg, true);
 
 					HWND       hRegr =   GetDlgItem(hDlg, IDC_REGISTRY);
 					LVFINDINFO fi    = { LVFI_STRING, newobj.c_str() };
 					int        item  =   ListView_FindItem(hRegr, -1, &fi);
-//					if(        item !=  -1 )
-//							   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hRegr);
 					if(        item !=  -1 )
 							   RenameLVItem(hDlg, hRegr, item);
 				}
@@ -941,10 +954,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					break;
 				}
 
-				tstring jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+				if( !PkgRegInit() ) break;
 
-				if( !jpeRegKey::Init(jpereg.c_str()) ) break;
-				if( !OpenClipboard(hDlg) )             break;
+				if( !OpenClipboard(hDlg) )
+				{
+					PkgRegDeInit();
+					break;
+				}
 
 				HANDLE hDrop = GetClipboardData(gRuntime.cfRegDrop);
 				PVOID  pDrop = GlobalLock(hDrop);
@@ -952,6 +968,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				if( !pDrop )
 				{
 					CloseClipboard();
+					PkgRegDeInit();
 					break;
 				}
 
@@ -1031,9 +1048,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				GlobalUnlock(hDrop);
 
+				PkgRegDeInit();
+
 				if( okay )
 				{
-					jpeRegKey::Dump();
+					jpeRegKey::Dump(false);
 
 					SetCfgsList(hDlg);
 					SetTitle(hDlg, true);
@@ -1067,7 +1086,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				break;
 			}
 
+#ifdef TESTADVPAGES
+			pkgEdit::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc, WM_APP_SHOWADV);
+#else
 			pkgEdit::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+#endif
 
 			if( pkgEdit::Popup() )
 			{
@@ -1148,10 +1171,15 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tstring   jpereg = gRuntime.wrkpath     +  _T("\\JPE\\jauntePE.reg");
 				bool      root   = hcur == 0 && curr    == _T("");
 
-				if(  root )                                          break;
-				if( !path::Exists(jpereg) )                          break;
-				if( !jpeRegKey::Init(jpereg.c_str()) )               break;
-				if(  reg.Open(hcur, path.c_str()) != ERROR_SUCCESS ) break;
+				if( root )                  break;
+				if( !path::Exists(jpereg) ) break;
+				if( !PkgRegInit() )         break;
+
+				if( reg.Open(hcur, path.c_str()) != ERROR_SUCCESS )
+				{
+					PkgRegDeInit();
+					break;
+				}
 
 				if( iskey || (!iskey && reg.QueryValueEx(text, NULL, NULL, NULL, NULL) == ERROR_SUCCESS) )
 				{
@@ -1159,6 +1187,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				}
 
 				reg.Close();
+
+				PkgRegDeInit();
 			}
 		}
 		break;
@@ -1194,7 +1224,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			jpeRegKey reg;
 
-			if( !jpeRegKey::Init(jpereg.c_str()) )
+			if( !PkgRegInit() )
 			{
 				ErrorMsg(hDlg, _T("Unable to initialize the portable registry."), _T(""));
 				break;
@@ -1217,9 +1247,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			okays = okayc && reg.SetValue(NULL, REG_SZ, exeregp.c_str(), exeregp.size()*sizeof(tchar)) == ERROR_SUCCESS;
 			okayc = okayc && reg.Close() == ERROR_SUCCESS;
 
+			PkgRegDeInit();
+
 			if( okayc && okays )
 			{
-				jpeRegKey::Dump();
+				jpeRegKey::Dump(false);
 
 				WritePrivateProfileString(_T("RegistryInclude"), _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
 				WritePrivateProfileString(_T("RegistryInclude"), _T("89"), hkcukey1.c_str(), jpecfg.c_str());
@@ -1305,8 +1337,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				{
 					jpeRegKey reg;
 
-					if( jpeRegKey::Init(regCurPath.c_str()) )
-						jpeRegKey::Dump();
+					if( PkgRegInit() )
+					{
+						PkgRegDeInit();
+						jpeRegKey::Dump(true);
+					}
 				}
 
 				if( curcfg != CURPACKAGVERS )

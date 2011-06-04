@@ -302,6 +302,8 @@ namespace regrt
 #define   TLSBYPASS
 #define  _FUNCSAW
 #define   INMEMREG
+#undef    CONFIGREG
+#define   REGDBASE
 #define   USELOCK
 #undef    WFSPLUGIN // don't mess with jpe tokens in registry data paths
 
@@ -447,7 +449,7 @@ bool ByPassRegKey2(HKEY hKey, LPCWSTR subKey, wstring& sect) { return regrt::ByP
 tstring jpeRegKey::_regpath;
 
 // ----------------------------------------------------------------------------
-bool jpeRegKey::Init(LPCTSTR regpath)
+bool jpeRegKey::Init(LPCTSTR regpath, bool share)
 {
 	bool newreg                = _regpath != regpath;
 
@@ -461,7 +463,9 @@ bool jpeRegKey::Init(LPCTSTR regpath)
 	regrt::gRegCheckIgnore     =  true;
 	regrt::gRegCheckSkip       =  false;
 	regrt::gRegCheckTemp       =  false;
-
+#ifdef REGDBASE
+	regrt::gMemKeys.DBase(share);
+#endif
 	strcpy(regrt::gportregA, string::toastr(regpath).c_str());
 	wcscpy(regrt::gportregW, string::towstr(regpath).c_str());
 
@@ -489,9 +493,9 @@ bool jpeRegKey::Init(LPCTSTR regpath)
 	bool userMR = true;
 	bool binary = false;
 	bool regmap = regrt::MemRegLoadMap(NULL, binary);
-
-	if(  newreg ) regrt::gMemRegFile.Destroy();
-
+//#ifdef REGDBASE
+	if(  newreg ) regrt::gMemKeys.DeInit();
+//#endif
 	if( !regmap ) binary = regrt::RegProfileSet(userMR);
 	if(  binary ) okload = regrt::MemRegLoadBinary(NULL, false);
 	else          okload = regrt::MemRegLoadText  (NULL, false);
@@ -500,7 +504,7 @@ bool jpeRegKey::Init(LPCTSTR regpath)
 		 okload =  true;
 
 	if( okload && regrt::gPipeData.filReg )
-		regrt::MemRegCreateHierarchy();
+		regrt::MemRegCreateHierarchy(false);
 
 	if( okload && !regrt::gPipeData.regMerge )
 	{
@@ -516,13 +520,41 @@ bool jpeRegKey::Init(LPCTSTR regpath)
 		}
 	}
 
+#ifdef REGDBASE
+	if( !okload && binary && share )
+		regrt::MemRegUnload(true);
+#endif
+
 	return okload;
 }
 
 // ----------------------------------------------------------------------------
-bool jpeRegKey::Dump()
+void jpeRegKey::DeInit()
 {
-	return regrt::MemRegUnload();
+#ifdef REGDBASE
+	if( regrt::gMemKeys.DBase() )
+		regrt::MemRegUnload(true);
+#endif
+}
+
+// ----------------------------------------------------------------------------
+bool jpeRegKey::Dump(bool force)
+{
+#ifdef REGDBASE
+	if( regrt::gMemKeys.DBase() && !force )
+		return regrt::MemRegUnload(false);
+
+	bool   dbase = regrt::gMemKeys.DBase();
+	regrt::gMemKeys.DBase(false);
+#endif
+
+	bool   ret   = regrt::MemRegUnload(false);
+
+#ifdef REGDBASE
+	regrt::gMemKeys.DBase(dbase);
+#endif
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------

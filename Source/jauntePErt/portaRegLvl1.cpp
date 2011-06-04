@@ -190,11 +190,11 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 				memRegKeyIt mkIt = MemRegAddKey(it->pathW, temp, true);
 
 				if( sclss.size() )
-				MemRegAddVal(mkIt, REG_CLASSNMSZW, REG_SZ, (BYTE*)wclss, lclss*sizeof(WCHAR));
-				MemRegAddVal(mkIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"",         sizeof(WCHAR));
+				MemRegAddVal(mkIt, REG_CLASSNMSZW, REG_SZ, (BYTE*)wclss, lclss*sizeof(WCHAR), true);
+				MemRegAddVal(mkIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"",         sizeof(WCHAR), true);
 
 				if( gPipeData.filReg )
-					MemRegCreateHierarchy(mkIt);
+					MemRegCreateHierarchy(mkIt, true);
 
 				UnlockMemReg();
 
@@ -241,6 +241,9 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 // ----------------------------------------------------------------------------
 HKEY OpnRegKey(HKEY hKey, LPCSTR subKey, LPCSTR clss, DWORD opts, REGSAM rsam, bool create, DWORD* disp, bool* inIni=NULL)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	HKEY hRet = NULL;
 	HKEY hOpn = NULL;
 	bool port = IsPortable(hKey, subKey); // see if not tracking yet but exists in ini registry
@@ -313,6 +316,9 @@ HKEY OpnRegKey(HKEY hKey, LPCSTR subKey, LPCSTR clss, DWORD opts, REGSAM rsam, b
 // ----------------------------------------------------------------------------
 HKEY OpnRegKey2(castring& kpath, HKEY hKey, LPCSTR subKey, LPCSTR clss, DWORD opts, REGSAM rsam, bool create, DWORD* disp, bool* inIni=NULL)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	HKEY hRet = NULL;
 	HKEY hOpn = NULL;
 	bool port = IsPortable(kpath); // see if not tracking yet but exists in ini registry
@@ -387,6 +393,9 @@ HKEY OpnRegKey2(castring& kpath, HKEY hKey, LPCSTR subKey, LPCSTR clss, DWORD op
 // ----------------------------------------------------------------------------
 HKEY OpnRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, DWORD opts, REGSAM rsam, bool create, DWORD* disp, bool* inIni=NULL)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	HKEY hRet = NULL;
 	HKEY hOpn = NULL;
 	bool port = IsPortable(hKey, subKey); // see if not tracking yet but exists in ini registry
@@ -458,6 +467,9 @@ HKEY OpnRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, DWORD opts, REGSAM rsam,
 // ----------------------------------------------------------------------------
 HKEY OpnRegKey2(cwstring& kpath, HKEY hKey, LPCWSTR subKey, LPCWSTR clss, DWORD opts, REGSAM rsam, bool create, DWORD* disp, bool* inIni=NULL)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 //	BEGINTFS();
 	HKEY hRet = NULL;
 	HKEY hOpn = NULL;
@@ -542,7 +554,9 @@ HKEY OpnRegKey(HKEY hKey, LPCVOID subKey, LPCVOID clss, DWORD opts, REGSAM rsam,
 //	return ansi ?
 //		OpnRegKey(hKey, (LPCSTR) subKey, (LPCSTR) clss, opts, rsam, create, disp, inIni) :
 //		OpnRegKey(hKey, (LPCWSTR)subKey, (LPCWSTR)clss, opts, rsam, create, disp, inIni);
-
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	wstring skw     = L"";
 	wstring clw     = L"";
 	LPCWSTR subKeyW = (LPCWSTR)subKey;
@@ -637,6 +651,9 @@ HKEY OpnRegKey(HKEY hKey, LPCVOID subKey, LPCVOID clss, DWORD opts, REGSAM rsam,
 // ----------------------------------------------------------------------------
 bool GetRegVal(HKEY hKey, LPCSTR subKey, LPCSTR value, DWORD* type, BYTE* data, DWORD* size, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	astring sect;
 	bool    okay = false;
 	bool    fnd  = GetSect(hKey, subKey, sect);
@@ -670,6 +687,9 @@ bool GetRegVal(HKEY hKey, LPCSTR subKey, LPCSTR value, DWORD* type, BYTE* data, 
 // ----------------------------------------------------------------------------
 bool GetRegVal2(castring& sect, LPCSTR value, DWORD* type, BYTE* data, DWORD* size, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	bool okay = false;
 	bool fnd  = sect.size() > 0;
 #ifdef _LOGREG
@@ -702,6 +722,9 @@ bool GetRegVal2(castring& sect, LPCSTR value, DWORD* type, BYTE* data, DWORD* si
 // ----------------------------------------------------------------------------
 bool GetRegVal(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD* type, BYTE* data, DWORD* size, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	wstring sect;
 	bool    okay = false;
 	bool    fnd  = GetSect(hKey, subKey, sect);
@@ -735,6 +758,9 @@ bool GetRegVal(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD* type, BYTE* data
 // ----------------------------------------------------------------------------
 bool GetRegVal2(cwstring& sect, LPCWSTR value, DWORD* type, BYTE* data, DWORD* size, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	bool okay = false;
 	bool fnd  = sect.size() > 0;
 #ifdef _LOGREG
@@ -778,6 +804,9 @@ bool GetRegVal(HKEY hKey, LPCVOID subKey, LPCVOID value, DWORD* type, BYTE* data
 // ----------------------------------------------------------------------------
 bool SetRegVal(HKEY hKey, LPCSTR subKey, LPCSTR value, DWORD type, CONST BYTE* data, DWORD size)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	astring sect;
 	bool    fnd = GetSect(hKey, subKey, sect);
 #ifdef _LOGREG
@@ -828,6 +857,9 @@ bool SetRegVal(HKEY hKey, LPCSTR subKey, LPCSTR value, DWORD type, CONST BYTE* d
 // ----------------------------------------------------------------------------
 bool SetRegVal2(castring& sect, LPCSTR value, DWORD type, CONST BYTE* data, DWORD size)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	bool fnd = sect.size() > 0;
 #ifdef _LOGREG
 	if( !fnd ) LOGGET("SetRegVal: hKey's skey not found - returning false", true);
@@ -877,6 +909,9 @@ bool SetRegVal2(castring& sect, LPCSTR value, DWORD type, CONST BYTE* data, DWOR
 // ----------------------------------------------------------------------------
 bool SetRegVal(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD type, CONST BYTE* data, DWORD size)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	wstring sect;
 	bool    fnd = GetSect(hKey, subKey, sect);
 #ifdef _LOGREG
@@ -927,6 +962,9 @@ bool SetRegVal(HKEY hKey, LPCWSTR subKey, LPCWSTR value, DWORD type, CONST BYTE*
 // ----------------------------------------------------------------------------
 bool SetRegVal2(cwstring& sect, LPCWSTR value, DWORD type, CONST BYTE* data, DWORD size)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	bool fnd = sect.size() > 0;
 #ifdef _LOGREG
 	if( !fnd ) LOGGET("SetRegVal: hKey's skey not found - returning false", true);
@@ -988,6 +1026,9 @@ bool SetRegVal(HKEY hKey, LPCVOID subKey, LPCVOID value, DWORD type, CONST BYTE*
 // ----------------------------------------------------------------------------
 bool DelRegKey(HKEY hKey, LPCSTR subKey)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	astring sect;
 	bool    fnd = GetSect(hKey, subKey, sect);
 #ifdef _LOGREG
@@ -1036,6 +1077,9 @@ bool DelRegKey(HKEY hKey, LPCSTR subKey)
 // ----------------------------------------------------------------------------
 bool DelRegKey(HKEY hKey, LPCWSTR subKey)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	wstring sect;
 	bool    fnd = GetSect(hKey, subKey, sect);
 #ifdef _LOGREG
@@ -1089,7 +1133,9 @@ bool DelRegKey(HKEY hKey, LPCVOID subKey, bool ansi)
 //	return ansi ?
 //		DelRegKey(hKey, (LPCSTR) subKey) :
 //		DelRegKey(hKey, (LPCWSTR)subKey);
-
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	wstring skw     = L"";
 	LPCWSTR subKeyW = (LPCWSTR)subKey;
 
@@ -1159,6 +1205,9 @@ bool DelRegKey(HKEY hKey, LPCVOID subKey, bool ansi)
 // ----------------------------------------------------------------------------
 bool DelRegVal(HKEY hKey, LPCSTR value)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	astring skey = GetKeyA(hKey);
 	if( !skey.size() ) return false;
 
@@ -1187,6 +1236,9 @@ bool DelRegVal(HKEY hKey, LPCSTR value)
 // ----------------------------------------------------------------------------
 bool DelRegVal(HKEY hKey, LPCWSTR value)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	wstring skey = GetKeyW(hKey);
 	if( !skey.size() ) return false;
 
@@ -1218,7 +1270,9 @@ bool DelRegVal(HKEY hKey, LPCWSTR value)
 bool DelRegVal(HKEY hKey, LPCVOID value, bool ansi)
 {
 //	return ansi ? DelRegVal(hKey, (LPCSTR)value) : DelRegVal(hKey, (LPCWSTR)value);
-
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	wstring svl    = L"";
 	LPCWSTR valueW = (LPCWSTR)value;
 
@@ -1418,6 +1472,9 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 //bool EnmRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPSTR clss, DWORD* szcl, LONG& ret)
 bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPSTR clss, DWORD* szcl, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	CHAR     msg[MAXPATH*2];
 	sprintf (msg, "EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
@@ -1492,6 +1549,9 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPS
 //bool EnmRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LPWSTR clss, DWORD* szcl, LONG& ret)
 bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LPWSTR clss, DWORD* szcl, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
 	swprintf(msg, L"EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
@@ -1570,7 +1630,9 @@ bool EnmRegKey(regKeyIt& kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, 
 //	return ansi ?
 //		EnmRegKey(kIt, hKey, index, (LPSTR) name, sznm, (LPSTR) clss, szcl, ret) :
 //		EnmRegKey(kIt, hKey, index, (LPWSTR)name, sznm, (LPWSTR)clss, szcl, ret);
-
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	{
 	WCHAR    msg[MAXPATH*2];
@@ -1680,6 +1742,9 @@ bool EnmRegKey(regKeyIt& kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, 
 //bool EnmRegVal(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWORD* type, BYTE* data, DWORD* szdata, LONG& ret)
 bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWORD* type, BYTE* data, DWORD* szdata, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	CHAR     msg[MAXPATH*2];
 	sprintf (msg, "EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
@@ -1923,6 +1988,9 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 //bool EnmRegVal(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DWORD* type, BYTE* data, DWORD* szdata, LONG& ret)
 bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DWORD* type, BYTE* data, DWORD* szdata, LONG& ret)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
 	swprintf(msg, L"EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
@@ -2170,7 +2238,9 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 //	return ansi ?
 //		EnmRegVal(kIt, hKey, index, (LPSTR) name, sznm, type, data, szdata, ret) :
 //		EnmRegVal(kIt, hKey, index, (LPWSTR)name, sznm, type, data, szdata, ret);
-
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	{
 	LPCSTR   psd = "<passed>";
@@ -2415,6 +2485,9 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 //bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen)
 bool QryRegKey(regKey* kIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	CHAR     msg[MAXPATH*2];
 	LPCSTR   pas = "<passed>";
@@ -2558,6 +2631,9 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, 
 //bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPWSTR clss, DWORD* szcl, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen)
 bool QryRegKey(regKey* kIt, HKEY hKey, LPWSTR clss, DWORD* szcl, DWORD* subKeys, DWORD* maxSubKeyLen, DWORD* maxClassLen, DWORD* values, DWORD* maxValNameLen, DWORD* maxValueLen)
 {
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
 	LPCWSTR  pas = L"<passed>";
@@ -2705,7 +2781,9 @@ bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPVOID clss, DWORD* szcl
 //	return ansi ?
 //		QryRegKey(kIt, eIt, hKey, (LPSTR) clss, szcl, subKeys, maxSubKeyLen, maxClassLen, values, maxValNameLen, maxValueLen) :
 //		QryRegKey(kIt, eIt, hKey, (LPWSTR)clss, szcl, subKeys, maxSubKeyLen, maxClassLen, values, maxValNameLen, maxValueLen);
-
+#ifdef REGDBASE
+	MemRegSyncUp();
+#endif
 	#ifdef _LOGREG
 	{
 	CHAR     msg[MAXPATH*2];
