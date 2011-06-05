@@ -1,0 +1,132 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta name="description" content="JauntePE" />
+<link rel="stylesheet" type="text/css" href="files/main.css" />
+<link rel="shortcut icon" href="files/main.ico" type="image/ico" />
+<title>JauntePE - Testing Portable Registry Sharing</title>
+</head>
+
+<body>
+<div id="container">
+<div id="head"><h1>Testing Portable Registry Sharing</h1></div>
+
+<div id="content">
+<p>
+Prior to build 20110604-001, JPEized apps each made use of their own in-memory copy of their package's portable registry.
+These copies were not shared between concurrently running apps.
+Also, any changes made did not get written to disk until the app ended.
+</p>
+<p>
+Starting with build 20110604-001, there is now an option available to run JPEized apps so that they make use of a concurrently shared portable registry.
+Although still a work-in-progress, each app may now see and react to changes made by other apps that are running at the same time, making the portable registry behave more like the Windows system registry behaves.
+</p>
+<p>
+This test verifies that JauntePE provides portably packaged apps with the means to use the portable registry as a shared data store for concurrently running apps.
+</p>
+<p>
+Before beginning with the test steps given below, make sure you have the latest <a href="http://sourceforge.net/projects/jauntepe/files/JauntePE060Nightly.zip/download">nightly build version of JauntePE</a>.
+<ul>
+<li>Start JauntePE.</li>
+<li>Open <b>Edit->Package Settings</b> via the menu.</li>
+<li>Click on the <b>Registry Type</b> tab.</li>
+<li>Select the <b>Basic Plus</b> option.</li>
+<li>Select the <b>OK</b> button.
+<li>Left click on the <b>Portable Registry</b> tab.</li>
+<li>Right click and select <b>Add Current User Key</b> somewhere within the inner contents box.</li>
+<li>Left click on the <b>Package Contents</b> tab.</li>
+<li>Right click and select <b>Add Program Files</b> somewhere within the inner contents box.</li>
+<li>Left click on the <b>Program Files</b> icon. You can also left double click for faster browsing.</li>
+<li>Open an explorer or similar file system browsing window.</li>
+<li>Browse to the JauntePE <b>Samples\TestRegSharing</b> folder.</li>
+<li>Drag-n-drop the TestRegSharing.exe file to JauntePE's <b>Package Contents</b> window.</li>
+<li>Make the JauntePE window your active working window.</li>
+<li>Right click on the <b>TestRegSharing.exe</b> icon and select <b>Add Launcher</b>.</li>
+<li>Make your file system browsing window your active working window.</li>
+<li>Browse to the JauntePE <b>Toolbox\Quickie</b> folder.</li>
+<li>
+Run the JPEized <b>TestRegSharing</b> app.
+You should see a changing bar graph in the opened window.
+In that window, there should be one changing vertical bar.
+The bar's height changes as the app changes its corresponding value in the registry.
+</li>
+<li>
+Run the JPEized <b>TestRegSharing</b> app again.
+You should now have two opened windows, each with a changing bar graph made up of two vertical bars.
+The first bar is for the first window's running instance of the app.
+The second bar is for the second window's running instance of the app.
+Each window's bar graph should look and change close to the same as the other window's bar graph.
+This represents two different app instances reading and writing to the same package's portable registry concurrently.
+</li>
+<li>
+Feel free to run as many additional instances of the app as you like (up to 128 is supported by the app.)
+Each new running instance of the app should result in each open window showing roughly the same bar graph that changes in the same way over time.
+To make the app running and window placement more manageable, there is a right click context menu available.
+It has selections for starting 1, 2, 4, or 8 new instances of the app plus a selection for tiling all of the currently open windows.
+To use it, simply right click somewhere within one of the open test windows.
+</li>
+<li>
+When you're done with this first part of the test, close down a few of the windows.
+Note that each window's bar graph changes to contain a missing bar corresponding to each window instance you close.
+Once you've closed a few down, switch back to the JauntePE window.
+</li>
+<li>Left click on the <b>Portable Registry</b> tab.</li>
+<li>Right click somewhere within the contents window and select <b>Refresh</b>.</lib>
+<li>Select the down arrow button for the <b>Registry Keys</b> combo box above the contents window and select <b>Current User\Software\TestJPE</b>.</li>
+<li>If you're not already in <b>details</b> view, switch to it now by left clicking on the <b>View Type</b> button just to the right of the combo box.</li>
+<li>
+You should see a <b>Default</b> entry.
+It's <b>Data</b> value represents the number of vertical bars you should see in each bar graph.
+If you'd like, change that value now by left double clicking on it.
+It's new value should be greater than the number of currently open windows.
+Once you make the value change and select OK, you should see each open window's bar graph change in the same way.
+</li>
+<li>You should also see a number of "Test JPE Concurrent Registry Usage" entries.
+If you have 8 open test windows, there should be 8 of those entries.
+Each of those entries <b>Data</b> values represents the height of its corresponding vertical bar in the bar graphs.
+If you'd like, change one or more of them in the same way as you changed the <b>Default</b> value.
+The new values should be between 0 and 50.
+Once you make a value change and select OK, you should see each open window's bar graph change in the same way.
+</li>
+<li>Close the remaining open test windows by right clicking in one of them and selecting <b>Close All</b>.</li>
+<li>Close JauntePE.</li>
+</ul>
+</p>
+<p>
+<center>jpe icon &copy; lance lueloff aka kundalini</center>
+<center>site css &copy; plastic of <a href="http://virtualplastic.net">virtual plastic</a></center>
+<br>
+</p>
+</div>
+
+<div id="menu">
+<ul>
+<li class="cat">
+	<ul>
+	<li><a href="index.html">Home</a></li>
+	<li><a href="about.html">About</a></li>
+	</ul>
+</li>
+<li class="cat active_cat">Testing
+	<ul class="active">
+	<li><a href="tests.html">Overview</a></li>
+	<li><a href="testdlluse.html">Portable DLL Use Test</a></li>
+	<li><a href="testcdriveuse.html">Portable C Drive Use Test</a></li>
+	<li><a href="testprofport.html">Portable Ini Profile Use Test</a></li>
+	<li class="active">Portable Reg Sharing Test</li>
+	</ul>
+</li>
+<li class="cat">
+	<ul>
+	<li><a href="http://sourceforge.net/apps/phpbb/jauntepe/index.php">Forums</a></li>
+	<li><a href="http://sourceforge.net/projects/jauntepe/files/">Downloads</a></li>
+	</ul>
+</li>
+</ul> 
+<center><a href="http://sourceforge.net/projects/jauntepe"><img src="http://sflogo.sourceforge.net/sflogo.php?group_id=373205&amp;type=13" width="120" height="30" alt="Get JauntePE at SourceForge.net. Fast, secure and Free Open Source software downloads" /></a></center>
+</div>
+
+</div>
+</body>
+</html>

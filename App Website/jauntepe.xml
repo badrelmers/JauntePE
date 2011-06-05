@@ -16,6 +16,29 @@
 		</image>
 
 		<item>
+			<title>GUI and Runtime Fixes and Additions</title>
+			<link>http://jauntepe.sf.net/news.html</link>
+			<guid>http://jauntepe.sf.net/news.html</guid>
+			<pubDate>Sat, 04 Jun 2011 17:00:00 GMT</pubDate>
+			<description>
+<![CDATA[
+<p>
+Today's "nightly" build fixes some quirky bugs found in the runtime and gui when running on 2K and XP.
+</p>
+<p>
+Initial advanced package configuration manipulating was also added to the gui via a "Registry Type" settings page.
+</p>
+<p>
+The build also adds initial support for concurrent portable registry use. Complete support will hopefully come with the next build.
+</p>
+<p>
+Please see the build's changelog for specifics and for how to upgrade your existing packages to make use of the new runtime fixes and features.
+</p>
+			]]>
+			</description>
+		</item>
+
+		<item>
 			<title>Portable Registry Browser and Editor Added</title>
 			<link>http://jauntepe.sf.net/news.html</link>
 			<guid>http://jauntepe.sf.net/news.html</guid>
