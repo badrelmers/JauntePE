@@ -1751,6 +1751,8 @@ bool MemRegUnload(bool closeOnly)
 		return true; // something else is also using the reg file so leave it alone
 	}
 
+	MemRegSyncUp();
+
 	if( (file = CreateFileW(tmp1.c_str(), GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, 0)) == INVALID_HANDLE_VALUE )
 	{
 		LOGTOINI("MemRegUnload: ***** FAILED TO OPEN .REG FILE *****", true);
@@ -1913,22 +1915,28 @@ bool MemRegSyncUp()
 	bool   chgd = false;
 
 	LockMemReg();
-	LockMemRegFile();
+//	LockMemRegFile();
 
 	do
 	{
-		DWORD ppos, size, read;
+		DWORD      ppos,  size, read;
+		OVERLAPPED ov = { 0, 0, 4, 0, 0 };
 
 		if( (file = gMemKeys.File())                          == NULL )       break;
 		if( (ppos = SetFilePointer(file, 0, 0, FILE_CURRENT)) == 0xFFFFFFFF ) break;
 		if(         SetFilePointer(file, 4, 0, FILE_BEGIN)    == 0xFFFFFFFF ) break;
-		if( !ReadFile(file, &size, 4, &read, 0) )                             break;
+		if( !LockFileEx(file, 0, 0, 4, 0, &ov) )                              break;
+		if( !ReadFile(file, &size,  4, &read, 0) )                            break;
+		if( !UnlockFileEx(file, 0,  4, 0, &ov) )                              break;
 
-		DWORD  szb4 =  gMemKeys.DBSize();
-		chgd = read == 4 && szb4 < size;
+		DWORD szb4 = gMemKeys.DBSize();
+		DWORD nusz = size -  szb4;
+		chgd       = read == 4 && szb4 < size;
+		ov.Offset  = szb4;
 
 		if( !chgd )                                                           break;
-		if(         SetFilePointer(file, szb4, 0, FILE_BEGIN) == 0xFFFFFFFF ) break;
+		if(  SetFilePointer(file, szb4, 0, FILE_BEGIN) == 0xFFFFFFFF )        break;
+		if( !LockFileEx(file, 0, 0, nusz, 0, &ov) )                           break;
 
 		wstring     s;
 		memRegID    id;
@@ -1939,7 +1947,8 @@ bool MemRegSyncUp()
 		DWORD       offset,  len;
 		bool        temp,    ignore;
 		BYTE        sechdr = 0xFF;
-		BYTE*       buf    = new BYTE[size-szb4];
+//		BYTE*       buf    = new BYTE[size-szb4];
+		BYTE*       buf    = new BYTE[nusz];
 
 		while( ReadFile(file, &type, 1, &read, 0) && read )
 		{
@@ -1994,6 +2003,7 @@ bool MemRegSyncUp()
 			}
 		}
 
+		UnlockFileEx  (file, 0, nusz, 0, &ov);
 		SetFilePointer(file, ppos, 0, FILE_BEGIN);
 
 		gMemKeys.DBSize(size);
@@ -2002,7 +2012,7 @@ bool MemRegSyncUp()
 	}
 	while( false );
 
-	UnlockMemRegFile();
+//	UnlockMemRegFile();
 	UnlockMemReg();
 
 	return chgd;
@@ -2018,15 +2028,18 @@ bool MemRegCheckBinaryVal(memRegValIt& vit, bool update)
 	bool   okay = true;
 
 	LockMemReg();
-	LockMemRegFile();
+//	LockMemRegFile();
 
 	if( file = gMemKeys.File() )
 	{
-		BYTE  type;
-		DWORD read = 0;
+		BYTE       type;
+		DWORD      read =   0;
+		OVERLAPPED ov   = { 0, 0, vit->second.offs, 0, 0 };
 
 		SetFilePointer(file, vit->second.offs, 0, FILE_BEGIN);
-		ReadFile(file, &type, 1, &read, 0);
+		LockFileEx(file, 0, 0, 1, 0, &ov);
+		ReadFile(file, &type,  1, &read, 0);
+		UnlockFileEx(file, 0,  1, 0, &ov);
 
 		if( read == 1 && (type & 0xF0) == 0xE0 )
 		{
@@ -2036,16 +2049,25 @@ bool MemRegCheckBinaryVal(memRegValIt& vit, bool update)
 		else
 		if( update )
 		{
+			DWORD size = 0;
 			DWORD offs = 4 + vit->first.wname.size()*sizeof(wchar_t);
+			ov.Offset += 1 + offs; // point lock to data size
+
 			SetFilePointer(file, offs, 0, FILE_CURRENT); // skip name size & name
 
-			DWORD size = 0;
-			ReadFile(file, &size, 4, &read, 0);
+			LockFileEx(file, 0, 0, 4, 0, &ov);
+			ReadFile(file, &size,  4, &read, 0);
+			UnlockFileEx(file, 0,  4, 0, &ov);
 
 			if( read == 4 && size )
 			{
 				BYTE* data = new BYTE[size];
-				ReadFile(file, data, size, &read, 0);
+				ov.Offset += 4; // point lock to data
+
+				LockFileEx(file, 0, 0, size, 0, &ov);
+				ReadFile(file, data,   size, &read, 0);
+				UnlockFileEx(file, 0,  size, 0, &ov);
+
 				if( read == size )
 					vit->second.set(data, size);
 				delete [] data;
@@ -2053,7 +2075,7 @@ bool MemRegCheckBinaryVal(memRegValIt& vit, bool update)
 		}
 	}
 
-	UnlockMemRegFile();
+//	UnlockMemRegFile();
 	UnlockMemReg();
 
 	return okay;
@@ -2068,23 +2090,28 @@ void MemRegWriteBinaryHdr(bool open1st)
 	HANDLE file;
 
 	LockMemReg();
-	LockMemRegFile();
+//	LockMemRegFile();
 
 	if( open1st )
 		gMemKeys.Open(GetPrfW());
 
 	if( file = gMemKeys.File() )
 	{
-		DWORD writ, size = GetFileSize(file, NULL);
-		SetFilePointer(file, 4, 0, FILE_BEGIN); // point to where file size gets stored
-		WriteFile(file, &size, 4, &writ, 0);    // store it
+		OVERLAPPED ov = { 0, 0, 4, 0, 0 };
+		DWORD      writ,  size = GetFileSize(file, NULL);
+
+		LockFileEx(file, LOCKFILE_EXCLUSIVE_LOCK, 0, 4, 0, &ov);
+		SetFilePointer(file,   4, 0, FILE_BEGIN); // point to where file size gets stored
+		WriteFile(file, &size, 4, &writ, 0);      // store it
+		UnlockFileEx(file, 0,  4, 0, &ov);
+
 		gMemKeys.DBSize(size);
 	}
 
 	if( open1st )
 		gMemKeys.Close();
 
-	UnlockMemRegFile();
+//	UnlockMemRegFile();
 	UnlockMemReg();
 }
 #endif
@@ -2097,22 +2124,24 @@ void MemRegWriteBinaryKey(memRegKeyIt& kit, bool remove)
 	HANDLE file;
 
 	LockMemReg();
-	LockMemRegFile();
+//	LockMemRegFile();
 
 	if( file = gMemKeys.File() )
 	{
-		DWORD writ;
-		DWORD offs = kit->second.offs;
+		DWORD writ, offs = kit->second.offs;
 
 		if( offs )
 		{
-			SetFilePointer(file, offs, 0, FILE_BEGIN); // point to key's type
+			SetFilePointer(file, offs, 0, FILE_BEGIN);   // point to key's type
 
 			if( remove )
 			{
-				BYTE type        = 0xEF;               // deleted key type
-				WriteFile(file, &type, 1, &writ, 0);   // make it ignored
-				kit->second.offs = 0;                  // mark as deleted
+				BYTE        type =   0xEF;               // deleted key type
+				OVERLAPPED  ov   = { 0, 0, offs, 0, 0 };
+				LockFileEx  (file,   LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, &ov);
+				WriteFile   (file,  &type, 1, &writ, 0); // make it ignored
+				UnlockFileEx(file,   0, 1, 0, &ov);
+				kit->second.offs =   0;                  // mark as deleted
 			}
 		}
 
@@ -2120,20 +2149,23 @@ void MemRegWriteBinaryKey(memRegKeyIt& kit, bool remove)
 		{
 			if( !offs )
 			{
-				BYTE  sechdr     = 0xFF;
-				DWORD nlen       = kit->first.wname.size()*sizeof(wchar_t);
-				kit->second.offs = SetFilePointer(file, 0, 0,  FILE_END);
+				BYTE        sechdr =   0xFF;
+				DWORD       nlen   =   kit->first.wname.size()*sizeof(wchar_t);
+				kit->second.offs   =   SetFilePointer(file, 0, 0,  FILE_END);
+				OVERLAPPED  ov     = { 0, 0, kit->second.offs, 0, 0 };
 
-				WriteFile(file, &sechdr,                   1,    &writ, 0);
-				WriteFile(file, &nlen,                     4,    &writ, 0);
-				WriteFile(file,  kit->first.wname.c_str(), nlen, &writ, 0);
+				LockFileEx  (file, LOCKFILE_EXCLUSIVE_LOCK,  0,    1+4+nlen, 0, &ov);
+				WriteFile   (file, &sechdr,                  1,    &writ, 0);
+				WriteFile   (file, &nlen,                    4,    &writ, 0);
+				WriteFile   (file, kit->first.wname.c_str(), nlen, &writ, 0);
+				UnlockFileEx(file, 0, 1+4+nlen, 0, &ov);
 
 				MemRegWriteBinaryHdr(false);
 			}
 		}
 	}
 
-	UnlockMemRegFile();
+//	UnlockMemRegFile();
 	UnlockMemReg();
 }
 #endif
@@ -2146,16 +2178,17 @@ void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool
 	HANDLE file;
 
 	LockMemReg();
-	LockMemRegFile();
+//	LockMemRegFile();
 
 	if( file = gMemKeys.File() )
 	{
-		DWORD       nlen,   writ;
-		cmemRegID&  vid  =  vit->first;
-		memRegVal&  vdat =  vit->second;
-		DWORD       size =  vdat.size();
-		DWORD       offs =  vdat.offs;
-		const BYTE* data = &vdat.get().front();
+		DWORD       nlen,    writ;
+		cmemRegID&  vid  =   vit->first;
+		memRegVal&  vdat =   vit->second;
+		DWORD       size =   vdat.size();
+		DWORD       offs =   vdat.offs;
+		OVERLAPPED  ov   = { 0, 0, 0, 0, 0 };
+		const BYTE* data =  &vdat.get().front();
 
 		if( offs )
 		{
@@ -2163,9 +2196,12 @@ void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool
 
 			if( remove || size > prevSize )
 			{
-				BYTE type = vdat.type  |  0xE0;            // deleted value type
-				WriteFile(file, &type, 1, &writ, 0);       // make it ignored
-				vdat.offs = 0;                             // mark as deleted
+				BYTE         type =   vdat.type  |  0xE0;  // deleted value type
+				ov.Offset         =   offs;
+				LockFileEx  (file,    LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, &ov);
+				WriteFile   (file,   &type, 1, &writ, 0);  // make it ignored
+				UnlockFileEx(file,    0, 1, 0, &ov);
+				vdat.offs         =   0;                   // mark as deleted
 				SetFilePointer(file, -1, 0, FILE_CURRENT); // point to value's type
 			}
 		}
@@ -2176,38 +2212,52 @@ void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool
 
 			if( append )
 			{
-				BYTE  sechdr =   0xFF;
-				nlen         =   kid.wname.size()*sizeof(wchar_t);
-				DWORD koffs  =   SetFilePointer(file, 0, 0, FILE_END);
+				BYTE  sechdr = 0xFF;
+				nlen         = kid.wname.size()*sizeof(wchar_t);
+				DWORD koffs  = SetFilePointer(file, 0, 0, FILE_END);
+				ov.Offset    = koffs;
 
-				WriteFile(file, &sechdr,            1,    &writ, 0);
-				WriteFile(file, &nlen,              4,    &writ, 0);
-				WriteFile(file,  kid.wname.c_str(), nlen, &writ, 0);
+				LockFileEx  (file,  LOCKFILE_EXCLUSIVE_LOCK, 0, 1+4+nlen, 0, &ov);
+				WriteFile   (file, &sechdr,            1,    &writ, 0);
+				WriteFile   (file, &nlen,              4,    &writ, 0);
+				WriteFile   (file,  kid.wname.c_str(), nlen, &writ, 0);
+				UnlockFileEx(file,  0, 1+4+nlen, 0, &ov);
 
-				nlen         =   vid.wname.size()*sizeof(wchar_t);
-				vdat.offs    =   SetFilePointer(file, 0, 0, FILE_END);
+				nlen         = vid.wname.size()*sizeof(wchar_t);
+				vdat.offs    = SetFilePointer(file, 0, 0, FILE_END);
+				ov.Offset    = vdat.offs;
 
-				WriteFile(file, &vdat.type,         1,    &writ, 0);
-				WriteFile(file, &nlen,              4,    &writ, 0);
-				WriteFile(file,  vid.wname.c_str(), nlen, &writ, 0);
+				LockFileEx  (file,  LOCKFILE_EXCLUSIVE_LOCK, 0, 1+4+nlen, 0, &ov);
+				WriteFile   (file, &vdat.type,         1,    &writ, 0);
+				WriteFile   (file, &nlen,              4,    &writ, 0);
+				WriteFile   (file,  vid.wname.c_str(), nlen, &writ, 0);
+				UnlockFileEx(file,  0, 1+4+nlen, 0, &ov);
+				ov.Offset    = SetFilePointer(file,  0,   0, FILE_CURRENT); // point to value's size
 			}
 			else
 			{
-				nlen         =   5 + vid.wname.size()*sizeof(wchar_t);
-				SetFilePointer(file, nlen, 0, FILE_CURRENT); // point to value's size
+				nlen         = 5 + vid.wname.size()*sizeof(wchar_t);
+				ov.Offset    = SetFilePointer(file, nlen, 0, FILE_CURRENT); // point to value's size
 			}
 
-			WriteFile(file, &size, 4, &writ, 0);
+			LockFileEx  (file,  LOCKFILE_EXCLUSIVE_LOCK, 0, 4, 0, &ov);
+			WriteFile   (file, &size, 4, &writ, 0);
+			UnlockFileEx(file,  0,    4,  0,   &ov);
 
 			if( data && size )
-				WriteFile(file, data, size, &writ, 0);
+			{
+				ov.Offset   += 4;
+				LockFileEx  (file, LOCKFILE_EXCLUSIVE_LOCK, 0, size, 0, &ov);
+				WriteFile   (file, data, size, &writ, 0);
+				UnlockFileEx(file, 0,    size,  0,   &ov);
+			}
 
 			if( append )
 				MemRegWriteBinaryHdr(false);
 		}
 	}
 
-	UnlockMemRegFile();
+//	UnlockMemRegFile();
 	UnlockMemReg();
 }
 #endif

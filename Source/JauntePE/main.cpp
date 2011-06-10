@@ -3607,8 +3607,12 @@ void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 		if( install )
 		{
 			tstring  runcfg = gRuntime.dir + _T("\\Toolbox\\Configs\\_Install_JauntePE_jauntePE.ini");
+
 			MoveFile(jpecfg.c_str(), cfgsav.c_str());
 			CopyFile(runcfg.c_str(), jpecfg.c_str(), FALSE);
+
+			if( gRuntime.regtype == 2 || gRuntime.regtype == 4 )
+				WritePrivateProfileString(_T("Redirection"), _T("RegDBase"), _T("1"), jpecfg.c_str());
 		}
 
 		if( !RunAppWatch(rad) )
@@ -3620,6 +3624,7 @@ void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 			MoveFile  (cfgsav.c_str(), jpecfg.c_str());
 		}
 
+		GetPkgsSize(hDlg, true);
 		SetCfgsList(hDlg);
 	}
 	else

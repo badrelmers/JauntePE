@@ -16,6 +16,21 @@
 		</image>
 
 		<item>
+			<title>Testing Portable Registry Sharing Page Added</title>
+			<link>http://jauntepe.sf.net/news.html</link>
+			<guid>http://jauntepe.sf.net/testregshare.html</guid>
+			<pubDate>Sun, 05 Jun 2011 23:00:00 GMT</pubDate>
+			<description>
+<![CDATA[
+<p>
+A <a href="http://jauntepe.sf.net/testregshare.html">Testing Portable Registry Sharing</a> page has been added to the site.
+This page verifies that JauntePE provides portably packaged apps with the means to use the portable registry as a shared data store for concurrently running apps.
+</p>
+			]]>
+			</description>
+		</item>
+
+		<item>
 			<title>GUI and Runtime Fixes and Additions</title>
 			<link>http://jauntepe.sf.net/news.html</link>
 			<guid>http://jauntepe.sf.net/news.html</guid>
