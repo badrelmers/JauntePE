@@ -72,7 +72,7 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 		if( data && size )
 			pResource->PackData(pResource->iconID, RT_GROUP_ICON, data, size);
 
-		UnlockResource(hResData);
+//		UnlockResource(hResData);
 		FreeResource(hResData);
 
 		NEWHEADER* nh = (NEWHEADER*)data;
@@ -103,7 +103,7 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 				fi++;
 			}
 
-			UnlockResource(hResData);
+//			UnlockResource(hResData);
 			FreeResource(hResData);
 		}
 
@@ -338,6 +338,6 @@ bool eresource::Extract(UINT resID)
 // ----------------------------------------------------------------------------
 void eresource::ExtractClose()
 {
-	UnlockResource(hExtract);
+//	UnlockResource(hExtract);
 	FreeResource(hExtract);
 }

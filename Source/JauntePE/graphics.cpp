@@ -67,7 +67,7 @@ HICON gfx::LoadIcon(HMODULE hModule, UINT rgbID, UINT alfID, COLORREF rgbbg)
 			UINT       redbg = (UINT)GetRValue(rgbbg);
 			UINT       grnbg = (UINT)GetGValue(rgbbg);
 			UINT       blubg = (UINT)GetBValue(rgbbg);
-			BITMAPINFO bmi   = { sizeof(BITMAPINFOHEADER), bw, bh, 1, 24, BI_RGB, 0, 0, 0, 0, 0 };
+			BITMAPINFO bmi   = { sizeof(BITMAPINFOHEADER), bw, bh, 1, 24, BI_RGB, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 			ii.hbmColor = CreateDIBSection(NULL, &bmi, DIB_RGB_COLORS, &pBits, NULL, 0);
 			ii.hbmMask  = CreateBitmap(bw, bh, 1, 1, NULL);

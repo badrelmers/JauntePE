@@ -19,11 +19,12 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#include "help.h"
 #include "main.h"
+#include "help.h"
 
 #include <shlwapi.h>
 #include <shlobj.h>
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -87,7 +88,7 @@ BOOL GetHelp(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					if( ghHelpTTip )
 					{
 						ghHelpCtl   =   hCtl;
-						TOOLINFO ti = { sizeof(ti), TTF_IDISHWND | TTF_SUBCLASS | TTF_TRANSPARENT, hDlg, (UINT)hCtl, 0, 0, 0, 0, NULL, LPSTR_TEXTCALLBACK, NULL };
+						TOOLINFO ti = { sizeof(ti), TTF_IDISHWND | TTF_SUBCLASS | TTF_TRANSPARENT, hDlg, (UINT)hCtl, 0, 0, 0, 0, 0, LPSTR_TEXTCALLBACK, 0 };
 
 						if( !main::IsXPPlus() )
 						{
@@ -175,7 +176,7 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 								false
 							};
 
-							for( int c = 0; c < SIZEOF(clsss); c++ )
+							for( size_t c = 0; c < SIZEOF(clsss); c++ )
 							{
 								if( _tcsicmp(clss,  clsss[c]) == 0 )
 								{

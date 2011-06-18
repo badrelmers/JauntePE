@@ -549,7 +549,7 @@ bool regWatchs::Create(HKEY hKey, DWORD flags, HANDLE& hEvent, bool async, bool 
 		#ifdef _LOGBUILD
 		{
 			CHAR    msg[1024];
-			sprintf(msg, "Watcher key updated: okay=%s, hEvent=%8.8x, async=%s",
+			_snprintf(msg, SIZEOF(msg), "Watcher key updated: okay=%s, hEvent=%8.8x, async=%s",
 					okay ? "yes" : "no", hEvent, async ? "yes" : "no");
 			LOGREG (msg, NULL, (LPCSTR)NULL, true);
 		}
@@ -572,7 +572,7 @@ bool regWatchs::Create(HKEY hKey, DWORD flags, HANDLE& hEvent, bool async, bool 
 		#ifdef _LOGBUILD
 		{
 			CHAR    msg[1024];
-			sprintf(msg, "Watcher key created: okay=%s, hEvent=%8.8x, async=%s",
+			_snprintf(msg, SIZEOF(msg), "Watcher key created: okay=%s, hEvent=%8.8x, async=%s",
 					okay ? "yes" : "no", hEvent, async ? "yes" : "no");
 			LOGREG (msg, NULL, (LPCSTR)NULL, true);
 		}
@@ -582,7 +582,7 @@ bool regWatchs::Create(HKEY hKey, DWORD flags, HANDLE& hEvent, bool async, bool 
 	if( okay && !async )
 	{
 		CHAR    name[MAXPATH];
-		sprintf(name, DLLNAMEA "regWatchs%lu", hKey);
+		_snprintf(name, SIZEOF(name), DLLNAMEA "regWatchs%lu", hKey);
 		it->hEvent = CreateEventA(NULL, TRUE, FALSE, name);
 		hEvent     = it->hEvent;
 
@@ -592,7 +592,7 @@ bool regWatchs::Create(HKEY hKey, DWORD flags, HANDLE& hEvent, bool async, bool 
 		#ifdef _LOGBUILD
 		{
 			CHAR    msg[1024];
-			sprintf(msg, "Watcher key internal event created: hEvent=%8.8x", hEvent);
+			_snprintf(msg, SIZEOF(msg), "Watcher key internal event created: hEvent=%8.8x", hEvent);
 			LOGREG (msg, NULL, (LPCSTR)NULL, true);
 		}
 		#endif
@@ -655,7 +655,7 @@ void regWatchs::Wait(HKEY hKey)
 	#ifdef _LOGBUILD
 	{
 		CHAR    msg[1024];
-		sprintf(msg, "* regWatchs::Wait - entry: okay=%s, hEvent=%8.8x, async=%s",
+		_snprintf(msg, SIZEOF(msg), "* regWatchs::Wait - entry: okay=%s, hEvent=%8.8x, async=%s",
 				okay ? "yes" : "no", hEvent, async ? "yes" : "no");
 		LOGREG (msg, NULL, (LPCSTR)NULL, false);
 	}
@@ -1003,8 +1003,8 @@ void InitChk(const astringsA& list, bool chkif0, bool& all, bool& some)
 // ----------------------------------------------------------------------------
 void InitChk(const wstringsA& list, bool chkif0, bool& all, bool& some)
 {
-	const int  nkeys    = SIZEOF(baseKeysW);
-	const bool samesize = list.size() == nkeys;
+	const int  nkeys    =  SIZEOF(baseKeysW);
+	const bool samesize = (int)list.size() == nkeys;
 
 	all  = samesize || (chkif0 ? list.size() == 0 : list.size() == 1 && list[0] == L"*");
 	some = list.size() > 0;
@@ -1028,34 +1028,36 @@ void InitChk(const wstringsA& list, bool chkif0, bool& all, bool& some)
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BYTE origMemReg)
 {
+#ifdef BASICLOG
 	CHAR msg[1024], pmr[32] = "", *yes = "yes", *no = "no";
 
 	if( origMemReg != pipedata.memReg )
-		sprintf(pmr, " (changed from %d)", (int)origMemReg);
+		_snprintf(pmr, SIZEOF(pmr), " (changed from %d)", (int)origMemReg);
 
 	log.push_back("-- Registry");
-	sprintf(msg,  "   Use:               %s",        pipedata.redirReg  ?  yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Use:               %s",        pipedata.redirReg  ?  yes : no);
 	log.push_back(msg);
-	sprintf(msg,  "   In-memory version: %d%s", (int)pipedata.memReg,      pmr);
+	_snprintf(msg,  SIZEOF(msg), "   In-memory version: %d%s", (int)pipedata.memReg,      pmr);
 	log.push_back(msg);
-	sprintf(msg,  "   Fill in hierarchy: %s",        pipedata.filReg    ?  yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Fill in hierarchy: %s",        pipedata.filReg    ?  yes : no);
 	log.push_back(msg);
-	sprintf(msg,  "   Browse w/real reg: %s",        pipedata.regMerge  ?  yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Browse w/real reg: %s",        pipedata.regMerge  ?  yes : no);
 	log.push_back(msg);
-	sprintf(msg,  "   Stop delete loops: %s",        pipedata.regIgnDel ?  yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Stop delete loops: %s",        pipedata.regIgnDel ?  yes : no);
 	log.push_back(msg);
-	sprintf(msg,  "   Path tokens mode:  %d",   (int)gRegTokens);
+	_snprintf(msg,  SIZEOF(msg), "   Path tokens mode:  %d",   (int)gRegTokens);
 	log.push_back(msg);
-	sprintf(msg,  "   PipeData ini:      %s",        pipedata.regIni);
+	_snprintf(msg,  SIZEOF(msg), "   PipeData ini:      %s",        pipedata.regIni);
 	log.push_back(msg);
-	sprintf(msg,  "   PipeData reg:      %s",        pipedata.regDat);
+	_snprintf(msg,  SIZEOF(msg), "   PipeData reg:      %s",        pipedata.regDat);
 	log.push_back(msg);
-	sprintf(msg,  "   Override ini1:     %s%s",      gregprf1A, skipIni ? " <in shared memory>" : "");
+	_snprintf(msg,  SIZEOF(msg), "   Override ini1:     %s%s",      gregprf1A, skipIni ? " <in shared memory>" : "");
 	log.push_back(msg);
-	sprintf(msg,  "   Override ini2:     %s%s",      gregprf2A, skipIni ? " <in shared memory>" : "");
+	_snprintf(msg,  SIZEOF(msg), "   Override ini2:     %s%s",      gregprf2A, skipIni ? " <in shared memory>" : "");
 	log.push_back(msg);
-	sprintf(msg,  "   Override reg:      %s%s",      gportregA, mapped  ? " <in shared memory>" : "");
+	_snprintf(msg,  SIZEOF(msg), "   Override reg:      %s%s",      gportregA, mapped  ? " <in shared memory>" : "");
 	log.push_back(msg);
+#endif
 
 	bool    incall  = true,  ipsall  = true,  itkall  = true;
 	bool    excall  = false, epsall  = false, etkall  = false;
@@ -1065,12 +1067,15 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 	astring incttl  = "Paths redirected", ipsttl = "Paths stored", itkttl = "Paths tokenized";
 	astring excttl  = "Not redirected",   epsttl = "Not stored",   etkttl = "Not tokenized";
 	astring ignttl  = "Ignored";
+
+#ifdef BASICLOG
 	astring incmsg  = "<everything except \"" + excttl + "\">";
 	astring excmsg  = "<everything except \"" + incttl + "\">";
 	astring ipsmsg  = "<everything except \"" + epsttl + "\">";
 	astring epsmsg  = "<everything except \"" + ipsttl + "\">";
 	astring itkmsg  = "<everything except \"" + etkttl + "\">";
 	astring etkmsg  = "<everything except \"" + itkttl + "\">";
+#endif
 
 	InitChk(gRegIncludesA,    true,  incall, incsome);
 	InitChk(gRegExcludesA,    false, excall, excsome);
@@ -1083,6 +1088,7 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 	if( ipsall && !ipssome && epsall ) ipsall = false;
 	if( itkall && !itksome && etkall ) itkall = false;
 
+#ifdef BASICLOG
 	prt::InitLog(incttl+": ", incmsg, gRegIncludesA,    incall, incsome, log);
 	prt::InitLog(excttl+": ", excmsg, gRegExcludesA,    excall, excsome, log);
 	prt::InitLog(ignttl+": ", "",     gRegIgnoresA,     false,  ignsome, log);
@@ -1091,6 +1097,7 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 	prt::InitLog(ipsttl+": ", ipsmsg, gDotRegIncludesA, ipsall, ipssome, log);
 	prt::InitLog(epsttl+": ", epsmsg, gDotRegExcludesA, epsall, epssome, log);
 	log.push_back("\r\n");
+#endif
 }
 
 #else // _JPEANSI
@@ -1098,34 +1105,36 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BYTE origMemReg)
 {
+#ifdef BASICLOG
 	WCHAR msg[1024], pmr[32] = L"", *yes = L"yes", *no = L"no";
 
 	if( origMemReg != pipedata.memReg )
-		swprintf(pmr, L" (changed from %d)", (int)origMemReg);
+		_snwprintf(pmr, SIZEOF(pmr), L" (changed from %d)", (int)origMemReg);
 
 	log.push_back(L"-- Registry");
-	swprintf(msg, L"   Use:               %s",        pipedata.redirReg  ?  yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Use:               %s",        pipedata.redirReg  ?  yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   In-memory version: %d%s", (int)pipedata.memReg,      pmr);
+	_snwprintf(msg, SIZEOF(msg), L"   In-memory version: %d%s", (int)pipedata.memReg,      pmr);
 	log.push_back(msg);
-	swprintf(msg, L"   Fill in hierarchy: %s",        pipedata.filReg    ?  yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Fill in hierarchy: %s",        pipedata.filReg    ?  yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Browse w/real reg: %s",        pipedata.regMerge  ?  yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Browse w/real reg: %s",        pipedata.regMerge  ?  yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Stop delete loops: %s",        pipedata.regIgnDel ?  yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Stop delete loops: %s",        pipedata.regIgnDel ?  yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Path tokens mode:  %d",   (int)gRegTokens);
+	_snwprintf(msg, SIZEOF(msg), L"   Path tokens mode:  %d",   (int)gRegTokens);
 	log.push_back(msg);
-	swprintf(msg, L"   PipeData ini:      %s",        pipedata.regIni);
+	_snwprintf(msg, SIZEOF(msg), L"   PipeData ini:      %s",        pipedata.regIni);
 	log.push_back(msg);
-	swprintf(msg, L"   PipeData reg:      %s",        pipedata.regDat);
+	_snwprintf(msg, SIZEOF(msg), L"   PipeData reg:      %s",        pipedata.regDat);
 	log.push_back(msg);
-	swprintf(msg, L"   Override ini1:     %s%s",      gregprf1W, skipIni ? L" <in shared memory>" : L"");
+	_snwprintf(msg, SIZEOF(msg), L"   Override ini1:     %s%s",      gregprf1W, skipIni ? L" <in shared memory>" : L"");
 	log.push_back(msg);
-	swprintf(msg, L"   Override ini2:     %s%s",      gregprf2W, skipIni ? L" <in shared memory>" : L"");
+	_snwprintf(msg, SIZEOF(msg), L"   Override ini2:     %s%s",      gregprf2W, skipIni ? L" <in shared memory>" : L"");
 	log.push_back(msg);
-	swprintf(msg, L"   Override reg:      %s%s",      gportregW, mapped  ? L" <in shared memory>" : L"");
+	_snwprintf(msg, SIZEOF(msg), L"   Override reg:      %s%s",      gportregW, mapped  ? L" <in shared memory>" : L"");
 	log.push_back(msg);
+#endif
 
 	bool    incall  = true,  ipsall  = true,  itkall  = true;
 	bool    excall  = false, epsall  = false, etkall  = false;
@@ -1135,12 +1144,15 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BY
 	wstring incttl  = L"Paths redirected", ipsttl = L"Paths stored", itkttl = L"Paths tokenized";
 	wstring excttl  = L"Not redirected",   epsttl = L"Not stored",   etkttl = L"Not tokenized";
 	wstring ignttl  = L"Ignored";
+
+#ifdef BASICLOG
 	wstring incmsg  = L"<everything except \"" + excttl + L"\">";
 	wstring excmsg  = L"<everything except \"" + incttl + L"\">";
 	wstring ipsmsg  = L"<everything except \"" + epsttl + L"\">";
 	wstring epsmsg  = L"<everything except \"" + ipsttl + L"\">";
 	wstring itkmsg  = L"<everything except \"" + etkttl + L"\">";
 	wstring etkmsg  = L"<everything except \"" + itkttl + L"\">";
+#endif
 
 	InitChk(gRegIncludesW,    true,  incall, incsome);
 	InitChk(gRegExcludesW,    false, excall, excsome);
@@ -1153,6 +1165,7 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BY
 	if( ipsall && !ipssome && epsall ) ipsall = false;
 	if( itkall && !itksome && etkall ) itkall = false;
 
+#ifdef BASICLOG
 	prt::InitLog(incttl+L": ", incmsg, gRegIncludesW,    incall, incsome, log);
 	prt::InitLog(excttl+L": ", excmsg, gRegExcludesW,    excall, excsome, log);
 	prt::InitLog(ignttl+L": ", L"",    gRegIgnoresW,     false,  ignsome, log);
@@ -1161,6 +1174,7 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BY
 	prt::InitLog(ipsttl+L": ", ipsmsg, gDotRegIncludesW, ipsall, ipssome, log);
 	prt::InitLog(epsttl+L": ", epsmsg, gDotRegExcludesW, epsall, epssome, log);
 	log.push_back(L"\r\n");
+#endif
 }
 
 #endif // _JPEANSI

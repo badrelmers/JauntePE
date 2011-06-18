@@ -338,11 +338,11 @@ DWORD   WINAPI DeferredThreadProc(LPVOID lParam);
 #ifdef _JPEANSI
 BOOL    GetExeParent (DWORD   pid,     LPCSTR  module, MODULEENTRY32& me32);
 BOOL    GetModule    (DWORD   pid,     LPCSTR  module, MODULEENTRY32& me32);
-LPSTR   GetVersionStr(HMODULE hModule, LPSTR   version);
+LPSTR   GetVersionStr(HMODULE hModule, LPSTR   version, size_t versize);
 #else
 BOOL    GetExeParent (DWORD   pid,     LPCWSTR module, MODULEENTRY32W& me32);
 BOOL    GetModule    (DWORD   pid,     LPCWSTR module, MODULEENTRY32W& me32);
-LPWSTR  GetVersionStr(HMODULE hModule, LPWSTR  version);
+LPWSTR  GetVersionStr(HMODULE hModule, LPWSTR  version, size_t versize);
 #endif
 
 void    ReduceMemory();
@@ -620,7 +620,15 @@ HANDLE CreateFileMappingW(HANDLE hFile, LPSECURITY_ATTRIBUTES secAttrs, DWORD pr
 BOOL UnmapViewOfFile(LPCVOID addr)
 {
 	ByPassAllBeg();
+
+// CodeBlocks 10.05 included mingw version
+
+#if __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+	BOOL   ret = ::UnmapViewOfFile((LPVOID)addr);
+#else
 	BOOL   ret = ::UnmapViewOfFile(addr);
+#endif
+
 	ByPassAllEnd();
 	return ret;
 }
@@ -811,7 +819,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 
 		#ifdef _LOGBUILD
 		CHAR     msg[MAXPATH];
-		sprintf (msg, "***** ADDING APP PATH \"%s\" TO THE WFS EXCLUDES LIST", ddir);
+		_snprintf(msg, SIZEOF(msg), "***** ADDING APP PATH \"%s\" TO THE WFS EXCLUDES LIST", ddir);
 		LogToIni(msg, false);
 		#endif
 	}
@@ -829,7 +837,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 	{
 //		gModGetCaller = true;
 		CHAR     msg[1024], *yes = "yes", *no = "no";
-		sprintf (msg, "HookAll=%s, ModGetCaller=%s, "
+		_snprintf(msg, SIZEOF(msg), "HookAll=%s, ModGetCaller=%s, "
 					  "WFSExcludeAll=%s, WFSCheckSkip=%s, WFSCheckIgnore=%s, "
 					  "RegExcludeAll=%s, RegCheckSkip=%s, RegCheckIgnore=%s, "
 										"RegCheckTemp=%s, RegCheckToken=%s",
@@ -855,7 +863,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 		bool    userMR =  true;
 		bool    binary =  false;
 		BYTE    memReg =  gPipeData.memReg;
-		sprintf(mapname,  DLLNAMEA "reg%lu", GetCurrentProcessId());
+		_snprintf(mapname,  SIZEOF(mapname), DLLNAMEA "reg%lu", GetCurrentProcessId());
 		bool    regmap =  reg::MemRegLoadMap(mapname, binary);
 		if(    !regmap )  binary = reg::RegProfileSet(userMR);
 		if(     regmap && gPipeData.memReg < 4 ) // memmap'd reg but wfs use spec'd
@@ -1484,7 +1492,7 @@ BOOL ThreadAttach(HMODULE hDLL)
 
 #ifdef _LOGBUILD
 	CHAR     msg[1024];
-	sprintf (msg, "ThreadID: %lu", GetCurrentThreadId());
+	_snprintf(msg, SIZEOF(msg), "ThreadID: %lu", GetCurrentThreadId());
 	LOGTOINI(msg, true);
 #endif
 
@@ -1564,7 +1572,7 @@ BOOL ThreadDetach(HMODULE hDLL)
 
 #ifdef _LOGBUILD
 	CHAR     msg[1024];
-	sprintf (msg, "ThreadID: %lu", GetCurrentThreadId());
+	_snprintf(msg, SIZEOF(msg), "ThreadID: %lu", GetCurrentThreadId());
 	LOGTOINI(msg, true);
 #endif
 
@@ -1808,19 +1816,19 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 		#endif
 
 		LOGRUNINFO(eol);
-		sprintf   (msg, " --- " APPNAMEA " runtime settings for:\r\n");
+		_snprintf(msg, SIZEOF(msg), " --- " APPNAMEA " runtime settings for:\r\n");
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
-		sprintf   (msg, " Executable:   %s (%s)\r\n", gaexePath, gPipeData.launchApp  ? "JPE launched & injected" : "JPE injected only");
+		_snprintf(msg, SIZEOF(msg), " Executable:   %s (%s)\r\n", gaexePath, gPipeData.launchApp  ? "JPE launched & injected" : "JPE injected only");
 		LOGRUNINFO(msg);
-		sprintf   (msg, " Launched by:  %s\r\n",      gotPar                          ? me32.szExePath            : "<unknown>");
+		_snprintf(msg, SIZEOF(msg), " Launched by:  %s\r\n",      gotPar                          ? me32.szExePath            : "<unknown>");
 		LOGRUNINFO(msg);
-		sprintf   (msg, " Command line: %s\r\n",      GetCommandLineA());
+		_snprintf(msg, SIZEOF(msg), " Command line: %s\r\n",      GetCommandLineA());
 		LOGRUNINFO(msg);
-		sprintf   (msg, " Current dir:  %s\r\n",      wrkdir);
+		_snprintf(msg, SIZEOF(msg), " Current dir:  %s\r\n",      wrkdir);
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
-		sprintf   (msg, " Windows info: %lu.%2.2lu.%lu.%lu  %lu.%lu.%lu.%lu  (%lu.%2.2lu.%lu)  (%s) - %s\r\n",
+		_snprintf(msg, SIZEOF(msg), " Windows info: %lu.%2.2lu.%lu.%lu  %lu.%lu.%lu.%lu  (%lu.%2.2lu.%lu)  (%s) - %s\r\n",
 				   osvi.dwMajorVersion,                  osvi.dwMinorVersion,
 				   osvi.dwBuildNumber,                   osvi.dwPlatformId,
 				   (DWORD)osvi.wServicePackMajor, (DWORD)osvi.wServicePackMinor,
@@ -1831,30 +1839,30 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 		LOGRUNINFO(msg);
 
 		#ifdef VERPLUGIN
-		sprintf   (msg, "   Shell info: %s\r\n", DLLVersion("shell32.dll").c_str());
+		_snprintf(msg, SIZEOF(msg), "   Shell info: %s\r\n", DLLVersion("shell32.dll").c_str());
 		LOGRUNINFO(msg);
-		sprintf   (msg, "     ShLW api: %s\r\n", DLLVersion("shlwapi.dll").c_str());
+		_snprintf(msg, SIZEOF(msg), "     ShLW api: %s\r\n", DLLVersion("shlwapi.dll").c_str());
 		LOGRUNINFO(msg);
-		sprintf   (msg, "     Commctrl: %s\r\n", DLLVersion("comctl32.dll").c_str());
+		_snprintf(msg, SIZEOF(msg), "     Commctrl: %s\r\n", DLLVersion("comctl32.dll").c_str());
 		LOGRUNINFO(msg);
 		#endif
-		sprintf   (msg, " %s(User is %s admin)\r\n", pd1, IAmAdmin(winNT) ? "an" : "not an");
+		_snprintf(msg, SIZEOF(msg), " %s(User is %s admin)\r\n", pd1, IAmAdmin(winNT) ? "an" : "not an");
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
 
-		sprintf   (msg, " %sJPE runtime location: %s\r\n",  pad, gadllPath);
+		_snprintf(msg, SIZEOF(msg), " %sJPE runtime location: %s\r\n",  pad, gadllPath);
 		LOGRUNINFO(msg);
-		sprintf   (msg, " %sJPE runtime version:  %s (%s - %s)\r\n", pad, GetVersionStr(hDLL, ver), bld, APIHOOKERA);
+		_snprintf(msg, SIZEOF(msg), " %sJPE runtime version:  %s (%s - %s)\r\n", pad, GetVersionStr(hDLL, ver, SIZEOF(ver)), bld, APIHOOKERA);
 		LOGRUNINFO(msg);
-		sprintf   (msg, " %sData pipe version:    %d\r\n",  pad, gPipeData.version);
+		_snprintf(msg, SIZEOF(msg), " %sData pipe version:    %d\r\n",  pad, gPipeData.version);
 		LOGRUNINFO(msg);
 		#if PIPEVERS > PIPEVERS2
-		sprintf   (msg, " %sOnly use pipe data:   %s\r\n",  pad, gPipeData.justPipeDat ? yes  : no);
+		_snprintf(msg, SIZEOF(msg), " %sOnly use pipe data:   %s\r\n",  pad, gPipeData.justPipeDat ? yes  : no);
 		LOGRUNINFO(msg);
 		#endif
-		sprintf   (msg, " %sStart suspended:      %s\r\n",  pad, gPipeData.suspended   ? yes  : no);
+		_snprintf(msg, SIZEOF(msg), " %sStart suspended:      %s\r\n",  pad, gPipeData.suspended   ? yes  : no);
 		LOGRUNINFO(msg);
-		sprintf   (msg, " %sProcess ID:           %lu\r\n", pad, GetCurrentProcessId());
+		_snprintf(msg, SIZEOF(msg), " %sProcess ID:           %lu\r\n", pad, GetCurrentProcessId());
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
 
@@ -1883,7 +1891,7 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 			default: continue;
 			}
 
-			sprintf       (msg, "-- %s plugin --", name.c_str());
+			_snprintf(msg, SIZEOF(msg), "-- %s plugin --", name.c_str());
 			log.push_front(msg);
 
 			for( astringIt it = log.begin(); it != log.end(); ++it )
@@ -1910,20 +1918,20 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 
 	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - stats begin *************************", false);
 
-	sprintf(msg, " %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", "Process  was created ",
+	_snprintf(msg, SIZEOF(msg), " %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", "Process  was created ",
 			createSTim.wHour, createSTim.wMinute, createSTim.wSecond, createSTim.wMilliseconds);
 	LOGRUNINFO(msg);
-	sprintf(msg, " %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", "Hook dll was attached",
+	_snprintf(msg, SIZEOF(msg), " %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", "Hook dll was attached",
 			attbegSTim.wHour, attbegSTim.wMinute, attbegSTim.wSecond, attbegSTim.wMilliseconds);
 	LOGRUNINFO(msg);
-	sprintf(msg, " %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", "Hook dll was finished",
+	_snprintf(msg, SIZEOF(msg), " %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", "Hook dll was finished",
 			attendSTim.wHour, attendSTim.wMinute, attendSTim.wSecond, attendSTim.wMilliseconds);
 	LOGRUNINFO(msg);
-	sprintf(msg, " %5.5lu ms for hook dll attach to begin\r\n",  attbeg);
+	_snprintf(msg, SIZEOF(msg), " %5.5lu ms for hook dll attach to begin\r\n",  attbeg);
 	LOGRUNINFO(msg);
-	sprintf(msg, " %5.5lu ms for hook dll attach to finish\r\n", attend);
+	_snprintf(msg, SIZEOF(msg), " %5.5lu ms for hook dll attach to finish\r\n", attend);
 	LOGRUNINFO(msg);
-	sprintf(msg, " %5.5lu ms for hooks to be applied (%d%% of dll attach time)\r\n", hooker, hooker*100/attend);
+	_snprintf(msg, SIZEOF(msg), " %5.5lu ms for hooks to be applied (%d%% of dll attach time)\r\n", hooker, hooker*100/attend);
 	LOGRUNINFO(msg);
 
 	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - stats end   *************************", false);
@@ -2033,19 +2041,19 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 		#endif
 
 		LOGRUNINFO(eol);
-		swprintf  (msg, L" --- " APPNAMEW L" runtime settings for:\r\n");
+		_snwprintf(msg, SIZEOF(msg), L" --- " APPNAMEW L" runtime settings for:\r\n");
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
-		swprintf  (msg, L" Executable:   %s (%s)\r\n", gwexePath, gPipeData.launchApp  ? L"JPE launched & injected" : L"JPE injected only");
+		_snwprintf(msg, SIZEOF(msg), L" Executable:   %s (%s)\r\n", gwexePath, gPipeData.launchApp  ? L"JPE launched & injected" : L"JPE injected only");
 		LOGRUNINFO(msg);
-		swprintf  (msg, L" Launched by:  %s\r\n",      gotPar                          ? me32.szExePath             : L"<unknown>");
+		_snwprintf(msg, SIZEOF(msg), L" Launched by:  %s\r\n",      gotPar                          ? me32.szExePath             : L"<unknown>");
 		LOGRUNINFO(msg);
-		swprintf  (msg, L" Command line: %s\r\n",      GetCommandLineW());
+		_snwprintf(msg, SIZEOF(msg), L" Command line: %s\r\n",      GetCommandLineW());
 		LOGRUNINFO(msg);
-		swprintf  (msg, L" Current dir:  %s\r\n",      wrkdir);
+		_snwprintf(msg, SIZEOF(msg), L" Current dir:  %s\r\n",      wrkdir);
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
-		swprintf  (msg, L" Windows info: %lu.%2.2lu.%lu.%lu  %lu.%lu.%lu.%lu  (%lu.%2.2lu.%lu)  (%s) - %s\r\n",
+		_snwprintf(msg, SIZEOF(msg), L" Windows info: %lu.%2.2lu.%lu.%lu  %lu.%lu.%lu.%lu  (%lu.%2.2lu.%lu)  (%s) - %s\r\n",
 				   osvi.dwMajorVersion,                  osvi.dwMinorVersion,
 				   osvi.dwBuildNumber,                   osvi.dwPlatformId,
 				   (DWORD)osvi.wServicePackMajor, (DWORD)osvi.wServicePackMinor,
@@ -2056,30 +2064,30 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 		LOGRUNINFO(msg);
 
 		#ifdef VERPLUGIN
-		swprintf  (msg, L"   Shell info: %s\r\n",     DLLVersion("shell32.dll").c_str());
+		_snwprintf(msg, SIZEOF(msg), L"   Shell info: %s\r\n",     DLLVersion("shell32.dll").c_str());
 		LOGRUNINFO(msg);
-		swprintf  (msg, L"     ShLW api: %s\r\n",     DLLVersion("shlwapi.dll").c_str());
+		_snwprintf(msg, SIZEOF(msg), L"     ShLW api: %s\r\n",     DLLVersion("shlwapi.dll").c_str());
 		LOGRUNINFO(msg);
-		swprintf  (msg, L"     Commctrl: %s\r\n",     DLLVersion("comctl32.dll").c_str());
+		_snwprintf(msg, SIZEOF(msg), L"     Commctrl: %s\r\n",     DLLVersion("comctl32.dll").c_str());
 		LOGRUNINFO(msg);
 		#endif
-		swprintf  (msg, L" %s(User is %s admin)\r\n", pd1, IAmAdmin(winNT) ? L"an" : L"not an");
+		_snwprintf(msg, SIZEOF(msg), L" %s(User is %s admin)\r\n", pd1, IAmAdmin(winNT) ? L"an" : L"not an");
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
 
-		swprintf  (msg, L" %sJPE runtime location: %s\r\n",  pad, gwdllPath);
+		_snwprintf(msg, SIZEOF(msg), L" %sJPE runtime location: %s\r\n",  pad, gwdllPath);
 		LOGRUNINFO(msg);
-		swprintf  (msg, L" %sJPE runtime version:  %s (%s - %s)\r\n", pad, GetVersionStr(hDLL, ver), bld, APIHOOKERW);
+		_snwprintf(msg, SIZEOF(msg), L" %sJPE runtime version:  %s (%s - %s)\r\n", pad, GetVersionStr(hDLL, ver, SIZEOF(ver)), bld, APIHOOKERW);
 		LOGRUNINFO(msg);
-		swprintf  (msg, L" %sData pipe version:    %d\r\n",  pad, gPipeData.version);
+		_snwprintf(msg, SIZEOF(msg), L" %sData pipe version:    %d\r\n",  pad, gPipeData.version);
 		LOGRUNINFO(msg);
 		#if PIPEVERS > PIPEVERS2
-		swprintf  (msg, L" %sOnly use pipe data:   %s\r\n",  pad, gPipeData.justPipeDat ? yes  : no);
+		_snwprintf(msg, SIZEOF(msg), L" %sOnly use pipe data:   %s\r\n",  pad, gPipeData.justPipeDat ? yes  : no);
 		LOGRUNINFO(msg);
 		#endif
-		swprintf  (msg, L" %sStart suspended:      %s\r\n",  pad, gPipeData.suspended   ? yes  : no);
+		_snwprintf(msg, SIZEOF(msg), L" %sStart suspended:      %s\r\n",  pad, gPipeData.suspended   ? yes  : no);
 		LOGRUNINFO(msg);
-		swprintf  (msg, L" %sProcess ID:           %lu\r\n", pad, GetCurrentProcessId());
+		_snwprintf(msg, SIZEOF(msg), L" %sProcess ID:           %lu\r\n", pad, GetCurrentProcessId());
 		LOGRUNINFO(msg);
 		LOGRUNINFO(eol);
 
@@ -2108,7 +2116,7 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 			default: continue;
 			}
 
-			swprintf      (msg, L"-- %s plugin --", name.c_str());
+			_snwprintf(msg, SIZEOF(msg), L"-- %s plugin --", name.c_str());
 			log.push_front(msg);
 
 			for( wstringIt it = log.begin(); it != log.end(); ++it )
@@ -2135,20 +2143,20 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 
 	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - stats begin *************************", false);
 
-	swprintf  (msg, L" %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", L"Process  was created ",
+	_snwprintf(msg, SIZEOF(msg), L" %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", L"Process  was created ",
 			   createSTim.wHour, createSTim.wMinute, createSTim.wSecond, createSTim.wMilliseconds);
 	LOGRUNINFO(msg);
-	swprintf  (msg, L" %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", L"Hook dll was attached",
+	_snwprintf(msg, SIZEOF(msg), L" %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", L"Hook dll was attached",
 			   attbegSTim.wHour, attbegSTim.wMinute, attbegSTim.wSecond, attbegSTim.wMilliseconds);
 	LOGRUNINFO(msg);
-	swprintf  (msg, L" %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", L"Hook dll was finished",
+	_snwprintf(msg, SIZEOF(msg), L" %s at %2.2d:%2.2d:%2.2d.%3.3d (GMT)\r\n", L"Hook dll was finished",
 			   attendSTim.wHour, attendSTim.wMinute, attendSTim.wSecond, attendSTim.wMilliseconds);
 	LOGRUNINFO(msg);
-	swprintf  (msg, L" %5.5lu ms for hook dll attach to begin\r\n",  attbeg);
+	_snwprintf(msg, SIZEOF(msg), L" %5.5lu ms for hook dll attach to begin\r\n",  attbeg);
 	LOGRUNINFO(msg);
-	swprintf  (msg, L" %5.5lu ms for hook dll attach to finish\r\n", attend);
+	_snwprintf(msg, SIZEOF(msg), L" %5.5lu ms for hook dll attach to finish\r\n", attend);
 	LOGRUNINFO(msg);
-	swprintf  (msg, L" %5.5lu ms for hooks to be applied (%d%% of dll attach time)\r\n", hooker, hooker*100/attend);
+	_snwprintf(msg, SIZEOF(msg), L" %5.5lu ms for hooks to be applied (%d%% of dll attach time)\r\n", hooker, hooker*100/attend);
 	LOGRUNINFO(msg);
 
 	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - stats end   *************************", false);
@@ -2212,7 +2220,7 @@ astring DLLVersion(LPCSTR dllfile)
 			if( SUCCEEDED(hr) )
 			{
 				CHAR      nbr[1024];
-				wsprintfA(nbr, "%lu.%2.2lu.%lu.%lu (%lu-%lu.%2.2lu.%lu.%lu)",
+				w_snprintfA(nbr, "%lu.%2.2lu.%lu.%lu (%lu-%lu.%2.2lu.%lu.%lu)",
 						  dvi.info1.dwMajorVersion, dvi.info1.dwMinorVersion,
 						  dvi.info1.dwBuildNumber,  dvi.info1.dwPlatformID,
 						  dvi.dwFlags,
@@ -2240,7 +2248,7 @@ BOOL GetExeParent(DWORD pid, LPCSTR module, MODULEENTRY32& me32)
 	HANDLE hpSnap;
 	CHAR   pmod[MAXPATH];
 
-	PROCESSENTRY32 pe32   = { sizeof(pe32) };
+	PROCESSENTRY32 pe32   = { sizeof(pe32), 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	bool           gotpid =   true;
 	bool           get1st =   true;
 	DWORD          ppid   =   0;
@@ -2301,7 +2309,7 @@ BOOL GetExeParent(DWORD pid, LPCWSTR module, MODULEENTRY32W& me32)
 	HANDLE hpSnap;
 	WCHAR  pmod[MAXPATH];
 
-	PROCESSENTRY32W pe32   = { sizeof(pe32) };
+	PROCESSENTRY32W pe32   = { sizeof(pe32), 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	bool            gotpid =   true;
 	bool            get1st =   true;
 	DWORD           ppid   =   0;
@@ -2415,7 +2423,7 @@ BOOL GetModule(DWORD pid, LPCWSTR module, MODULEENTRY32W& me32)
 
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
-LPSTR GetVersionStr(HMODULE hModule, LPSTR version)
+LPSTR GetVersionStr(HMODULE hModule, LPSTR version, size_t versize)
 {
 	struct VS_VERSIONINFO
 	{
@@ -2446,7 +2454,7 @@ LPSTR GetVersionStr(HMODULE hModule, LPSTR version)
 
 		if( pFFI->dwSignature  == 0xFEEF04BD )
 		{
-			sprintf(version, "%d.%d.%d.%d",
+			_snprintf(version, versize, "%d.%d.%d.%d",
 					HIWORD(pFFI->dwProductVersionMS),
 					LOWORD(pFFI->dwProductVersionMS),
 					HIWORD(pFFI->dwProductVersionLS),
@@ -2463,7 +2471,7 @@ LPSTR GetVersionStr(HMODULE hModule, LPSTR version)
 #else // _JPEANSI
 
 // ----------------------------------------------------------------------------
-LPWSTR GetVersionStr(HMODULE hModule, LPWSTR version)
+LPWSTR GetVersionStr(HMODULE hModule, LPWSTR version, size_t versize)
 {
 	struct VS_VERSIONINFO
 	{
@@ -2495,7 +2503,7 @@ LPWSTR GetVersionStr(HMODULE hModule, LPWSTR version)
 
 		if( pFFI->dwSignature  == 0xFEEF04BD )
 		{
-			swprintf(version, L"%d.%d.%d.%d",
+			_snwprintf(version, versize, L"%d.%d.%d.%d",
 					 HIWORD(pFFI->dwProductVersionMS),
 					 LOWORD(pFFI->dwProductVersionMS),
 					 HIWORD(pFFI->dwProductVersionLS),
@@ -2707,13 +2715,13 @@ LONG __stdcall uhExceptionFilter(LPEXCEPTION_POINTERS pEP)
 			_splitpath(modPath, NULL, NULL, modName, ext);
 			strcat    (modName, ext);
 
-			sprintf(ttl,  "%s Unhandled Error", gaexeName);
-			sprintf(hexc, "%8.8X", pEP->ExceptionRecord->ExceptionCode);
-			sprintf(hexa, "%8.8X", pEP->ExceptionRecord->ExceptionAddress);
-			sprintf(hexb, "%8.8X", beg);
-			sprintf(hexj, "%8.8X", DllMain);
-			sprintf(hexm, "%8.8X", mbi.AllocationBase);
-			sprintf(hexo, "%8.8X", off);
+			_snprintf(ttl,  SIZEOF(ttl),  "%s Unhandled Error", gaexeName);
+			_snprintf(hexc, SIZEOF(hexc), "%8.8X", pEP->ExceptionRecord->ExceptionCode);
+			_snprintf(hexa, SIZEOF(hexa), "%8.8X", pEP->ExceptionRecord->ExceptionAddress);
+			_snprintf(hexb, SIZEOF(hexb), "%8.8X", beg);
+			_snprintf(hexj, SIZEOF(hexj), "%8.8X", DllMain);
+			_snprintf(hexm, SIZEOF(hexm), "%8.8X", mbi.AllocationBase);
+			_snprintf(hexo, SIZEOF(hexo), "%8.8X", off);
 
 			static LPCTSTR strs[] =
 			{
@@ -2799,9 +2807,9 @@ LONG __stdcall uhExceptionFilter(LPEXCEPTION_POINTERS pEP)
 /*
 // ----------------------------------------------------------------------------
 INT __stdcall teExceptionFilter(DWORD code)
-{ 
+{
 //	if( code != EXCEPTION_ACCESS_VIOLATION )
-//		return EXCEPTION_EXECUTE_HANDLER; 
+//		return EXCEPTION_EXECUTE_HANDLER;
 	return EXCEPTION_CONTINUE_EXECUTION;
 }*/
 
@@ -2816,7 +2824,7 @@ void ShowErrorMsg(LPCSTR message, LPCSTR exePath, bool choose, bool& error)
 
 	if( choose )
 	{
-		sprintf(msg, "%s\n\n"
+		_snprintf(msg, SIZEOF(msg), "%s\n\n"
 				"You can either terminate this %s application process or\n"
 				"allow it to continue without the " APPNAMEA " required processing.\n\n"
 				"Would you prefer to terminate the process?",
@@ -2824,7 +2832,7 @@ void ShowErrorMsg(LPCSTR message, LPCSTR exePath, bool choose, bool& error)
 	}
 	else
 	{
-		sprintf(msg, "%s\n\n"
+		_snprintf(msg, SIZEOF(msg), "%s\n\n"
 				"This %s application process will now be terminated.",
 				message, fname);
 	}
@@ -2845,7 +2853,7 @@ void SuspendProcess()
 	// it can now continue, then suspend the app via its main (and only) thread
 
 	CHAR    name[32];
-	sprintf(name, DLLNAMEA "Sync%lu", GetCurrentProcessId());
+	_snprintf(name, SIZEOF(name), DLLNAMEA "Sync%lu", GetCurrentProcessId());
 	HANDLE  hSync    = OpenEventA(EVENT_MODIFY_STATE, FALSE, name);
 	HANDLE  hProcess = GetCurrentProcess();
 	HANDLE  hThread  = GetCurrentThread();

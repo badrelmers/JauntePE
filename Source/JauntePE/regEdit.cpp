@@ -371,24 +371,19 @@ BOOL CALLBACK regEdit::DWORDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 //				SetDlgItemText(hDlg, IDC_DATA, hext);
 				tchar     hext[16];
 				tstring   dect = dlg::GetCtlTxt(hDlg, IDC_DATA);
-				_stprintf(hext, _T("%X"), _ttol(dect.c_str()));
+				_sntprintf(hext, SIZEOF(hext), _T("%X"), _ttol(dect.c_str()));
 				dlg::SetCtlTxt(hDlg, IDC_DATA,  hext);
 			}
 			else
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_DECIMAL )
 			{
-//				ulong valu;
-//				tchar                          hext[16], dect[16];
-//				GetDlgItemText(hDlg, IDC_DATA, hext, SIZEOF(hext));
-//				_stscanf (hext, _T("%X"),     &valu);
-//				_stprintf(dect, _T("%lu"),     valu);
-//				SetDlgItemText(hDlg, IDC_DATA, dect);
-				ulong     valu;
-				tchar     dect[16];
-				tstring   hext = dlg::GetCtlTxt(hDlg, IDC_DATA);
-				_stscanf (hext.c_str(), _T("%X"), &valu);
-				_stprintf(dect,         _T("%lu"), valu);
-				dlg::SetCtlTxt(hDlg, IDC_DATA,     dect);
+				ulong   valu;
+				tchar   dect[16];
+				tstring hext = dlg::GetCtlTxt(hDlg, IDC_DATA);
+
+				_stscanf(hext.c_str(), _T("%X"), &valu);
+				_sntprintf(dect, SIZEOF(dect), _T("%lu"), valu);
+				dlg::SetCtlTxt(hDlg, IDC_DATA, dect);
 			}
 		}
 		break;

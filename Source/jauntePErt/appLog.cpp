@@ -254,7 +254,7 @@ void __cdecl AppLog::Logv(LPCSTR line, ...)
 	va_start(args, line);
 
 	CHAR* message = new CHAR[65535];
-	vsprintf(message, line, args);
+	_vsnprintf(message, 65535, line, args);
 
 	va_end(args);
 
@@ -274,7 +274,7 @@ void __cdecl AppLog::Logv(LPCWSTR line, ...)
 	va_start(args, line);
 
 	WCHAR* message = new WCHAR[65535];
-	vswprintf(message, line, args);
+	_vsnwprintf(message, 65535, line, args);
 
 	va_end(args);
 

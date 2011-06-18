@@ -24,6 +24,7 @@
 #include "dialog.h"
 
 #include <shlwapi.h>
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -73,7 +74,7 @@ BOOL CALLBACK launchEdit::LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 
 			pPrefs = (pkgLauncher*)lParam;
 
-			for( int p = 0; p < SIZEOF(prios); p++ )
+			for( size_t p = 0; p < SIZEOF(prios); p++ )
 			{
 				text = main::LoadText(prios[p]);
 				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_ADDSTRING, 0, (LPARAM)text.c_str());
@@ -81,7 +82,7 @@ BOOL CALLBACK launchEdit::LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 
 			SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, 0, 0);
 
-			for( int t = 0; t < SIZEOF(types); t++ )
+			for( size_t t = 0; t < SIZEOF(types); t++ )
 			{
 				text = main::LoadText(types[t]);
 				SendDlgItemMessage(hDlg, IDC_TYPE, CB_ADDSTRING, 0, (LPARAM)text.c_str());

@@ -19,6 +19,7 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#include "main.h"
 #include "discovery.h"
 #include "pkgsList.h"
 #include "resource.h"
@@ -27,9 +28,8 @@
 #include "string.h"
 //#include "path.h"
 #include "help.h"
-#include "main.h"
 
-#include <commctrl.h>
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 void PkgsList(HWND hPrjs, ctstring& dir, LPCTSTR prj, packages& pkgs);
@@ -45,7 +45,7 @@ void PkgsList(HWND hPkgs, int numCols, packages& pkgs)
 
 	tstring         dir;
 	WIN32_FIND_DATA wfd;
-	LVITEM          lvi   = { LVIF_TEXT, 0, 0 };
+	LVITEM          lvi   = { LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	tstring         mask  = gRuntime.dir + _T("\\Toolbox\\Quickies\\*");
 	HANDLE          hFile = FindFirstFile(mask.c_str(), &wfd);
 	bool            okay  = hFile != INVALID_HANDLE_VALUE;
@@ -90,7 +90,7 @@ void PkgsList(HWND hPrjs, ctstring& dir, LPCTSTR prj, packages& pkgs)
 	array<DWORD>    jruns;
 	discovery::job  aruns;
 	tstring         arunss,   jrunss;
-	LVITEM          lvi   = { LVIF_TEXT, 0, 0 };
+	LVITEM          lvi   = { LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	tstring         qdir  =  _T("Toolbox\\") + dir;
 	tstring         mask  =   gRuntime.dir + CHILDDIR + qdir + _T("\\*.exe");
 	HANDLE          hFile =   FindFirstFile(mask.c_str(), &wfd);
@@ -101,7 +101,7 @@ void PkgsList(HWND hPrjs, ctstring& dir, LPCTSTR prj, packages& pkgs)
 	{
 		lvi.iItem   = ListView_GetItemCount(hPrjs);
 		fnm         = string::split(wfd.cFileName, false, false, true, false);
-		lvi.pszText = first ? (LPTSTR)prj : _T("");
+		lvi.pszText = first ? (LPTSTR)prj : (LPTSTR)_T("");
 		itm         = ListView_InsertItem(hPrjs, &lvi);
 		ListView_SetItemText(hPrjs, itm, 1, (LPTSTR)fnm.c_str());
 
@@ -226,7 +226,7 @@ bool UpdateList(HWND hDlg)
 	int  top   =  ListView_GetTopIndex(hList);
 	int  sel   =  ListView_GetNextItem(hList, -1, LVNI_ALL | LVNI_SELECTED);
 	if(  sel   == -1 ) sel = 0;
-	
+
 	LVITEM lvi      = { LVIF_PARAM, sel, 0, 0, 0, NULL, 0, 0, 0 };
 	bool   gotIt    =   ListView_GetItem(hList, &lvi) == TRUE;
 	UINT   selParam =   lvi.lParam;
@@ -550,7 +550,7 @@ BOOL CALLBACK QwksDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_NOTIFY:
 		{
 			UINT   ctlID = wParam;
-		    NMHDR* pNMH  = (NMHDR*)lParam; 
+		    NMHDR* pNMH  = (NMHDR*)lParam;
 
 			if( ctlID   != IDC_LIST ) break;
 

@@ -1224,10 +1224,10 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		strcpy (pth,  WCharToChar(it->second.path).c_str());
+		strcpy(pth, WCharToChar(it->second.path).c_str());
 		_strlwr(pth);
-//		sprintf(tok,  "%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
-		sprintf(tok,  "%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
+//		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
+		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != astring::npos )
@@ -1275,10 +1275,10 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		wcscpy  (pth,  it->second.path.c_str());
-		_wcslwr (pth);
-//		swprintf(tok,  L"%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
-		swprintf(tok,  L"%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
+		wcscpy(pth, it->second.path.c_str());
+		_wcslwr(pth);
+//		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
+		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != wstring::npos )
@@ -1440,9 +1440,9 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		strcpy (pth,  it->longPathA.c_str());
+		strcpy(pth, it->longPathA.c_str());
 		_strlwr(pth);
-		sprintf(tok,  "%%JPE%02d%c%%", it->number, 'L');
+		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->number, 'L');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != astring::npos )
@@ -1457,9 +1457,9 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 			chg = true;
 		}
 
-		strcpy (pth,  it->shrtPathA.c_str());
+		strcpy(pth, it->shrtPathA.c_str());
 		_strlwr(pth);
-		sprintf(tok,  "%%JPE%02d%c%%", it->number, 'S');
+		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->number, 'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != astring::npos )
@@ -1507,9 +1507,9 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		wcscpy  (pth,  it->longPathW.c_str());
-		_wcslwr (pth);
-		swprintf(tok,  L"%%JPE%02d%c%%", it->number, L'L');
+		wcscpy(pth, it->longPathW.c_str());
+		_wcslwr(pth);
+		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->number, L'L');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != wstring::npos )
@@ -1524,9 +1524,9 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 			chg = true;
 		}
 
-		wcscpy  (pth,  it->shrtPathW.c_str());
-		_wcslwr (pth);
-		swprintf(tok,  L"%%JPE%02d%c%%", it->number, L'S');
+		wcscpy(pth, it->shrtPathW.c_str());
+		_wcslwr(pth);
+		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->number, L'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != wstring::npos )
@@ -1730,8 +1730,8 @@ bool RegProfileSet(bool& userMemReg)
 		binary = true;
 		fread(buf, sizeof(buf), 1, file);
 
-//		for( int b = 0; b < sizeof(buf); b++ )
-		for( int b = 0; b < sizeof(buf)-1; b++ ) // ignore version # for now
+//		for( int b = 0; b < (int)sizeof(buf); b++ )
+		for( int b = 0; b < (int)sizeof(buf)-1; b++ ) // ignore version # for now
 		{
 			if( buf[b] != filhdr[b] )
 			{

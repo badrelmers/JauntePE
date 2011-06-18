@@ -345,8 +345,8 @@ VS_VERSION_INFO$(MINB_UC) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,2,0
- PRODUCTVERSION 0,6,0,0
+ FILEVERSION 0,6,3,0
+ PRODUCTVERSION 0,6,6,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -364,15 +364,15 @@ BEGIN
             VALUE "Comments", "An application-specific JauntePE portable launcher\0"
             VALUE "CompanyName", "Redllar's Software\0"
             VALUE "FileDescription", "JauntePE portable launcher (Unicode)                           .\0"
-            VALUE "FileVersion", "0.6.2\0"
+            VALUE "FileVersion", "0.6.3\0"
             VALUE "InternalName", "JauntePE Portable\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePEUC_portable.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "                                                               .\0"
-            VALUE "ProductVersion", "0.6.0\0"
-            VALUE "SpecialBuild", "20110404-001\0"
+            VALUE "ProductVersion", "0.6.6\0"
+            VALUE "SpecialBuild", "20110618-001\0"
         END
     END
     BLOCK "VarFileInfo"

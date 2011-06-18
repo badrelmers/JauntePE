@@ -243,7 +243,7 @@ LANGID locale::GetLangID(ctstring& locale)
 {
 	LANGID ret = MAKELANGID(0, 0);
 
-	for( int l = 0; l < SIZEOF(langInfos); l++ )
+	for( size_t l = 0; l < SIZEOF(langInfos); l++ )
 	{
 		if( _tcsicmp(langInfos[l].locale, locale.c_str()) == 0 )
 		{

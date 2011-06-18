@@ -117,26 +117,26 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 
 	name = "Shell usage";
 
-	sprintf(msg, "   Use:               %s", gUse                   ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Use:               %s", gUse                   ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Prevent MRUs:      %s", gRedirRecent           ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Prevent MRUs:      %s", gRedirRecent           ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Prevent bin usage: %s", gRedirBinUse           ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Prevent bin usage: %s", gRedirBinUse           ? yes : no);
 	log.push_back(msg);
 #ifdef _SHELLEXTRAS
-	sprintf(msg, "   Portable bin use:  %s", gPortableBin           ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Portable bin use:  %s", gPortableBin           ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Portable bin dir:  %s", gPortableBinDir.size() ? gPortableBinDir.c_str() : "<none given>");
+	_snprintf(msg, SIZEOF(msg), "   Portable bin dir:  %s", gPortableBinDir.size() ? gPortableBinDir.c_str() : "<none given>");
 	log.push_back(msg);
-	sprintf(msg, "   Capture dtop chgs: %s", gRedirDesktop          ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Capture dtop chgs: %s", gRedirDesktop          ? yes : no);
 	log.push_back(msg);
 #endif
-	sprintf(msg, "   Change docs usage: %s", gRedirLaunchs.size()   ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Change docs usage: %s", gRedirLaunchs.size()   ? yes : no);
 	log.push_back(msg);
 
 	for( appexts::iterator it = gRedirLaunchs.begin(); it != gRedirLaunchs.end(); ++it )
 	{
-		sprintf(msg, "                      %s ==> %s", it->first.c_str(), it->second.c_str());
+		_snprintf(msg, SIZEOF(msg), "                      %s ==> %s", it->first.c_str(), it->second.c_str());
 		log.push_back(msg);
 	}
 
@@ -153,26 +153,26 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 
 	name = L"Shell usage";
 
-	swprintf(msg, L"   Use:               %s", gUse                   ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Use:               %s", gUse                   ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Prevent MRUs:      %s", gRedirRecent           ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Prevent MRUs:      %s", gRedirRecent           ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Prevent bin usage: %s", gRedirBinUse           ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Prevent bin usage: %s", gRedirBinUse           ? yes : no);
 	log.push_back(msg);
 #ifdef _SHELLEXTRAS
-	swprintf(msg, L"   Portable bin use:  %s", gPortableBin           ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Portable bin use:  %s", gPortableBin           ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Portable bin dir:  %s", gPortableBinDir.size() ? gPortableBinDir.c_str() : "<none given>");
+	_snwprintf(msg, SIZEOF(msg), L"   Portable bin dir:  %s", gPortableBinDir.size() ? gPortableBinDir.c_str() : "<none given>");
 	log.push_back(msg);
-	swprintf(msg, L"   Capture dtop chgs: %s", gRedirDesktop          ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Capture dtop chgs: %s", gRedirDesktop          ? yes : no);
 	log.push_back(msg);
 #endif
-	swprintf(msg, L"   Change docs usage: %s", gRedirLaunchs.size()   ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Change docs usage: %s", gRedirLaunchs.size()   ? yes : no);
 	log.push_back(msg);
 
 	for( appexts::iterator it = gRedirLaunchs.begin(); it != gRedirLaunchs.end(); ++it )
 	{
-		swprintf(msg, L"                      %s ==> %s", it->first.c_str(), it->second.c_str());
+		_snwprintf(msg, SIZEOF(msg), L"                      %s ==> %s", it->first.c_str(), it->second.c_str());
 		log.push_back(msg);
 	}
 
@@ -216,7 +216,7 @@ void HookAPIs(bool winNT)
 		GetIniSectVals("ShellDocApp", keys, vals);
 
 		_splitpath(gaexePath, edrv, edir, efnm, NULL);
-		sprintf(adir, "%s%s", edrv, edir);
+		_snprintf(adir, SIZEOF(adir), "%s%s", edrv, edir);
 		adir[strlen(adir)-1] = '\0'; // get rid of trailing slash
 		inif = gMemIni.PathA().size() ? gMemIni.PathA() : gwfsprf2A;
 
@@ -511,7 +511,7 @@ int __stdcall hookSHFileOperationA(SHFILEOPSTRUCTA* fileOp)
 				CHAR     date[64];
 				GetSystemTimeAsFileTime(&ft);
 				ULARGE_INTEGER dt = { ft.dwLowDateTime, ft.dwHighDateTime };
-				sprintf (date, "%I64u_", dt.QuadPart);
+				_snprintf(date, SIZEOF(date), "%I64u_", dt.QuadPart);
 
 				astring path = root + gPortableBinDir + date + (from+3);
 				CreateDirHierarchy(path.c_str(), NULL);
@@ -578,7 +578,7 @@ int __stdcall hookSHFileOperationW(SHFILEOPSTRUCTW* fileOp)
 				WCHAR    date[64];
 				GetSystemTimeAsFileTime(&ft);
 				ULARGE_INTEGER dt = { ft.dwLowDateTime, ft.dwHighDateTime };
-				swprintf(date, L"%I64u_", dt.QuadPart);
+				_snwprintf(date, SIZEOF(date), L"%I64u_", dt.QuadPart);
 
 				wstring path = root + CharToWChar(gPortableBinDir) + date + (from+3);
 				CreateDirHierarchy(path.c_str(), NULL);
@@ -628,12 +628,12 @@ HINSTANCE __stdcall hookShellExecuteA(HWND hWnd, LPCSTR op, LPCSTR fileName, LPC
 				#ifdef _LOGWFS
 				CHAR    msg[1024];
 				LPCSTR  opr = op ? op : "open";
-				sprintf(msg, "using %s to %s %s", it->second.c_str(), opr, path);
+				_snprintf(msg, SIZEOF(msg), "using %s to %s %s", it->second.c_str(), opr, path);
 				LOGWFS (msg, (LPCSTR)NULL, true);
 				#endif
 
-				strcpy (newpath,  it->second.c_str());
-				sprintf(newparms, "\"%s\"", path);
+				strcpy(newpath, it->second.c_str());
+				_snprintf(newparms, SIZEOF(newparms), "\"%s\"", path);
 				path  = newpath;
 				parms = newparms;
 			}
@@ -676,12 +676,12 @@ HINSTANCE __stdcall hookShellExecuteW(HWND hWnd, LPCWSTR op, LPCWSTR fileName, L
 				#ifdef _LOGWFS
 				WCHAR    msg[1024];
 				LPCWSTR  opr = op ? op : L"open";
-				swprintf(msg, L"using %s to %s %s", CharToWChar(it->second).c_str(), opr, path);
+				_snwprintf(msg, SIZEOF(msg), L"using %s to %s %s", CharToWChar(it->second).c_str(), opr, path);
 				LOGWFS  (msg, (LPCWSTR)NULL, true);
 				#endif
 
-				wcscpy  (newpath,  CharToWChar(it->second).c_str());
-				swprintf(newparms, L"\"%s\"", path);
+				wcscpy(newpath, CharToWChar(it->second).c_str());
+				_snwprintf(newparms, SIZEOF(newparms), L"\"%s\"", path);
 				path  =  newpath;
 				parms =  newparms;
 			}
@@ -726,12 +726,12 @@ BOOL __stdcall hookShellExecuteExA(SHELLEXECUTEINFOA* sei)
 				#ifdef _LOGWFS
 				CHAR    msg[1024];
 				LPCSTR  opr = sei->lpVerb ? sei->lpVerb : "open";
-				sprintf(msg, "using %s to %s %s", it->second.c_str(), opr, path);
+				_snprintf(msg, SIZEOF(msg), "using %s to %s %s", it->second.c_str(), opr, path);
 				LOGWFS (msg, (LPCSTR)NULL, true);
 				#endif
 
-				strcpy (newpath,  it->second.c_str());
-				sprintf(newparms, "\"%s\"", path);
+				strcpy(newpath, it->second.c_str());
+				_snprintf(newparms, SIZEOF(newparms), "\"%s\"", path);
 				sei->lpFile       = newpath;
 				sei->lpParameters = newparms;
 				sei->fMask       &= ~(SEE_MASK_CLASSKEY | SEE_MASK_CLASSNAME | SEE_MASK_IDLIST | SEE_MASK_INVOKEIDLIST);
@@ -783,12 +783,12 @@ BOOL __stdcall hookShellExecuteExW(SHELLEXECUTEINFOW* sei)
 				#ifdef _LOGWFS
 				WCHAR    msg[1024];
 				LPCWSTR  opr = sei->lpVerb ? sei->lpVerb : L"open";
-				swprintf(msg, L"using %s to %s %s", CharToWChar(it->second).c_str(), opr, path);
+				_snwprintf(msg, SIZEOF(msg), L"using %s to %s %s", CharToWChar(it->second).c_str(), opr, path);
 				LOGWFS  (msg, (LPCWSTR)NULL, true);
 				#endif
 
-				wcscpy  (newpath,  CharToWChar(it->second).c_str());
-				swprintf(newparms, L"\"%s\"", path);
+				wcscpy(newpath, CharToWChar(it->second).c_str());
+				_snwprintf(newparms, SIZEOF(newparms), L"\"%s\"", path);
 				sei->lpFile       = newpath;
 				sei->lpParameters = newparms;
 				sei->fMask       &= ~(SEE_MASK_CLASSKEY | SEE_MASK_CLASSNAME | SEE_MASK_IDLIST | SEE_MASK_INVOKEIDLIST);

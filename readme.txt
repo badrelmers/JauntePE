@@ -54,3 +54,15 @@ NOTE: The VC10 project is no longer up-to-date with regards to the list of files
       not wish to register with MS just to get use back for an IDE that I do not
       use outside of this project. The VC08 project is up-to-date, however, so
       you should be able to use it to come up with the list of required files.
+
+--------------------------------------------------------------------------------
+- Code::Block 10.05 usage
+  - only tested using the distributed mingw32 files and gcc build tools
+  - use the JauntePE Code::Block workspace found in JauntePE\Projects\CB10
+  - STLport 5.1.5 should be used as a replacement for gcc's STL implementation
+  - only the diStorm3, JauntePE, jauntePErt, and JPEPortable projects are usable
+  - All built executables are considerably larger than their VC++ counterparts
+  - Using STLport will produce the smallest executables, but will generate a
+    number of "might be used uninitialized in this function" warnings
+  - the built JauntePE executable requires the unzip32.dll in its directory
+    in order to load and run (the ld tool has no delay loading capability)

@@ -342,8 +342,10 @@ BOOL CALLBACK ListFileCB(PVOID pContext, PCHAR origFile, PCHAR pFile, PCHAR* pOu
 		typedef int  (__stdcall *UNJECTLIB)(HANDLE  hProcess, LPCTSTR libPath);
 	#else
 		#ifdef _USEJPENJCT
-			#define INJECTPROC "JPEInject"
-			#define UNJECTPROC "JPEUnject"
+			#define INJECTPROC  "JPEInject"
+			#define INJECTPROC2 "JPEInject@8"
+			#define UNJECTPROC  "JPEUnject"
+			#define UNJECTPROC2 "JPEUnject@4"
 			#if _JPEBUILD == 0x00060000
 			typedef int  (__stdcall *INJECTLIB)(HANDLE hProcess, HANDLE hThread);
 			#else
@@ -500,7 +502,7 @@ int apiHooks::CreateProcessWithDLL(LPCTSTR appName, LPCTSTR cmdLine,
 
 		if( runtimePaths.size() )
 		{
-			int     begc = 0, endc, size = runtimePaths.size();
+			size_t  begc = 0, endc, size = runtimePaths.size();
 			while( (endc = runtimePaths.find(DELIM, begc)) != tstring::npos )
 			{
 				tstring runtimePath = runtimePaths.substr(begc, endc-begc);
@@ -525,7 +527,7 @@ int apiHooks::CreateProcessWithDLL(LPCTSTR appName, LPCTSTR cmdLine,
 		#ifdef _DEBUG
 		{
 			TCHAR*    msg = new TCHAR[npath.size()+1024];
-			_stprintf(msg, _T("apiHooks::CreateProcessWithDLL: Path=\"%s\"\n"), npath.c_str());
+			_sntprintf(msg, SIZEOF(msg), _T("apiHooks::CreateProcessWithDLL: Path=\"%s\"\n"), npath.c_str());
 			OutputDebugString(msg);
 			delete [] msg;
 		}
@@ -572,10 +574,17 @@ int apiHooks::InjectProcessWithDLL(LPCTSTR appName, DWORD pid, HANDLE hProcess, 
 	HMODULE   hModDLL    = LoadLibrary(hookPath.c_str());
 	INJECTLIB pInjectLib = hModDLL ?  (INJECTLIB)GetProcAddress(hModDLL, INJECTPROC) : NULL;
 
+#if _JPEBUILD == 0x00060000
+	if( hModDLL && !pInjectLib )
+		pInjectLib = (INJECTLIB)GetProcAddress(hModDLL, INJECTPROC2);
+#endif
+
 //	if( injector == 0 && (!hModDLL || !pInjectLib) )
 	if( !hModDLL || !pInjectLib )
 	{
-		if( hModDLL )  FreeLibrary(hModDLL);
+		if( hModDLL )
+			FreeLibrary(hModDLL);
+
 		app::errPath = hookPath;
 		return 4; // can't locate the library
 	}
@@ -1193,7 +1202,7 @@ static int CreateProcessWithDLL(LPCTSTR appName, LPTSTR cmdLine, SECURITY_ATTRIB
 				if( !InjectDLLIntoProcess(pi->hProcess, fh, dllPath, false) )
 				{
 					ret = 3; // can't inject library into process
-				}				
+				}
 			}
 
 			CloseHandle(fh);
@@ -1256,7 +1265,7 @@ static int InjectMemoryLibrary(LPCTSTR appName, DWORD pid, HANDLE hProcess, HAND
 //				if( !InjectDLLIntoProcess1(pid, hProcess, hThread, hFile, dllPath, false) )
 //				{
 					ret = 3; // can't inject library into process
-//				}				
+//				}
 			}
 
 //			CloseHandle(hFile);
@@ -1422,7 +1431,7 @@ static bool InjectDLLIntoProcess1(DWORD pid, HANDLE hProcess, HANDLE hThread, HA
 		const DWORD nameSize = lstrlenA (dllName);
 		const DWORD jumpSize = GenJump  (buffer, 0)       - buffer;
 		DWORD       procSize = GenMyProc(buffer, 0, 0, 0) - buffer + pendSize;
-		DWORD       nProtect = 0; 
+		DWORD       nProtect = 0;
 
 		fpt++; fps = _T("invalid VirtualProtectEx call");
 		if( !VirtualProtectEx(hProcess, epz, epn, PAGE_EXECUTE_READWRITE, &nProtect) ) break;
@@ -1511,7 +1520,7 @@ static __forceinline PBYTE GenMyProc(PBYTE pbCode, PBYTE EPCodeStore, PBYTE Entr
 //
 //        pushad                             ; remember all registers on stack
 //        mov  esi,   offset EPCodeStore     ; copy from EPCodeStore
-//        mov  edi,   EntryPoint             ;   to EntryPoint address 
+//        mov  edi,   EntryPoint             ;   to EntryPoint address
 //        movsd                              ; original 4 bytes...
 //        movsb                              ;   ... and next 1 original byte
 //        push offset DLLFile                ; address of our Library Name as a parm

@@ -487,7 +487,7 @@ bool standAlone::SearchPathEx(LPCTSTR file, LPTSTR pathOut, runOpts& runopts, LP
 #endif // PIPEVERS5
 	}
 
-	UnlockResource(hResData);
+//	UnlockResource(hResData);
 	FreeResource(hResData);
 
 	lstrcat(pathOut, _T("\\"));
@@ -911,7 +911,7 @@ bool GetModule2(DWORD pid, LPCTSTR module, MODULEENTRY32& me32)
 void DetokenizeInit(LPCTSTR path, LPTSTR pdrv, LPTSTR pdir, LPTSTR pfnm, LPTSTR fdir, LPTSTR base, int bmax)
 {
 	_tsplitpath (path, pdrv, pdir, pfnm, NULL);
-	_stprintf   (fdir, _T("%s%s"), pdrv, pdir);
+	_sntprintf  (fdir, MAX_PATH, _T("%s%s"), pdrv, pdir);
 	fdir[lstrlen(fdir)-1] = _T('\0'); // get rid of trailing slash
 
 	if( *pdrv )
@@ -970,9 +970,8 @@ tstring standAlone::Detokenize(LPCTSTR app, tstring& str)
 		jpe   = GetJauntePE();
 	}
 
-	int     l, p;
-	static
-	LPCTSTR token[] =
+	size_t  l, p;
+	static LPCTSTR token[] =
 	{
 		_T("%launchbase%"), _T("%launchdrive%"), _T("%launchdir%"), _T("%launchname%"),
 		_T("%appbase%"),    _T("%appdrive%"),    _T("%appdir"),     _T("%appname%"),
@@ -985,7 +984,7 @@ tstring standAlone::Detokenize(LPCTSTR app, tstring& str)
 			 jpe.size() ? jpe.c_str() : NULL
 	};
 
-	for( int t = 0; t < SIZEOF(token); t++ )
+	for( size_t t = 0; t < SIZEOF(token); t++ )
 	{
 		if( value[t] )
 		{
@@ -1034,7 +1033,7 @@ void GetIniSectVals(LPCTSTR sect, HANDLE hIniMap, DWORD sizeMap, LPCTSTR iniPath
 size_t linefnd(LPCSTR beg, LPCSTR end, LPCSTR str, size_t len)
 {
 	size_t e = end - beg + 1;
-	size_t l = -1;
+	size_t l = (size_t)-1;
 
 	for( size_t b = 0; b < e; b++ )
 	{
@@ -1053,7 +1052,7 @@ size_t linefnd(LPCSTR beg, LPCSTR end, LPCSTR str, size_t len)
 size_t linefnd(LPCSTR beg, LPCSTR end, CHAR chr)
 {
 	size_t e = end - beg + 1;
-	size_t l = -1;
+	size_t l = (size_t)-1;
 
 	for( size_t b = 0; b < e; b++ )
 	{
@@ -1072,7 +1071,7 @@ size_t linelen(LPCSTR beg, LPCSTR end)
 {
 	size_t e  =  end - beg + 1;
 	size_t f  =  linefnd(beg, end, '\r');
-	return f == -1 ? e : f;
+	return f == (size_t)-1 ? e : f;
 }
 
 // ----------------------------------------------------------------------------
@@ -1105,7 +1104,9 @@ void GetIniSectVals(LPCTSTR sect, LPCTSTR iniPath, tstrings& keys, tstrings& val
 	TCHAR *e, *v, *k = data;
 
 	// from VC win64 tchar.h
+	#ifndef _strspnp
 	#define _strspnp(_cpc1, _cpc2) ((*((_cpc1)+strspn(_cpc1,_cpc2))) ? ((_cpc1)+strspn(_cpc1,_cpc2)) : NULL)
+	#endif
 
 	while( *k )
 	{
@@ -1151,7 +1152,7 @@ void GetIniSectVals(LPCTSTR sect, HANDLE hIniMap, DWORD sizeMap, LPCTSTR iniPath
 	size_t  e     = sData - slen;
 	size_t  b     = linefnd(text, tend, ssect, slen);
 
-	if( b != -1 )
+	if( b != (size_t)-1 )
 	{
 		size_t  eq;
 		astring k, v;
@@ -1163,7 +1164,7 @@ void GetIniSectVals(LPCTSTR sect, HANDLE hIniMap, DWORD sizeMap, LPCTSTR iniPath
 		{
 			l = linelen(text+b,  tend);
 			if( text[b] == '[' ) break;
-			if( text[b] != ';' && (eq = linefnd(text+b, text+b+l-1, '=')) != -1 )
+			if( text[b] != ';' && (eq = linefnd(text+b, text+b+l-1, '=')) != (size_t)-1 )
 			{
 				k = linestr(text+b,      text+b+eq-1);
 				v = linestr(text+b+eq+1, text+b+l -1);

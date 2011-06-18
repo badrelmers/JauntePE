@@ -89,6 +89,13 @@
 #include <windows.h>
 #include <tchar.h>
 
+// CodeBlocks 10.05 included mingw version
+
+#if __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+#include <stdlib.h>
+#include <ctype.h>
+#endif
+
 // workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
 
 #if _MSC_VER == 1200

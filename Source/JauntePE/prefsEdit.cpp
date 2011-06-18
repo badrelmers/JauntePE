@@ -61,7 +61,7 @@ void prefsEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* Wiza
 // ----------------------------------------------------------------------------
 bool prefsEdit::Popup()
 {
-	DWORD   size  = sizeof(PROPSHEETPAGE);
+/*	DWORD   size  = sizeof(PROPSHEETPAGE);
 	DWORD   flags = PSP_PREMATURE;
 	tstring title = main::LoadText(JPEAPPNM _T(" Settings"));
 	LPCTSTR ttls  = title.c_str();
@@ -78,7 +78,39 @@ bool prefsEdit::Popup()
 	{
 		sizeof(PROPSHEETHEADER), PSH_PROPSHEETPAGE | PSH_NOAPPLYNOW | PSH_USECALLBACK,
 		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
-	};
+	};*/
+
+	static uint    idds[] = { IDD_PREFS_GENERAL, IDD_PREFS_LOCALE };
+	static DLGPROC prcs[] = { GeneralDlgProc,    LocaleDlgProc };
+	static LPARAM  prms[] = { (LPARAM)NULL,      (LPARAM)NULL };
+
+	tstring         title  = JPEAPPNM _T(" Settings");
+	tstring         text   = main::LoadText(title);
+	LPCTSTR         ttls   = text.c_str();
+	const int       npgs   = (int)SIZEOF(idds);
+	PROPSHEETPAGE   psp[npgs];
+	PROPSHEETHEADER psh;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		memset(&psp[p], 0,   sizeof(psp[0]));
+		psp[p].dwSize      = sizeof(psp[0]);
+		psp[p].dwFlags     = PSP_PREMATURE;
+		psp[p].hInstance   = ghModule;
+		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+		psp[p].pfnDlgProc  = prcs[p];
+		psp[p].lParam      = prms[p];
+	}
+
+	memset(&psh, 0,   sizeof(psh));
+	psh.dwSize      = sizeof(psh);
+	psh.dwFlags     = PSH_PROPSHEETPAGE | PSH_NOAPPLYNOW | PSH_USECALLBACK;
+	psh.hwndParent  = ghDlg;
+	psh.hInstance   = ghModule;
+	psh.pszCaption  = ttls;
+	psh.nPages      = npgs;
+	psh.ppsp        = psp;
+	psh.pfnCallback = gpPropSheetProc;
 
 	return PropertySheet(&psh) > 0;
 }
@@ -102,7 +134,7 @@ BOOL CALLBACK prefsEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 		{
 			LPNMHDR pNMH = (LPNMHDR)lParam;
 
-			if( pNMH->code == PSN_APPLY )
+			if( pNMH->code == (UINT)PSN_APPLY )
 				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
 		}
 		break;
@@ -207,7 +239,7 @@ BOOL CALLBACK prefsEdit::LocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			LPNMHDR pNMH = (LPNMHDR)lParam;
 
-			if( pNMH->code == PSN_APPLY )
+			if( pNMH->code == (UINT)PSN_APPLY )
 				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
 		}
 		break;

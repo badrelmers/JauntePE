@@ -1353,7 +1353,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 
 		#ifdef _LOGREG
 		WCHAR    msg[MAXPATH*2];
-		swprintf(msg, L"EnmRegKey: creating storage of %lu bytes for file's section names", szbuff);
+		_snwprintf(msg, SIZEOF(msg), L"EnmRegKey: creating storage of %lu bytes for file's section names", szbuff);
 		LogToIni(msg, true);
 		#endif
 
@@ -1375,7 +1375,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
-	swprintf(msg, L"EnmRegKey: found %lu key section names in the storage", kIt->ekeys->size());
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegKey: found %lu key section names in the storage", kIt->ekeys->size());
 	LogToIni(msg, true);
 	#endif
 
@@ -1438,7 +1438,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 			if( ret == ERROR_SUCCESS || ret == ERROR_MORE_DATA )
 			{
 				if( ansi ) wcscpy(wnam, CharToWChar(anam).c_str());
-				swprintf(sect, L"%s\\%s", kIt->pathW.c_str(), wnam);
+				_snwprintf(sect, SIZEOF(sect), L"%s\\%s", kIt->pathW.c_str(), wnam);
 				if( !IgnoreRegKey(sect) ) tnames.insert(wnam);
 				size = osiz;
 				i++;
@@ -1458,7 +1458,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, LONG& ret, bool getClass, bool ansi)
 		kIt->ekeys->push_back(*it);
 
 	#ifdef _LOGREG
-	swprintf(msg, L"EnmRegKey: have %lu subkeys in the storage", kIt->ekeys->size());
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegKey: have %lu subkeys in the storage", kIt->ekeys->size());
 	LogToIni(msg, true);
 	#endif
 
@@ -1477,7 +1477,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPS
 #endif
 	#ifdef _LOGREG
 	CHAR     msg[MAXPATH*2];
-	sprintf (msg, "EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
+	_snprintf(msg, SIZEOF(msg), "EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
 			 index, name ? "<passed>" : "<null>", sznm ? *sznm : 0, clss ? "<passed>" : "<null>", szcl ? *szcl : 0);
 	LogToIni(msg, true);
 	#endif
@@ -1529,7 +1529,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPS
 
 			#ifdef _LOGREG
 			CHAR     msg[MAXPATH*2];
-			sprintf (msg, "EnmRegKey: returning info for *****%s***** subkey", b ? b : "<null>");
+			_snprintf(msg, SIZEOF(msg), "EnmRegKey: returning info for *****%s***** subkey", b ? b : "<null>");
 			LogToIni(msg, true);
 			#endif
 		}
@@ -1554,7 +1554,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LP
 #endif
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
-	swprintf(msg, L"EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
 			 index, name ? L"<passed>" : L"<null>", sznm ? *sznm : 0, clss ? L"<passed>" : L"<null>", szcl ? *szcl : 0);
 	LogToIni(msg, true);
 	#endif
@@ -1606,7 +1606,7 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LP
 
 			#ifdef _LOGREG
 			WCHAR    msg[MAXPATH*2];
-			swprintf(msg, L"EnmRegKey: returning info for *****%s***** subkey", b ? b : L"<null>");
+			_snwprintf(msg, SIZEOF(msg), L"EnmRegKey: returning info for *****%s***** subkey", b ? b : L"<null>");
 			LogToIni(msg, true);
 			#endif
 		}
@@ -1636,7 +1636,7 @@ bool EnmRegKey(regKeyIt& kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, 
 	#ifdef _LOGREG
 	{
 	WCHAR    msg[MAXPATH*2];
-	swprintf(msg, L"EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegKey: index=%lu, name=%s, sznm=%lu, clss=%s, szcl=%lu",
 			 index, name ? L"<passed>" : L"<null>", sznm ? *sznm : 0, clss ? L"<passed>" : L"<null>", szcl ? *szcl : 0);
 	LogToIni(msg, true);
 	}
@@ -1726,7 +1726,7 @@ bool EnmRegKey(regKeyIt& kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, 
 	#ifdef _LOGREG
 	{
 	WCHAR    msg[MAXPATH*2];
-	swprintf(msg, L"EnmRegKey: returning info for *****%s***** subkey", bw ? bw : L"<null>");
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegKey: returning info for *****%s***** subkey", bw ? bw : L"<null>");
 	LogToIni(msg, true);
 	}
 	#endif
@@ -1747,7 +1747,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 #endif
 	#ifdef _LOGREG
 	CHAR     msg[MAXPATH*2];
-	sprintf (msg, "EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
+	_snprintf(msg, SIZEOF(msg), "EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
 			 index, name ? "<passed>" : "<null>", sznm ? *sznm : 0, type ? "<passed>" : "<null>", data ? "<passed>" : "<null>", szdata ? *szdata : 0);
 	LogToIni(msg, true);
 	LogToIni(kIt->pathA.c_str(), true);
@@ -1811,7 +1811,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 			GetSZ(kIt->pathW, NULL, NULL, &szbuff); // get the buffer size required for all value names
 
 			#ifdef _LOGREG
-			sprintf (msg, "EnmRegVal: creating storage of %lu bytes for key's value names", szbuff);
+			_snprintf(msg, SIZEOF(msg), "EnmRegVal: creating storage of %lu bytes for key's value names", szbuff);
 			LogToIni(msg, true);
 			#endif
 
@@ -1896,8 +1896,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 		std::unique(kIt->evals->begin(), kIt->evals->end(), str::wstringEqual);
 
 		#ifdef _LOGREG
-//		sprintf (msg, "EnmRegVal: found %lu key value names in the storage", snames.size());
-		sprintf (msg, "EnmRegVal: found %lu key value names in the storage", kIt->evals->size());
+//		_snprintf(msg, SIZEOF(msg), "EnmRegVal: found %lu key value names in the storage", snames.size());
+		_snprintf(msg, SIZEOF(msg), "EnmRegVal: found %lu key value names in the storage", kIt->evals->size());
 		LogToIni(msg, true);
 		#endif
 
@@ -1973,7 +1973,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 	#ifdef _LOGREG
 	{
 	CHAR     typ[16], siz[16];
-	sprintf (msg, "EnmRegVal: found value #%d, name=%s, type=%s, size=%s", index,
+	_snprintf(msg, SIZEOF(msg), "EnmRegVal: found value #%d, name=%s, type=%s, size=%s", index,
 			 snm.size() ?  snm.c_str()            : "<null>",
 			 type       ? _itoa(*type,   typ, 10) : "<n/a>",
 			 szdata     ? _itoa(*szdata, siz, 10) : "<n/a>");
@@ -1993,7 +1993,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 #endif
 	#ifdef _LOGREG
 	WCHAR    msg[MAXPATH*2];
-	swprintf(msg, L"EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
 			 index, name ? L"<passed>" : L"<null>", sznm ? *sznm : 0, type ? L"<passed>" : L"<null>", data ? L"<passed>" : L"<null>", szdata ? *szdata : 0);
 	LogToIni(msg, true);
 	LogToIni(kIt->pathW.c_str(), true);
@@ -2057,7 +2057,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 			GetSZ(kIt->pathW, NULL, NULL, &szbuff); // get the buffer size required for all value names
 
 			#ifdef _LOGREG
-			swprintf(msg, L"EnmRegVal: creating storage of %lu bytes for key's value names", szbuff);
+			_snwprintf(msg, SIZEOF(msg), L"EnmRegVal: creating storage of %lu bytes for key's value names", szbuff);
 			LogToIni(msg, true);
 			#endif
 
@@ -2142,8 +2142,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 		std::unique(kIt->evals->begin(), kIt->evals->end(), str::wstringEqual);
 
 		#ifdef _LOGREG
-//		swprintf(msg, L"EnmRegVal: found %lu key value names in the storage", snames.size());
-		swprintf(msg, L"EnmRegVal: found %lu key value names in the storage", kIt->evals->size());
+//		_snwprintf(msg, SIZEOF(msg), L"EnmRegVal: found %lu key value names in the storage", snames.size());
+		_snwprintf(msg, SIZEOF(msg), L"EnmRegVal: found %lu key value names in the storage", kIt->evals->size());
 		LogToIni(msg, true);
 		#endif
 
@@ -2218,7 +2218,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 	#ifdef _LOGREG
 	{
 	WCHAR    typ[16], siz[16];
-	swprintf(msg, L"EnmRegVal: found value #%d, name=%s, type=%s, size=%s", index,
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegVal: found value #%d, name=%s, type=%s, size=%s", index,
 			 snm.size() ? snm.c_str()             : L"<null>",
 			 type       ? _itow(*type,   typ, 10) : L"<n/a>",
 			 szdata     ? _itow(*szdata, siz, 10) : L"<n/a>");
@@ -2246,7 +2246,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 	LPCSTR   psd = "<passed>";
 	LPCSTR   nul = "<null>";
 	CHAR     msg[MAXPATH*2];
-	sprintf (msg, "EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
+	_snprintf(msg, SIZEOF(msg), "EnmRegVal: index=%lu, name=%s, sznm=%lu, type=%s, data=%s, szdata=%lu",
 			 index, name ? psd : nul, sznm ? *sznm : 0, type ? psd : nul, data ? psd : nul, szdata ? *szdata : 0);
 	LogToIni(msg, true);
 	}
@@ -2300,7 +2300,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 			#ifdef _LOGREG
 			{
 			WCHAR    msg[MAXPATH*2];
-			swprintf(msg, L"EnmRegVal: creating storage of %lu bytes for key's value names", szbuff);
+			_snwprintf(msg, SIZEOF(msg), L"EnmRegVal: creating storage of %lu bytes for key's value names", szbuff);
 			LogToIni(msg, true);
 			}
 			#endif
@@ -2379,7 +2379,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 		#ifdef _LOGREG
 		{
 		CHAR     msg[MAXPATH*2];
-		sprintf (msg, "EnmRegVal: found %lu key value names in the storage", snames.size());
+		_snprintf(msg, SIZEOF(msg), "EnmRegVal: found %lu key value names in the storage", snames.size());
 		LogToIni(msg, true);
 		}
 		#endif
@@ -2466,7 +2466,7 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPVOID name, DWORD* sznm, DW
 	#ifdef _LOGREG
 	{
 	WCHAR    msg[MAXPATH*2], typ[16], siz[16];
-	swprintf(msg, L"EnmRegVal: found value #%d, name=%s, type=%s, size=%s", index,
+	_snwprintf(msg, SIZEOF(msg), L"EnmRegVal: found value #%d, name=%s, type=%s, size=%s", index,
 			 snmW.size() ? snmW.c_str()            : L"<null>",
 			 type        ? _itow(*type,   typ, 10) : L"<n/a>",
 			 szdata      ? _itow(*szdata, siz, 10) : L"<n/a>");
@@ -2494,7 +2494,7 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, 
 	LPCSTR   nul = "<null>";
 //	astring skey = GetKeyA(kIt, eIt, hKey);
 	astring skey = GetKeyA(kIt, hKey);
-	sprintf (msg, "QryRegKey: clss=%s, szclass=%lu, subkeys=%s, maxsubkeylen=%s, maxclasslen=%s, values=%s, maxvalnamelen=%s, maxvaluelen=%s",
+	_snprintf(msg, SIZEOF(msg), "QryRegKey: clss=%s, szclass=%lu, subkeys=%s, maxsubkeylen=%s, maxclasslen=%s, values=%s, maxvalnamelen=%s, maxvaluelen=%s",
 			 clss ? pas : nul, szcl        ? *szcl : 0,   subKeys ? pas : nul,
 			 maxSubKeyLen      ? pas : nul, maxClassLen ? pas   : nul, values  ? pas : nul,
 			 maxValNameLen     ? pas : nul, maxValueLen ? pas   : nul);
@@ -2563,12 +2563,12 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, 
 		#ifdef _LOGREG
 		if( subKeys )
 		{
-			sprintf (msg, "QryRegKey: found %lu subKeys in the storage", *subKeys);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found %lu subKeys in the storage", *subKeys);
 			LogToIni(msg, true);
 		}
 		if( maxSubKeyLen )
 		{
-			sprintf (msg, "QryRegKey: found max subKey name of %lu chars in the storage", *maxSubKeyLen);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found max subKey name of %lu chars in the storage", *maxSubKeyLen);
 			LogToIni(msg, true);
 		}
 		#endif
@@ -2608,17 +2608,17 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPSTR clss, DWORD* szcl, DWORD* subKeys, 
 		#ifdef _LOGREG
 		if( values )
 		{
-			sprintf (msg, "QryRegKey: found %lu values in the storage", *values);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found %lu values in the storage", *values);
 			LogToIni(msg, true);
 		}
 		if( maxValNameLen )
 		{
-			sprintf (msg, "QryRegKey: found max value name of %lu chars in the storage", *maxValNameLen);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found max value name of %lu chars in the storage", *maxValNameLen);
 			LogToIni(msg, true);
 		}
 		if( maxValueLen )
 		{
-			sprintf (msg, "QryRegKey: found max value length of %lu chars in the storage", *maxValueLen);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found max value length of %lu chars in the storage", *maxValueLen);
 			LogToIni(msg, true);
 		}
 		#endif
@@ -2640,7 +2640,7 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPWSTR clss, DWORD* szcl, DWORD* subKeys,
 	LPCWSTR  nul = L"<null>";
 //	wstring skey = GetKeyW(kIt, eIt, hKey);
 	wstring skey = GetKeyW(kIt, hKey);
-	swprintf(msg, L"QryRegKey: clss=%s, szclass=%lu, subkeys=%s, maxsubkeylen=%s, maxclasslen=%s, values=%s, maxvalnamelen=%s, maxvaluelen=%s",
+	_snwprintf(msg, SIZEOF(msg), L"QryRegKey: clss=%s, szclass=%lu, subkeys=%s, maxsubkeylen=%s, maxclasslen=%s, values=%s, maxvalnamelen=%s, maxvaluelen=%s",
 			 clss ? pas : nul, szcl        ? *szcl : 0,   subKeys ? pas : nul,
 			 maxSubKeyLen      ? pas : nul, maxClassLen ? pas   : nul, values  ? pas : nul,
 			 maxValNameLen     ? pas : nul, maxValueLen ? pas   : nul);
@@ -2709,12 +2709,12 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPWSTR clss, DWORD* szcl, DWORD* subKeys,
 		#ifdef _LOGREG
 		if( subKeys )
 		{
-			swprintf(msg, L"QryRegKey: found %lu subKeys in the storage", *subKeys);
+			_snwprintf(msg, SIZEOF(msg), L"QryRegKey: found %lu subKeys in the storage", *subKeys);
 			LogToIni(msg, true);
 		}
 		if( maxSubKeyLen )
 		{
-			swprintf(msg, L"QryRegKey: found max subKey name of %lu chars in the storage", *maxSubKeyLen);
+			_snwprintf(msg, SIZEOF(msg), L"QryRegKey: found max subKey name of %lu chars in the storage", *maxSubKeyLen);
 			LogToIni(msg, true);
 		}
 		#endif
@@ -2754,17 +2754,17 @@ bool QryRegKey(regKey* kIt, HKEY hKey, LPWSTR clss, DWORD* szcl, DWORD* subKeys,
 		#ifdef _LOGREG
 		if( values )
 		{
-			swprintf(msg, L"QryRegKey: found %lu values in the storage", *values);
+			_snwprintf(msg, SIZEOF(msg), L"QryRegKey: found %lu values in the storage", *values);
 			LogToIni(msg, true);
 		}
 		if( maxValNameLen )
 		{
-			swprintf(msg, L"QryRegKey: found max value name of %lu chars in the storage", *maxValNameLen);
+			_snwprintf(msg, SIZEOF(msg), L"QryRegKey: found max value name of %lu chars in the storage", *maxValNameLen);
 			LogToIni(msg, true);
 		}
 		if( maxValueLen )
 		{
-			swprintf(msg, L"QryRegKey: found max value length of %lu chars in the storage", *maxValueLen);
+			_snwprintf(msg, SIZEOF(msg), L"QryRegKey: found max value length of %lu chars in the storage", *maxValueLen);
 			LogToIni(msg, true);
 		}
 		#endif
@@ -2789,7 +2789,7 @@ bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPVOID clss, DWORD* szcl
 	CHAR     msg[MAXPATH*2];
 	LPCSTR   pas = "<passed>";
 	LPCSTR   nul = "<null>";
-	sprintf (msg,  "QryRegKey: clss=%s, szclass=%lu, subkeys=%s, maxsubkeylen=%s, maxclasslen=%s, values=%s, maxvalnamelen=%s, maxvaluelen=%s",
+	_snprintf(msg,  SIZEOF(msg), "QryRegKey: clss=%s, szclass=%lu, subkeys=%s, maxsubkeylen=%s, maxclasslen=%s, values=%s, maxvalnamelen=%s, maxvaluelen=%s",
 			 clss          ? pas : nul, szcl        ? *szcl : 0,   subKeys ? pas : nul,
 			 maxSubKeyLen  ? pas : nul, maxClassLen ? pas   : nul, values  ? pas : nul,
 			 maxValNameLen ? pas : nul, maxValueLen ? pas   : nul);
@@ -2865,13 +2865,13 @@ bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPVOID clss, DWORD* szcl
 		if( subKeys )
 		{
 			CHAR     msg[MAXPATH*2];
-			sprintf (msg, "QryRegKey: found %lu subKeys in the storage", *subKeys);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found %lu subKeys in the storage", *subKeys);
 			LogToIni(msg, true);
 		}
 		if( maxSubKeyLen )
 		{
 			CHAR     msg[MAXPATH*2];
-			sprintf (msg, "QryRegKey: found max subKey name of %lu chars in the storage", *maxSubKeyLen);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found max subKey name of %lu chars in the storage", *maxSubKeyLen);
 			LogToIni(msg, true);
 		}
 		#endif
@@ -2908,19 +2908,19 @@ bool QryRegKey(regKeyIt& kIt, regKeyIt& eIt, HKEY hKey, LPVOID clss, DWORD* szcl
 		if( values )
 		{
 			CHAR     msg[MAXPATH*2];
-			sprintf (msg, "QryRegKey: found %lu values in the storage", *values);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found %lu values in the storage", *values);
 			LogToIni(msg, true);
 		}
 		if( maxValNameLen )
 		{
 			CHAR     msg[MAXPATH*2];
-			sprintf (msg, "QryRegKey: found max value name of %lu chars in the storage", *maxValNameLen);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found max value name of %lu chars in the storage", *maxValNameLen);
 			LogToIni(msg, true);
 		}
 		if( maxValueLen )
 		{
 			CHAR     msg[MAXPATH*2];
-			sprintf (msg, "QryRegKey: found max value length of %lu chars in the storage", *maxValueLen);
+			_snprintf(msg, SIZEOF(msg), "QryRegKey: found max value length of %lu chars in the storage", *maxValueLen);
 			LogToIni(msg, true);
 		}
 		#endif

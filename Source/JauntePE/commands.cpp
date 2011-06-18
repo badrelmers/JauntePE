@@ -36,7 +36,7 @@
 #include <afxres.h>
 #include <shlobj.h>
 #include <shlwapi.h>
-#include <commctrl.h>
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -49,7 +49,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_APP_ABOUT:
 //	case IDC_APP_ABOUT:
 		{
-			about::Init(gRuntime.hModule, hDlg, BasicDlgProc);
+			about::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc);
 			about::Popup();
 		}
 		break;
@@ -73,8 +73,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgData pdata;
 			pkgDocs pdocs;
 			pkgFnts pfont;
-	
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 
 			if( pkgMake::PopupNewAll(pdata, papp, pdocs, pfont, _T("New Portable Package Wizard")) )
 			{
@@ -111,7 +111,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			pkgApp papp;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 
 			if( pkgMake::PopupAddApp(papp, _T("Add App to Package Wizard")) )
 			{
@@ -128,7 +128,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_FILE_RUN_APP:
 	case IDC_FILE_RUN_APP:
 		{
-			int item  =  ListView_GetNextItem(GetDlgItem(hDlg, IDC_APPS), -1, LVNI_SELECTED);
+			int item  =  ListView_GetNextItem(GetDlgItem(hDlg, IDC_APPS), (WPARAM)-1, LVNI_SELECTED);
 			if( item != -1 )
 			{
 				RunApp(hDlg, hDlg, item, _T(""));
@@ -165,7 +165,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgDocs pdocs;
 			pkgFnts pfont;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 
 			if( pkgMake::PopupAddAll(papp, pdocs, pfont, _T("Add to Package Wizard")) )
 			{
@@ -189,7 +189,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			pkgDocs pdocs;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 
 			if( pkgMake::PopupAddDoc(pdocs, _T("Add Documents to Package Wizard")) )
 			{
@@ -203,7 +203,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			pkgFnts pfont;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 
 			if( pkgMake::PopupAddFont(pfont, _T("Add Fonts to Package Wizard")) )
 			{
@@ -301,7 +301,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tstring   curr   =   ContentsRegGet(hcur, hcursz);
 				tstring   jpereg =   gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 				uint      pbytes =  (jpereg.size()+1)*sizeof(tchar);
-				LVITEM    lvi    = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), 0, -1 };
+				LVITEM    lvi    = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), 0, -1, 0, 0, 0, 0 };
 
 				if( !PkgRegInit() ) break;
 
@@ -334,7 +334,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 					if( path.size() )
 					{
-						path = string::totstr(lvi.lParam) + delim + hcursz + delim + curr + delim + path;
+						path = string::totstr((int)lvi.lParam) + delim + hcursz + delim + curr + delim + path;
 						paths.push_back(path);
 						pbytes += (path.size()+1)*sizeof(tchar);
 					}
@@ -392,15 +392,15 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_CPY_LAUNCHER:
 		{
 			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
 			if(  item == -1 ) break;
 
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0 };
 
 			if( !ListView_GetItem(hApps, &lvi) ) break;
 
-			size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
-			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
+			size_t launcher  = lvi.lParam & ~LVFF_FANCY_MASK;
+			if(    launcher >= gRuntime.launchs.size() ) break;
 
 			if( path::Exists(gRuntime.launchs[launcher]) )
 			{
@@ -434,15 +434,15 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_DEL_LAUNCHER:
 		{
 			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
 			if(  item == -1 ) break;
 
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0 };
 
 			if( !ListView_GetItem(hApps, &lvi) ) break;
 
-			size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
-			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
+			size_t launcher  = lvi.lParam & ~LVFF_FANCY_MASK;
+			if(    launcher >= gRuntime.launchs.size() ) break;
 
 			if( path::Exists(gRuntime.launchs[launcher]) )
 			{
@@ -512,7 +512,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				bool    iskey;
 				tstring path;
 				tchar   text[1024];
-				LVITEM  lvi  = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), -1 };
+				LVITEM  lvi  = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), -1, 0, 0, 0, 0, 0 };
 
 				while( (lvi.iItem = ListView_GetNextItem(hRegr, lvi.iItem, LVNI_SELECTED)) != -1 )
 				{
@@ -564,15 +564,15 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_LAUNCH_PREFS:
 		{
 			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
 			if(  item == -1 ) break;
 
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1 };
+			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0 };
 
 			if( !ListView_GetItem(hApps, &lvi) ) break;
 
-			size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
-			if(    launcher < 0 || launcher >= gRuntime.launchs.size() ) break;
+			size_t launcher  = lvi.lParam & ~LVFF_FANCY_MASK;
+			if(    launcher >= gRuntime.launchs.size() ) break;
 
 			if( path::Exists(gRuntime.launchs[launcher]) )
 			{
@@ -580,7 +580,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				GetLauncherCfg(gRuntime.launchs[launcher], prefsold);
 				pkgLauncher prefsnew = prefsold;
 
-				launchEdit::Init(gRuntime.hModule, hDlg, BasicDlgProc);
+				launchEdit::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc);
 
 				if( launchEdit::Popup(&prefsnew) )
 				{
@@ -782,7 +782,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				SetCfgsList(hDlg);
 				SetTitle(hDlg, true);
 
-				LVFINDINFO fi    = { LVFI_STRING, name.c_str() };
+				LVFINDINFO fi    = { LVFI_STRING, name.c_str(), 0, 0, 0, 0 };
 				int        item  =   ListView_FindItem(hData, -1, &fi);
 //				if(        item !=  -1 )
 //						   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
@@ -814,7 +814,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			}
 			else
 			{
-				DWORD type = -1;
+				DWORD type = (DWORD)-1;
 
 				switch( ctrlID )
 				{
@@ -826,7 +826,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				case ID_EDIT_NEW_MSTRING: type = REG_MULTI_SZ;  break;
 				}
 
-				if( type == -1 ) break;
+				if( type == (DWORD)-1 ) break;
 
 				jpeRegKey reg1, reg2;
 				bool      okay   = false;
@@ -884,7 +884,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					SetTitle(hDlg, true);
 
 					HWND       hRegr =   GetDlgItem(hDlg, IDC_REGISTRY);
-					LVFINDINFO fi    = { LVFI_STRING, newobj.c_str() };
+					LVFINDINFO fi    = { LVFI_STRING, newobj.c_str(), 0, 0, 0, 0 };
 					int        item  =   ListView_FindItem(hRegr, -1, &fi);
 					if(        item !=  -1 )
 							   RenameLVItem(hDlg, hRegr, item);
@@ -902,7 +902,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( hFocus == hApps )
 			{
-				int item  =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+				int item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
 				if( item != -1 )
 				{
 					if( OpenClipboard(hDlg) )
@@ -1006,7 +1006,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					frname   = frpath.substr(delim3+delimsz);
 					frhKey   = NULL;
 
-					for( int k = 0; k < SIZEOF(hKeys); k++ )
+					for( size_t k = 0; k < SIZEOF(hKeys); k++ )
 					{
 //						if( frhcursz == keyps[k] )
 						if( frhcursz == main::GetJPERegKeyName(hKeys[k], false, false) )
@@ -1087,11 +1087,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			}
 
 #ifdef TESTADVPAGES
-			pkgEdit::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc, WM_APP_SHOWADV);
+			pkgEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, WM_APP_SHOWADV);
 #else
-			pkgEdit::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+			pkgEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 #endif
-
 			if( pkgEdit::Popup() )
 			{
 				LoadCfgWFS();
@@ -1113,7 +1112,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_REN_LAUNCHER:
 		{
 			HWND hApps  =  GetDlgItem(hDlg, IDC_APPS);
-			int  item   =  ListView_GetNextItem(hApps, -1, LVNI_SELECTED);
+			int  item   =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
 			if(  item  != -1 )
 				 ListView_EditLabel(hApps, item);
 		}
@@ -1129,7 +1128,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			{
 				if( ListView_GetSelectedCount(hData) == 1 )
 				{
-					int item =   ListView_GetNextItem(hData, -1, LVNI_SELECTED);
+					int item =   ListView_GetNextItem(hData, (WPARAM)-1, LVNI_SELECTED);
 					if( item != -1 )
 					{
 						tchar                                text[1024] = _T("");
@@ -1150,11 +1149,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			{
 				if( ListView_GetSelectedCount(hRegr) != 1 ) break;
 
-				int item =   ListView_GetNextItem(hRegr, -1, LVNI_SELECTED);
+				int item =   ListView_GetNextItem(hRegr, (WPARAM)-1, LVNI_SELECTED);
 				if( item == -1 ) break;
 
 				tchar  text[1024] =  _T("");
-				LVITEM lvi        = { LVIF_PARAM | LVIF_TEXT, item, 0, 0, 0, text, SIZEOF(text), -1 };
+				LVITEM lvi        = { LVIF_PARAM | LVIF_TEXT, item, 0, 0, 0, text, SIZEOF(text), -1, 0, 0, 0, 0, 0 };
 
 				if( !ListView_GetItem(hRegr, &lvi) )  break;
 				if( !text[0] )                        break;
@@ -1196,7 +1195,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_SET_DEF:
 		{
 			HWND hData =  GetDlgItem(hDlg, IDC_CONTENTS);
-			int  item  =  ListView_GetNextItem(hData, -1, LVNI_SELECTED);
+			int  item  =  ListView_GetNextItem(hData, (WPARAM)-1, LVNI_SELECTED);
 			if(  item == -1 ) break;
 
 			tchar                                text[1024] = _T("");
@@ -1283,7 +1282,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			props p = gProps;
 
-			prefsEdit::Init(gRuntime.hModule, hDlg, PropSheetProc, WizardDlgProc, BasicDlgProc);
+			prefsEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 
 			if( prefsEdit::Popup() )
 			{
@@ -1423,7 +1422,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 						if( path::IsApp(fpth) )
 						{
 //							installer = type == 0;
-//							packaged  = fpth.size() > jpthlen && 
+//							packaged  = fpth.size() > jpthlen &&
 //									   _tcsnicmp(fpth.substr(0, jpthlen).c_str(), jpthsz, jpthlen) == 0;
 
 //							AddLauncher(hDlg, fpth.c_str(), installer, packaged, false, lpth);
@@ -1554,7 +1553,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case IDC_LAUNCHPKG:
 		{
 			HWND hCtrl =  GetDlgItem(hDlg, IDC_CONTENTS);
-			int  item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+			int  item  =  ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
 			if(  item != -1 )
 			{
 				tchar                                text[1024] = _T("");

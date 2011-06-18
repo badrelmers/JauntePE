@@ -28,26 +28,31 @@
 #include "sstring.h"
 #include "system.h"
 
-// missing from mingw32
+// missing from some versions of mingw32
 #ifndef _MSC_VER
-
 #if    (_WIN32_WINNT >= 0x0500)
+
+#ifndef OFN_DONTADDTORECENT
 #define OFN_DONTADDTORECENT             0x02000000
+#endif
 
 #ifndef CDSIZEOF_STRUCT
 #define CDSIZEOF_STRUCT(structname, member) (((int)((LPBYTE)(&((structname*)0)->member)-((LPBYTE)((structname*)0))))+sizeof(((structname*)0)->member))
 #endif
 
+#ifndef OPENFILENAME_SIZE_VERSION_400
 #define OPENFILENAME_SIZE_VERSION_400A  CDSIZEOF_STRUCT(OPENFILENAMEA, lpTemplateName)
 #define OPENFILENAME_SIZE_VERSION_400W  CDSIZEOF_STRUCT(OPENFILENAMEW, lpTemplateName)
+
 #ifdef  UNICODE
 #define OPENFILENAME_SIZE_VERSION_400   OPENFILENAME_SIZE_VERSION_400W
 #else
 #define OPENFILENAME_SIZE_VERSION_400   OPENFILENAME_SIZE_VERSION_400A
-#endif // !UNICODE
-#endif // (_WIN32_WINNT >= 0x0500)
-
 #endif
+#endif
+
+#endif // (_WIN32_WINNT >= 0x0500)
+#endif // _MSC_VER
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -81,7 +86,7 @@ void system::ExeVerInfo(ctstring& path, tstring& version, tstrings& information)
 			version = ver;
 		}
 
-		for( int i = 0; i < SIZEOF(typ); i++ )
+		for( size_t i = 0; i < SIZEOF(typ); i++ )
 		{
 			// need to build lang-codepage hex string from current user settings
 			// if info is not found with them then try language neutral (000004b0)
@@ -91,7 +96,7 @@ void system::ExeVerInfo(ctstring& path, tstring& version, tstrings& information)
 			tstring lcp[] = { _T("000004b0"), _T("040904b0") };
 			bool    fnd   =    false;
 
-			for( int icp  = 0; icp < SIZEOF(lcp); icp++ )
+			for( size_t icp = 0; icp < SIZEOF(lcp); icp++ )
 			{
 				tstring vis = _T("\\StringFileInfo\\") + lcp[icp] + _T("\\") + typ[i];
 
@@ -108,7 +113,7 @@ void system::ExeVerInfo(ctstring& path, tstring& version, tstrings& information)
 	}
 	else
 	{
-		for( int i = 0; i < SIZEOF(typ); i++ )
+		for( size_t i = 0; i < SIZEOF(typ); i++ )
 			information.push_back(_T(""));
 	}
 }
@@ -375,7 +380,7 @@ tOSVersion system::OSVersion()
 		break;
    }
 
-   return version = osUnknown; 
+   return version = osUnknown;
 }
 
 // ----------------------------------------------------------------------------

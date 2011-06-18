@@ -115,8 +115,8 @@ LONG regKey::SetValueEx(LPCTSTR value, DWORD resv, DWORD type, CONST BYTE* data,
 // ----------------------------------------------------------------------------
 bool regKey::CopyTo(regKey& to) const
 {
-	LONG  retc;
 	tchar name[1024], clss[1024];
+	LONG  retc = ERROR_SUCCESS;
 	DWORD sznm = SIZEOF(name), szcl = SIZEOF(clss);
 	DWORD szdt = 0, k = 0, v = 0, type, disp;
 	BYTE* data = NULL;
@@ -130,7 +130,7 @@ bool regKey::CopyTo(regKey& to) const
 		if( (retc = EnumValue(v, name, &sznm, NULL, &type, data, &szdt)) != ERROR_SUCCESS )
 			 okay = false;
 		else
-		if( (retc = to.SetValueEx(name, NULL, type, data, szdt) != ERROR_SUCCESS) )
+		if( (retc = to.SetValueEx(name, 0, type, data, szdt) != ERROR_SUCCESS) )
 			 okay = false;
 
 		delete [] data;
@@ -148,7 +148,7 @@ bool regKey::CopyTo(regKey& to) const
 		regKey* subFrom  =  NewKey();
 		regKey* subTo    =  NewKey();
 
-		if( (retc = subTo->CreateEx(to.Key(), name, NULL, clss, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &disp) != ERROR_SUCCESS) )
+		if( (retc = subTo->CreateEx(to.Key(), name, 0, clss, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &disp) != ERROR_SUCCESS) )
 			 okay = false;
 		else
 		{
@@ -337,7 +337,15 @@ LPVOID MapViewOfFile(HANDLE hMap, DWORD access, DWORD offHigh, DWORD offLow, DWO
 
 BOOL UnmapViewOfFile(LPCVOID addr)
 {
-	return ::UnmapViewOfFile(addr);
+// CodeBlocks 10.05 included mingw version
+
+#if __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+	BOOL   ret = ::UnmapViewOfFile((LPVOID)addr);
+#else
+	BOOL   ret = ::UnmapViewOfFile(addr);
+#endif
+
+	return ret;
 }
 
 }; // namespace ext
@@ -510,7 +518,7 @@ bool jpeRegKey::Init(LPCTSTR regpath, bool share)
 	{
 		static LPCTSTR keyps[] = { _T("HKEY_CLASSES_ROOT"), _T("HKEY_CURRENT_CONFIG"), _T("HKEY_CURRENT_USER"), _T("HKEY_LOCAL_MACHINE"), _T("HKEY_USERS") };
 
-		for( int k = 0; k < SIZEOF(keyps); k++ )
+		for( size_t k = 0; k < SIZEOF(keyps); k++ )
 		{
 #ifdef _UNICODE
 			regrt::gRegIgnoresW.push_back(keyps[k]);
@@ -993,7 +1001,7 @@ astring regrt::CorrectPathReg(castring& pathIn)
 	size_t  i;
 	astring str = pathIn;
 
-	for( int s = 0; s < SIZEOF(bad); s++ )
+	for( size_t s = 0; s < SIZEOF(bad); s++ )
 	{
 		while( (i = str.find(bad[s])) != astring::npos )
 			str.replace(i, strlen(bad[s]), good[s]);
@@ -1011,7 +1019,7 @@ wstring regrt::CorrectPathReg(cwstring& pathIn)
 	size_t  i;
 	wstring str = pathIn;
 
-	for( int s = 0; s < SIZEOF(bad); s++ )
+	for( size_t s = 0; s < SIZEOF(bad); s++ )
 	{
 		while( (i = str.find(bad[s])) != wstring::npos )
 			str.replace(i, wcslen(bad[s]), good[s]);

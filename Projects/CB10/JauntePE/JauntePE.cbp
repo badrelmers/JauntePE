@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JauntePE" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add option="-DVER060" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DVER060" />
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add option="-DVER060" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DVER060" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JauntePE\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-fexpensive-optimizations" />
+			<Add option="-Os" />
+		</Compiler>
+		<Linker>
+			<Add option="-s" />
+			<Add library="comctl32" />
+			<Add library="comdlg32" />
+			<Add library="shell32" />
+			<Add library="shlwapi" />
+			<Add library="uxtheme" />
+			<Add library="version" />
+			<Add library="unzip32" />
+			<Add library="uuid" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JauntePE\Resource\excluded.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\included.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\install.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\main.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\main.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JauntePE\Resource\manifest.bin" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\mergedexc.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\mergedinc.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\new.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\open.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\resource.h" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\run.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\save.ico" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\stlport_powered_red.bmp" />
+		<Unit filename="..\..\..\Source\JauntePE\Resource\wizhead.bmp" />
+		<Unit filename="..\..\..\Source\JauntePE\about.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\about.h" />
+		<Unit filename="..\..\..\Source\JauntePE\commands.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\commctrlx.h" />
+		<Unit filename="..\..\..\Source\JauntePE\config.h" />
+		<Unit filename="..\..\..\Source\JauntePE\dialog.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\dialog.h" />
+		<Unit filename="..\..\..\Source\JauntePE\discovery.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\discovery.h" />
+		<Unit filename="..\..\..\Source\JauntePE\eresource.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\eresource.h" />
+		<Unit filename="..\..\..\Source\JauntePE\frameWork.h" />
+		<Unit filename="..\..\..\Source\JauntePE\graphics.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\graphics.h" />
+		<Unit filename="..\..\..\Source\JauntePE\help.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\help.h" />
+		<Unit filename="..\..\..\Source\JauntePE\hexEdit.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\hexEdit.h" />
+		<Unit filename="..\..\..\Source\JauntePE\launchEdit.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\launchEdit.h" />
+		<Unit filename="..\..\..\Source\JauntePE\listView.h" />
+		<Unit filename="..\..\..\Source\JauntePE\locale.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\locale.h" />
+		<Unit filename="..\..\..\Source\JauntePE\main.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\main.h" />
+		<Unit filename="..\..\..\Source\JauntePE\path.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\path.h" />
+		<Unit filename="..\..\..\Source\JauntePE\pfsTabDlg.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\pkgEdit.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\pkgEdit.h" />
+		<Unit filename="..\..\..\Source\JauntePE\pkgMake.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\pkgMake.h" />
+		<Unit filename="..\..\..\Source\JauntePE\pkgsList.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\pkgsList.h" />
+		<Unit filename="..\..\..\Source\JauntePE\prefsEdit.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\prefsEdit.h" />
+		<Unit filename="..\..\..\Source\JauntePE\regEdit.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\regEdit.h" />
+		<Unit filename="..\..\..\Source\JauntePE\regTabDlg.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\registry.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\registry.h" />
+		<Unit filename="..\..\..\Source\JauntePE\shell.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\shell.h" />
+		<Unit filename="..\..\..\Source\JauntePE\string.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\string.h" />
+		<Unit filename="..\..\..\Source\JauntePE\support.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\support.h" />
+		<Unit filename="..\..\..\Source\JauntePE\treeView.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\treeView.h" />
+		<Unit filename="..\..\..\Source\JauntePE\version.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\version.h" />
+		<Unit filename="..\..\..\Source\JauntePE\zip.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\zip.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

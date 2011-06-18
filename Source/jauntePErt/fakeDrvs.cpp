@@ -564,7 +564,7 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 
 	name = "Fake drives";
 
-	sprintf(msg, "   Use:               %s", gFakeDrvs && gDrives.size() > 0 ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Use:               %s", gFakeDrvs && gDrives.size() > 0 ? yes : no);
 	log.push_back(msg);
 
 	for( driveIt it = gDrives.begin(); it != gDrives.end(); ++it )
@@ -588,28 +588,28 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 		default: etype = "invalid";    break;
 		}
 
-		sprintf(msg, "   Drive %c:",                  it->drive);
+		_snprintf(msg, SIZEOF(msg), "   Drive %c:",                  it->drive);
 		log.push_back(msg);
-		sprintf(msg, "     Path:            %s",      it->pathA.size() ? it->pathA.c_str() : "<none given>");
+		_snprintf(msg, SIZEOF(msg), "     Path:            %s",      it->pathA.size() ? it->pathA.c_str() : "<none given>");
 		log.push_back(msg);
-		sprintf(msg, "     Drive type:      %d (%s)", (int)it->drivetype, dtype);
+		_snprintf(msg, SIZEOF(msg), "     Drive type:      %d (%s)", (int)it->drivetype, dtype);
 		log.push_back(msg);
-		sprintf(msg, "     Volume name:     %s",      it->volumeA.size() ? it->volumeA.c_str() : "<none given>");
+		_snprintf(msg, SIZEOF(msg), "     Volume name:     %s",      it->volumeA.size() ? it->volumeA.c_str() : "<none given>");
 		log.push_back(msg);
-		sprintf(msg, "     Serial number:   %lu",     it->serialno);
+		_snprintf(msg, SIZEOF(msg), "     Serial number:   %lu",     it->serialno);
 		log.push_back(msg);
-		sprintf(msg, "     Encryption type: %d (%s)", (int)it->crypttype, etype);
+		_snprintf(msg, SIZEOF(msg), "     Encryption type: %d (%s)", (int)it->crypttype, etype);
 		log.push_back(msg);
-		sprintf(msg, "     Password:        %s",      it->passwordA.size() ? "<given>" : "<none given>");
+		_snprintf(msg, SIZEOF(msg), "     Password:        %s",      it->passwordA.size() ? "<given>" : "<none given>");
 		log.push_back(msg);
-		sprintf(msg, "     Encrypt names:   %s",      it->ennames ? yes : no);
+		_snprintf(msg, SIZEOF(msg), "     Encrypt names:   %s",      it->ennames ? yes : no);
 		log.push_back(msg);
 #ifdef DRVVIRTS
-		sprintf(msg, "     Virtualized:     %s",      it->virtdir ? yes : no);
+		_snprintf(msg, SIZEOF(msg), "     Virtualized:     %s",      it->virtdir ? yes : no);
 		log.push_back(msg);
-		sprintf(msg, "       Read-only:     %s",      it->virtro  ? yes : no);
+		_snprintf(msg, SIZEOF(msg), "       Read-only:     %s",      it->virtro  ? yes : no);
 		log.push_back(msg);
-		sprintf(msg, "        Size(MB):     %lu",     it->virtsz);
+		_snprintf(msg, SIZEOF(msg), "        Size(MB):     %lu",     it->virtsz);
 		log.push_back(msg);
 #endif
 
@@ -628,15 +628,18 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 {
+#ifdef BASICLOG
 	WCHAR msg[1024], *yes = L"yes", *no = L"no", *dtype, *etype;
 
 	name = L"Fake drives";
 
-	swprintf(msg, L"   Use:               %s", gFakeDrvs && gDrives.size() > 0 ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Use:               %s", gFakeDrvs && gDrives.size() > 0 ? yes : no);
 	log.push_back(msg);
+#endif
 
 	for( driveIt it = gDrives.begin(); it != gDrives.end(); ++it )
 	{
+#ifdef BASICLOG
 		switch( it->drivetype )
 		{
 		case 2:  dtype = L"removable"; break;
@@ -656,38 +659,40 @@ void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 		default: etype = L"invalid";    break;
 		}
 
-		swprintf(msg, L"   Drive %c:",                  it->drive);
+		_snwprintf(msg, SIZEOF(msg), L"   Drive %c:",                  it->drive);
 		log.push_back(msg);
-		swprintf(msg, L"     Path:            %s",      it->pathA.size() ? it->pathA.c_str() : "<none given>");
+		_snwprintf(msg, SIZEOF(msg), L"     Path:            %s",      it->pathA.size() ? it->pathA.c_str() : "<none given>");
 		log.push_back(msg);
-		swprintf(msg, L"     Drive type:      %d (%s)", (int)it->drivetype, dtype);
+		_snwprintf(msg, SIZEOF(msg), L"     Drive type:      %d (%s)", (int)it->drivetype, dtype);
 		log.push_back(msg);
-		swprintf(msg, L"     Volume name:     %s",      it->volumeA.size() ? it->volumeA.c_str() : "<none given>");
+		_snwprintf(msg, SIZEOF(msg), L"     Volume name:     %s",      it->volumeA.size() ? it->volumeA.c_str() : "<none given>");
 		log.push_back(msg);
-		swprintf(msg, L"     Serial number:   %lu",     it->serialno);
+		_snwprintf(msg, SIZEOF(msg), L"     Serial number:   %lu",     it->serialno);
 		log.push_back(msg);
-		swprintf(msg, L"     Encryption type: %d (%s)", (int)it->crypttype, etype);
+		_snwprintf(msg, SIZEOF(msg), L"     Encryption type: %d (%s)", (int)it->crypttype, etype);
 		log.push_back(msg);
-		swprintf(msg, L"     Password:        %s",      it->passwordA.size() ? "<given>" : "<none given>");
+		_snwprintf(msg, SIZEOF(msg), L"     Password:        %s",      it->passwordA.size() ? "<given>" : "<none given>");
 		log.push_back(msg);
-		swprintf(msg, L"     Encrypt names:   %s",      it->ennames ? yes : no);
+		_snwprintf(msg, SIZEOF(msg), L"     Encrypt names:   %s",      it->ennames ? yes : no);
 		log.push_back(msg);
 #ifdef DRVVIRTS
-		swprintf(msg, L"     Virtualized:     %s",      it->virtdir ? yes : no);
+		_snwprintf(msg, SIZEOF(msg), L"     Virtualized:     %s",      it->virtdir ? yes : no);
 		log.push_back(msg);
-		swprintf(msg, L"       Read-only:     %s",      it->virtro  ? yes : no);
+		_snwprintf(msg, SIZEOF(msg), L"       Read-only:     %s",      it->virtro  ? yes : no);
 		log.push_back(msg);
-		swprintf(msg, L"        Size(MB):     %lu",     it->virtsz);
+		_snwprintf(msg, SIZEOF(msg), L"        Size(MB):     %lu",     it->virtsz);
 		log.push_back(msg);
 #endif
-
+#endif
 		if( it->pathA[it->pathA.size()-1] ==  '\\' )
 			it->pathA[it->pathA.size()-1] =   '\0';
 		if( it->pathW[it->pathW.size()-1] == L'\\' )
 			it->pathW[it->pathW.size()-1] =  L'\0';
 	}
 
+#ifdef BASICLOG
 	log.push_back(L"\r\n");
+#endif
 }
 
 #endif // _JPEANSI
@@ -1877,7 +1882,7 @@ LPVOID __stdcall hookMapViewOfFile(HANDLE hMapping, DWORD access, DWORD offsetHi
 
 			#ifdef _LOGWFS
 			CHAR    msg[1024];
-			sprintf(msg, "CryptBuf - numBytesToMap=%d", (int)numBytesToMap);
+			_snprintf(msg, SIZEOF(msg), "CryptBuf - numBytesToMap=%d", (int)numBytesToMap);
 			LOGWFS (msg, (LPCSTR)NULL, true);
 			#endif
 
@@ -2021,7 +2026,7 @@ BOOL __stdcall hookReadFile(HANDLE hFile, VOID* pBuffer, DWORD bytesToRead, DWOR
 
 		#ifdef _LOGWFS
 		CHAR    msg[1024];
-		sprintf(msg, "CryptBuf - pos=%8.8x, toRead=%d, read=%d", pos, (int)bytesToRead, (int)*bytesRead);
+		_snprintf(msg, SIZEOF(msg), "CryptBuf - pos=%8.8x, toRead=%d, read=%d", pos, (int)bytesToRead, (int)*bytesRead);
 		LOGWFS (msg, (LPCSTR)NULL, true);
 		#endif
 
@@ -2082,7 +2087,7 @@ BOOL __stdcall hookReadFileEx(HANDLE hFile, VOID* pBuffer, DWORD bytesToRead, OV
 
 		#ifdef _LOGWFS
 		CHAR    msg[1024];
-		sprintf(msg, "CryptBuf - pos=%8.8x, toRead=%d, read=%d", pos, (int)bytesToRead, (int)*bytesRead);
+		_snprintf(msg, SIZEOF(msg), "CryptBuf - pos=%8.8x, toRead=%d, read=%d", pos, (int)bytesToRead, (int)*bytesRead);
 		LOGWFS (msg, (LPCSTR)NULL, true);
 		#endif
 
@@ -2254,7 +2259,7 @@ BOOL __stdcall hookUnmapViewOfFile(LPCVOID pBaseAddress)
 		{
 			#ifdef _LOGWFS
 			CHAR    msg[1024];
-			sprintf(msg, "UnmapViewOfFile: CryptBuf - mNum=%d", (int)mIt->mNum);
+			_snprintf(msg, SIZEOF(msg), "UnmapViewOfFile: CryptBuf - mNum=%d", (int)mIt->mNum);
 			LOGWFS (msg, (LPCSTR)NULL, false);
 			#endif
 
@@ -2341,7 +2346,7 @@ BOOL __stdcall hookWriteFile(HANDLE hFile, const VOID* pBuffer, DWORD bytesToWri
 
 		#ifdef _LOGWFS
 		CHAR    msg[1024];
-		sprintf(msg, "CryptBuf - pos=%8.8x, toWrite=%d", pos, (int)bytesToWrite);
+		_snprintf(msg, SIZEOF(msg), "CryptBuf - pos=%8.8x, toWrite=%d", pos, (int)bytesToWrite);
 		LOGWFS (msg, (LPCSTR)NULL, true);
 		#endif
 	}
@@ -2367,7 +2372,7 @@ BOOL __stdcall hookWriteFile(HANDLE hFile, const VOID* pBuffer, DWORD bytesToWri
 		if( bytesWritten )
 		{
 			CHAR    msg[1024];
-			sprintf(msg, "written=%d", (int)*bytesWritten);
+			_snprintf(msg, SIZEOF(msg), "written=%d", (int)*bytesWritten);
 			LOGWFS (msg, (LPCSTR)NULL, true);
 		}
 		#endif
@@ -4627,7 +4632,7 @@ DWORD __stdcall hookGetCurrentDirectoryA(DWORD bufLen, LPSTR pBuf)
 
 				#ifdef _LOGWFS
 				CHAR    msg[1024];
-				sprintf(msg, "%s: called - curdir=\"%s\"", szGetCurrentDirectoryA, pBuf);
+				_snprintf(msg, SIZEOF(msg), "%s: called - curdir=\"%s\"", szGetCurrentDirectoryA, pBuf);
 				LOGWFS (msg, (LPCSTR)NULL, false);
 				#endif
 
@@ -4682,7 +4687,7 @@ DWORD __stdcall hookGetCurrentDirectoryW(DWORD bufLen, LPWSTR pBuf)
 
 				#ifdef _LOGWFS
 				WCHAR    msg[1024];
-				swprintf(msg, L"%S: called - curdir=\"%s\"", szGetCurrentDirectoryW, pBuf);
+				_snwprintf(msg, SIZEOF(msg), L"%S: called - curdir=\"%s\"", szGetCurrentDirectoryW, pBuf);
 				LOGWFS  (msg, (LPCWSTR)NULL, false);
 				#endif
 
@@ -8121,8 +8126,8 @@ bool CheckMyDrive(LPCSTR fileName, LPSTR fullPath, driveIt& dIt, LPCSTR function
 	#ifdef _LOGWFS
 	{
 		CHAR    msg1[2048], msg2[2048];
-		sprintf(msg1, "%s: called  - fileName=\"%s\"", function, fileName ? fileName : "<null>");
-		sprintf(msg2, "%s:           fullPath=\"%s\"", function, fullPath);
+		_snprintf(msg1, SIZEOF(msg1), "%s: called  - fileName=\"%s\"", function, fileName ? fileName : "<null>");
+		_snprintf(msg2, SIZEOF(msg2), "%s:           fullPath=\"%s\"", function, fullPath);
 		LOGWFS (msg1, (LPCSTR)NULL, false);
 		LOGWFS (msg2, (LPCSTR)NULL, false);
 	}
@@ -8139,12 +8144,12 @@ bool CheckMyDrive(LPCSTR fileName, LPSTR fullPath, driveIt& dIt, LPCSTR function
 			{
 				char dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 				_splitpath(fullPath, NULL, dir, fnm, ext);
-				sprintf   (fullPath, "%s%s%s%s", dIt->pathA.c_str(), dir, fnm, ext);
+				_snprintf (fullPath, SIZEOF(fullPath), "%s%s%s%s", dIt->pathA.c_str(), dir, fnm, ext);
 
 				#ifdef _LOGWFS
 				CHAR    msg1[2048], msg2[2048];
-				sprintf(msg1, "%s: changed - fileName=\"%s\"", function, fileName ? fileName : "<null>");
-				sprintf(msg2, "%s:           fullPath=\"%s\"", function, fullPath);
+				_snprintf(msg1, SIZEOF(msg1), "%s: changed - fileName=\"%s\"", function, fileName ? fileName : "<null>");
+				_snprintf(msg2, SIZEOF(msg2), "%s:           fullPath=\"%s\"", function, fullPath);
 				LOGWFS (msg1, (LPCSTR)NULL, false);
 				LOGWFS (msg2, (LPCSTR)NULL, false);
 				#endif
@@ -8187,8 +8192,8 @@ bool CheckMyDrive(LPCWSTR fileName, LPWSTR fullPath, driveIt& dIt, LPCSTR functi
 	#ifdef _LOGWFS
 	{
 		WCHAR    msg1[2048], msg2[2048];
-		swprintf(msg1, L"%S: called  - fileName=\"%s\"", function, fileName ? fileName : L"<null>");
-		swprintf(msg2, L"%S:           fullPath=\"%s\"", function, fullPath);
+		_snwprintf(msg1, SIZEOF(msg1), L"%S: called  - fileName=\"%s\"", function, fileName ? fileName : L"<null>");
+		_snwprintf(msg2, SIZEOF(msg2), L"%S:           fullPath=\"%s\"", function, fullPath);
 		LOGWFS  (msg1, (LPCWSTR)NULL,  false);
 		LOGWFS  (msg2, (LPCWSTR)NULL,  false);
 	}
@@ -8205,12 +8210,12 @@ bool CheckMyDrive(LPCWSTR fileName, LPWSTR fullPath, driveIt& dIt, LPCSTR functi
 			{
 				WCHAR dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 				_wsplitpath(fullPath, NULL, dir, fnm, ext);
-				swprintf   (fullPath, L"%s%s%s%s", dIt->pathW.c_str(), dir, fnm, ext);
+				_snwprintf (fullPath, SIZEOF(fullPath), L"%s%s%s%s", dIt->pathW.c_str(), dir, fnm, ext);
 
 				#ifdef _LOGWFS
 				WCHAR    msg1[2048], msg2[2048];
-				swprintf(msg1, L"%S: changed - fileName=\"%s\"", function, fileName ? fileName : L"<null>");
-				swprintf(msg2, L"%S:           fullPath=\"%s\"", function, fullPath);
+				_snwprintf(msg1, SIZEOF(msg1), L"%S: changed - fileName=\"%s\"", function, fileName ? fileName : L"<null>");
+				_snwprintf(msg2, SIZEOF(msg2), L"%S:           fullPath=\"%s\"", function, fullPath);
 				LOGWFS  (msg1, (LPCWSTR)NULL,  false);
 				LOGWFS  (msg2, (LPCWSTR)NULL,  false);
 				#endif
@@ -8487,7 +8492,7 @@ void CryptIt(LPCSTR fileName, driveIt& dIt, bool encrypt)
 			#ifdef _LOGWFS
 			CHAR    msg[1024];
 			LPCSTR  scr = encrypt ? "encrypting" : "decrypting";
-			sprintf(msg, "CryptIt: %s file \"%s\"", scr, fileName);
+			_snprintf(msg, SIZEOF(msg), "CryptIt: %s file \"%s\"", scr, fileName);
 			LOGWFS (msg, (LPCSTR)NULL, false);
 			#endif
 
@@ -8501,7 +8506,7 @@ void CryptIt(LPCSTR fileName, driveIt& dIt, bool encrypt)
 		{
 			CHAR    msg[1024];
 			LPCSTR  scr = encrypt ? "encrypt" : "decrypt";
-			sprintf(msg, "CryptIt: can't %s file \"%s\" - couldn't open", scr, fileName);
+			_snprintf(msg, SIZEOF(msg), "CryptIt: can't %s file \"%s\" - couldn't open", scr, fileName);
 			LOGWFS (msg, (LPCSTR)NULL, false);
 		}
 		#endif
@@ -8538,7 +8543,7 @@ void CryptIt(LPCWSTR fileName, driveIt& dIt, bool encrypt)
 			#ifdef _LOGWFS
 			WCHAR    msg[1024];
 			LPCWSTR  scr = encrypt ? L"encrypting" : L"decrypting";
-			swprintf(msg, L"CryptIt: %s file \"%s\"", scr, fileName);
+			_snwprintf(msg, SIZEOF(msg), L"CryptIt: %s file \"%s\"", scr, fileName);
 			LOGWFS  (msg, (LPCWSTR)NULL, false);
 			#endif
 
@@ -8552,7 +8557,7 @@ void CryptIt(LPCWSTR fileName, driveIt& dIt, bool encrypt)
 		{
 			WCHAR    msg[1024];
 			LPCWSTR  scr = encrypt ? L"encrypt" : L"decrypt";
-			swprintf(msg, L"CryptIt: can't %s file \"%s\" - couldn't open", scr, fileName);
+			_snwprintf(msg, SIZEOF(msg), L"CryptIt: can't %s file \"%s\" - couldn't open", scr, fileName);
 			LOGWFS  (msg, (LPCWSTR)NULL, false);
 		}
 		#endif
@@ -8780,7 +8785,7 @@ BOOL CALLBACK PwdProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 				char    lbl[1024] = "", fmt[1024] = "&Pass phrase for drive %s (%s):";
 				GetDlgItemTextA(hDlg, IDC_LABEL, fmt, SIZEOF(fmt));
-				sprintf(lbl, fmt, parms->drv.c_str(), parms->vol.c_str());
+				_snprintf(lbl, SIZEOF(lbl), fmt, parms->drv.c_str(), parms->vol.c_str());
 				SetDlgItemTextA(hDlg, IDC_LABEL, lbl);
 			}
 

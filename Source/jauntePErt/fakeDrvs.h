@@ -19,6 +19,23 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifdef  DRVVIRTS
+
+// CodeBlocks 10.05 included mingw version
+
+#if   __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+#ifndef SHChangeNotifyEntry
+struct  SHChangeNotifyEntry
+{
+	LPCITEMIDLIST pidl;
+	BOOL          fRecursive;
+};
+#endif
+#endif
+#endif
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 namespace drv
 {
 

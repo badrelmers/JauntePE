@@ -27,7 +27,7 @@
 #include "registry.h"
 #include "resource.h"
 #include "treeView.h"
-#include <commctrl.h>
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -45,11 +45,11 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
 
-			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+			int item  =  ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
 			if( item == -1 ) break;
 
 			tchar  text[1024] =  _T("");
-			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1 };
+			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1, 0, 0, 0, 0 };
 
 			if( !ListView_GetItem(hCtrl, &lvi) ) break;
 			if( !text[0] )                       break;
@@ -119,7 +119,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				else
 				{
 					HWND hPick  = GetDlgItem (hDlg,  IDC_CONTLIST);
-					int  item   = SendMessage(hPick, CB_FINDSTRINGEXACT, -1, (LPARAM)text);
+					int  item   = SendMessage(hPick, CB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)text);
 
 					if( item   != CB_ERR )
 					{
@@ -309,7 +309,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		{
 			tchar         oldName[1024];
 			NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
-			LVITEM        lvi = { LVIF_TEXT, pDI->item.iItem, 0, 0, 0, oldName, SIZEOF(oldName) };
+			LVITEM        lvi = { LVIF_TEXT, pDI->item.iItem, 0, 0, 0, oldName, SIZEOF(oldName), 0, 0, 0, 0, 0, 0 };
 
 			if( !pDI->item.pszText )             break;
 			if( !pDI->item.pszText[0] )          break;
@@ -418,8 +418,13 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 	bool       dir,   merged, included;
 	tstring    path,  sfp,    size, date, attr;
 
+#ifdef SHGFI_ADDOVERLAYS
+    uint       gfif    =   SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS;
+#else
+    uint       gfif    =   SHGFI_ICON | SHGFI_LARGEICON;
+#endif
 	uint       mask    =   LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
-	LVITEM     lvi     = { mask, -1, 0, 0, 0, 0, 0, NUMOVLAYS-1 };
+	LVITEM     lvi     = { mask, -1, 0, 0, 0, 0, 0, NUMOVLAYS-1, 0, 0, 0, 0, 0 };
 	HIMAGELIST hILDatL =   ListView_GetImageList(hData, LVSIL_NORMAL);
 	HIMAGELIST hILDatS =   ListView_GetImageList(hData, LVSIL_SMALL);
 	tstring    jpedir  =   gRuntime.wrkpath + _T("\\JPE");
@@ -450,7 +455,7 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 
 		if( path == GOBACKLABEL )
 		{
-			SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
+			SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, gfif);
 			lvi.state = INDEXTOOVERLAYMASK(OVLGOBACK);
 			dir       = true;
 		}
@@ -501,17 +506,17 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 					}
 					else
 					{
-						SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
+						SHGetFileInfo(path.c_str(), 0, &sfi, 0, gfif);
 					}
 				}
 				else
 				{
-					SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
+					SHGetFileInfo(path.c_str(), 0, &sfi, 0, gfif);
 				}
 			}
 			else
 			{
-				SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS);
+				SHGetFileInfo(path.c_str(), 0, &sfi, 0, gfif);
 			}
 
 			sfp       =  main::GetJPESpecialFolderSystSubf(path);

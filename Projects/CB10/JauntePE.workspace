@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_workspace_file>
+	<Workspace title="JauntePE workspace">
+		<Project filename="_lib/diStorm3/diStorm3.cbp" />
+		<Project filename="JauntePE/JauntePE.cbp" />
+		<Project filename="jauntePErt/jauntePErt.cbp" active="1" />
+		<Project filename="JPEALMaker/JPEALMaker.cbp" />
+		<Project filename="JPEBuilder/JPEBuilder.cbp" />
+		<Project filename="JPECmdline/JPECmdline.cbp" />
+		<Project filename="JPEConfigure/JPEConfigure.cbp" />
+		<Project filename="JPEDesktop/JPEDesktop.cbp" />
+		<Project filename="JPEDrive/JPEDrive.cbp" />
+		<Project filename="JPELauncher/JPELauncher.cbp" />
+		<Project filename="JPELogger/JPELogger.cbp" />
+		<Project filename="JPEMenu/JPEMenu.cbp" />
+		<Project filename="JPEPortable/JPEPortable.cbp" />
+		<Project filename="JPEQuickie/JPEQuickie.cbp" />
+		<Project filename="JPERegger/JPERegger.cbp" />
+		<Project filename="JPESnapShot/JPESnapShot.cbp" />
+		<Project filename="JPETester/JPETester.cbp" />
+		<Project filename="JPETokenizer/JPETokenizer.cbp" />
+	</Workspace>
+</CodeBlocks_workspace_file>

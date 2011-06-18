@@ -227,7 +227,7 @@ void LoadDiscovery(BYTE* pBuff, DWORD fSize, ctstrings& regexcs, ctstrings& wfse
 	for( wIt = wbIt; wIt != weIt; ++wIt )
 	{
 		d = n1 + _ttoi(wIt->c_str()) - 1;
-		if( d < 0 || d >= bdscv.size() ) continue;
+		if( d >= bdscv.size() ) continue;
 
 		capt.reset();
 

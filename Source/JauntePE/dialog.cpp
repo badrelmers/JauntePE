@@ -60,7 +60,7 @@ void dlg::Init(HMODULE hModule, ctstring& appname)
 // ----------------------------------------------------------------------------
 void dlg::Hook(int thread, bool on, HWND hWnd, HICON hIconSm, HICON hIconLg)
 {
-	if( thread >= 0 && thread < SIZEOF(ghCWHook) )
+	if( thread >= 0 && thread < (int)SIZEOF(ghCWHook) )
 	{
 		if( on )
 		{
@@ -122,7 +122,7 @@ LRESULT CALLBACK dlg::CallWndProc(int nCode, WPARAM wParam, LPARAM lParam)
 {
 	DWORD threadID = GetCurrentThreadId();
 
-	for( int t = 0; t < SIZEOF(ghCWThrd); t++ )
+	for( size_t t = 0; t < SIZEOF(ghCWThrd); t++ )
 	{
 		if( ghCWThrd[t] && ghCWThrd[t] == threadID )
 		{
@@ -250,7 +250,7 @@ void dlg::SetIcon(HWND hDlg, UINT icoID, int thread)
 	static  HICON  his[] = { NULL,        NULL      };
 	int     size;
 
-	for( int s = 0; s < SIZEOF(szs); s++ )
+	for( size_t s = 0; s < SIZEOF(szs); s++ )
 	{
 		size   =  GetSystemMetrics(szs[s]);
 		his[s] = (HICON)LoadImage(ghModule, MAKEINTRESOURCE(icoID), IMAGE_ICON, size, size, LR_SHARED);

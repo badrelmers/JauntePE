@@ -231,8 +231,8 @@ void hexEdit::Paint(HDC hWC, HWND hWnd)
 		{
 			hexLines++;
 
-			_stprintf(hex, _T("%4.4x"), y*8);
-			TextOut  (hDC, xb, (y-hexStart)*yd, hex, 4);
+			_sntprintf(hex, SIZEOF(hex), _T("%4.4x"), y*8);
+			TextOut(hDC, xb, (y-hexStart)*yd, hex, 4);
 		}
 
 		for( int x = 0; x < nc; x += 3 )
@@ -280,7 +280,7 @@ void hexEdit::Paint(HDC hWC, HWND hWnd)
 
 	if( xl == (nc - 3) )
 	{
-		_stprintf(hex, _T("%4.4x"), (y+1)*8);
+		_sntprintf(hex, SIZEOF(hex), _T("%4.4x"), (y+1)*8);
 		TextOut  (hDC, xb, (y-hexStart+1)*yd, hex, 4);
 	}
 
@@ -505,7 +505,7 @@ LRESULT CALLBACK hexEdit::Proc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 					if( KeyIsDown(VK_CONTROL) )
 					{
 						if( !hexPos.y ) hexPos.y++;
-						SendMessage(hWnd, WM_VSCROLL, SB_LINEDOWN, NULL);
+						SendMessage(hWnd, WM_VSCROLL, SB_LINEDOWN, 0);
 						break;
 					}
 
@@ -667,7 +667,7 @@ LRESULT CALLBACK hexEdit::Proc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 					if( KeyIsDown(VK_CONTROL) )
 					{
 						if( hexPos.y == nr-1 ) hexPos.y--;
-						SendMessage(hWnd, WM_VSCROLL, SB_LINEUP, NULL);
+						SendMessage(hWnd, WM_VSCROLL, SB_LINEUP, 0);
 						break;
 					}
 

@@ -980,8 +980,8 @@ wstring MemRegGetStr(cmemRegKeyIt& sit, cmemRegValIt& vit, bool name)
 	if( name )
 		ret = vit->first.wname + L"=";
 
-	swprintf(typ, L"hex(%1.1x):", (int)vit->second.type);
-	ret +=   typ;
+	_snwprintf(typ, SIZEOF(typ), L"hex(%1.1x):", (int)vit->second.type);
+	ret += typ;
 
 	BYTE*  tokd = NULL;
 	size_t s    = vit->second.size();
@@ -2294,7 +2294,7 @@ void MemRegDump()
 		for( cmemRegValIt vit = begv; vit != endv; ++vit )
 		{
 			cmemRegVal& vat = vit->second;
-			swprintf(typ, L"%1.1x", (int)vat.type);
+			_snwprintf(typ, SIZEOF(typ), L"%1.1x", (int)vat.type);
 			msg  = vit->first.wname + L"(" + typ;
 			msg += wstring(L",")    + _itow(vat.size(), nbr, 10);
 			msg += wstring(L",")    + _itow(vit->first.hash, nbr, 10) + L")";
@@ -2357,7 +2357,7 @@ void MemRegCreateHierarchy(bool store)
 
 	LockMemReg();
 
-	for( int k = 0; k < SIZEOF(hbase); k++ )
+	for( size_t k = 0; k < SIZEOF(hbase); k++ )
 	{
 		LPCWSTR s = GetKeyBaseW(hbase[k]);
 

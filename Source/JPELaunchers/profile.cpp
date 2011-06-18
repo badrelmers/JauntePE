@@ -125,15 +125,15 @@ tstring profile::Get(LPCTSTR sect, LPCTSTR key, LPCTSTR def)
 
 		if( !noK )
 		{
-			int eql =  lIt->find(_T("="));
+			size_t eql = lIt->find(_T("="));
 
 			if( eql == tstring::npos )
 				ret =  def;
 			else
 			{
-				if( eql+1 < (int)lIt->size() )
+				if( eql+1 < lIt->size() )
 				{
-					ret = lIt->substr(eql+1);
+					ret   = lIt->substr(eql+1);
 				}
 			}
 		}
@@ -172,7 +172,8 @@ tstring profile::Get(LPCTSTR sect, LPCTSTR key, LPCTSTR def)
 
 				if( lIt->at(0) == _T(';') ) continue;
 
-				int eql =  lIt->find(_T("="));
+				size_t eql = lIt->find(_T("="));
+
 				if( eql == tstring::npos )  continue;
 
 				if( eql )

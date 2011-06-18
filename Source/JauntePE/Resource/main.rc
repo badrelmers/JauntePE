@@ -93,12 +93,7 @@ END
 // Dialog
 //
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW$(VER060) DIALOGEX 0, 0, 421, 284
-#else
 IDD_MAIN_NEW DIALOGEX 0, 0, 421, 284
-#endif
 STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | 
     WS_MINIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTROLPARENT
@@ -119,14 +114,8 @@ BEGIN
     CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDFRAME,143,224,274,43
     LTEXT           "Help text.",IDC_HELPTXT,150,229,260,32
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_ABOUT_NEW$(VER060) DIALOG DISCARDABLE  0, 0, 310, 210
-#else
 IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 310, 210
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
@@ -134,10 +123,10 @@ BEGIN
     CTEXT           "JauntePE 0.6.6 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
                     7,19,296,8
-    CTEXT           "App 0.6.4 Build 20110610-001",IDC_STATIC,7,32,296,8
-    CTEXT           "Launcher 0.6.2 Build 20110404-001",IDC_STATIC,7,40,296,
+    CTEXT           "App 0.6.4 Build 20110618-001",IDC_STATIC,7,32,296,8
+    CTEXT           "Launcher 0.6.3 Build 20110618-001",IDC_STATIC,7,40,296,
                     8
-    CTEXT           "Runtime 0.6.6 Build 20110610-001",IDC_STATIC,7,48,296,8
+    CTEXT           "Runtime 0.6.6 Build 20110618-001",IDC_STATIC,7,48,296,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
                     IDC_STATIC,7,63,296,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
@@ -153,14 +142,8 @@ BEGIN
     CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,258,161,45,42
     ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP1$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP1 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -190,14 +173,8 @@ BEGIN
     LTEXT           "I want to create a launcher for an app that is not part of the package.",
                     IDC_STATIC,35,132,226,8
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG2$(VER060) DIALOGEX 0, 0, 284, 173
-#else
 IDD_MAIN_NEW_PKG2 DIALOGEX 0, 0, 284, 173
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -233,14 +210,8 @@ BEGIN
     PUSHBUTTON      "&Custom...",IDC_CUSTOM,234,158,50,14,NOT WS_VISIBLE | 
                     WS_DISABLED
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG1$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_NEW_PKG1 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -258,14 +229,8 @@ BEGIN
     LTEXT           "This name will be used as the package folder's default name the first time you save the package.",
                     IDC_STATIC,23,85,236,24
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP2$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP2 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -286,14 +251,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to portably run the installer and create launchers for the portably installed apps.",
                     IDC_STATIC,33,113,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP5$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP5 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -318,14 +277,8 @@ BEGIN
     LTEXT           "?",IDC_PATH2,32,119,226,8
     LTEXT           "?",IDC_PATH3,32,128,226,8
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP3$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP3 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -346,14 +299,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to portably run the app and create additional in-package app launchers.",
                     IDC_STATIC,33,113,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP4$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP4 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -374,14 +321,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to portably run the app and create additional out-of-package app launchers.",
                     IDC_STATIC,33,113,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP6$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP6 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -401,14 +342,8 @@ BEGIN
     LTEXT           "Select Finish at any time when there are no more app launchers to create.",
                     IDC_STATIC,23,90,244,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG4$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_NEW_PKG4 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -433,14 +368,8 @@ BEGIN
     LTEXT           "Select Finish to create it and return to the main window.",
                     IDC_STATIC,23,130,244,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -465,14 +394,8 @@ BEGIN
     LTEXT           "I want to install fonts into the portable Fonts folder.",
                     -1,35,124,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_FNT1$(VER060) DIALOGEX 0, 0, 284, 166
-#else
 IDD_MAIN_ADD_FNT1 DIALOGEX 0, 0, 284, 166
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -495,14 +418,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to page back to here to install more fonts from other folders.",
                     IDC_STATIC,33,142,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_DAT1$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_DAT1 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -524,7 +441,6 @@ BEGIN
     LTEXT           "I want to import document folders that are not part of the package.",
                     -1,35,85,226,8
 END
-#endif
 
 #if defined(APSTUDIO_INVOKED) || defined(VER060X)
 #if defined(APSTUDIO_INVOKED)
@@ -565,12 +481,7 @@ BEGIN
 END
 #endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG5$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_NEW_PKG5 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -594,14 +505,8 @@ BEGIN
     PUSHBUTTON      "&Custom...",IDC_CUSTOM,234,137,50,14,NOT WS_VISIBLE | 
                     WS_DISABLED
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_NEW_PKG6$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_NEW_PKG6 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -625,14 +530,8 @@ BEGIN
     PUSHBUTTON      "&Custom...",IDC_CUSTOM,234,137,50,14,NOT WS_VISIBLE | 
                     WS_DISABLED
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_PREFS_LOCALE$(VER060) DIALOGEX 0, 0, 260, 160
-#else
 IDD_PREFS_LOCALE DIALOGEX 0, 0, 260, 160
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Locale"
@@ -651,14 +550,8 @@ BEGIN
     LTEXT           "This locale is not supported yet. See the CreatingALocale text file in the Toolbox\\Locales folder if you'd like to add support for it.",
                     IDC_TEXT1,17,97,225,24,NOT WS_VISIBLE
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP3_1$(VER060) DIALOG DISCARDABLE  0, 0, 260, 160
-#else
 IDD_MAIN_ADD_APP3_1 DIALOG DISCARDABLE  0, 0, 260, 160
-#endif
 STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "In-Package Apps List"
 FONT 8, "MS Shell Dlg"
@@ -669,14 +562,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,149,139,50,14,WS_DISABLED | WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,203,139,50,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_LAUNCH_PREFS$(VER060) DIALOGEX 0, 0, 284, 202
-#else
 IDD_LAUNCH_PREFS DIALOGEX 0, 0, 284, 202
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Launcher Settings"
@@ -701,14 +588,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,173,181,50,14,WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,227,181,50,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_DAT2$(VER060) DIALOGEX 0, 0, 284, 166
-#else
 IDD_MAIN_ADD_DAT2 DIALOGEX 0, 0, 284, 166
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -731,14 +612,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to page back to here to import more documents from other folders.",
                     IDC_STATIC,33,142,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_DAT3$(VER060) DIALOGEX 0, 0, 284, 166
-#else
 IDD_MAIN_ADD_DAT3 DIALOGEX 0, 0, 284, 166
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -761,14 +636,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to page back to here to import more document folders from other folders.",
                     IDC_STATIC,33,142,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_RUN_APP$(VER060) DIALOG DISCARDABLE  0, 0, 260, 78
-#else
 IDD_MAIN_RUN_APP DIALOG DISCARDABLE  0, 0, 260, 78
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "JauntePE - App Running"
 FONT 8, "MS Shell Dlg"
@@ -779,14 +648,8 @@ BEGIN
                     IDC_STATIC,7,23,246,24
     PUSHBUTTON      "Cancel",IDCANCEL,80,57,100,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_PKG_PREFS_GENERAL$(VER060) DIALOGEX 0, 0, 325, 230
-#else
 IDD_PKG_PREFS_GENERAL DIALOGEX 0, 0, 325, 230
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
@@ -798,14 +661,8 @@ BEGIN
     LTEXT           "?",IDC_PATH,17,47,291,8
     PUSHBUTTON      "&Advanced",IDC_ADVANCED,113,108,100,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP7$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP7 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -826,14 +683,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to portably run the app and import additional out-of-package apps and create launchers for them.",
                     IDC_STATIC,33,121,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP8$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP8 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -855,14 +706,8 @@ BEGIN
     LTEXT           "Selecting Next also allows you to portably run the app and import additional out-of-package app folders and create launchers for them.",
                     IDC_STATIC,33,121,226,16
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_MAIN_ADD_APP9$(VER060) DIALOGEX 0, 0, 284, 151
-#else
 IDD_MAIN_ADD_APP9 DIALOGEX 0, 0, 284, 151
-#endif
 STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -884,14 +729,8 @@ BEGIN
     LTEXT           "I want to import an app folder that is not part of the package.",
                     -1,35,85,226,8
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_PREFS_CREATE_LOCALE$(VER060) DIALOGEX 0, 0, 260, 176
-#else
 IDD_PREFS_CREATE_LOCALE DIALOGEX 0, 0, 260, 176
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "JauntePE Settings - Create a Locale"
@@ -923,14 +762,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,149,155,50,14,WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,203,155,50,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_EDIT_STRING$(VER060) DIALOGEX 0, 0, 250, 98
-#else
 IDD_EDIT_STRING DIALOGEX 0, 0, 250, 98
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Edit String Value"
@@ -943,14 +776,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,139,77,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,193,77,50,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_EDIT_DWORD$(VER060) DIALOGEX 0, 0, 250, 98
-#else
 IDD_EDIT_DWORD DIALOGEX 0, 0, 250, 98
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Edit DWORD (32 bit) Value"
@@ -967,14 +794,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,139,77,50,14,WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,193,77,50,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_EDIT_MULTISZ$(VER060) DIALOGEX 0, 0, 250, 158
-#else
 IDD_EDIT_MULTISZ DIALOGEX 0, 0, 250, 158
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Edit Multi-Strings Value"
@@ -988,14 +809,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,139,137,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,193,137,50,14
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_EDIT_BINARY$(VER060) DIALOGEX 0, 0, 250, 180
-#else
 IDD_EDIT_BINARY DIALOGEX 0, 0, 250, 180
-#endif
 STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | 
     WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
@@ -1010,14 +825,8 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,139,159,50,14,WS_GROUP
     PUSHBUTTON      "Cancel",IDCANCEL,193,159,50,14,WS_GROUP
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_PREFS_GENERAL$(VER060) DIALOGEX 0, 0, 260, 160
-#else
 IDD_PREFS_GENERAL DIALOGEX 0, 0, 260, 160
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
@@ -1028,14 +837,8 @@ BEGIN
     CONTROL         "Content tabs hierarchy &tree",IDC_CNTTREE,"Button",
                     BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,18,246,10
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_PKG_PREFS_PFS$(VER060) DIALOGEX 0, 0, 325, 230
-#else
 IDD_PKG_PREFS_PFS DIALOGEX 0, 0, 325, 230
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Special Folders"
@@ -1044,14 +847,8 @@ BEGIN
     CONTROL         "List1",IDC_WFS_LIST,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | WS_BORDER | WS_TABSTOP,7,7,311,216
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_CONTENTS$(VER060) DIALOGEX 0, 0, 257, 192
-#else
 IDD_CONTENTS DIALOGEX 0, 0, 257, 192
-#endif
 STYLE WS_CHILD
 EXSTYLE WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg"
@@ -1066,14 +863,8 @@ BEGIN
                     LVS_AUTOARRANGE | LVS_EDITLABELS | WS_BORDER | 
                     WS_TABSTOP,0,20,257,171
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_REGISTRY$(VER060) DIALOGEX 0, 0, 257, 192
-#else
 IDD_REGISTRY DIALOGEX 0, 0, 257, 192
-#endif
 STYLE WS_CHILD
 EXSTYLE WS_EX_CONTROLPARENT
 FONT 8, "MS Shell Dlg"
@@ -1088,14 +879,8 @@ BEGIN
                     LVS_AUTOARRANGE | LVS_EDITLABELS | WS_BORDER | 
                     WS_TABSTOP,0,20,257,171
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDD_PKG_PREFS_REG$(VER060) DIALOGEX 0, 0, 325, 230
-#else
 IDD_PKG_PREFS_REG DIALOGEX 0, 0, 325, 230
-#endif
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Registry Type"
@@ -1120,7 +905,6 @@ BEGIN
     GROUPBOX        "Details",IDC_STATIC,7,91,311,104,WS_GROUP
     LTEXT           "?",IDC_TEXT1,17,104,293,80
 END
-#endif
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1131,7 +915,7 @@ END
 #ifdef APSTUDIO_INVOKED
 GUIDELINES DESIGNINFO DISCARDABLE 
 BEGIN
-    "IDD_MAIN_NEW$(VER060)", DIALOG
+    IDD_MAIN_NEW, DIALOG
     BEGIN
         LEFTMARGIN, 4
         RIGHTMARGIN, 417
@@ -1139,7 +923,7 @@ BEGIN
         BOTTOMMARGIN, 280
     END
 
-    "IDD_ABOUT_NEW$(VER060)", DIALOG
+    IDD_ABOUT_NEW, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 303
@@ -1147,12 +931,12 @@ BEGIN
         BOTTOMMARGIN, 203
     END
 
-    "IDD_MAIN_NEW_PKG2$(VER060)", DIALOG
+    IDD_MAIN_NEW_PKG2, DIALOG
     BEGIN
         BOTTOMMARGIN, 172
     END
 
-    "IDD_PREFS_LOCALE$(VER060)", DIALOG
+    IDD_PREFS_LOCALE, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 253
@@ -1160,7 +944,7 @@ BEGIN
         BOTTOMMARGIN, 153
     END
 
-    "IDD_MAIN_ADD_APP3_1$(VER060)", DIALOG
+    IDD_MAIN_ADD_APP3_1, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 253
@@ -1168,7 +952,7 @@ BEGIN
         BOTTOMMARGIN, 153
     END
 
-    "IDD_LAUNCH_PREFS$(VER060)", DIALOG
+    IDD_LAUNCH_PREFS, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 277
@@ -1176,7 +960,7 @@ BEGIN
         BOTTOMMARGIN, 195
     END
 
-    "IDD_MAIN_RUN_APP$(VER060)", DIALOG
+    IDD_MAIN_RUN_APP, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 253
@@ -1184,7 +968,7 @@ BEGIN
         BOTTOMMARGIN, 71
     END
 
-    "IDD_PKG_PREFS_GENERAL$(VER060)", DIALOG
+    IDD_PKG_PREFS_GENERAL, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 318
@@ -1192,7 +976,7 @@ BEGIN
         BOTTOMMARGIN, 223
     END
 
-    "IDD_PREFS_CREATE_LOCALE$(VER060)", DIALOG
+    IDD_PREFS_CREATE_LOCALE, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 253
@@ -1200,7 +984,7 @@ BEGIN
         BOTTOMMARGIN, 169
     END
 
-    "IDD_EDIT_STRING$(VER060)", DIALOG
+    IDD_EDIT_STRING, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 243
@@ -1208,7 +992,7 @@ BEGIN
         BOTTOMMARGIN, 91
     END
 
-    "IDD_EDIT_DWORD$(VER060)", DIALOG
+    IDD_EDIT_DWORD, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 243
@@ -1216,7 +1000,7 @@ BEGIN
         BOTTOMMARGIN, 91
     END
 
-    "IDD_EDIT_MULTISZ$(VER060)", DIALOG
+    IDD_EDIT_MULTISZ, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 243
@@ -1224,7 +1008,7 @@ BEGIN
         BOTTOMMARGIN, 151
     END
 
-    "IDD_EDIT_BINARY$(VER060)", DIALOG
+    IDD_EDIT_BINARY, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 243
@@ -1232,7 +1016,7 @@ BEGIN
         BOTTOMMARGIN, 173
     END
 
-    "IDD_PREFS_GENERAL$(VER060)", DIALOG
+    IDD_PREFS_GENERAL, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 253
@@ -1240,7 +1024,7 @@ BEGIN
         BOTTOMMARGIN, 153
     END
 
-    "IDD_PKG_PREFS_PFS$(VER060)", DIALOG
+    IDD_PKG_PREFS_PFS, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 318
@@ -1248,7 +1032,7 @@ BEGIN
         BOTTOMMARGIN, 223
     END
 
-    "IDD_PKG_PREFS_REG$(VER060)", DIALOG
+    IDD_PKG_PREFS_REG, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 318
@@ -1272,12 +1056,7 @@ END
 // Version
 //
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-VS_VERSION_INFO$(VER060) VERSIONINFO
-#else
 VS_VERSION_INFO VERSIONINFO
-#endif
  FILEVERSION 0,6,4,0
  PRODUCTVERSION 0,6,6,0
  FILEFLAGSMASK 0x3fL
@@ -1305,7 +1084,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.6\0"
-            VALUE "SpecialBuild", "20110610-001\0"
+            VALUE "SpecialBuild", "20110618-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -1313,7 +1092,6 @@ BEGIN
         VALUE "Translation", 0x0, 1200
     END
 END
-#endif
 
 #endif    // !_MAC
 
@@ -1324,25 +1102,14 @@ END
 //
 
 IDB_STLPORT             BITMAP  DISCARDABLE     "stlport_powered_red.bmp"
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDB_WIZHEAD$(VER060)    BITMAP  DISCARDABLE     "wizhead.bmp"
-#else
 IDB_WIZHEAD             BITMAP  DISCARDABLE     "wizhead.bmp"
-#endif
-#endif
 
 /////////////////////////////////////////////////////////////////////////////
 //
 // Menu
 //
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDR_MENU_NEW$(VER060) MENU DISCARDABLE 
-#else
 IDR_MENU_NEW MENU DISCARDABLE 
-#endif
 BEGIN
     POPUP "&File"
     BEGIN
@@ -1382,14 +1149,8 @@ BEGIN
         MENUITEM "&About JauntePE",             ID_APP_ABOUT
     END
 END
-#endif
 
-#if defined(APSTUDIO_INVOKED) || defined(VER060)
-#if defined(APSTUDIO_INVOKED)
-IDR_POPUP$(VER060) MENU DISCARDABLE 
-#else
 IDR_POPUP MENU DISCARDABLE 
-#endif
 BEGIN
     POPUP "New"
     BEGIN
@@ -1572,7 +1333,6 @@ BEGIN
         MENUITEM "Add &New Key",                ID_EDIT_NEW_KEY
     END
 END
-#endif
 
 
 /////////////////////////////////////////////////////////////////////////////

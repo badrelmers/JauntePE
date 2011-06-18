@@ -516,9 +516,9 @@ public:
 
 		#ifdef _LOGBUILD
 		CHAR     msg[1024];
-		sprintf (msg, "mfile::open - opened & view mapped file=\"%s\"", path);
+		_snprintf(msg, SIZEOF(msg), "mfile::open - opened & view mapped file=\"%s\"", path);
 		LogToIni(msg, true);
-		sprintf (msg, "              file size=%d", size);
+		_snprintf(msg, SIZEOF(msg), "              file size=%d", size);
 		LogToIni(msg, true);
 		#endif
 
@@ -535,9 +535,9 @@ public:
 
 		#ifdef _LOGBUILD
 		WCHAR    msg[1024];
-		swprintf(msg, L"mfile::open - opened & view mapped file=\"%s\"", path);
+		_snwprintf(msg, SIZEOF(msg), L"mfile::open - opened & view mapped file=\"%s\"", path);
 		LogToIni(msg, true);
-		swprintf(msg, L"              file size=%d", size);
+		_snwprintf(msg, SIZEOF(msg), L"              file size=%d", size);
 		LogToIni(msg, true);
 		#endif
 
@@ -553,7 +553,7 @@ public:
 
 //		#ifdef _LOGBUILD
 //		CHAR     msg[1024];
-//		sprintf (msg, "mfile::read - size=%d, pos=%d, left=%d, want=%d, used=%d, done=%s",
+//		_snprintf(msg, SIZEOF(msg), "mfile::read - size=%d, pos=%d, left=%d, want=%d, used=%d, done=%s",
 //				 size, pos, left, want, used, done ? "yes" : "no");
 //		LogToIni(msg, false);
 //		#endif
@@ -575,7 +575,7 @@ public:
 
 //		#ifdef _LOGBUILD
 //		CHAR     msg[1024];
-//		sprintf (msg, "mfile::gets - size=%d, pos=%d, left=%d, want=%d, eol=%d, used=%d, done=%s",
+//		_snprintf(msg, SIZEOF(msg), "mfile::gets - size=%d, pos=%d, left=%d, want=%d, eol=%d, used=%d, done=%s",
 //				 size, pos, left, want, eol, used, done ? "yes" : "no");
 //		LogToIni(msg, false);
 //		#endif
@@ -599,7 +599,7 @@ public:
 
 //		#ifdef _LOGBUILD
 //		CHAR     msg[1024];
-//		sprintf (msg, "mfile::gets - size=%d, pos=%d, left=%d, want=%d, eol=%d, used=%d, done=%s",
+//		_snprintf(msg, SIZEOF(msg), "mfile::gets - size=%d, pos=%d, left=%d, want=%d, eol=%d, used=%d, done=%s",
 //				 size, pos, left, want, eol, used, done ? "yes" : "no");
 //		LogToIni(msg, false);
 //		#endif
@@ -667,7 +667,7 @@ HMODULE myGetCallingModule(DWORD callerAddr)
 {
 	{
 		CHAR    msg[1024];
-		sprintf(msg, "myGetCallingModule: ENTRY - callerAddr=%8.8lx", callerAddr);
+		_snprintf(msg, SIZEOF(msg), "myGetCallingModule: ENTRY - callerAddr=%8.8lx", callerAddr);
 		OutputDebugStringA(msg);
 	}
 
@@ -682,7 +682,7 @@ HMODULE myGetCallingModule(DWORD callerAddr)
 		{
 			{
 				CHAR    msg[1024];
-				sprintf(msg, "\tModule=", it->szModule);
+				_snprintf(msg, SIZEOF(msg), "\tModule=", it->szModule);
 				OutputDebugStringA(msg);
 			}
 
@@ -715,7 +715,7 @@ HMODULE myGetCallingModule(DWORD callerAddr)
 			for( std::vector<MODULEENTRY32>::iterator it = me32list.begin(); it != me32list.end(); ++it )
 			{
 				CHAR    msg[1024];
-				sprintf(msg, "\tModule beg=%8.8lx, end=%8.8lx, name=%s",
+				_snprintf(msg, SIZEOF(msg), "\tModule beg=%8.8lx, end=%8.8lx, name=%s",
 					(DWORD)it->modBaseAddr, (DWORD)it->modBaseAddr+me32.modBaseSize, it->szModule);
 				OutputDebugStringA(msg);
 			}
@@ -728,7 +728,7 @@ HMODULE myGetCallingModule(DWORD callerAddr)
 			{
 				{
 					CHAR    msg[1024];
-					sprintf(msg, "\tModule=", it->szModule);
+					_snprintf(msg, SIZEOF(msg), "\tModule=", it->szModule);
 					OutputDebugStringA(msg);
 				}
 
@@ -778,7 +778,7 @@ inline HMODULE __stdcall myGetCallingModule()
 	// doesn't work yet - always returns the jauntePE.dll module handle
 
 	LPVOID*  ppvSp;
-	_asm mov ppvSp, ebp; // need the stack base to access the return address 
+	_asm mov ppvSp, ebp; // need the stack base to access the return address
 
 	// get the module containing the return address via its region base address
 
@@ -895,18 +895,18 @@ astring GetSidStr(PSID pSid)
 	PSID_IDENTIFIER_AUTHORITY pSIA        =  GetSidIdentifierAuthority(pSid);
 	DWORD                     numSubAuths = *GetSidSubAuthorityCount  (pSid);
 
-	wsprintfA(str, "S-%lu-", (DWORD)SID_REVISION);
+	_snprintf(str, SIZEOF(str), "S-%lu-", (DWORD)SID_REVISION);
 	astring   ret = str;
 
 	if( !pSIA->Value[0] && !pSIA->Value[1] )
 	{
-		wsprintfA(str, "%lu",
+		_snprintf(str, SIZEOF(str), "%lu",
 				 (ULONG)(pSIA->Value[5] <<  0) + (ULONG)(pSIA->Value[4] <<  8) +
 				 (ULONG)(pSIA->Value[3] << 16) + (ULONG)(pSIA->Value[2] << 24));
 	}
 	else
 	{
-		wsprintfA(str, "0x%02hx%02hx%02hx%02hx%02hx%02hx",
+		_snprintf(str, SIZEOF(str), "0x%02hx%02hx%02hx%02hx%02hx%02hx",
 				 (USHORT)pSIA->Value[0], (USHORT)pSIA->Value[1], (USHORT)pSIA->Value[2],
 				 (USHORT)pSIA->Value[3], (USHORT)pSIA->Value[4], (USHORT)pSIA->Value[5]);
 	}
@@ -915,7 +915,7 @@ astring GetSidStr(PSID pSid)
 
 	for( DWORD ssa = 0; ssa < numSubAuths; ssa++ )
 	{
-		wsprintfA(str, "-%lu", *GetSidSubAuthority(pSid, ssa));
+		_snprintf(str, SIZEOF(str), "-%lu", *GetSidSubAuthority(pSid, ssa));
 		ret +=    str;
 	}
 

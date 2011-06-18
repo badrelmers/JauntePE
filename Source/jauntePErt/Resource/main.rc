@@ -189,7 +189,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.6\0"
-            VALUE "SpecialBuild", "20110610-001\0"
+            VALUE "SpecialBuild", "20110618-001\0"
         END
     END
     BLOCK "VarFileInfo"

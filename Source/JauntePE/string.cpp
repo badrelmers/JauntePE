@@ -295,9 +295,9 @@ tstring string::tosize(int64 nbr)
 // ----------------------------------------------------------------------------
 tstring string::totstr(float nbr)
 {
-	tchar     str[16];
-	_stprintf(str, _T("%.2f"), nbr);
-	return    str;
+	tchar      str[16];
+	_sntprintf(str, SIZEOF(str), _T("%.2f"), nbr);
+	return     str;
 }
 
 // ----------------------------------------------------------------------------

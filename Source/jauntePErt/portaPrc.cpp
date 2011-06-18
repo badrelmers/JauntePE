@@ -188,15 +188,17 @@ wstringsA gAppIncludesW, gAppExcludesW, gACSIncludesW, gACSExcludesW;
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astrings& log)
 {
+#ifdef BASICLOG
 	CHAR msg[1024], *yes = "yes", *no = "no";
 
 	log.push_back("-- Processes");
-//	sprintf(msg, "   Use:               %s", pipedata.redirMisc ? yes : no);
+//	_snprintf(msg, SIZEOF(msg), "   Use:               %s", pipedata.redirMisc ? yes : no);
 //	log.push_back(msg);
-	sprintf(msg, "   Inject children:   %s", pipedata.redirMisc ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Inject children:   %s", pipedata.redirMisc ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Stop MS installs:  %s", pipedata.redirMSI  ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Stop MS installs:  %s", pipedata.redirMSI  ? yes : no);
 	log.push_back(msg);
+#endif
 
 	bool    incall  = gAppIncludesA.size() == 0;
 	bool    excall  = gAppExcludesA.size() == 1 && gAppExcludesA[0] == "*";
@@ -204,15 +206,22 @@ void Init(const pipeData& pipedata, astrings& log)
 	bool    excsome = gAppExcludesA.size() >  0;
 	astring incttl  = "Execs redirected";
 	astring excttl  = "Not redirected";
+
+#ifdef BASICLOG
 	astring incmsg  = "<everything except \"" + excttl + "\">";
 	astring excmsg  = "<everything except \"" + incttl + "\">";
 //	prt::InitLog(incttl+": ", incmsg, gAppIncludesA, incall, incsome, log);
 //	prt::InitLog(excttl+": ", excmsg, gAppExcludesA, excall, excsome, log);
 	prt::InitLog(incttl+": ", incmsg, gACSIncludesA, incall, incsome, log);
 	prt::InitLog(excttl+": ", excmsg, gACSExcludesA, excall, excsome, log);
+#endif
+
 	gACSIncludesA.clear();
 	gACSExcludesA.clear();
+
+#ifdef BASICLOG
 	log.push_back("\r\n");
+#endif
 }
 
 #else // _JPEANSI
@@ -220,15 +229,17 @@ void Init(const pipeData& pipedata, astrings& log)
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, wstrings& log)
 {
+#ifdef BASICLOG
 	WCHAR msg[1024], *yes = L"yes", *no = L"no";
 
 	log.push_back(L"-- Processes");
-//	swprintf(msg, L"   Use:               %s", pipedata.redirMisc ? yes : no);
+//	_snwprintf(msg, SIZEOF(msg), L"   Use:               %s", pipedata.redirMisc ? yes : no);
 //	log.push_back(msg);
-	swprintf(msg, L"   Inject children:   %s", pipedata.redirMisc ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Inject children:   %s", pipedata.redirMisc ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Stop MS installs:  %s", pipedata.redirMSI  ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Stop MS installs:  %s", pipedata.redirMSI  ? yes : no);
 	log.push_back(msg);
+#endif
 
 	bool    incall  = gAppIncludesW.size() == 0;
 	bool    excall  = gAppExcludesW.size() == 1 && gAppExcludesW[0] == L"*";
@@ -236,15 +247,22 @@ void Init(const pipeData& pipedata, wstrings& log)
 	bool    excsome = gAppExcludesW.size() >  0;
 	wstring incttl  = L"Execs redirected";
 	wstring excttl  = L"Not redirected";
+
+#ifdef BASICLOG
 	wstring incmsg  = L"<everything except \"" + excttl + L"\">";
 	wstring excmsg  = L"<everything except \"" + incttl + L"\">";
 //	prt::InitLog(incttl+L": ", incmsg, gAppIncludesW, incall, incsome, log);
 //	prt::InitLog(excttl+L": ", excmsg, gAppExcludesW, excall, excsome, log);
 	prt::InitLog(incttl+L": ", incmsg, gACSIncludesW, incall, incsome, log);
 	prt::InitLog(excttl+L": ", excmsg, gACSExcludesW, excall, excsome, log);
+#endif
+
 	gACSIncludesW.clear();
 	gACSExcludesW.clear();
+
+#ifdef BASICLOG
 	log.push_back(L"\r\n");
+#endif
 }
 
 #endif // _JPEANSI
@@ -1128,8 +1146,8 @@ SC_HANDLE __stdcall hookCreateServiceA(SC_HANDLE hSCManager, LPCSTR name, LPCSTR
 //	gByPassPrc = FALSE;
 
 	CHAR    msg[1024], ttl[1024];
-	sprintf(msg, APPNAMEA " does not yet support the portablizing of %s services.", "created");
-	sprintf(ttl, APPNAMEA " - %s(%s)", "CreateService", name);
+	_snprintf(msg, SIZEOF(msg), APPNAMEA " does not yet support the portablizing of %s services.", "created");
+	_snprintf(ttl, SIZEOF(msg), APPNAMEA " - %s(%s)", "CreateService", name);
 	MessageBoxA(NULL, msg, ttl, MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 	SetLastError(ERROR_NOT_SUPPORTED);
 
@@ -1183,8 +1201,8 @@ SC_HANDLE __stdcall hookCreateServiceW(SC_HANDLE hSCManager, LPCWSTR name, LPCWS
 //	gByPassPrc = FALSE;
 
 	WCHAR    msg[1024], ttl[1024];
-	swprintf(msg, APPNAMEW L" does not yet support the portablizing of %s services.", L"created");
-	swprintf(ttl, APPNAMEW L" - %s(%s)", L"CreateService", name);
+	_snwprintf(msg, SIZEOF(msg), APPNAMEW L" does not yet support the portablizing of %s services.", L"created");
+	_snwprintf(ttl, SIZEOF(msg), APPNAMEW L" - %s(%s)", L"CreateService", name);
 
 	ntMessageBoxW(NULL, msg, ttl, MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 
@@ -1213,8 +1231,8 @@ SC_HANDLE __stdcall hookOpenServiceA(SC_HANDLE hSCManager, LPCSTR name, DWORD ac
 	gByPassPrc = FALSE;
 
 	CHAR    msg[1024], ttl[1024];
-	sprintf(msg, APPNAMEA " does not yet support the portablizing of %s services.", "opened");
-	sprintf(ttl, APPNAMEA " - %s(%s)", "OpenService", name);
+	_snprintf(msg, SIZEOF(msg), APPNAMEA " does not yet support the portablizing of %s services.", "opened");
+	_snprintf(ttl, SIZEOF(msg), APPNAMEA " - %s(%s)", "OpenService", name);
 	MessageBoxA(NULL, msg, ttl, MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 	SetLastError(ERROR_NOT_SUPPORTED);
 
@@ -1241,8 +1259,8 @@ SC_HANDLE __stdcall hookOpenServiceW(SC_HANDLE hSCManager, LPCWSTR name, DWORD a
 	gByPassPrc = FALSE;
 
 	WCHAR    msg[1024], ttl[1024];
-	swprintf(msg, APPNAMEW L" does not yet support the portablizing of %s services.", L"opened");
-	swprintf(ttl, APPNAMEW L" - %s(%s)", L"OpenService", name);
+	_snwprintf(msg, SIZEOF(msg), APPNAMEW L" does not yet support the portablizing of %s services.", L"opened");
+	_snwprintf(ttl, SIZEOF(msg), APPNAMEW L" - %s(%s)", L"OpenService", name);
 	ntMessageBoxW(NULL, msg, ttl, MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 	SetLastError(ERROR_NOT_SUPPORTED);
 
@@ -2072,7 +2090,7 @@ bool InjectApp(LPCSTR app)
 #ifdef _LOGBUILD
 	{
 		CHAR    msg[MAXPATH*2];
-		sprintf(msg, "** %s injected=%s", app, !bypass ? "yes" : "no");
+		_snprintf(msg, SIZEOF(msg), "** %s injected=%s", app, !bypass ? "yes" : "no");
 		LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 	}
 #endif
@@ -2164,7 +2182,7 @@ astring GetCmdLineApp(LPCSTR cmdLine)
 #ifdef _LOGMISC
 	{
 		CHAR    msg[1024];
-		sprintf(msg, "beg=%d, end=%d, cmdPath=%s", beg, end, cmdPath.c_str());
+		_snprintf(msg, SIZEOF(msg), "beg=%d, end=%d, cmdPath=%s", beg, end, cmdPath.c_str());
 		LOGMIS("GetCmdLineApp", msg, false);
 	}
 #endif
@@ -2186,7 +2204,7 @@ wstring GetCmdLineApp(LPCWSTR cmdLine)
 #ifdef _LOGMISC
 	{
 		WCHAR    msg[1024];
-		swprintf(msg, L"beg=%d, end=%d, cmdPath=%s", beg, end, cmdPath.c_str());
+		_snwprintf(msg, SIZEOF(msg), L"beg=%d, end=%d, cmdPath=%s", beg, end, cmdPath.c_str());
 		LOGMIS("GetCmdLineApp", msg, false);
 	}
 #endif

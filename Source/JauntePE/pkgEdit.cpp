@@ -20,14 +20,12 @@
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #include "pkgEdit.h"
+#include "commctrlx.h"
 #include "resource.h"
 #include "support.h"
 #include "dialog.h"
 #include "string.h"
 #include "shell.h"
-
-#include <shlobj.h>
-#include <shlwapi.h>
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -85,7 +83,7 @@ void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* Wizard
 // ----------------------------------------------------------------------------
 bool pkgEdit::Popup()
 {
-	DWORD   size  = sizeof(PROPSHEETPAGE);
+/*	DWORD   size  = sizeof(PROPSHEETPAGE);
 	DWORD   flags = PSP_PREMATURE;
 	tstring title = main::LoadText(_T("Package Settings"));
 	LPCTSTR ttls  = title.c_str();
@@ -113,8 +111,43 @@ bool pkgEdit::Popup()
 	PROPSHEETHEADER psh =
 	{
 		sizeof(PROPSHEETHEADER), PSH_PROPSHEETPAGE | PSH_NOAPPLYNOW | PSH_USECALLBACK,
-		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
-	};
+//		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
+		ghDlg, ghModule, NULL, ttls, npgs, 0, psp, gpPropSheetProc, NULL, NULL
+	};*/
+
+#ifdef TESTADVPAGES
+	static  uint    idds[] = { IDD_PKG_PREFS_GENERAL, IDD_PKG_PREFS_PFS };
+	static  DLGPROC prcs[] = { GeneralDlgProc,        FilesystDlgProc };
+#else
+	static  uint    idds[] = { IDD_PKG_PREFS_GENERAL, IDD_PKG_PREFS_PFS, IDD_PKG_PREFS_REG };
+	static  DLGPROC prcs[] = { GeneralDlgProc,        FilesystDlgProc,   RegistryDlgProc };
+#endif
+
+	tstring         title  = main::LoadText(_T("Package Settings"));
+	LPCTSTR         ttls   = title.c_str();
+	const int       npgs   = (int)SIZEOF(idds);
+	PROPSHEETPAGE   psp[npgs];
+	PROPSHEETHEADER psh;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		memset(&psp[p], 0,   sizeof(psp[0]));
+		psp[p].dwSize      = sizeof(psp[0]);
+		psp[p].dwFlags     = PSP_PREMATURE;
+		psp[p].hInstance   = ghModule;
+		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+		psp[p].pfnDlgProc  = prcs[p];
+	}
+
+	memset(&psh, 0,   sizeof(psh));
+	psh.dwSize      = sizeof(psh);
+	psh.dwFlags     = PSH_PROPSHEETPAGE | PSH_NOAPPLYNOW | PSH_USECALLBACK;
+	psh.hwndParent  = ghDlg;
+	psh.hInstance   = ghModule;
+	psh.pszCaption  = ttls;
+	psh.nPages      = npgs;
+	psh.ppsp        = psp;
+	psh.pfnCallback = gpPropSheetProc;
 
 	return PropertySheet(&psh) > 0;
 }
@@ -193,7 +226,7 @@ BOOL CALLBACK pkgEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 		{
 			LPNMHDR pNMH = (LPNMHDR)lParam;
 
-			if( pNMH->code == PSN_APPLY )
+			if( pNMH->code == (UINT)PSN_APPLY )
 				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
 //			else
 //			if( pNMH->code == PSN_SETACTIVE )
@@ -225,23 +258,26 @@ BOOL CALLBACK pkgEdit::FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			dlg::Init(hDlg);
 
-			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
+			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 			int      fmts[] = {  LVCFMT_LEFT,           LVCFMT_CENTER, LVCFMT_CENTER, LVCFMT_LEFT,         LVCFMT_LEFT };
 			LPCTSTR  ttls[] = { _T("Portably Stored"), _T("Merged"),  _T("Folder"),  _T("Portable Path"), _T("System Path") };
 			HWND     hList  =    GetDlgItem(hDlg, IDC_WFS_LIST);
 
 			main::SetWndText(hList, main::GetWndText(hDlg).c_str());
 
-			for( int c = 0; c < SIZEOF(ttls); c++ )
+			for( size_t c = 0; c < SIZEOF(ttls); c++ )
 			{
 				tstring  txt =   main::LoadText(ttls[c]);
-				LVCOLUMN lvc = { LVCF_FMT | LVCF_TEXT, fmts[c], 0, (LPTSTR)txt.c_str() };
+				LVCOLUMN lvc = { LVCF_FMT | LVCF_TEXT, fmts[c], 0, (LPTSTR)txt.c_str(), 0, 0, 0, 0 };
 
 				ListView_InsertColumn(hList, c, &lvc);
 			}
 
 			uint lvExStyle = LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT;
-			lvExStyle     |= main::IsXPPlus()  ? LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP : 0;
+#ifdef LVS_EX_DOUBLEBUFFER
+			lvExStyle     |= main::IsXPPlus()  ? LVS_EX_DOUBLEBUFFER : 0;
+#endif
+			lvExStyle     |= main::IsXPPlus()  ? LVS_EX_LABELTIP     : 0;
 
 			ListView_SetExtendedListViewStyle(hList, lvExStyle);
 
@@ -277,7 +313,7 @@ BOOL CALLBACK pkgEdit::FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 				}
 			}
 
-			for( int c = 0; c < SIZEOF(ttls); c++ )
+			for( size_t c = 0; c < SIZEOF(ttls); c++ )
 				ListView_SetColumnWidth(hList, c, c == 0 ? LVSCW_AUTOSIZE: LVSCW_AUTOSIZE_USEHEADER);
 
 			if( gSortCol < SIZEOF(gSortUp) )
@@ -297,7 +333,7 @@ BOOL CALLBACK pkgEdit::FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
 				HWND     hList   =   GetDlgItem(hDlg, IDC_WFS_LIST);
 				int      n       =   ListView_GetItemCount(hList);
-				LVITEM   lvi     = { LVIF_PARAM, 0, 0 };
+				LVITEM   lvi     = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 				for( int i = 0; i < n; i++ )
 				{
@@ -315,7 +351,7 @@ BOOL CALLBACK pkgEdit::FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 					if( newredird != oldredird )
 					{
-						tstring key    = string::totstr(lvi.lParam);
+						tstring key    = string::totstr((int)lvi.lParam);
 						LPCTSTR valexc = newredird ? NULL        : key.c_str();
 						LPCTSTR valinc = newredird ? key.c_str() : NULL;
 
@@ -325,7 +361,7 @@ BOOL CALLBACK pkgEdit::FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 					if( newmerged != oldmerged )
 					{
-						tstring key    = string::totstr(lvi.lParam);
+						tstring key    = string::totstr((int)lvi.lParam);
 						LPCTSTR valign = newmerged ? NULL : key.c_str();
 
 						WritePrivateProfileString(_T("FilesystemIgnore"), key.c_str(), valign, cfgpath.c_str());
@@ -339,12 +375,12 @@ BOOL CALLBACK pkgEdit::FilesystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			LPNMHDR pNMH = (LPNMHDR)lParam;
 
-			if( pNMH->code == PSN_APPLY )
+			if( pNMH->code == (UINT)PSN_APPLY )
 			{
 				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
 			}
 			else
-			if( pNMH->code == NM_CLICK )
+			if( pNMH->code == (UINT)NM_CLICK )
 			{
 				LPNMLISTVIEW pNMLV = (LPNMLISTVIEW)pNMH;
 				if(          pNMH->idFrom    != IDC_WFS_LIST ) break;
@@ -393,10 +429,10 @@ BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 			int regtype  =   gRuntime.regtype + 1;
 
-			if( regtype >= 0 && regtype < SIZEOF(ids) )
+			if( regtype >= 0 && regtype < (int)SIZEOF(ids) )
 				id       = ids[regtype];
 
-			for( int i   = 0; i < SIZEOF(ids); i++ )
+			for( int i   = 0; i < (int)SIZEOF(ids); i++ )
 			{
 				CheckDlgButton(hDlg, ids[i], id == ids[i] ? BST_CHECKED : BST_UNCHECKED);
 
@@ -410,7 +446,7 @@ BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			if( HIWORD(wParam) == BN_CLICKED )
 			{
-				for( int i = 0; i < SIZEOF(ids); i++ )
+				for( size_t i = 0; i < SIZEOF(ids); i++ )
 				{
 					if( LOWORD(wParam) == ids[i] )
 					{
@@ -534,7 +570,7 @@ BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			LPNMHDR pNMH = (LPNMHDR)lParam;
 
-			if( pNMH->code == PSN_APPLY )
+			if( pNMH->code == (UINT)PSN_APPLY )
 				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
 		}
 		break;
@@ -549,7 +585,7 @@ int pkgEdit::CompareColText(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort, i
 {
 	tchar      text1[1024] =  _T("");
 	tchar      text2[1024] =  _T("");
-	LVFINDINFO lvfi        = { LVFI_PARAM };
+	LVFINDINFO lvfi        = { LVFI_PARAM, 0, 0, 0, 0, 0 };
 	HWND       hList       =  (HWND)lParamSort;
 
 	lvfi.lParam = lParam1;
@@ -793,13 +829,14 @@ void pkgEdit::ToggleSortCol(HWND hList, uint col)
 	gSortUp[col] =  !gSortUp[col] || col != gSortCol;
 	gSortCol     =   col;
 
-	ListView_SortItems(hList, gCompares[col], hList);
+	ListView_SortItems(hList, gCompares[col], (LPARAM)hList);
 
 	if( !main::IsXPPlus() ) return;
 
+#ifdef HDF_SORTUP
 	HWND   hHead =   ListView_GetHeader(hList);
 	uint   n     =   Header_GetItemCount(hHead);
-	HDITEM hdi   = { HDI_FORMAT };
+	HDITEM hdi   = { HDI_FORMAT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 	Header_GetItem(hHead, col, &hdi);
 	hdi.fmt |=     gSortUp[col] ? HDF_SORTUP   : HDF_SORTDOWN;
@@ -815,6 +852,7 @@ void pkgEdit::ToggleSortCol(HWND hList, uint col)
 			Header_SetItem(hHead, i, &hdi);
 		}
 	}
+#endif
 }
 
 #ifdef TESTADVPAGES

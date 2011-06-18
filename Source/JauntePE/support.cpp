@@ -19,16 +19,17 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#include "main.h"
 #include "support.h"
 #include "resource.h"
 #include "string.h"
 #include "shell.h"
 #include "path.h"
-#include "main.h"
 
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <uxtheme.h>
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -58,8 +59,10 @@ bool main::BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool create,
 	dataCB.jpepkg = jpepkg;
 
 	UINT          flags  =   BIF_NEWDIALOGSTYLE | BIF_RETURNFSANCESTORS | BIF_RETURNONLYFSDIRS;
+#ifdef  BIF_NONEWFOLDERBUTTON
 	if( jpepkg )  flags |=   BIF_NONEWFOLDERBUTTON;
 	if( !create ) flags |=   BIF_NONEWFOLDERBUTTON;
+#endif
 	tstring       ttlstr =   LoadText(prompt);
 	BROWSEINFO    bi     = { hWnd, NULL, displayName, ttlstr.c_str(), flags, BrowseToFolderCB, (LPARAM)&dataCB, 0 };
 	bool          ret    =   false;
@@ -134,7 +137,7 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 					_tcscat(path, CHILDDIR JPESHORT);
 
 					okay = FindFiles(path, _T("JauntePE_jauntePE.ini"), jpes) && jpes.size() == 1 &&
-						   GetPrivateProfileInt(_T("Package"), _T("Type"), -2, jpes.front().c_str()) != -2;
+						   (int)GetPrivateProfileInt(_T("Package"), _T("Type"), -2, jpes.front().c_str()) != -2;
 				}
 
 /*				if( okay )
@@ -216,7 +219,7 @@ bool main::IsAppThemed()
 // ----------------------------------------------------------------------------
 bool main::IsNTBased()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
 	return vi.dwPlatformId == VER_PLATFORM_WIN32_NT;
 }
@@ -224,28 +227,26 @@ bool main::IsNTBased()
 // ----------------------------------------------------------------------------
 bool main::Is2KPlus()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
-	return (vi.dwMajorVersion >  5) ||
-		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion >= 0);
+	return (vi.dwMajorVersion >= 5);
 }
 
 // ----------------------------------------------------------------------------
 bool main::IsXPPlus()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
 	return (vi.dwMajorVersion >  5) ||
-		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion >  0);
+		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion > 0);
 }
 
 // ----------------------------------------------------------------------------
 bool main::IsVistaPlus()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
-	return (vi.dwMajorVersion >  6) ||
-		   (vi.dwMajorVersion == 6  && vi.dwMinorVersion >= 0);
+	return (vi.dwMajorVersion >= 6);
 }
 
 // ----------------------------------------------------------------------------
@@ -272,7 +273,7 @@ tstring main::TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize)
 	if( app )
 	{
 		string::split(app, drv, dir, fnm, NULL);
-		_stprintf(adir, _T("%s%s"), drv, dir);
+		_sntprintf(adir, SIZEOF(adir), _T("%s%s"), drv, dir);
 		adir[_tcslen(adir)-1] = _T('\0'); // get rid of trailing slash
 	}
 
@@ -288,7 +289,7 @@ tstring main::TokDetokEnize(ctstring& str, LPCTSTR app, bool tokenize)
 	LPCTSTR* fnds     =   tokenize ? values : tokens;
 	LPCTSTR* reps     =   tokenize ? tokens : values;
 
-	for( int t = 0; t < SIZEOF(tokens); t++ )
+	for( size_t t = 0; t < SIZEOF(tokens); t++ )
 		ret = Tokenize(ret, fnds[t], reps[t]);
 
 	return ret;
@@ -301,9 +302,9 @@ tstring main::Tokenize(ctstring& str, LPCTSTR fnd, LPCTSTR rep)
 
 	if( ret.size() && fnd && *fnd && rep )
 	{
-		int l = tstring::npos;
-		int n = _tcslen (fnd);
-		while( (l = ret.find(fnd)) != tstring::npos )
+		size_t  l =  tstring::npos;
+		size_t  n = _tcslen (fnd);
+		while( (l =  ret.find(fnd)) != tstring::npos )
 			ret.replace(l, n, rep);
 	}
 
@@ -539,7 +540,9 @@ void main::GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, t
 	tchar *e, *v, *k = data;
 
 	// from VC win64 tchar.h
+	#ifndef _strspnp
 	#define _strspnp(_cpc1, _cpc2) ((*((_cpc1)+strspn(_cpc1,_cpc2))) ? ((_cpc1)+strspn(_cpc1,_cpc2)) : NULL)
+	#endif
 
 	while( *k )
 	{
@@ -692,12 +695,12 @@ tstring main::GetJPERegKeyName(HKEY hKey, bool friendly, bool abbrev)
 
 	tstring ret;
 
-	for( int k = 0; k < SIZEOF(hKeys); k++ )
+	for( size_t k = 0; k < SIZEOF(hKeys); k++ )
 	{
 		if( hKey == hKeys[k] )
 		{
-			ret  =  friendly ? keyfs[k]            : (abbrev ? keyss[k] : keyls[k]);
-			ret  =  friendly ? main::LoadText(ret) : ret;
+			ret   = friendly ? keyfs[k]            : (abbrev ? keyss[k] : keyls[k]);
+			ret   = friendly ? main::LoadText(ret) : ret;
 			break;
 		}
 	}
@@ -781,7 +784,7 @@ tstring main::GetJPESpecialFolder(int folder)
 
 	tstring ret;
 
-	if( folder >= 0 && folder < SIZEOF(relPaths) )
+	if( folder >= 0 && folder < (int)SIZEOF(relPaths) )
 		ret     = relPaths[folder];
 
 	return  ret;
@@ -1103,6 +1106,7 @@ UINT CALLBACK GOFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // ----------------------------------------------------------------------------
 tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly, bool jpeOnly)
 {
+    size_t       len;
 	OPENFILENAME ofn;
 	#define      FSIZE          MAX_PATH*100
 	tchar*       file         = new tchar[FSIZE];
@@ -1117,9 +1121,10 @@ tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 
 	for( int e = 0; e < numExt; e++ )
 	{
-		_stprintf(filter+_tcslen(filter), _T("%s%s%s%s%s"),
-				  main::LoadText(typs[e]).c_str(), filterToken, exts[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
+	    len = _tcslen(filter);
+		_sntprintf(filter+len, SIZEOF(filter)-len, _T("%s%s%s%s%s"),
+				   main::LoadText(typs[e]).c_str(), filterToken, exts[e], filterToken,
+				   e == numExt-1 ? filterToken : _T(""));
 	}
 
 	LPTSTR  f  =  filter;
@@ -1238,6 +1243,7 @@ UINT CALLBACK GSFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 // ----------------------------------------------------------------------------
 tstring main::GetSaveFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR title, bool multiple, tstring& initialDir, tstring& fileNameStr, bool readOnly)
 {
+    size_t       len;
 	OPENFILENAME ofn;
 	#define      FSIZE          MAX_PATH*100
 	tchar*       file         = new tchar[FSIZE];
@@ -1254,9 +1260,10 @@ tstring main::GetSaveFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 
 	for( int e = 0; e < numExt; e++ )
 	{
-		_stprintf(filter+_tcslen(filter), _T("%s%s%s%s%s"),
-				  typs[e], filterToken, exts[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
+	    len = _tcslen(filter);
+		_sntprintf(filter+len, SIZEOF(filter)-len, _T("%s%s%s%s%s"),
+				   typs[e], filterToken, exts[e], filterToken,
+				   e == numExt-1 ? filterToken : _T(""));
 	}
 
 	LPTSTR  f  =  filter;
@@ -1410,7 +1417,7 @@ tstring main::ConvText(ctstring& txt, ctstring* sis, ctstring* sos, int cnt)
 
 	for( int s = 0; s < cnt; s++ )
 	{
-		int     i = tstring::npos;
+		size_t  i = tstring::npos;
 		while( (i = ret.find(sis[s])) != tstring::npos )
 			ret.replace(i, sis[s].size(), sos[s]);
 	}
@@ -1471,7 +1478,7 @@ void main::LoadText(HMENU hMenu)
 	tchar   txt[1024];
 
 	int          n   =   GetMenuItemCount(hMenu);
-	MENUITEMINFO mii = { sizeof(mii), MIIM_DATA | MIIM_ID | MIIM_TYPE, 0, 0, 0, NULL, NULL, NULL, 0, txt, SIZEOF(txt) };
+	MENUITEMINFO mii = { sizeof(mii), MIIM_DATA | MIIM_ID | MIIM_TYPE, 0, 0, 0, NULL, NULL, NULL, 0, txt, SIZEOF(txt), 0 };
 
 	for( int i = 0; i < n; i++ )
 	{
@@ -1522,7 +1529,7 @@ bool main::CleanDir(LPCTSTR path, LPCTSTR match)
 	_tcscat(from, CHILDDIR);
 	_tcscat(from, match);
 	from[_tcslen(from)+1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_DELETE, from, NULL };
+	SHFILEOPSTRUCT fo = { NULL, FO_DELETE, from, NULL, 0, 0, 0, 0 };
 	return shell::FileOps(fo);
 }
 
@@ -1535,7 +1542,7 @@ bool main::CopyDir(LPCTSTR _from, LPCTSTR _to)
 	_tcscpy(to,   _to);
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_COPY, from, to };
+	SHFILEOPSTRUCT fo = { NULL, FO_COPY, from, to, 0, 0, 0, 0 };
 	return shell::FileOps(fo);
 }
 
@@ -1548,7 +1555,7 @@ bool main::MoveDir(LPCTSTR _from, LPCTSTR _to)
 	_tcscpy(to,   _to);
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_MOVE, from, to };
+	SHFILEOPSTRUCT fo = { NULL, FO_MOVE, from, to, 0, 0, 0, 0 };
 	return shell::FileOps(fo);
 }
 

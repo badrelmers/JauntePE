@@ -19,9 +19,11 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifndef __MINGW32_VERSION
 #ifndef HDEVNOTIFY
 typedef PVOID        HDEVNOTIFY;
 typedef HDEVNOTIFY *PHDEVNOTIFY;
+#endif
 #endif
 
 #include <dbt.h> // for WM_DEVICECHANGE processing
@@ -307,17 +309,17 @@ HRESULT WINAPI hookSetLight(PVOID pThis, DWORD index, CONST D3DLIGHT9* pLight)
 #ifdef _LOGBUILD
 	char msg[1024];
 	LOGWID(szSetLight, index, "Index", true);
-	sprintf(msg, "Type:      %d",             pLight->Type);
+	_snprintf(msg, SIZEOF(msg), "Type:      %d",             pLight->Type);
 	LOGWID(szSetLight, NULL,  msg,     true);
-	sprintf(msg, "Position:  %g, %g, %g",     pLight->Position.x,  pLight->Position.y,  pLight->Position.z);
+	_snprintf(msg, SIZEOF(msg), "Position:  %g, %g, %g",     pLight->Position.x,  pLight->Position.y,  pLight->Position.z);
 	LOGWID(szSetLight, NULL,  msg,     true);
-	sprintf(msg, "Direction: %g, %g, %g",     pLight->Direction.x, pLight->Direction.y, pLight->Direction.z);
+	_snprintf(msg, SIZEOF(msg), "Direction: %g, %g, %g",     pLight->Direction.x, pLight->Direction.y, pLight->Direction.z);
 	LOGWID(szSetLight, NULL,  msg,     true);
-	sprintf(msg, "Diffuse:   %g, %g, %g, %g", pLight->Diffuse.r,   pLight->Diffuse.g,   pLight->Diffuse.b,  pLight->Diffuse.a);
+	_snprintf(msg, SIZEOF(msg), "Diffuse:   %g, %g, %g, %g", pLight->Diffuse.r,   pLight->Diffuse.g,   pLight->Diffuse.b,  pLight->Diffuse.a);
 	LOGWID(szSetLight, NULL,  msg,     true);
-	sprintf(msg, "Specular:  %g, %g, %g, %g", pLight->Specular.r,  pLight->Specular.g,  pLight->Specular.b, pLight->Specular.a);
+	_snprintf(msg, SIZEOF(msg), "Specular:  %g, %g, %g, %g", pLight->Specular.r,  pLight->Specular.g,  pLight->Specular.b, pLight->Specular.a);
 	LOGWID(szSetLight, NULL,  msg,     true);
-	sprintf(msg, "Ambient:   %g, %g, %g, %g", pLight->Ambient.r,   pLight->Ambient.g,   pLight->Ambient.b,  pLight->Ambient.a);
+	_snprintf(msg, SIZEOF(msg), "Ambient:   %g, %g, %g, %g", pLight->Ambient.r,   pLight->Ambient.g,   pLight->Ambient.b,  pLight->Ambient.a);
 	LOGWID(szSetLight, NULL,  msg,     true);
 #endif
 
@@ -341,15 +343,15 @@ HRESULT WINAPI hookSetMaterial(PVOID pThis, CONST D3DMATERIAL9* pMaterial)
 #ifdef _LOGBUILD
 	char msg[1024];
 	LOGWID(szSetMaterial, pMaterial, "pMaterial", true);
-	sprintf(msg, "Diffuse:  %g, %g, %g, %g", pMaterial->Diffuse.r,  pMaterial->Diffuse.g,  pMaterial->Diffuse.b,  pMaterial->Diffuse.a);
+	_snprintf(msg, SIZEOF(msg), "Diffuse:  %g, %g, %g, %g", pMaterial->Diffuse.r,  pMaterial->Diffuse.g,  pMaterial->Diffuse.b,  pMaterial->Diffuse.a);
 	LOGWID(szSetMaterial, NULL, msg, true);
-	sprintf(msg, "Ambient:  %g, %g, %g, %g", pMaterial->Ambient.r,  pMaterial->Ambient.g,  pMaterial->Ambient.b,  pMaterial->Ambient.a);
+	_snprintf(msg, SIZEOF(msg), "Ambient:  %g, %g, %g, %g", pMaterial->Ambient.r,  pMaterial->Ambient.g,  pMaterial->Ambient.b,  pMaterial->Ambient.a);
 	LOGWID(szSetMaterial, NULL, msg, true);
-	sprintf(msg, "Specular: %g, %g, %g, %g", pMaterial->Specular.r, pMaterial->Specular.g, pMaterial->Specular.b, pMaterial->Specular.a);
+	_snprintf(msg, SIZEOF(msg), "Specular: %g, %g, %g, %g", pMaterial->Specular.r, pMaterial->Specular.g, pMaterial->Specular.b, pMaterial->Specular.a);
 	LOGWID(szSetMaterial, NULL, msg, true);
-	sprintf(msg, "Emissive: %g, %g, %g, %g", pMaterial->Emissive.r, pMaterial->Emissive.g, pMaterial->Emissive.b, pMaterial->Emissive.a);
+	_snprintf(msg, SIZEOF(msg), "Emissive: %g, %g, %g, %g", pMaterial->Emissive.r, pMaterial->Emissive.g, pMaterial->Emissive.b, pMaterial->Emissive.a);
 	LOGWID(szSetMaterial, NULL, msg, true);
-	sprintf(msg, "Power:    %g",             pMaterial->Power);
+	_snprintf(msg, SIZEOF(msg), "Power:    %g",             pMaterial->Power);
 	LOGWID(szSetMaterial, NULL, msg, true);
 #endif
 
@@ -445,13 +447,13 @@ HRESULT WINAPI hookSetTransform(PVOID pThis, DWORD state, D3DMATRIX* pMatrix)
 			if( state >  256 && state <= 511 ) mat = "WORLD(1+) MATRIX";
 
 			LOGWID (szSetTransform, NULL, mat, true);
-			sprintf(msg, "|%f, %f, %f, %f|", pMatrix->_11, pMatrix->_12, pMatrix->_13, pMatrix->_14);
+			_snprintf(msg, SIZEOF(msg), "|%f, %f, %f, %f|", pMatrix->_11, pMatrix->_12, pMatrix->_13, pMatrix->_14);
 			LOGWID (szSetTransform, NULL, msg, true);
-			sprintf(msg, "|%f, %f, %f, %f|", pMatrix->_21, pMatrix->_22, pMatrix->_23, pMatrix->_24);
+			_snprintf(msg, SIZEOF(msg), "|%f, %f, %f, %f|", pMatrix->_21, pMatrix->_22, pMatrix->_23, pMatrix->_24);
 			LOGWID (szSetTransform, NULL, msg, true);
-			sprintf(msg, "|%f, %f, %f, %f|", pMatrix->_31, pMatrix->_32, pMatrix->_33, pMatrix->_34);
+			_snprintf(msg, SIZEOF(msg), "|%f, %f, %f, %f|", pMatrix->_31, pMatrix->_32, pMatrix->_33, pMatrix->_34);
 			LOGWID (szSetTransform, NULL, msg, true);
-			sprintf(msg, "|%f, %f, %f, %f|", pMatrix->_41, pMatrix->_42, pMatrix->_43, pMatrix->_44);
+			_snprintf(msg, SIZEOF(msg), "|%f, %f, %f, %f|", pMatrix->_41, pMatrix->_42, pMatrix->_43, pMatrix->_44);
 			LOGWID (szSetTransform, NULL, msg, true);
 		}
 	}
@@ -464,20 +466,26 @@ HRESULT WINAPI hookSetTransform(PVOID pThis, DWORD state, D3DMATRIX* pMatrix)
 // ----------------------------------------------------------------------------
 void HookDeviceMethod(LPCSTR szMethod, PVOID hookMethod, PVOID* codeMethod, int method)
 {
+#ifdef _LOGBUILD
 	char msg[1024];
+#endif
 
 	if( *codeMethod == NULL )
 	{
 		bool ok = HookCode(GetInterfaceMethod(pD3DDevice9, method), hookMethod, codeMethod) != FALSE;
-		if(  ok ) sprintf(msg, "Successfully hooked %s",      szMethod);
-		if( !ok ) sprintf(msg, "Didn't successfully hook %s", szMethod);
+#ifdef _LOGBUILD
+		if(  ok ) _snprintf(msg, SIZEOF(msg), "Successfully hooked %s",      szMethod);
+		if( !ok ) _snprintf(msg, SIZEOF(msg), "Didn't successfully hook %s", szMethod);
+#endif
 	}
+#ifdef _LOGBUILD
 	else
 	{
-		sprintf(msg, "Didn't attempt to hook %s since it was already hooked", szMethod);
+		_snprintf(msg, SIZEOF(msg), "Didn't attempt to hook %s since it was already hooked", szMethod);
 	}
 
 	LOGWID(szCreateDevice9, NULL, msg, true);
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -1006,41 +1014,43 @@ threadHooks             gThreadHooks;
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astring& name, astrings& log)
 {
+#ifdef BASICLOG
 	CHAR msg[1024], *yes = "yes", *no = "no";
 
 	name = "Identifying";
 
-	sprintf(msg, "   Mode:              %d", gIdentMode);
+	_snprintf(msg, SIZEOF(msg), "   Mode:              %d", gIdentMode);
 	log.push_back(msg);
 #ifdef USETOTRAY
-	sprintf(msg, "   Minimize to tray:  %d", gMinToTray);
+	_snprintf(msg, SIZEOF(msg), "   Minimize to tray:  %d", gMinToTray);
 	log.push_back(msg);
 #endif
 #ifdef USEREDUCE
-	sprintf(msg, "   Reduce mem on min: %d", gReduceMem);
+	_snprintf(msg, SIZEOF(msg), "   Reduce mem on min: %d", gReduceMem);
 	log.push_back(msg);
 #endif
-	sprintf(msg, "   Border frame:      %s", pipedata.drawFrame ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Border frame:      %s", pipedata.drawFrame ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Titlebar icons:    %s", pipedata.drawIcon  ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Titlebar icons:    %s", pipedata.drawIcon  ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Disconnect flash:  %s", pipedata.flashDisc ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Disconnect flash:  %s", pipedata.flashDisc ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Disconnect icon:   %s", pipedata.iconDisc  ? yes : no);
+	_snprintf(msg, SIZEOF(msg), "   Disconnect icon:   %s", pipedata.iconDisc  ? yes : no);
 	log.push_back(msg);
-	sprintf(msg, "   Inner border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
+	_snprintf(msg, SIZEOF(msg), "   Inner border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
 			GetRValue(pipedata.frameInner),
 			GetGValue(pipedata.frameInner),
 			GetBValue(pipedata.frameInner),
 			pipedata.frameInner);
 	log.push_back(msg);
-	sprintf(msg, "   Outer border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
+	_snprintf(msg, SIZEOF(msg), "   Outer border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
 			GetRValue(pipedata.frameOuter),
 			GetGValue(pipedata.frameOuter),
 			GetBValue(pipedata.frameOuter),
 			pipedata.frameOuter);
 	log.push_back(msg);
 	log.push_back("\r\n");
+#endif
 }
 
 #else // _JPEANSI
@@ -1049,41 +1059,43 @@ void Init(const pipeData& pipedata, astring& name, astrings& log)
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, wstring& name, wstrings& log)
 {
+#ifdef BASICLOG
 	WCHAR msg[1024], *yes = L"yes", *no = L"no";
 
 	name = L"Identifying";
 
-	swprintf(msg, L"   Mode:              %d", gIdentMode);
+	_snwprintf(msg, SIZEOF(msg), L"   Mode:              %d", gIdentMode);
 	log.push_back(msg);
 #ifdef USETOTRAY
-	swprintf(msg, L"   Minimize to tray:  %d", gMinToTray);
+	_snwprintf(msg, SIZEOF(msg), L"   Minimize to tray:  %d", gMinToTray);
 	log.push_back(msg);
 #endif
 #ifdef USEREDUCE
-	swprintf(msg, L"   Reduce mem on min: %d", gReduceMem);
+	_snwprintf(msg, SIZEOF(msg), L"   Reduce mem on min: %d", gReduceMem);
 	log.push_back(msg);
 #endif
-	swprintf(msg, L"   Border frame:      %s", pipedata.drawFrame ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Border frame:      %s", pipedata.drawFrame ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Titlebar icons:    %s", pipedata.drawIcon  ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Titlebar icons:    %s", pipedata.drawIcon  ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Disconnect flash:  %s", pipedata.flashDisc ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Disconnect flash:  %s", pipedata.flashDisc ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Disconnect icon:   %s", pipedata.iconDisc  ? yes : no);
+	_snwprintf(msg, SIZEOF(msg), L"   Disconnect icon:   %s", pipedata.iconDisc  ? yes : no);
 	log.push_back(msg);
-	swprintf(msg, L"   Inner border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
+	_snwprintf(msg, SIZEOF(msg), L"   Inner border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
 			GetRValue(pipedata.frameInner),
 			GetGValue(pipedata.frameInner),
 			GetBValue(pipedata.frameInner),
 			pipedata.frameInner);
 	log.push_back(msg);
-	swprintf(msg, L"   Outer border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
+	_snwprintf(msg, SIZEOF(msg), L"   Outer border RGB:  %3.3d, %3.3d, %3.3d (%lu)",
 			GetRValue(pipedata.frameOuter),
 			GetGValue(pipedata.frameOuter),
 			GetBValue(pipedata.frameOuter),
 			pipedata.frameOuter);
 	log.push_back(msg);
 	log.push_back(L"\r\n");
+#endif
 }
 
 #endif // _JPEANSI
@@ -2168,7 +2180,7 @@ int __stdcall hookReleaseDC(HWND hWnd, HDC hDC)
 //			CHAR title[128], msg[1024];
 //			GetWindowTextA(hWnd, title, SIZEOF(title));
 //			LogIt("ReleaseDC", NULL, title);
-//			sprintf(msg, "cr=(%d,%d)-(%d,%d), wr=(%d,%d)-(%d,%d)",
+//			_snprintf(msg, SIZEOF(msg), "cr=(%d,%d)-(%d,%d), wr=(%d,%d)-(%d,%d)",
 //					cr.left, cr.top, cr.right, cr.bottom,
 //					wr.left, wr.top, wr.right, wr.bottom);
 //			LogIt(msg, NULL, NULL, true);
@@ -3009,7 +3021,7 @@ ATOM __stdcall hookRegisterClassA(CONST WNDCLASSA *pWC)
 	#ifdef _LOGBUILD
 	CHAR    msg[1024];
 	LPCSTR  cn = HIWORD(pWC->lpszClassName) ? pWC->lpszClassName : "<atom>";
-	sprintf(msg, "RegisterClassA: name=%s, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
+	_snprintf(msg, SIZEOF(msg), "RegisterClassA: name=%s, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
 	LOGMIS (msg, (LPCSTR)NULL, false);
 	LogCaller();
 	#endif
@@ -3040,7 +3052,7 @@ ATOM __stdcall hookRegisterClassW(CONST WNDCLASSW *pWC)
 	#ifdef _LOGBUILD
 	CHAR    msg[1024];
 	LPCWSTR cn = HIWORD(pWC->lpszClassName) ? pWC->lpszClassName : L"<atom>";
-	sprintf(msg, "RegisterClassW: name=%S, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
+	_snprintf(msg, SIZEOF(msg), "RegisterClassW: name=%S, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
 	LOGMIS (msg, (LPCSTR)NULL, false);
 	LogCaller();
 	#endif
@@ -3071,7 +3083,7 @@ ATOM __stdcall hookRegisterClassExA(CONST WNDCLASSEXA *pWC)
 	#ifdef _LOGBUILD
 	CHAR    msg[1024];
 	LPCSTR  cn = HIWORD(pWC->lpszClassName) ? pWC->lpszClassName : "<atom>";
-	sprintf(msg, "RegisterClassExA: name=%s, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
+	_snprintf(msg, SIZEOF(msg), "RegisterClassExA: name=%s, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
 	LOGMIS (msg, (LPCSTR)NULL, false);
 	LogCaller();
 	#endif
@@ -3102,7 +3114,7 @@ ATOM __stdcall hookRegisterClassExW(CONST WNDCLASSEXW *pWC)
 	#ifdef _LOGBUILD
 	CHAR    msg[1024];
 	LPCWSTR cn = HIWORD(pWC->lpszClassName) ? pWC->lpszClassName : L"<atom>";
-	sprintf(msg, "RegisterClassExW: name=%S, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
+	_snprintf(msg, SIZEOF(msg), "RegisterClassExW: name=%S, hInstance=%8.8x, WndProc=%8.8x", cn, pWC->hInstance, pWC->lpfnWndProc);
 	LOGMIS (msg, (LPCSTR)NULL, false);
 	LogCaller();
 	#endif

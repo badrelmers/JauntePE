@@ -94,16 +94,22 @@
 #ifdef  TESTADVPAGES
 #define WM_APP_SHOWADV   (WM_APP+4)
 #endif
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #define SetDlgItemPath PathSetDlgItemPath
 
 #ifndef TreeView_SetExtendedStyle
-#define TVM_SETEXTENDEDSTYLE (TV_FIRST+44)
-#define TVS_EX_DOUBLEBUFFER   0x0004
 #define TreeView_SetExtendedStyle(hWnd, flags, flagmask) \
 		SendMessage((hWnd), TVM_SETEXTENDEDSTYLE, (WPARAM)flags, (LPARAM)flagmask)
+#endif
+
+#ifndef TVM_SETEXTENDEDSTYLE
+#define TVM_SETEXTENDEDSTYLE (TV_FIRST+44)
+#endif
+
+#ifndef TVS_EX_DOUBLEBUFFER
+#define TVS_EX_DOUBLEBUFFER   0x0004
 #endif
 
 #ifndef LVS_EX_AUTOAUTOARRANGE
@@ -112,7 +118,7 @@
 
 #ifndef LVS_EX_HEADERINALLVIEWS
 #define LVS_EX_HEADERINALLVIEWS 0x02000000
-#endif
+#endif*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

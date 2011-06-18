@@ -75,7 +75,7 @@
 #define _WINNT
 #endif
 
-#define _WIN32_IE      0x0600 // for hooked shell api functions
+#define _WIN32_IE      0x0600      // for hooked shell api functions
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -83,11 +83,11 @@
 #pragma  warning (disable:4530)
 #pragma  warning (disable:4786)
 
-//#pragma  check_stack(on)        // to help prevent small-stack related problems
-//#pragma  auto_inline(off)       // why was this added? to only try and get smaller dll?
+//#pragma  check_stack(on)         // to help prevent small-stack related problems
+//#pragma  auto_inline(off)        // why was this added? to only try and get smaller dll?
 
 #ifdef  _MODBUILD
-#pragma  optimize("y", off)     // need bp frame pointer for module inclusion/exclusion tests and discovery and log output
+#pragma  optimize("y", off)        // need bp frame pointer for module inclusion/exclusion tests and discovery and log output
 #else
 #pragma  optimize("y", on)
 #endif
@@ -100,19 +100,28 @@
 #include <ntddk.h>
 #endif
 
-#define  WIN32_NO_STATUS        // so winnt.h doesn't define nt status macros
+#define  WIN32_NO_STATUS           // so winnt.h doesn't define nt status macros
 #include <windows.h>
+
+// CodeBlocks 10.05 included mingw version
+
+#if    __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+#include <stdlib.h>
+#include <ctype.h>
+#include <wchar.h>
+#ifndef  LPCDLGTEMPLATEA
+typedef  const DLGTEMPLATE *LPCDLGTEMPLATEA;
+#endif
+#ifndef  LPCDLGTEMPLATEW
+typedef  const DLGTEMPLATE *LPCDLGTEMPLATEW;
+#endif
+#endif
 
 // workaround for VC++ 6.0 "var scope in for statement" non-standard behavior
 
 #if _MSC_VER == 1200
 #define for if(0);else for
 #endif
-
-#undef   min
-#undef   max
-#define  min(X, Y)  ((X) < (Y) ? (X) : (Y))
-#define  max(X, Y)  ((X) > (Y) ? (X) : (Y))
 
 #define  SIZEOF(x) ((int)sizeof(x)/(int)sizeof(x[0]))
 #define  MAXPATH     1024
@@ -134,7 +143,7 @@
 #define  UINT32      unsigned int
 #define  QWORD       ULONGLONG
 #define  LODWORD(l) ((DWORD)(l))
-#define  HIDWORD(l) ((DWORD)(((QWORD)(l) >> 32) & 0xFFFFFFFF)) 
+#define  HIDWORD(l) ((DWORD)(((QWORD)(l) >> 32) & 0xFFFFFFFF))
 
 #ifdef  _MSC_VER
 #define  fnline   __forceinline
@@ -149,6 +158,13 @@
 #include <list>
 #include <map>
 #include <set>
+
+#ifndef  min
+#define  min(X, Y)  ((X) < (Y) ? (X) : (Y))
+#endif
+#ifndef  max
+#define  max(X, Y)  ((X) > (Y) ? (X) : (Y))
+#endif
 
 typedef std::string                           astring;
 typedef std::wstring                          wstring;

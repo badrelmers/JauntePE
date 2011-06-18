@@ -274,6 +274,10 @@ SOURCE=..\..\..\Source\JauntePE\about.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\commctrlx.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\config.h
 # End Source File
 # Begin Source File
@@ -307,6 +311,10 @@ SOURCE=..\..\..\Source\JauntePE\hexEdit.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\launchEdit.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\listView.h
 # End Source File
 # Begin Source File
 

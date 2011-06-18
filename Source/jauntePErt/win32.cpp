@@ -21,19 +21,82 @@
 // ----------------------------------------------------------------------------
 #ifdef   _MSC_VER
 #ifndef  _USENTDDK
+
 #undef    WIN32_NO_STATUS // so ntstatus does define the nt status macros
 #include <winternl.h>
 #include <ntstatus.h>
-#endif
-#else
+
+#endif // _USENTDDK
+
+#else  // _MSC_VER
+
 typedef   LONG NTSTATUS;
+#define   STATUS_SUCCESS               ((NTSTATUS)0x00000000L)
+#define   STATUS_NO_MORE_FILES         ((NTSTATUS)0x80000006L)
+#define   STATUS_OBJECT_NAME_NOT_FOUND ((NTSTATUS)0xC0000034L)
+
+#ifndef  _USERNTDDK
+
+//#include "winternl.h"
+
+#ifndef   UNICODE_STRING
+struct    UNICODE_STRING
+{
+    USHORT Length;
+    USHORT MaximumLength;
+    PWSTR  Buffer;
+};
 #endif
+
+#ifndef   PUNICODE_STRING
+typedef    UNICODE_STRING* PUNICODE_STRING;
+#endif
+
+#ifndef   OBJECT_ATTRIBUTES
+struct    OBJECT_ATTRIBUTES
+{
+	ULONG           Length;
+	HANDLE          RootDirectory;
+	PUNICODE_STRING ObjectName;
+	ULONG           Attributes;
+	PVOID           SecurityDescriptor;
+	PVOID           SecurityQualityOfService;
+};
+#endif
+
+#ifndef   POBJECT_ATTRIBUTES
+typedef    OBJECT_ATTRIBUTES* POBJECT_ATTRIBUTES;
+#endif
+
+#ifndef   IO_STATUS_BLOCK
+struct    IO_STATUS_BLOCK
+{
+	union
+	{
+		NTSTATUS Status;
+		PVOID    Pointer;
+	};
+
+    ULONG_PTR Information;
+};
+#endif
+
+#ifndef   PIO_STATUS_BLOCK
+typedef    IO_STATUS_BLOCK* PIO_STATUS_BLOCK;
+#endif
+
+#ifndef   PIO_APC_ROUTINE
+typedef   VOID (NTAPI* PIO_APC_ROUTINE)(IN PVOID ApcContext, IN PIO_STATUS_BLOCK IoStatusBlock, IN ULONG Reserved);
+#endif
+
+#endif // _USERNTDDK
+#endif // _MSC_VER
 
 #include <shlwapi.h>
 #include <shlobj.h>
 
 #ifndef   CSIDL_PROFILE
-#define   CSIDL_PROFILE 0x0028 // USERPROFILE
+#define   CSIDL_PROFILE 0x0028
 #endif
 
 #ifdef _REGPLUGIN
@@ -64,7 +127,7 @@ typedef   LONG NTSTATUS;
 
 //#define BLDFROMAW
 
-#include "fakeDrvs.h"
+//#include "fakeDrvs.h" // why is this here? it isn't needed here and causes problems
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -231,6 +294,7 @@ bool UnChangePath(LPSTR  path, bool stupidMS, DWORD buflen, DWORD& reqlen);
 bool UnChangePath(LPWSTR path, bool stupidMS, DWORD buflen, DWORD& reqlen);
 };
 
+#ifdef BASICLOG
 namespace prt
 {
 #ifdef _JPEANSI
@@ -241,6 +305,7 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, wstrings& log);
 void InitLog(const wstring& ttl, const wstring& allmsg, const wstringsA& list, bool all, bool some, wstrings& log);
 #endif
 };
+#endif
 
 #ifdef _JPEANSI
 #ifdef _LOGBUILD
@@ -379,7 +444,7 @@ bool      gWFSCheckIgnore = true;
 bool      gSecureDelete   = false;
 
 #ifdef TIMEFUNCS
-funcTimes gFuncTimes;  
+funcTimes gFuncTimes;
 #endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
@@ -895,7 +960,7 @@ void Win32Init(bool onWinNT)
 		for( int t = 0; t < SIZEOF(thunks); t++ )
 		{
 			CHAR     msg[1024];
-			sprintf (msg, "Win32Init: %s %s", thunks[t].name,
+			_snprintf(msg, SIZEOF(msg), "Win32Init: %s %s", thunks[t].name,
 					 *thunks[t].procP != thunks[t].procW ? savail : snotav);
 			LogToIni(msg, true);
 		}
@@ -1841,7 +1906,7 @@ bool MemIniInit(LPCSTR iniPath, bool noMemMapped)
 	CHAR name[32] = "";
 
 	if( !noMemMapped )
-		sprintf(name, DLLNAMEA "ini%lu", GetCurrentProcessId());
+		_snprintf(name, SIZEOF(name), DLLNAMEA "ini%lu", GetCurrentProcessId());
 
 	return gMemIni.Get(name, iniPath ? iniPath : NULL);
 }
@@ -1852,7 +1917,7 @@ bool MemIniInit(LPCWSTR iniPath, bool noMemMapped)
 	WCHAR name[32] = L"";
 
 	if( !noMemMapped )
-		swprintf(name, DLLNAMEW L"ini%lu", GetCurrentProcessId());
+		_snwprintf(name, SIZEOF(name), DLLNAMEW L"ini%lu", GetCurrentProcessId());
 
 	return gMemIni.Get(name, iniPath ? iniPath : NULL);
 }
@@ -2189,7 +2254,7 @@ void LogIt(LPCSTR str, HKEY hKey, LPCSTR other, bool indent)
 	{
 		CHAR    xkey[16];
 		astring skey = reg::GetKeyA(hKey);
-		sprintf(xkey, "%8.8X", hKey);
+		_snprintf(xkey, SIZEOF(xkey), "%8.8X", hKey);
 		*smsg += astring(" (hKey=")       + xkey + ", path=";
 		*smsg += skey.size() ? skey       : "<unknown>";
 		*smsg += other       ? ", other=" : "";
@@ -2223,7 +2288,7 @@ void LogIt(LPCWSTR str, HKEY hKey, LPCWSTR other, bool indent)
 	{
 		WCHAR    xkey[16];
 		wstring  skey = reg::GetKeyW(hKey);
-		swprintf(xkey, L"%8.8X", hKey);
+		_snwprintf(xkey, SIZEOF(xkey), L"%8.8X", hKey);
 		*smsg += wstring(L" (hKey=")       + xkey + L", path=";
 		*smsg += skey.size() ? skey        : L"<unknown>";
 		*smsg += other       ? L", other=" : L"";
@@ -2258,7 +2323,7 @@ void LogIt(LPCSTR str, HWND hWnd, LPCSTR cname, bool indent)
 	if( hWnd )
 	{
 		CHAR     xwnd[16];
-		sprintf (xwnd, "%8.8X", hWnd);
+		_snprintf(xwnd, SIZEOF(xwnd), "%8.8X", hWnd);
 		*smsg += xwnd;
 	}
 	else
@@ -2278,7 +2343,7 @@ void LogIt(LPCSTR str, HWND hWnd, LPCSTR cname, bool indent)
 			else
 			{
 				CHAR     xcnm[16];
-				sprintf (xcnm, "%8.8X", (ATOM)cname);
+				_snprintf(xcnm, SIZEOF(xcnm), "%8.8X", (ATOM)cname);
 				*smsg += xcnm;
 			}
 		}
@@ -2309,7 +2374,7 @@ void LogIt(LPCWSTR str, HWND hWnd, LPCWSTR cname, bool indent)
 	if( hWnd )
 	{
 		WCHAR    xwnd[16];
-		swprintf(xwnd, L"%8.8X", hWnd);
+		_snwprintf(xwnd, SIZEOF(xwnd), L"%8.8X", hWnd);
 		*smsg += xwnd;
 	}
 	else
@@ -2329,7 +2394,7 @@ void LogIt(LPCWSTR str, HWND hWnd, LPCWSTR cname, bool indent)
 			else
 			{
 				WCHAR    xcnm[16];
-				swprintf(xcnm, L"%8.8X", (ATOM)cname);
+				_snwprintf(xcnm, SIZEOF(xcnm), L"%8.8X", (ATOM)cname);
 				*smsg += xcnm;
 			}
 		}
@@ -2349,7 +2414,7 @@ int LogRet(int ret)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: %d", ret);
+	_snprintf(msg, SIZEOF(msg), "return code: %d", ret);
 	LogToIni(msg, true);
 #endif
 	return   ret;
@@ -2360,7 +2425,7 @@ unsigned int LogRet(unsigned int ret)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: %lu", ret);
+	_snprintf(msg, SIZEOF(msg), "return code: %lu", ret);
 	LogToIni(msg, true);
 #endif
 	return   ret;
@@ -2371,8 +2436,8 @@ LONG LogRet(LONG ret)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-//	sprintf (msg, "return code: %ld", ret);
-	sprintf (msg, "return code: 0x%8.8lx", ret);
+//	_snprintf(msg, SIZEOF(msg), "return code: %ld", ret);
+	_snprintf(msg, SIZEOF(msg), "return code: 0x%8.8lx", ret);
 	LogToIni(msg, true);
 #endif
 	return   ret;
@@ -2383,7 +2448,7 @@ BOOL LogRet(BOOL ret)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: %s", ret ? "true" : "false");
+	_snprintf(msg, SIZEOF(msg), "return code: %s", ret ? "true" : "false");
 	LogToIni(msg, true);
 #endif
 	return   ret;
@@ -2394,7 +2459,7 @@ HANDLE LogRet(HANDLE ret)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: 0x%8.8lx", ret);
+	_snprintf(msg, SIZEOF(msg), "return code: 0x%8.8lx", ret);
 	LogToIni(msg, true);
 #endif
 	return   ret;
@@ -2426,7 +2491,7 @@ void LogRet(LPCSTR ret, DWORD err)
 		}
 	}
 
-	sprintf (msg, "return code: %s, last error: %lu (%s)", ret, err, str ? str : "<none given>");
+	_snprintf(msg, SIZEOF(msg), "return code: %s, last error: %lu (%s)", ret, err, str ? str : "<none given>");
 	LogToIni(msg, true);
 
 	if( str )
@@ -2439,7 +2504,7 @@ int LogRet(int ret, DWORD err)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: %d", ret);
+	_snprintf(msg, SIZEOF(msg), "return code: %d", ret);
 	LogRet  (msg, err);
 #endif
 	return   ret;
@@ -2450,7 +2515,7 @@ LONG LogRet(LONG ret, DWORD err)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: %ld", ret);
+	_snprintf(msg, SIZEOF(msg), "return code: %ld", ret);
 	LogRet  (msg, err);
 #endif
 	return   ret;
@@ -2461,7 +2526,7 @@ BOOL LogRet(BOOL ret, DWORD err)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: %s", ret ? "true" : "false");
+	_snprintf(msg, SIZEOF(msg), "return code: %s", ret ? "true" : "false");
 	LogRet  (msg, err);
 #endif
 	return   ret;
@@ -2472,7 +2537,7 @@ HANDLE LogRet(HANDLE ret, DWORD err)
 {
 #ifdef _LOGRETS
 	CHAR     msg[64];
-	sprintf (msg, "return code: %lu", ret);
+	_snprintf(msg, SIZEOF(msg), "return code: %lu", ret);
 	LogRet  (msg, err);
 #endif
 	return   ret;
@@ -2491,7 +2556,7 @@ void LogToIni(LPCSTR msg, bool indent)
 	if( gLogIt && msg && *msg )
 	{
 		CHAR    key[128], *tab = "";
-		sprintf(key, "%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
+		_snprintf(key, SIZEOF(key), "%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
 		if( indent ) tab = "    ";
 		astring      str = astring(key) + "=" + tab + msg + "\n";
 		AppLog::Log (str.c_str(), gLogRunInfo < 2, false);
@@ -2503,8 +2568,8 @@ void LogToIni(LPCWSTR msg, bool indent)
 {
 	if( gLogIt && msg && *msg )
 	{
-		WCHAR    key[128], *tab = L"";
-		swprintf(key, L"%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
+		WCHAR key[128], *tab = L"";
+		_snwprintf(key, SIZEOF(key), L"%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
 		if( indent )  tab = L"    ";
 		wstring       str = wstring(key) + L"=" + tab + msg + L"\n";
 		AppLog::Log  (str.c_str(), gLogRunInfo < 2, false);
@@ -2635,7 +2700,7 @@ void SetCaller(HMODULE hModule)
 		{
 			CHAR file[MAXPATH] = "", ext[MAXPATH] = "";
 			_splitpath(caller, NULL, NULL, file, ext);
-			sprintf(caller, "%s%s", file, ext);
+			_snprintf(caller, SIZEOF(caller), "%s%s", file, ext);
 			_strlwr(caller);
 			strcpy((char *)gsCaller, caller);
 		}
@@ -2649,7 +2714,7 @@ void LogCaller()
 {
 #ifdef _MODBUILD
 	CHAR    msg[1024];
-	sprintf(msg,  "** caller=%s", (char*)gsCaller);
+	_snprintf(msg, SIZEOF(msg), "** caller=%s", (char*)gsCaller);
 #else
 	LPCSTR  msg = "** caller=<unknown>";
 #endif
@@ -2688,7 +2753,7 @@ bool ByPassModule()
 		char    caller[MAXPATH];
 		strcpy (caller, (char *)gsCaller);
 		_strlwr(caller);
-	
+
 		bypass = ByPass(gModExcludesA, gModIncludesA, caller, false);
 
 		if( bypass )
@@ -2713,7 +2778,7 @@ bool ByPassModule()
 #ifdef _LOGBUILD
 	{
 		CHAR    msg[1024];
-		sprintf(msg, "ByPassModule: %s", bypass ? "yes" : "no");
+		_snprintf(msg, SIZEOF(msg), "ByPassModule: %s", bypass ? "yes" : "no");
 		LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 	}
 #endif
@@ -2759,7 +2824,7 @@ bool MakeHook(LPCSTR apiFunc, HMODULE hModule, bool useAnsi, bool init)
 #ifdef _LOGBUILD
 	{
 		CHAR    msg[1024];
-		sprintf(msg, "** %s hook now=%s", apiFunc, hook ? "yes" : "no");
+		_snprintf(msg, SIZEOF(msg), "** %s hook now=%s", apiFunc, hook ? "yes" : "no");
 		LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 	}
 #endif
@@ -2806,45 +2871,47 @@ void Init(bool skipIni, pipeData& pipedata)
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 {
+#ifdef BASICLOG
 	CHAR msg[1024], *yes = "yes", *no = "no";
 
 	name = "Portablizer";
 
 #ifdef    _USESEH
-	sprintf(msg,  "   Capture SEH:       %s",  gUseSEH ? yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Capture SEH:       %s",  gUseSEH ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef _USENTDLL
-	sprintf(msg,  "   Hook NT APIs:      %s",  gHookNT ? yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Hook NT APIs:      %s",  gHookNT ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef USELOCK
-	sprintf(msg,  "   Single thread:     %s",  gSerializeIt ? yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Single thread:     %s",  gSerializeIt ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef BASICLOG
-	sprintf(msg,  "   Logging mode:      %d", (int)gLogRunInfo);
+	_snprintf(msg,  SIZEOF(msg), "   Logging mode:      %d", (int)gLogRunInfo);
 	log.push_back(msg);
 #endif
 #ifdef TIMEFUNCS
-	sprintf(msg,  "   Logging funcs:     %s",  gTimeFuncs ? yes : no);
+	_snprintf(msg,  SIZEOF(msg), "   Logging funcs:     %s",  gTimeFuncs ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef BASICLOG
-	sprintf(msg,  "   Logging path:      %s",  gLogRunPathA.size() ? gLogRunPathA.c_str() : "<none given>");
+	_snprintf(msg,  SIZEOF(msg), "   Logging path:      %s",  gLogRunPathA.size() ? gLogRunPathA.c_str() : "<none given>");
 	log.push_back(msg);
 #endif
 #ifdef DISCOVER
-	sprintf(msg,  "   Discovery mode:    %d", (int)pipedata.discovery);
+	_snprintf(msg,  SIZEOF(msg), "   Discovery mode:    %d", (int)pipedata.discovery);
 	log.push_back(msg);
-	sprintf(msg,  "   Discovery job ID:  %lu", pipedata.jobPID);
+	_snprintf(msg,  SIZEOF(msg), "   Discovery job ID:  %lu", pipedata.jobPID);
 	log.push_back(msg);
-	sprintf(msg,  "   Discovery jobpath: %s",  *pipedata.jobIni ? pipedata.jobIni : "<none given>");
+	_snprintf(msg,  SIZEOF(msg), "   Discovery jobpath: %s",  *pipedata.jobIni ? pipedata.jobIni : "<none given>");
 	log.push_back(msg);
-	sprintf(msg,  "   Discovery path:    %s",  gDiscoveryPathA.size() ? gDiscoveryPathA.c_str() : "<none given>");
+	_snprintf(msg,  SIZEOF(msg), "   Discovery path:    %s",  gDiscoveryPathA.size() ? gDiscoveryPathA.c_str() : "<none given>");
 	log.push_back(msg);
 #endif
 	log.push_back("\r\n");
+#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
 	bool    incall, excall, incsome, excsome;
@@ -2860,14 +2927,21 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	excttl  = "Not redirected";
 	incmsg  = "<everything except \"" + excttl + "\">";
 	excmsg  = "<everything except \"" + incttl + "\">";
+
+#ifdef BASICLOG
 	log.push_back("-- API Hooks");
 	InitLog(incttl+": ", incmsg, gHCSIncludesA, incall, incsome, log);
 	InitLog(excttl+": ", excmsg, gHCSExcludesA, excall, excsome, log);
+#endif
+
 	gHCSIncludesA.clear();
 	gHCSExcludesA.clear();
 	gHCSIncludesW.clear();
 	gHCSExcludesW.clear();
+
+#ifdef BASICLOG
 	log.push_back("\r\n");
+#endif
 //#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
@@ -2879,14 +2953,21 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	excttl  = "Not init hooked";
 	incmsg  = "<everything except \"" + excttl + "\">";
 	excmsg  = "<everything except \"" + incttl + "\">";
+
+#ifdef BASICLOG
 	log.push_back("-- API Init Hooks");
 	InitLog(incttl+": ", incmsg, gICSIncludesA, incall, incsome, log);
 	InitLog(excttl+": ", excmsg, gICSExcludesA, excall, excsome, log);
+#endif
+
 	gICSIncludesA.clear();
 	gICSExcludesA.clear();
 	gICSIncludesW.clear();
 	gICSExcludesW.clear();
+
+#ifdef BASICLOG
 	log.push_back("\r\n");
+#endif
 //#endif
 
 #ifdef _MODBUILD
@@ -2899,14 +2980,21 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 	excttl  = "Not redirected";
 	incmsg  = "<everything except \"" + excttl + "\">";
 	excmsg  = "<everything except \"" + incttl + "\">";
+
+#ifdef BASICLOG
 	log.push_back("-- Modules");
 	InitLog(incttl+": ", incmsg, gMCSIncludesA, incall, incsome, log);
 	InitLog(excttl+": ", excmsg, gMCSExcludesA, excall, excsome, log);
+#endif
+
 	gMCSIncludesA.clear();
 	gMCSExcludesA.clear();
 	gMCSIncludesW.clear();
 	gMCSExcludesW.clear();
+
+#ifdef BASICLOG
 	log.push_back("\r\n");
+#endif
 #endif
 #endif
 
@@ -2929,45 +3017,47 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 // ----------------------------------------------------------------------------
 void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 {
+#ifdef BASICLOG
 	WCHAR msg[1024], *yes = L"yes", *no = L"no";
 
 	name = L"Portablizer";
 
 #ifdef    _USESEH
-	swprintf(msg,  L"   Capture SEH:       %s",  gUseSEH ? yes : no);
+	_snwprintf(msg,  SIZEOF(msg), L"   Capture SEH:       %s",  gUseSEH ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef _USENTDLL
-	swprintf(msg,  L"   Hook NT APIs:      %s",  gHookNT ? yes : no);
+	_snwprintf(msg,  SIZEOF(msg), L"   Hook NT APIs:      %s",  gHookNT ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef USELOCK
-	swprintf(msg,  L"   Single thread:     %s",  gSerializeIt ? yes : no);
+	_snwprintf(msg,  SIZEOF(msg), L"   Single thread:     %s",  gSerializeIt ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef BASICLOG
-	swprintf(msg,  L"   Logging mode:      %d", (int)gLogRunInfo);
+	_snwprintf(msg,  SIZEOF(msg), L"   Logging mode:      %d", (int)gLogRunInfo);
 	log.push_back(msg);
 #endif
 #ifdef TIMEFUNCS
-	swprintf(msg,  L"   Logging funcs:     %s",  gTimeFuncs ? yes : no);
+	_snwprintf(msg,  SIZEOF(msg), L"   Logging funcs:     %s",  gTimeFuncs ? yes : no);
 	log.push_back(msg);
 #endif
 #ifdef BASICLOG
-	swprintf(msg,  L"   Logging path:      %s",  gLogRunPathW.size() ? gLogRunPathW.c_str() : L"<none given>");
+	_snwprintf(msg,  SIZEOF(msg), L"   Logging path:      %s",  gLogRunPathW.size() ? gLogRunPathW.c_str() : L"<none given>");
 	log.push_back(msg);
 #endif
 #ifdef DISCOVER
-	swprintf(msg,  L"   Discovery mode:    %d", (int)pipedata.discovery);
+	_snwprintf(msg,  SIZEOF(msg), L"   Discovery mode:    %d", (int)pipedata.discovery);
 	log.push_back(msg);
-	swprintf(msg,  L"   Discovery job ID:  %lu", pipedata.jobPID);
+	_snwprintf(msg,  SIZEOF(msg), L"   Discovery job ID:  %lu", pipedata.jobPID);
 	log.push_back(msg);
-	swprintf(msg,  L"   Discovery jobpath: %s",  *pipedata.jobIni ? pipedata.jobIni : L"<none given>");
+	_snwprintf(msg,  SIZEOF(msg), L"   Discovery jobpath: %s",  *pipedata.jobIni ? pipedata.jobIni : L"<none given>");
 	log.push_back(msg);
-	swprintf(msg,  L"   Discovery path:    %s",  gDiscoveryPathW.size() ? gDiscoveryPathW.c_str() : L"<none given>");
+	_snwprintf(msg,  SIZEOF(msg), L"   Discovery path:    %s",  gDiscoveryPathW.size() ? gDiscoveryPathW.c_str() : L"<none given>");
 	log.push_back(msg);
 #endif
 	log.push_back(L"\r\n");
+#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
 	bool    incall, excall, incsome, excsome;
@@ -2983,14 +3073,21 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	excttl  = L"Not redirected";
 	incmsg  = L"<everything except \"" + excttl + L"\">";
 	excmsg  = L"<everything except \"" + incttl + L"\">";
+
+#ifdef BASICLOG
 	log.push_back(L"-- API Hooks");
 	InitLog(incttl+L": ", incmsg, gHCSIncludesW, incall, incsome, log);
 	InitLog(excttl+L": ", excmsg, gHCSExcludesW, excall, excsome, log);
+#endif
+
 	gHCSIncludesA.clear();
 	gHCSExcludesA.clear();
 	gHCSIncludesW.clear();
 	gHCSExcludesW.clear();
+
+#ifdef BASICLOG
 	log.push_back(L"\r\n");
+#endif
 //#endif
 
 //#if defined(REGPLUGIN) || defined(WFSPLUGIN)
@@ -3002,14 +3099,21 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	excttl  = L"Not init hooked";
 	incmsg  = L"<everything except \"" + excttl + L"\">";
 	excmsg  = L"<everything except \"" + incttl + L"\">";
+
+#ifdef BASICLOG
 	log.push_back(L"-- API Init Hooks");
 	InitLog(incttl+L": ", incmsg, gICSIncludesW, incall, incsome, log);
 	InitLog(excttl+L": ", excmsg, gICSExcludesW, excall, excsome, log);
+#endif
+
 	gICSIncludesA.clear();
 	gICSExcludesA.clear();
 	gICSIncludesW.clear();
 	gICSExcludesW.clear();
+
+#ifdef BASICLOG
 	log.push_back(L"\r\n");
+#endif
 //#endif
 
 #ifdef _MODBUILD
@@ -3022,14 +3126,21 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 	excttl  = L"Not redirected";
 	incmsg  = L"<everything except \"" + excttl + L"\">";
 	excmsg  = L"<everything except \"" + incttl + L"\">";
+
+#ifdef BASICLOG
 	log.push_back(L"-- Modules");
 	InitLog(incttl+L": ", incmsg, gMCSIncludesW, incall, incsome, log);
 	InitLog(excttl+L": ", excmsg, gMCSExcludesW, excall, excsome, log);
+#endif
+
 	gMCSIncludesA.clear();
 	gMCSExcludesA.clear();
 	gMCSIncludesW.clear();
 	gMCSExcludesW.clear();
+
+#ifdef BASICLOG
 	log.push_back(L"\r\n");
+#endif
 #endif
 #endif
 
@@ -3048,6 +3159,7 @@ void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 
 #endif // _JPEANSI
 
+#ifdef BASICLOG
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, bool all, bool some, astrings& log)
@@ -3055,14 +3167,14 @@ void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, b
 	CHAR    msg[1024];
 	LPCSTR  fmt = "   %18.18s %s";
 	astring txt = all  ? allmsg : (some ? list[0] : "<nothing>");
-	sprintf(msg,  fmt, ttl.c_str(), txt.c_str());
+	_snprintf(msg, SIZEOF(msg), fmt, ttl.c_str(), txt.c_str());
 	log.push_back(msg);
 
 	if( !all && list.size() > 1 )
 	{
 		for( size_t k = 1; k < list.size(); k++ )
 		{
-			sprintf(msg,  fmt, " ", list[k].c_str());
+			_snprintf(msg, SIZEOF(msg), fmt, " ", list[k].c_str());
 			log.push_back(msg);
 		}
 	}
@@ -3073,23 +3185,24 @@ void InitLog(const astring& ttl, const astring& allmsg, const astringsA& list, b
 // ----------------------------------------------------------------------------
 void InitLog(const wstring& ttl, const wstring& allmsg, const wstringsA& list, bool all, bool some, wstrings& log)
 {
-	WCHAR    msg[1024];
-	LPCWSTR  fmt = L"   %18.18s %s";
-	wstring  txt = all  ? allmsg : (some ? list[0] : L"<nothing>");
-	swprintf(msg,  fmt, ttl.c_str(), txt.c_str());
+	WCHAR   msg[1024];
+	LPCWSTR fmt = L"   %18.18s %s";
+	wstring txt = all  ? allmsg : (some ? list[0] : L"<nothing>");
+	_snwprintf(msg, SIZEOF(msg), fmt, ttl.c_str(), txt.c_str());
 	log.push_back(msg);
 
 	if( !all && list.size() > 1 )
 	{
 		for( size_t k = 1; k < list.size(); k++ )
 		{
-			swprintf(msg,  fmt, L" ", list[k].c_str());
+			_snwprintf(msg, SIZEOF(msg), fmt, L" ", list[k].c_str());
 			log.push_back(msg);
 		}
 	}
 }
 
 #endif // _JPEANSI
+#endif // BASICLOG
 
 } // namespace prt
 
@@ -3208,7 +3321,7 @@ VOID UnHookAPIs(const pipeData& pipedata, bool winNT, bool hookNT)
 // ----------------------------------------------------------------------------
 bool ChkPrfA(LPSTR profile, LPCSTR drv, LPCSTR dir, LPCSTR fnm, bool appReg=true, bool appIni=false)
 {
-	sprintf(profile, "%s%s%s", drv, dir, fnm);
+	_snprintf(profile, MAXPATH, "%s%s%s", drv, dir, fnm);
 
 	if( appReg ) strcat(profile, "_registry.reg");
 	if( appIni ) strcat(profile, "_" DLLNAMEA ".ini");
@@ -3218,7 +3331,7 @@ bool ChkPrfA(LPSTR profile, LPCSTR drv, LPCSTR dir, LPCSTR fnm, bool appReg=true
 // ----------------------------------------------------------------------------
 bool ChkPrfW(LPWSTR profile, LPCWSTR drv, LPCWSTR dir, LPCWSTR fnm, bool appReg=true, bool appIni=false)
 {
-	swprintf(profile, L"%s%s%s", drv, dir, fnm);
+	_snwprintf(profile, MAXPATH, L"%s%s%s", drv, dir, fnm);
 
 	if( appReg ) wcscat(profile, L"_registry.reg");
 	if( appIni ) wcscat(profile, L"_" DLLNAMEW L".ini");
@@ -3368,11 +3481,11 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 	#ifdef _LOGBUILD
 	{
 	CHAR     msg[4096];
-	sprintf (msg, "SetPrfA: Entry - sect=%s, reg=%s, skipIni=%s", sect, reg ? "yes" : "no", skipIni ? "yes" : "no");
+	_snprintf(msg, SIZEOF(msg), "SetPrfA: Entry - sect=%s, reg=%s, skipIni=%s", sect, reg ? "yes" : "no", skipIni ? "yes" : "no");
 	LogToIni(msg, true);
-	sprintf (msg, "SetPrfA: Entry - exePath=%s, drv=%s, dir=%s, fnm=%s", gaexePath, edrv, edir, efnm);
+	_snprintf(msg, SIZEOF(msg), "SetPrfA: Entry - exePath=%s, drv=%s, dir=%s, fnm=%s", gaexePath, edrv, edir, efnm);
 	LogToIni(msg, true);
-	sprintf (msg, "SetPrfA: Entry - dllPath=%s, drv=%s, dir=%s, fnm=%s", gadllPath, ddrv, ddir, dfnm);
+	_snprintf(msg, SIZEOF(msg), "SetPrfA: Entry - dllPath=%s, drv=%s, dir=%s, fnm=%s", gadllPath, ddrv, ddir, dfnm);
 	LogToIni(msg, true);
 	}
 	#endif
@@ -3500,7 +3613,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 //		if( redirect )
 		{
 			*pth = '\0';
-			sprintf(adir, "%s%s", edrv, edir);
+			_snprintf(adir, SIZEOF(adir), "%s%s", edrv, edir);
 			adir[strlen(adir)-1] = '\0'; // get rid of trailing slash
 
 #if PIPEVERS > PIPEVERS2
@@ -3630,9 +3743,9 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 						ntGetProcessTimes(GetCurrentProcess(), &pct, &pet, &pkt, &put);
 						FileTimeToSystemTime(&pct, &pst);
 
-						sprintf(epid, "%lu",                GetCurrentProcessId());
-						sprintf(epsd, "%4.4lu%2.2lu%2.2lu", pst.wYear, pst.wMonth,  pst.wDay);
-						sprintf(epst, "%2.2lu%2.2lu%2.2lu", pst.wHour, pst.wMinute, pst.wSecond);
+						_snprintf(epid, SIZEOF(epid), "%lu",                GetCurrentProcessId());
+						_snprintf(epsd, SIZEOF(epsd), "%4.4lu%2.2lu%2.2lu", pst.wYear, pst.wMonth,  pst.wDay);
+						_snprintf(epst, SIZEOF(epst), "%2.2lu%2.2lu%2.2lu", pst.wHour, pst.wMinute, pst.wSecond);
 					}
 
 					#if defined BASICLOG || defined DISCOVER
@@ -3642,15 +3755,15 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 					#ifdef _LOGBUILD
 					{
 						CHAR     msg[4096];
-						sprintf (msg, "SetPrfA: Before setting log/discovery paths");
+						_snprintf(msg, SIZEOF(msg), "SetPrfA: Before setting log/discovery paths");
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     inip=%s", inip);
+						_snprintf(msg, SIZEOF(msg), "SetPrfA:     inip=%s", inip);
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
+						_snprintf(msg, SIZEOF(msg), "SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     logpath=%s", gLogRunPathA.c_str());
+						_snprintf(msg, SIZEOF(msg), "SetPrfA:     logpath=%s", gLogRunPathA.c_str());
 						LogToIni(msg, true);
-						sprintf (msg, "SetPrfA:     dscpath=%s", gDiscoveryPathA.c_str());
+						_snprintf(msg, SIZEOF(msg), "SetPrfA:     dscpath=%s", gDiscoveryPathA.c_str());
 						LogToIni(msg, true);
 					}
 					#endif
@@ -3667,7 +3780,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     detokenized logpath=%s", gLogRunPathA.c_str());
+							_snprintf(msg, SIZEOF(msg), "SetPrfA:     detokenized logpath=%s", gLogRunPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -3679,7 +3792,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     full logpath=%s", gLogRunPathA.c_str());
+							_snprintf(msg, SIZEOF(msg), "SetPrfA:     full logpath=%s", gLogRunPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -3687,7 +3800,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 //					else
 //					{
 //						_splitpath(gaexePath, drv, dir, fnm, NULL);
-//						sprintf(path, "%s%s%s_%s.log", drv, dir, fnm, DLLNAMEA);
+//						_snprintf(path, SIZEOF(path), "%s%s%s_%s.log", drv, dir, fnm, DLLNAMEA);
 //						gLogRunPathA = path;
 //						gLogRunPathW = CharToWChar(gLogRunPathA);
 //					}
@@ -3708,7 +3821,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     detokenized dscpath=%s", gDiscoveryPathA.c_str());
+							_snprintf(msg, SIZEOF(msg), "SetPrfA:     detokenized dscpath=%s", gDiscoveryPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -3720,7 +3833,7 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     full dscpath=%s", gDiscoveryPathA.c_str());
+							_snprintf(msg, SIZEOF(msg), "SetPrfA:     full dscpath=%s", gDiscoveryPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -3728,14 +3841,14 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 					else
 					{
 						_splitpath(gadllPath, drv, dir, fnm, NULL);
-						sprintf(path, "%s%s%s_discovery.log", drv, dir, fnm);
+						_snprintf(path, SIZEOF(path), "%s%s%s_discovery.log", drv, dir, fnm);
 						gDiscoveryPathA = path;
 						gDiscoveryPathW = CharToWChar(gDiscoveryPathA);
 
 						#ifdef _LOGBUILD
 						{
 							CHAR     msg[4096];
-							sprintf (msg, "SetPrfA:     full dscpath=%s", gDiscoveryPathA.c_str());
+							_snprintf(msg, SIZEOF(msg), "SetPrfA:     full dscpath=%s", gDiscoveryPathA.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -3928,11 +4041,11 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 		CHAR     msg[MAXPATH];
 		LPCSTR   ttl  = "SetPrfA: ";
 
-		sprintf (msg, "%sini1=*****%s*****", ttl, iniOut1 ? iniOut1 : "<null>");
+		_snprintf(msg, SIZEOF(msg), "%sini1=*****%s*****", ttl, iniOut1 ? iniOut1 : "<null>");
 		LogToIni(msg, true);
-		sprintf (msg, "%sini2=*****%s*****", ttl, iniOut2 ? iniOut2 : "<null>");
+		_snprintf(msg, SIZEOF(msg), "%sini2=*****%s*****", ttl, iniOut2 ? iniOut2 : "<null>");
 		LogToIni(msg, true);
-		sprintf (msg, "%sdat =*****%s*****", ttl, datOut  ? datOut  : "<null>");
+		_snprintf(msg, SIZEOF(msg), "%sdat =*****%s*****", ttl, datOut  ? datOut  : "<null>");
 		LogToIni(msg, true);
 	}
 	#endif*/
@@ -3967,11 +4080,11 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 	#ifdef _LOGBUILD
 	{
 	WCHAR    msg[4096];
-	swprintf(msg, L"SetPrfA: Entry - sect=%s, reg=%s, skipIni=%s", wsect, reg ? L"yes" : L"no", skipIni ? L"yes" : L"no");
+	_snwprintf(msg, SIZEOF(msg), L"SetPrfA: Entry - sect=%s, reg=%s, skipIni=%s", wsect, reg ? L"yes" : L"no", skipIni ? L"yes" : L"no");
 	LogToIni(msg, true);
-	swprintf(msg, L"SetPrfA: Entry - exePath=%s, drv=%s, dir=%s, fnm=%s", gwexePath, edrv, edir, efnm);
+	_snwprintf(msg, SIZEOF(msg), L"SetPrfA: Entry - exePath=%s, drv=%s, dir=%s, fnm=%s", gwexePath, edrv, edir, efnm);
 	LogToIni(msg, true);
-	swprintf(msg, L"SetPrfA: Entry - dllPath=%s, drv=%s, dir=%s, fnm=%s", gwdllPath, ddrv, ddir, dfnm);
+	_snwprintf(msg, SIZEOF(msg), L"SetPrfA: Entry - dllPath=%s, drv=%s, dir=%s, fnm=%s", gwdllPath, ddrv, ddir, dfnm);
 	LogToIni(msg, true);
 	}
 	#endif
@@ -4099,7 +4212,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 //		if( redirect )
 		{
 			*pth = L'\0';
-			swprintf(adir, L"%s%s", edrv, edir);
+			_snwprintf(adir, SIZEOF(adir), L"%s%s", edrv, edir);
 			adir[wcslen(adir)-1] = L'\0'; // get rid of trailing slash
 
 #if PIPEVERS > PIPEVERS2
@@ -4234,9 +4347,9 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 						ntGetProcessTimes(GetCurrentProcess(), &pct, &pet, &pkt, &put);
 						FileTimeToSystemTime(&pct, &pst);
 
-						swprintf(epid, L"%lu",                GetCurrentProcessId());
-						swprintf(epsd, L"%4.4lu%2.2lu%2.2lu", pst.wYear, pst.wMonth,  pst.wDay);
-						swprintf(epst, L"%2.2lu%2.2lu%2.2lu", pst.wHour, pst.wMinute, pst.wSecond);
+						_snwprintf(epid, SIZEOF(epid), L"%lu",                GetCurrentProcessId());
+						_snwprintf(epsd, SIZEOF(epsd), L"%4.4lu%2.2lu%2.2lu", pst.wYear, pst.wMonth,  pst.wDay);
+						_snwprintf(epst, SIZEOF(epst), L"%2.2lu%2.2lu%2.2lu", pst.wHour, pst.wMinute, pst.wSecond);
 					}
 
 					#if defined BASICLOG || defined DISCOVER
@@ -4249,15 +4362,15 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					#ifdef _LOGBUILD
 					{
 						WCHAR    msg[4096];
-						swprintf(msg, L"SetPrfA: Before setting log/discovery paths");
+						_snwprintf(msg, SIZEOF(msg), L"SetPrfA: Before setting log/discovery paths");
 						LogToIni(msg, true);
-						swprintf(msg, L"SetPrfA:     inip=%s", inip);
+						_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     inip=%s", inip);
 						LogToIni(msg, true);
-						swprintf(msg, L"SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
+						_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     edrv=%s, adir=%s, efnm=%s", edrv, adir, efnm);
 						LogToIni(msg, true);
-						swprintf(msg, L"SetPrfA:     logpath=%s", gLogRunPathW.c_str());
+						_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     logpath=%s", gLogRunPathW.c_str());
 						LogToIni(msg, true);
-						swprintf(msg, L"SetPrfA:     dscpath=%s", gDiscoveryPathW.c_str());
+						_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     dscpath=%s", gDiscoveryPathW.c_str());
 						LogToIni(msg, true);
 					}
 					#endif
@@ -4271,7 +4384,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 						#ifdef _LOGBUILD
 						{
 							WCHAR    msg[4096];
-							swprintf(msg, L"SetPrfA:     detokenized logpath=%s", gLogRunPathW.c_str());
+							_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     detokenized logpath=%s", gLogRunPathW.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -4283,7 +4396,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 						#ifdef _LOGBUILD
 						{
 							WCHAR    msg[4096];
-							swprintf(msg, L"SetPrfA:     full logpath=%s", gLogRunPathW.c_str());
+							_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     full logpath=%s", gLogRunPathW.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -4291,7 +4404,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 //					else
 //					{
 //						_wsplitpath(gwexePath, drv, dir, fnm, NULL);
-//						swprintf(path, "%s%s%s_%s.log", drv, dir, fnm, DLLNAMEW);
+//						_snwprintf(path, SIZEOF(path), "%s%s%s_%s.log", drv, dir, fnm, DLLNAMEW);
 //						gLogRunPathW = path;
 //						gLogRunPathA = WCharToChar(gLogRunPathW);
 //					}
@@ -4312,7 +4425,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 						#ifdef _LOGBUILD
 						{
 							WCHAR    msg[4096];
-							swprintf(msg, L"SetPrfA:     detokenized dscpath=%s", gDiscoveryPathW.c_str());
+							_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     detokenized dscpath=%s", gDiscoveryPathW.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -4324,7 +4437,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 						#ifdef _LOGBUILD
 						{
 							WCHAR    msg[4096];
-							swprintf(msg, L"SetPrfA:     full dscpath=%s", gDiscoveryPathW.c_str());
+							_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     full dscpath=%s", gDiscoveryPathW.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -4332,14 +4445,14 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					else
 					{
 						_wsplitpath(gwdllPath, drv, dir, fnm, NULL);
-						swprintf(path, L"%s%s%s_discovery.log", drv, dir, fnm);
+						_snwprintf(path, SIZEOF(path), L"%s%s%s_discovery.log", drv, dir, fnm);
 						gDiscoveryPathW = path;
 						gDiscoveryPathA = WCharToChar(gDiscoveryPathW);
 
 						#ifdef _LOGBUILD
 						{
 							WCHAR    msg[4096];
-							swprintf(msg, L"SetPrfA:     full dscpath=%s", gDiscoveryPathW.c_str());
+							_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     full dscpath=%s", gDiscoveryPathW.c_str());
 							LogToIni(msg, true);
 						}
 						#endif
@@ -4532,11 +4645,11 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 		CHAR     msg[MAXPATH];
 		LPCSTR   ttl  = "SetPrfA: ";
 
-		sprintf (msg, "%sini1=*****%s*****", ttl, iniOut1 ? iniOut1 : "<null>");
+		_snprintf(msg, SIZEOF(msg), "%sini1=*****%s*****", ttl, iniOut1 ? iniOut1 : "<null>");
 		LogToIni(msg, true);
-		sprintf (msg, "%sini2=*****%s*****", ttl, iniOut2 ? iniOut2 : "<null>");
+		_snprintf(msg, SIZEOF(msg), "%sini2=*****%s*****", ttl, iniOut2 ? iniOut2 : "<null>");
 		LogToIni(msg, true);
-		sprintf (msg, "%sdat =*****%s*****", ttl, datOut  ? datOut  : "<null>");
+		_snprintf(msg, SIZEOF(msg), "%sdat =*****%s*****", ttl, datOut  ? datOut  : "<null>");
 		LogToIni(msg, true);
 	}
 	#endif*/

@@ -66,7 +66,7 @@ HookToDos gHookToDoList;
 //
 // The given code below is a slight rework of the original to embed the "InjectLibrary"
 // function, and supporting functions, directly into the jauntePE runtime.
-
+/*
 // ----------------------------------------------------------------------------
 static DWORD gasmStart = 0;
 static DWORD gasmEnd   = 0;
@@ -100,24 +100,38 @@ asmLoadLibrary_start2:
 	  mov  gasmEnd,   eax;
 	  pop  eax;
    }
-}
+}*/
 
 // ----------------------------------------------------------------------------
 static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPath)
 {
-	asmLoadLibrary_start();
+//	asmLoadLibrary_start();
+
+	BYTE asmLoadLibrary[] =
+	{
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
+		0x9c,                         // pushfd
+		0x60,                         // pushad
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
+		0xb8, 0xef, 0xbe, 0xad, 0xde, // mov  eax, 0xDEADBEEF
+		0xff, 0xd0,                   // call eax
+		0x61,                         // popad
+		0x9d,                         // popfd
+		0xc3                          // ret
+	};
 
 	bool    okay = true;
 
 	CONTEXT context;
-	DWORD   codeLength     = gasmEnd - gasmStart;
+//	DWORD   codeLength     = gasmEnd - gasmStart;
+	DWORD   codeLength     = SIZEOF(asmLoadLibrary);
 	DWORD   loadLibraryA   = 0;
 	PVOID   pLibraryString = NULL;
 	PVOID   pCodeCave      = NULL;
 	DWORD   currentEIP     = 0;
-	DWORD   oldProtect     = 0;
+//	DWORD   oldProtect     = 0;
 
-	if( codeLength > 100 ) okay = false;
+//	if( codeLength > 100 ) okay = false;
 
 	if( okay )
 	{
@@ -143,26 +157,29 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 		if( okay )
 		{
 			currentEIP = context.Eip;
-			oldProtect = 0;
+//			oldProtect = 0;
 		}
 	}
 
-	if( okay )
-	{
-		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
-	}
+//	if( okay )
+//	{
+//		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
+//	}
 
 	if( okay )
 	{
-		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
-		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
-		memcpy((void*)(gasmStart + 13), &loadLibraryA,   4);
+//		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
+//		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
+//		memcpy((void*)(gasmStart + 13), &loadLibraryA,   4);
+		memcpy((void*)(asmLoadLibrary +  1), &currentEIP,     4);
+		memcpy((void*)(asmLoadLibrary +  8), &pLibraryString, 4);
+		memcpy((void*)(asmLoadLibrary + 13), &loadLibraryA,   4);
 	}
 
-	if( okay )
-	{
-		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
-	}
+//	if( okay )
+//	{
+//		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
+//	}
 
 	if( okay )
 	{
@@ -171,7 +188,8 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 
 	if( okay )
 	{
-		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
+//		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
+		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)asmLoadLibrary, (size_t)codeLength, NULL) ) okay = false;
 	}
 
 	if( okay )
@@ -188,19 +206,33 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 // ----------------------------------------------------------------------------
 static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPath)
 {
-	asmLoadLibrary_start();
+//	asmLoadLibrary_start();
+
+	BYTE asmLoadLibrary[] =
+	{
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
+		0x9c,                         // pushfd
+		0x60,                         // pushad
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
+		0xb8, 0xef, 0xbe, 0xad, 0xde, // mov  eax, 0xDEADBEEF
+		0xff, 0xd0,                   // call eax
+		0x61,                         // popad
+		0x9d,                         // popfd
+		0xc3                          // ret
+	};
 
 	bool    okay = true;
 
 	CONTEXT context;
-	DWORD   codeLength     = gasmEnd - gasmStart;
+//	DWORD   codeLength     = gasmEnd - gasmStart;
+	DWORD   codeLength     = SIZEOF(asmLoadLibrary);
 	DWORD   loadLibraryW   = 0;
 	PVOID   pLibraryString = NULL;
 	PVOID   pCodeCave      = NULL;
 	DWORD   currentEIP     = 0;
-	DWORD   oldProtect     = 0;
+//	DWORD   oldProtect     = 0;
 
-	if( codeLength > 100 ) okay = false;
+//	if( codeLength > 100 ) okay = false;
 
 	if( okay )
 	{
@@ -226,26 +258,29 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 		if( okay )
 		{
 			currentEIP = context.Eip;
-			oldProtect = 0;
+//			oldProtect = 0;
 		}
 	}
 
-	if( okay )
-	{
-		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
-	}
+//	if( okay )
+//	{
+//		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
+//	}
 
 	if( okay )
 	{
-		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
-		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
-		memcpy((void*)(gasmStart + 13), &loadLibraryW,   4);
+//		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
+//		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
+//		memcpy((void*)(gasmStart + 13), &loadLibraryW,   4);
+		memcpy((void*)(asmLoadLibrary +  1), &currentEIP,     4);
+		memcpy((void*)(asmLoadLibrary +  8), &pLibraryString, 4);
+		memcpy((void*)(asmLoadLibrary + 13), &loadLibraryW,   4);
 	}
 
-	if( okay )
-	{
-		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
-	}
+//	if( okay )
+//	{
+//		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
+//	}
 
 	if( okay )
 	{
@@ -254,7 +289,8 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 
 	if( okay )
 	{
-		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
+//		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
+		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)asmLoadLibrary, (size_t)codeLength, NULL) ) okay = false;
 	}
 
 	if( okay )
@@ -359,10 +395,12 @@ namespace NtHookEngine
 
 // bridge size for the worst case scenario where an absolute jmp is required
 
-#ifdef      _M_IX86
-#define      JUMP_WORST      10           //
-#else ifdef _M_AMD64
-#define      JUMP_WORST      14           //
+#ifdef  _M_IX86
+#define  JUMP_WORST      10           //
+#else
+#ifdef  _M_AMD64
+#define  JUMP_WORST      14           //
+#endif
 #endif
 
 #define MAX_HOOKS            512          // should be enough when all "plugins" are used
@@ -494,12 +532,14 @@ bool WriteJump(ULONG_PTR pAddress, ULONG_PTR JumpTo)
 			*((DWORD*)pCur)     = (DWORD)(((ULONG_PTR)pCur) + sizeof(DWORD));
 			pCur               +=  sizeof(DWORD);
 			*((ULONG_PTR*)pCur) =  JumpTo;
-#else ifdef _M_AMD64
+#else
+#ifdef _M_AMD64
 			*pCur               =  0xff; // jmp [rip+addr]
 			*(++pCur)           =  0x25;
 			*((DWORD*)++pCur)   =  0;    // addr = 0
 			pCur               +=  sizeof(DWORD);
 			*((ULONG_PTR*)pCur) =  JumpTo;
+#endif
 #endif
 		}
 
@@ -534,7 +574,7 @@ LONG_PTR decodeAddr(const BYTE* addr, BYTE size)
 //
 ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 {
-	if( !gpBridgeBuffer || !Function || !JumpSize ) return NULL;
+	if( !gpBridgeBuffer || !Function || !JumpSize ) return (ULONG_PTR)NULL;
 
 	_DecodeResult res;
 	_DecodedInst  daInsts[50];
@@ -542,8 +582,10 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 
 #ifdef _M_IX86
 	_DecodeType   dt           = Decode32Bits;
-#else ifdef _M_AMD64
+#else
+#ifdef _M_AMD64
 	_DecodeType   dt           = Decode64Bits;
+#endif
 #endif
 
 	res = distorm_decode(
@@ -555,7 +597,7 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 			SIZEOF(daInsts),       // decoded instructions array size
 			&daInstsCount);        // # of instructions disassembled
 
-	if( res == DECRES_INPUTERR ) return NULL;
+	if( res == DECRES_INPUTERR ) return (ULONG_PTR)NULL;
 
 	BYTE  instrSize;
 	BYTE* pBridgeCur;                                     // current bridge instr addr
@@ -722,10 +764,10 @@ bool HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 		return true;
 	}
 
-	if( gHooksCount   >= MAX_HOOKS )  return false;
+	if( gHooksCount   >=  MAX_HOOKS )  return false;
 
-	ULONG_PTR pBridge  = CreateBridge(Function, GetJumpSize(Function, Hook));
-	if(       pBridge == NULL )       return false;
+	ULONG_PTR pBridge  =  CreateBridge(Function, GetJumpSize(Function, Hook));
+	if(       pBridge == (ULONG_PTR)NULL ) return false;
 
 	gHookInfo[gHooksCount].Function = Function;
 	gHookInfo[gHooksCount].Bridge   = pBridge;

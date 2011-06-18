@@ -432,6 +432,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\commands.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\dialog.cpp"
 				>
 				<FileConfiguration
@@ -800,6 +804,10 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\pfsTabDlg.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\pkgEdit.cpp"
 				>
 			</File>
@@ -857,6 +865,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\registry.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\regTabDlg.cpp"
 				>
 			</File>
 			<File
@@ -980,6 +992,10 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\treeView.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\version.cpp"
 				>
 				<FileConfiguration
@@ -1069,6 +1085,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\commctrlx.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\config.h"
 				>
 			</File>
@@ -1102,6 +1122,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\launchEdit.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\listView.h"
 				>
 			</File>
 			<File
@@ -1154,6 +1178,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\support.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\treeView.h"
 				>
 			</File>
 			<File

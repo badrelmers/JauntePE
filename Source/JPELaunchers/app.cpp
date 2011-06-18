@@ -106,7 +106,7 @@ runOpts::runOpts()
 	jobini      = _T("");
 
 #ifndef LAUNCHPAD
-	STARTUPINFO     si = { sizeof(si) };
+	STARTUPINFO     si = { sizeof(si), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	GetStartupInfo(&si);
 
 	if( (si.dwFlags & STARTF_USESHOWWINDOW) == STARTF_USESHOWWINDOW )
@@ -235,7 +235,7 @@ void app::ErrorMsg(int ret, HWND hWnd)
 
 	if( ret )
 	{
-		for( int m = 0; m < SIZEOF(msgs); m++ )
+		for( size_t m = 0; m < SIZEOF(msgs); m++ )
 		{
 			if( msgs[m].nbr == ret )
 			{
@@ -264,7 +264,7 @@ void app::ErrorMsg(int ret, HWND hWnd)
 
 		if( errPath.size() )
 		{
-			int     fnd = tstring::npos;
+			size_t  fnd = tstring::npos;
 			while( (fnd = sstring::Find(errPath, _T("\\\\"))) != tstring::npos )
 				errPath.replace(fnd, 2, _T("\\"));
 
@@ -725,14 +725,14 @@ int app::SndPipe(const pipeData& pd, HANDLE hProc, HANDLE hPipe, HANDLE& hData)
 // ----------------------------------------------------------------------------
 HANDLE app::SetPipe(const pipeData& pd, DWORD pid, HANDLE& hData)
 {
-	TCHAR     name[32];
-	_stprintf(name,  PIPENAME _T("%lu"), pid);
+	TCHAR      name[32];
+	_sntprintf(name, SIZEOF(name), PIPENAME _T("%lu"), pid);
 
 	HANDLE    hMap = system::CreateInMemoryFile(name, (const BYTE*)&pd, PIPESIZE);
 
 	if( hMap )
 	{
-		_stprintf(name, DLLNAME _T("Data%lu"), pid);
+		_sntprintf(name, SIZEOF(name), DLLNAME _T("Data%lu"), pid);
 		hData = CreateEvent(NULL, TRUE, FALSE, name);
 	}
 

@@ -314,9 +314,9 @@ void Stat(int stat, DWORD pid, LPCSTR dpath, LPCSTR lpath)
 
 	ULARGE_INTEGER dt = { gDiscovTim.dwLowDateTime, gDiscovTim.dwHighDateTime };
 
-	_itoa  (stat, stts,  10);
-	sprintf(sect, "PID=%lu-%I64u", spid, dt.QuadPart);
-	sprintf(tcks, "%lu", tick);
+	_itoa(stat, stts, 10);
+	_snprintf(sect, SIZEOF(sect), "PID=%lu-%I64u", spid, dt.QuadPart);
+	_snprintf(tcks, SIZEOF(tcks), "%lu", tick);
 
 	ByPassAllBeg();
 
@@ -374,9 +374,9 @@ void Stat(int stat, DWORD pid, LPCWSTR dpath, LPCWSTR lpath)
 
 	ULARGE_INTEGER dt = { gDiscovTim.dwLowDateTime, gDiscovTim.dwHighDateTime };
 
-	_itow   (stat, stts,   10);
-	swprintf(sect, L"PID=%lu-%I64u", spid, dt.QuadPart);
-	swprintf(tcks, L"%lu", tick);
+	_itow(stat, stts, 10);
+	_snwprintf(sect, SIZEOF(sect), L"PID=%lu-%I64u", spid, dt.QuadPart);
+	_snwprintf(tcks, SIZEOF(tcks), L"%lu", tick);
 
 	ByPassAllBeg();
 
@@ -739,7 +739,7 @@ void DumpLog()
 		while( (file = fopen(profile, "wb")) == NULL )
 		{
 			CHAR    msg[1024];
-			sprintf(msg, "Cannot access discovery mode output file:\n\n%s.\n\n"
+			_snprintf(msg, SIZEOF(msg), "Cannot access discovery mode output file:\n\n%s.\n\n"
 						 "If you have corrected the problem, select OK, otherwise Cancel.",
 						  profile);
 			UINT    cmd = MessageBoxA(NULL, msg, DLLNAMEA " Runtime Message",
@@ -969,7 +969,7 @@ void DumpLog()
 		while( (file = _wfopen(profile, L"wb")) == NULL )
 		{
 			WCHAR    msg[1024];
-			swprintf(msg, L"Cannot access discovery mode output file:\n\n%s.\n\n"
+			_snwprintf(msg, SIZEOF(msg), L"Cannot access discovery mode output file:\n\n%s.\n\n"
 						  L"If you have corrected the problem, select OK, otherwise Cancel.",
 						    profile);
 			UINT    cmd = MessageBoxW(NULL, msg, DLLNAMEW L" Runtime Message",

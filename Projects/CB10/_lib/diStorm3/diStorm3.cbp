@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="diStorm3" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Release Win32">
+				<Option output="..\libdiStorm" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="Release" />
+				<Option type="2" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_LIB" />
+					<Add option="-DLIBDISTORM" />
+					<Add option="-DSUPPORT_64BIT_OFFSET" />
+					<Add option="-D_M_IX86" />
+				</Compiler>
+			</Target>
+			<Target title="ReleaseFull Win32">
+				<Option output="..\libdiStormFull" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="ReleaseFull" />
+				<Option type="2" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_LIB" />
+					<Add option="-DLIBDISTORM" />
+					<Add option="-DSUPPORT_64BIT_OFFSET" />
+					<Add option="-DGIVE_DECODE_STRS" />
+					<Add option="-D_M_IX86" />
+				</Compiler>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-fexpensive-optimizations" />
+			<Add option="-Os" />
+			<Add option="-D_M_IX86" />
+		</Compiler>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\config.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\decoder.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\decoder.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\distorm.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\distorm.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\instructions.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\instructions.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\insts.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\insts.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\mnemonics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\mnemonics.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\operands.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\operands.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\prefix.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\prefix.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\textdefs.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\textdefs.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\wstring.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\wstring.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\x86defs.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\x86defs.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

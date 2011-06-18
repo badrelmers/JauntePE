@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="jauntePErt" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="ReleaseDrv Win32">
+				<Option output="ReleaseDrv\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseDrv" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_DRVBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_DRVBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseNTO Win32">
+				<Option output="ReleaseNTO\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseNTO" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_FULBUILD" />
+					<Add option="-D_NTOBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_FULBUILD -D_NTOBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseMin Win32">
+				<Option output="ReleaseMin\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseMin" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-D_MINBUILD" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_MINBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseLrg Win32">
+				<Option output="ReleaseLrg\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseLrg" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_FULBUILD" />
+					<Add option="-D_LRGBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_FULBUILD -D_LRGBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseWFS Win32">
+				<Option output="ReleaseWFS\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseWFS" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_WFSBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_WFSBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseReg Win32">
+				<Option output="ReleaseReg\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseReg" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_REGBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_REGBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseLog Win32">
+				<Option output="ReleaseLog\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseLog" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_FULBUILD" />
+					<Add option="-D_LOGBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_FULBUILD -D_LOGBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseDef Win32">
+				<Option output="ReleaseDef\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseDef" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_FULBUILD" />
+					<Add option="-D_DEFBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_FULBUILD -D_DEFBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseShl Win32">
+				<Option output="ReleaseShl\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseShl" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-D_SHLBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-D_USRDLL" />
+					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_SHLBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-fexpensive-optimizations" />
+			<Add option="-Os" />
+			<Add option="-w" />
+			<Add option="-fno-rtti" />
+			<Add option="-fmerge-all-constants" />
+			<Add option="-D_M_IX86" />
+			<Add option="-DWIN32" />
+			<Add option="-DNDEBUG" />
+			<Add option="-D_WINDOWS" />
+			<Add option="-D_USRDLL" />
+			<Add option="-DJAUNTEPERT_EXPORTS" />
+		</Compiler>
+		<Linker>
+			<Add option="-s" />
+			<Add option="-m i386pe --kill-at" />
+			<Add library="diStorm" />
+		</Linker>
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\discon.ico" />
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\fakehdd.ico" />
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\filesys.ico" />
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\main.ico" />
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\main.rc">
+			<Option compilerVar="WINDRES" />
+			<Option compiler="gcc" use="1" buildCommand="$rescomp -i $file -J rc -o $resource_output -O coff $res_includes  $(res_defines)" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\manifest.bin" />
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\registry.ico" />
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\resource.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\Resource\usb.ico" />
+		<Unit filename="..\..\..\Source\jauntePErt\apiHooks.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\appLog.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\defines.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\discovery.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\discovery.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\fakeDir.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\fakeDir.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\fakeDrvs.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\fakeDrvs.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\frameWork.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\ipcData.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\ipcData.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\main.cpp" />
+		<Unit filename="..\..\..\Source\jauntePErt\main.def" />
+		<Unit filename="..\..\..\Source\jauntePErt\md5.c">
+			<Option compilerVar="CC" />
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\md5.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\memIni.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\pipeData.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaPrc.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaReg.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaReg.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegHook.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegHookNt.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegHookNt.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegLvl1.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegLvl3.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegLvl4.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegLvl5.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaRegMisc.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaWFS.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaWFSHook.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaWFSHookNt.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\portaWFSHookNt.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\rijndael.c">
+			<Option compilerVar="CC" />
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\rijndael.h">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\rsa_rc4.c">
+			<Option compilerVar="CC" />
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\shellMod.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\stopAnnoy.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\utility.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\win32.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Unit filename="..\..\..\Source\jauntePErt\winIdent.cpp">
+			<Option target="&lt;{~None~}&gt;" />
+		</Unit>
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

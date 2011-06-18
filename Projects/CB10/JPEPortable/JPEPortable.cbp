@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JPEPortable" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-DMINBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-DWINDRES -DNDEBUG -DMINBUILD -DMINB_MBCS&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-DMINBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-DWINDRES -DNDEBUG -DMINBUILD -DMINB_UC&quot;' />
+				</Environment>
+			</Target>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DMINBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-DWINDRES -D_DEBUG -DMINBUILD -DMINB_MBCS&quot;' />
+				</Environment>
+			</Target>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DMINBUILD" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-DWINDRES -D_DEBUG -DMINBUILD -DMINB_UC&quot;' />
+				</Environment>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-fexpensive-optimizations" />
+			<Add option="-Os" />
+		</Compiler>
+		<Linker>
+			<Add option="-s" />
+			<Add library="shell32" />
+			<Add library="shlwapi" />
+			<Add library="version" />
+			<Add library="uuid" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JPELaunchers\Resource\main.rc">
+			<Option compilerVar="WINDRES" />
+			<Option compiler="gcc" use="1" buildCommand="$rescomp -i $file -J rc -o $resource_output -O coff $res_includes  $(res_defines)" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPELaunchers\Resource\resource.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\apiHooks.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\apiHooks.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\app.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\app.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\eresource.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\eresource.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\frameWork.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\main.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\pipeData.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\profile.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\profile.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\settings.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\settings.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\shell.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\shell.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\sstring.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\sstring.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\standAlone.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\standAlone.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\system.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\system.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\tray.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\tray.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\version.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\version.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

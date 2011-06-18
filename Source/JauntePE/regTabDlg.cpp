@@ -25,7 +25,8 @@
 #include "regEdit.h"
 #include "resource.h"
 #include "treeView.h"
-#include <commctrl.h>
+
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -45,11 +46,11 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
 
-			int item  =  ListView_GetNextItem(hCtrl, -1, LVNI_SELECTED);
+			int item  =  ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
 			if( item == -1 ) break;
 
 			tchar  text[1024] =  _T("");
-			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1 };
+			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1, 0, 0, 0, 0 };
 
 			if( !ListView_GetItem(hCtrl, &lvi) ) break;
 			if( !text[0] )                       break;
@@ -158,7 +159,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				ctstring title1 = main::LoadText(_T("Edit String Value"));
 				ctstring title2 = main::LoadText(_T("Edit Expanded String Value"));
 
-				regEdit::Init(gRuntime.hModule, hDlg, title1, title2, BasicDlgProc);
+				regEdit::Init(gRuntime.hModule, hDlg, title1, title2, (void*)BasicDlgProc);
 
 				okay = regEdit::Popup(reg, hcur, curr, name, label, lvi.lParam-1, update);
 			}
@@ -202,7 +203,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		{
 			tchar         oldName[1024];
 			NMLVDISPINFO* pDI =  (NMLVDISPINFO*)pNMH;
-			LVITEM        lvi = { LVIF_TEXT | LVIF_PARAM, pDI->item.iItem, 0, 0, 0, oldName, SIZEOF(oldName), 0, -1 };
+			LVITEM        lvi = { LVIF_TEXT | LVIF_PARAM, pDI->item.iItem, 0, 0, 0, oldName, SIZEOF(oldName), 0, -1, 0, 0, 0, 0 };
 
 			if( !pDI->item.pszText )             break;
 			if( !pDI->item.pszText[0] )          break;
@@ -281,7 +282,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 					if( okay = (regPar.QueryValueEx(oldName, NULL, &type, data, &szdt) == ERROR_SUCCESS) )
 					{
-						if( okay = (regPar.SetValueEx (newName.c_str(), NULL, type, data, szdt) == ERROR_SUCCESS) )
+						if( okay = (regPar.SetValueEx (newName.c_str(), 0, type, data, szdt) == ERROR_SUCCESS) )
 							okay =  regPar.DeleteValue(oldName) == ERROR_SUCCESS;
 					}
 
@@ -320,7 +321,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			else
 			{
 				tchar  text[1024] =  _T("");
-				LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, pLV->iItem, 0, 0, 0, text, SIZEOF(text), 0, -1 };
+				LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, pLV->iItem, 0, 0, 0, text, SIZEOF(text), 0, -1, 0, 0 ,0, 0 };
 
 				if( !ListView_GetItem(hCtrl, &lvi) ) break;
 
@@ -382,12 +383,12 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 {
 	tstring lvtext;
-	LVITEM  lvi    = { LVIF_TEXT | LVIF_PARAM, -1, 0 };
+	LVITEM  lvi    = { LVIF_TEXT | LVIF_PARAM, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	tstring jpereg =   gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
 
 	tchar curText[1024] = _T("");
-	int   curItem       =  ListView_GetNextItem(hRegr, -1, LVNI_SELECTED);
-	
+	int   curItem       =  ListView_GetNextItem(hRegr, (WPARAM)-1, LVNI_SELECTED);
+
 	ListView_GetItemText(hRegr, curItem, 0, curText, SIZEOF(curText));
 
 	if( !updonly && updpaths )
@@ -412,7 +413,7 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 	{
 		static HKEY hKeys[] = { HKEY_CLASSES_ROOT, HKEY_CURRENT_CONFIG, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, HKEY_USERS };
 
-		for( int k = 0; k < SIZEOF(hKeys); k++ )
+		for( size_t k = 0; k < SIZEOF(hKeys); k++ )
 		{
 			keyp        =  main::GetJPERegKeyName(hKeys[k], false, false);
 			merged      =  IsKeyMerged  (keyp);

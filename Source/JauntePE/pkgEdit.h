@@ -24,6 +24,9 @@
 
 #include "frameWork.h"
 #include "main.h" // must go here to get TESTADVPAGES (needs redesign)
+#include <shlobj.h>
+#include <shlwapi.h>
+#include "commctrlx.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
