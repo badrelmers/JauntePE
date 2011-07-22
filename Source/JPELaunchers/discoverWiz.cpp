@@ -130,7 +130,7 @@ BOOL CALLBACK discoverWiz::Dialog1Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 				SendDlgItemMessage(hDlg, IDC_MODULE, CB_ADDSTRING, 0, (LPARAM)mod.c_str());
 				m++;
 
-				for( int s = 0; s < SIZEOF(sect); s++ )
+				for( size_t s = 0; s < SIZEOF(sect); s++ )
 				{
 					tstring section = tstring(sect[s]) + _T("\\") + mod;
 					tstring type    = _T("(") + sstring::Number(m) + _T(",") + sstring::Number(s+1) + _T(")");
@@ -310,12 +310,12 @@ BOOL CALLBACK discoverWiz::Dialog1Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 // ----------------------------------------------------------------------------
 void discoverWiz::Dlg1BuildList(HWND hDlg, const tstrings& list, const tstringIt& liste, const tstrings& addl)
 {
-	int     maxw   = 0;
+	size_t  maxw   = 0;
 	HWND    hLst   = GetDlgItem(hDlg, IDC_LIST);
 	HDC     hDC    = GetDC(hLst);
 	tstring filter = sstring::GetDlgItemText(hDlg, IDC_FILTER);
-	int     module = SendDlgItemMessage(hDlg, IDC_MODULE, CB_GETCURSEL, 0, 0);
-	int     type   = IsDlgButtonChecked(hDlg, IDC_CREATED) == BST_CHECKED ? 1 : 0;
+	size_t  module = SendDlgItemMessage(hDlg, IDC_MODULE, CB_GETCURSEL, 0, 0);
+	size_t  type   = IsDlgButtonChecked(hDlg, IDC_CREATED) == BST_CHECKED ? 1 : 0;
 	type           = IsDlgButtonChecked(hDlg, IDC_OPENED)  == BST_CHECKED ? 2 : type;
 	type           = IsDlgButtonChecked(hDlg, IDC_CHANGED) == BST_CHECKED ? 3 : type;
 	type           = IsDlgButtonChecked(hDlg, IDC_DELETED) == BST_CHECKED ? 4 : type;
@@ -324,14 +324,14 @@ void discoverWiz::Dlg1BuildList(HWND hDlg, const tstrings& list, const tstringIt
 
 	for( ctstringIt lit = list.begin(); lit != liste; ++lit )
 	{
-		int     lmod = _ttoi(lit->c_str()+1);
-		int     ltyp = _ttoi(lit->c_str()+lit->find(_T(','))+1);
-		int     lkey = lit->find(_T(')'))+1;
+		size_t  lmod = _ttoi(lit->c_str()+1);
+		size_t  ltyp = _ttoi(lit->c_str()+lit->find(_T(','))+1);
+		size_t  lkey = lit->find(_T(')'))+1;
 		tstring key  = lit->substr(lkey);
 
 		if( module > 0 && lmod != module ) continue;
 		if( type   > 0 && ltyp != type   ) continue;
-		if( filter.size() && sstring::Find(key, filter) == tstring::npos ) continue;
+		if( filter.size() && (size_t)sstring::Find(key, filter) == tstring::npos ) continue;
 		if( SendMessage(hLst, LB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)key.c_str()) != LB_ERR ) continue;
 		if( sstring::Find(addl, key) ) continue;
 
@@ -552,9 +552,9 @@ void discoverWiz::RegKeyExtract(HKEY pKey, LPCTSTR skey, LPCTSTR subKey, profile
 			{
 				if( b ) valu += _T(",");
 				if( type == REG_SZ || type == REG_EXPAND_SZ || type == REG_MULTI_SZ )
-					_stprintf(hex, _T("%2.2x,00"), data[b]);
+					_sntprintf(hex, SIZEOF(hex), _T("%2.2x,00"), data[b]);
 				else
-					_stprintf(hex, _T("%2.2x"), data[b]);
+					_sntprintf(hex, SIZEOF(hex), _T("%2.2x"), data[b]);
 				valu += hex;
 			}
 

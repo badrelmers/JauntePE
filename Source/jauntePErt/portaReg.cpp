@@ -236,8 +236,8 @@ public:
 
 	HKEY Handle() const
 	{
-		return hKey && hKey != INVALID_HKEY ? hKey : (HKEY)(MAGIC_HKEY | index);
-//		return (HKEY)(MAGIC_HKEY | index);
+		return hKey && hKey != INVALID_HKEY ? hKey : (HKEY)UlongToPtr(MAGIC_HKEY | index);
+//		return (HKEY)UlongToPtr(MAGIC_HKEY | index);
 	}
 
 public:
@@ -582,7 +582,7 @@ bool regWatchs::Create(HKEY hKey, DWORD flags, HANDLE& hEvent, bool async, bool 
 	if( okay && !async )
 	{
 		CHAR    name[MAXPATH];
-		_snprintf(name, SIZEOF(name), DLLNAMEA "regWatchs%lu", hKey);
+		_snprintf(name, SIZEOF(name), DLLNAMEA "regWatchs%lu", PtrToUlong(hKey));
 		it->hEvent = CreateEventA(NULL, TRUE, FALSE, name);
 		hEvent     = it->hEvent;
 
@@ -689,8 +689,8 @@ void regWatchs::Notify(HKEY hKey, DWORD flags) // hKey is the key that changed -
 {
 	wstring sfnd = GetKeyW(hKey);
 	LPCWSTR sstr = sfnd.c_str();
-	int     slen = sfnd.size();
-	int     ilen;
+	size_t  slen = sfnd.size();
+	size_t  ilen;
 
 	LOGREG("* regWatchs::Notify - entry - changed key", hKey, (LPCSTR)NULL, false);
 

@@ -134,7 +134,7 @@ wstring WFSSnapshot(HWND hWnd, int mode)
 						   L"Dirs deleted: ",  L"Files deleted: " };
 		int     divs[] = { 1, 1, 1, 1, 1, 1 };
 
-		for( int s = 0; s < SIZEOF(strs); s++ )
+		for( size_t s = 0; s < SIZEOF(strs); s++ )
 		{
 			msgs[mode-1] += BuildMessage(lbls[s], strs[s], divs[s]);
 			strs[s].clear();
@@ -146,7 +146,7 @@ wstring WFSSnapshot(HWND hWnd, int mode)
 		wfssnap::Dump(nfos[0]);
 		wfssnap::Dump(nfos[1]);
 
-		for( int s = 0; s < SIZEOF(strs); s++ )
+		for( size_t s = 0; s < SIZEOF(strs); s++ )
 			strs[s].clear();
 
 		msgs[0] = msgs[1] = msgs[2] = L"";
@@ -157,7 +157,7 @@ wstring WFSSnapshot(HWND hWnd, int mode)
 	{
 		wfssnap::Dump(nfos[1]);
 
-		for( int s = 0; s < SIZEOF(strs); s++ )
+		for( size_t s = 0; s < SIZEOF(strs); s++ )
 			strs[s].clear();
 
 		msgs[0] = msgs[1] = msgs[2] = L"";

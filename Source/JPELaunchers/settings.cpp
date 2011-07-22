@@ -658,9 +658,9 @@ void settings::ConvertString(tstring& ret)
 {
 	LPCTSTR stro[] = { _T("\\t"), _T("\\n") };
 	LPCTSTR strn[] = { _T("\t"),  _T("\n")  };
-	int     pos;
+	size_t  pos;
 
-	for( int s = 0; s < SIZEOF(stro); s++ )
+	for( size_t s = 0; s < SIZEOF(stro); s++ )
 	{
 		while( (pos = ret.find(stro[s])) != tstring::npos )
 			ret.replace(pos, lstrlen(stro[s]), strn[s]);

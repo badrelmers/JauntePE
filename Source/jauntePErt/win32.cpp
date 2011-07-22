@@ -267,8 +267,8 @@ void    CreateDirHierarchy(LPCWSTR path, SECURITY_ATTRIBUTES* sa);
 astring Detokenize(LPCSTR  drv, LPCSTR  adir, LPCSTR  fnm, LPCSTR  pid, LPCSTR  pdt, LPCSTR  ptm, astring& str);
 wstring Detokenize(LPCWSTR drv, LPCWSTR adir, LPCWSTR fnm, LPCWSTR pid, LPCWSTR pdt, LPCWSTR ptm, wstring& str);
 
-DWORD   GetFullPathA(LPCSTR  iniDir, LPCSTR  pathIn, LPSTR  pathOut);
-DWORD   GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut);
+size_t  GetFullPathA(LPCSTR  iniDir, LPCSTR  pathIn, LPSTR  pathOut);
+size_t  GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut);
 
 astring GetIniSect(castring& sect);
 wstring GetIniSect(cwstring& sect);
@@ -1638,8 +1638,8 @@ void CreateDirHierarchy(LPCWSTR path, SECURITY_ATTRIBUTES* sa)
 #endif
 	bool   unc, exists;
 	WCHAR  pth[MAXPATH], dir[MAXPATH], dpath[MAXPATH];
-	DWORD  lst =  wcslen(path) - 1;
-	wcscpy(pth,   path);
+	size_t lst = wcslen(path) - 1;
+	wcscpy(pth,  path);
 
 	if( pth[lst] == L'\\' ) pth[lst] = L'\0';
 
@@ -1767,11 +1767,11 @@ wstring Detokenize(LPCWSTR drv, LPCWSTR adir, LPCWSTR fnm, LPCWSTR pid, LPCWSTR 
 /*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
+size_t GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 {
-	DWORD ret;
-	LPSTR file;
-	CHAR  cur[MAXPATH], home[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
+	size_t ret;
+	LPSTR  file;
+	CHAR   cur[MAXPATH], home[MAXPATH], dir[MAXPATH], fnm[MAXPATH], ext[MAXPATH];
 
 	*pathOut = '\0';
 
@@ -1793,10 +1793,10 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
+size_t GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 {
-	CHAR  cur[MAXPATH];
-	DWORD ret = strlen(pathIn);
+	CHAR   cur[MAXPATH];
+	size_t ret = strlen(pathIn);
 
 	ByPassAllBeg();
 	GetCurrentDirectoryA(SIZEOF(cur), cur);
@@ -1834,10 +1834,10 @@ DWORD GetFullPathA(LPCSTR iniDir, LPCSTR pathIn, LPSTR pathOut)
 }
 
 // ----------------------------------------------------------------------------
-DWORD GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
+size_t GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
 {
-	WCHAR cur[MAXPATH];
-	DWORD ret = wcslen(pathIn);
+	WCHAR  cur[MAXPATH];
+	size_t ret = wcslen(pathIn);
 
 	ByPassAllBeg();
 	GetCurrentDirectoryW(SIZEOF(cur), cur);
@@ -1879,7 +1879,7 @@ DWORD GetFullPathW(LPCWSTR iniDir, LPCWSTR pathIn, LPWSTR pathOut)
 astring GetIniSect(castring& sect)
 {
 	astring app   =  CorrectPathReg(sect);
-	int     last  =  app.size() - 1;
+	size_t  last  =  app.size() - 1;
 	if( app[last] == '\\' )
 		app[last] =  '\0';
 	return  app;
@@ -1889,7 +1889,7 @@ astring GetIniSect(castring& sect)
 wstring GetIniSect(cwstring& sect)
 {
 	wstring app   =  CorrectPathReg(sect);
-	int     last  =  app.size() - 1;
+	size_t  last  =  app.size() - 1;
 	if( app[last] == L'\\' )
 		app[last] =  L'\0';
 	return  app;
@@ -2145,7 +2145,20 @@ bool IsDevicePath(LPCWSTR path)
 bool IsExecutable(LPCSTR fileName)
 {
 	DWORD  typ;
+#if   defined(_WIN32)
 	BOOL   exe =  ntGetBinaryTypeA(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_WOW_BINARY));
+#elif defined(_WIN64)
+	BOOL   exe =  ntGetBinaryTypeA(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_64BIT_BINARY));
+#else
+	BOOL   exe =  FALSE;
+#endif
+	if( !exe )
+	{
+		CHAR  ext[_MAX_EXT] = "";
+		_splitpath(fileName, 0, 0, 0, ext);
+		exe = _stricmp(ext, ".bat") == 0 || _stricmp(ext, ".cmd") == 0;
+	}
+
 	return exe == TRUE;
 }
 
@@ -2153,7 +2166,20 @@ bool IsExecutable(LPCSTR fileName)
 bool IsExecutable(LPCWSTR fileName)
 {
 	DWORD  typ;
+#if   defined(_WIN32)
 	BOOL   exe =  ntGetBinaryTypeW(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_WOW_BINARY));
+#elif defined(_WIN64)
+	BOOL   exe =  ntGetBinaryTypeW(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_64BIT_BINARY));
+#else
+	BOOL   exe =  FALSE;
+#endif
+	if( !exe )
+	{
+		WCHAR  ext[_MAX_EXT] = L"";
+		_wsplitpath(fileName, 0, 0, 0, ext);
+		exe = _wcsicmp(ext, L".bat") == 0 || _wcsicmp(ext, L".cmd") == 0;
+	}
+
 	return exe == TRUE;
 }
 
@@ -3347,7 +3373,7 @@ bool ChkIniA(LPCSTR sect, LPSTR inf, LPSTR in1)
 	strcpy(in1, inf);
 
 	ByPassAllBeg();
-	int len = GetPrivateProfileStringA(sect, "Ini", "", inf, MAXPATH, in1);
+	size_t len = GetPrivateProfileStringA(sect, "Ini", "", inf, MAXPATH, in1);
 	ByPassAllEnd();
 
 	if( *inf )
@@ -3369,7 +3395,7 @@ bool ChkIniW(LPCWSTR sect, LPWSTR inf, LPWSTR in1)
 	wcscpy(in1, inf);
 
 	ByPassAllBeg();
-	int len = GetPrivateProfileStringW(sect, L"Ini", L"", inf, MAXPATH, in1);
+	size_t len = GetPrivateProfileStringW(sect, L"Ini", L"", inf, MAXPATH, in1);
 	ByPassAllEnd();
 
 	if( *inf )
@@ -3389,7 +3415,7 @@ void GetIniLists(LPCSTR sect, LPCSTR inf, LPCSTR edrv, LPCSTR edir, LPCSTR efnm,
 {
 	LPCSTR pfx[] = { "Exclude", "Include", "Ignore" };
 
-	for( int p = 0; p < SIZEOF(pfx); p++ )
+	for( size_t p = 0; p < SIZEOF(pfx); p++ )
 	{
 		if( !lst[p] ) continue;
 
@@ -3429,7 +3455,7 @@ void GetIniLists(LPCSTR sect, LPCWSTR inf, LPCWSTR edrv, LPCWSTR edir, LPCWSTR e
 	strcpy(adir, edir ? WCharToChar(edir).c_str() : "");
 	strcpy(afnm, efnm ? WCharToChar(efnm).c_str() : "");
 
-	for( int p = 0; p < SIZEOF(pfx); p++ )
+	for( size_t p = 0; p < SIZEOF(pfx); p++ )
 	{
 		if( !lst[p] ) continue;
 
@@ -3468,12 +3494,12 @@ void SetPrfA(bool skipIni, LPCSTR sect, bool reg, LPCSTR ino, bool& redirect, LP
 {
 	LOGMIS("SetPrfA: ENTERING", (LPCSTR)NULL, true);
 
-	DWORD len;
-	CHAR  datIn[MAXPATH], adir[MAXPATH];
-	CHAR  inf  [MAXPATH], in1 [MAXPATH], pth [MAXPATH];
-	CHAR  edrv [MAXPATH], edir[MAXPATH], efnm[MAXPATH];
-	CHAR  ddrv [MAXPATH], ddir[MAXPATH], dfnm[MAXPATH];
-	bool  ini = false, set = false;
+	size_t len;
+	CHAR   datIn[MAXPATH], adir[MAXPATH];
+	CHAR   inf  [MAXPATH], in1 [MAXPATH], pth [MAXPATH];
+	CHAR   edrv [MAXPATH], edir[MAXPATH], efnm[MAXPATH];
+	CHAR   ddrv [MAXPATH], ddir[MAXPATH], dfnm[MAXPATH];
+	bool   ini = false, set = false;
 
 	_splitpath(gaexePath, edrv, edir, efnm, NULL);
 	_splitpath(gadllPath, ddrv, ddir, dfnm, NULL);
@@ -4064,13 +4090,13 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 {
 	LOGMIS("SetPrfA: ENTERING", (LPCSTR)NULL, true);
 
-	DWORD len;
-	CHAR  asect[ 32];
-	WCHAR datIn[MAXPATH], adir[MAXPATH];
-	WCHAR inf  [MAXPATH], in1 [MAXPATH], pth [MAXPATH];
-	WCHAR edrv [MAXPATH], edir[MAXPATH], efnm[MAXPATH];
-	WCHAR ddrv [MAXPATH], ddir[MAXPATH], dfnm[MAXPATH];
-	bool  ini = false, set = false;
+	size_t len;
+	CHAR   asect[ 32];
+	WCHAR  datIn[MAXPATH], adir[MAXPATH];
+	WCHAR  inf  [MAXPATH], in1 [MAXPATH], pth [MAXPATH];
+	WCHAR  edrv [MAXPATH], edir[MAXPATH], efnm[MAXPATH];
+	WCHAR  ddrv [MAXPATH], ddir[MAXPATH], dfnm[MAXPATH];
+	bool   ini = false, set = false;
 
 	strcpy(asect, WCharToChar(wsect).c_str());
 

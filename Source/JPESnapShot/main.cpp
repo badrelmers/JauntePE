@@ -23,6 +23,7 @@
 
 #include <commctrl.h>
 #include <afxres.h>
+#include <ctype.h>
 
 #define  USERICHEDIT
 #define  WNDTITLE _T("JPE SnapShot")
@@ -52,7 +53,9 @@ static RegFile gReg;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
@@ -216,7 +219,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 			UINT  id    [] = { ID_FILE_SAVE, ID_EDIT_UNDO, ID_EDIT_CUT, ID_EDIT_COPY, ID_EDIT_PASTE, ID_EDIT_DELETE, ID_EDIT_FIND, ID_EDIT_FIND_NEXT, ID_EDIT_REPLACE, ID_EDIT_SELECT_ALL, ID_SNAP_FIRST, ID_SNAP_SECOND, ID_SNAP_COMPARE, ID_SNAP_CLEAR, ID_SNAP_CLEAR2ND };
 			bool  enable[] = { canSave,      canUndo,      hasSlct,     hasSlct,      hasPaste,      hasSlct,        hasText,      hasText,           hasText,         hasText,            snapMode == 0, snapMode == 1,  snapMode == 2,   snapMode != 0, snapMode == 2    };
 
-			for( int i = 0; i < SIZEOF(id); i++ )
+			for( size_t i  = 0; i < SIZEOF(id); i++ )
 			{
 				EnableMenuItem(hMenu, id[i], MF_BYCOMMAND |
 											(enable[i] ? MF_ENABLED : MF_GRAYED));
@@ -273,7 +276,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 						if(  chgd != gChanged )
 						{
 							tstring    title = file.size() ? file : UNTITLED;
-							if( chgd ) title = _T("« ") + title + _T(" »");
+							if( chgd ) title = _T("< ") + title + _T(" >");
 							title           += _T(" - ") WNDTITLE;
 
 							SetWindowText(hWnd, title.c_str());
@@ -311,7 +314,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
 						if( len > 2 && line[0] == _T('[') && line[len-2] == _T(']') )
 						{
-							CHARFORMAT cf = { sizeof(cf) };
+							CHARFORMAT cf = { sizeof(cf), 0, 0, 0, 0, 0, 0, 0, 0 };
 
 							SendMessage(hEdit, EM_GETCHARFORMAT, 0,             (LPARAM)&cf);
 
@@ -637,7 +640,7 @@ static int CALLBACK EditWBProc(LPTSTR text, int pos, int len, int code)
 	int   ret;
 	bool  beg, cur;
 
-#if defined USERICHEDIT && defined _MBCS
+#if defined USERICHEDIT && !defined _UNICODE
 	len        /= 2;
 	WCHAR*  wcs = new WCHAR[len+1];
 	memcpy (wcs, text, len*sizeof(WCHAR));
@@ -666,8 +669,8 @@ static int CALLBACK EditWBProc(LPTSTR text, int pos, int len, int code)
 	case WB_MOVEWORDRIGHT: str = _T("move word right"); break;
 	}
 
-	TCHAR     msg[1024];
-	_stprintf(msg, _T("EditWBProc: txt=\"%s\", pos=%d, len=%d, code=%s\n"), txt.c_str(), pos, len, str);
+	TCHAR      msg[1024];
+	_sntprintf(msg, SIZEOF(msg), _T("EditWBProc: txt=\"%s\", pos=%d, len=%d, code=%s\n"), txt.c_str(), pos, len, str);
 	OutputDebugString(msg);
 #endif
 
@@ -719,7 +722,7 @@ static int CALLBACK EditWBProc(LPTSTR text, int pos, int len, int code)
 	}
 
 #ifdef _DEBUG
-	_stprintf(msg, _T("            len=%d, ret=%d\n"), len, ret);
+	_sntprintf(msg, SIZEOF(msg), _T("            len=%d, ret=%d\n"), len, ret);
 	OutputDebugString(msg);
 #endif
 
@@ -752,7 +755,7 @@ static HFONT LoadData(HWND hWnd, HWND hEdit)
 		};
 		int vs[SIZEOF(ns)];
 
-		for( int v = 0; v < SIZEOF(ns); v++ )
+		for( size_t v = 0; v < SIZEOF(ns); v++ )
 		{
 			sz = sizeof(int);
 			RegQueryValueEx(hKey, ns[v], NULL, NULL, (LPBYTE)&vs[v], &sz);
@@ -787,7 +790,7 @@ static bool FindNext(LPCTSTR str, HWND hWnd, HWND hEdit, HWND hFind, UINT flags,
 		SendMessage(hEdit, EM_EXGETSEL, 0, (LPARAM)&cr);
 
 		LONG     loc = (flags  &  FR_DOWN) == FR_DOWN ? cr.cpMax : cr.cpMin;
-		FINDTEXT ft  = { loc, -1, str };
+		FINDTEXT ft  = { loc, -1, (LPTSTR)str };
 		int      pos = SendMessage(hEdit, EM_FINDTEXT, flags, (LPARAM)&ft);
 
 		if( pos != -1 )

@@ -245,7 +245,7 @@ bool memIni::Get(LPCSTR memName, LPCSTR wfsPath)
 	CHAR*     dat = (CHAR*)(new BYTE[max]);
 	const int siz = max/sizeof(CHAR);
 	astringsA lines;
-	int       len;
+	size_t    len;
 
 //	OutputDebugStringA("***** memIni::Get - lines begin\n");
 
@@ -328,7 +328,7 @@ bool memIni::Get(LPCWSTR memName, LPCWSTR wfsPath)
 	CHAR*     dat = (CHAR*)(new BYTE[max]);
 	const int siz = max/sizeof(CHAR);
 	wstringsA lines;
-	int       len;
+	size_t    len;
 
 //	OutputDebugStringA("***** memIni::Get - lines begin\n");
 

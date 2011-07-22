@@ -60,11 +60,12 @@ BOOL CALLBACK DiscDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			tstring  title  =   gRuntime.apptitl + main::GetWindowText(hDlg);
 			HWND     hList  =   GetDlgItem(hDlg, IDC_LIST);
-			LVCOLUMN lvc    = { LVCF_TEXT, LVCFMT_LEFT, 0, NULL, 0,  0, 0, 0 };
-			LVITEM   lvi    = { LVIF_TEXT | LVIF_PARAM, 0, 0, 0, 0, NULL, 0, 0, NULL, 0 };
+			LVCOLUMN lvc    = { LVCF_TEXT, LVCFMT_LEFT, 0, NULL, 0, 0, 0, 0 };
+			LVITEM   lvi    = { LVIF_TEXT | LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 			UINT     cols[] = { IDS_TYPE, IDS_ACTION, IDS_PATH, IDS_MODULE, IDS_APIFUNC };
-			int      c, p, i;
-			LPCTSTR  type, action;
+			LPCTSTR  type   =   NULL;
+			LPCTSTR  action =   NULL;
+			size_t   c, p, i;
 			tstring  colt, path;
 
 			dialog::SetIcon(hDlg, IDI_MAIN);
@@ -136,7 +137,7 @@ BOOL CALLBACK DiscDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			if( ListView_GetItemCount(hList) )
 			{
-				ListView_SetItemState(hList, -1, 0,                            LVIS_FOCUSED | LVIS_SELECTED);
+				ListView_SetItemState(hList, (WPARAM)-1, 0,                    LVIS_FOCUSED | LVIS_SELECTED);
 				ListView_SetItemState(hList,  0, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
 			}
 
@@ -170,7 +171,7 @@ BOOL CALLBACK DiscDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_NOTIFY:
 		{
 			UINT   ctlID = wParam;
-		    NMHDR* pNMH  = (NMHDR*)lParam; 
+		    NMHDR* pNMH  = (NMHDR*)lParam;
 
 			switch( ctlID )
 			{
@@ -184,10 +185,10 @@ BOOL CALLBACK DiscDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 							bool okay = ListView_GetSelectedCount(pNMH->hwndFrom) > 0;
 							if( pNMH->code == LVN_ITEMCHANGED || !okay || !probs ) break;
 
-							int i  =  ListView_GetNextItem(pNMH->hwndFrom, -1, LVNI_ALL | LVNI_SELECTED);
+							int i  =  ListView_GetNextItem(pNMH->hwndFrom, (WPARAM)-1, LVNI_ALL | LVNI_SELECTED);
 							if( i == -1 ) break;
 
-							LVITEM   lvi = { LVIF_PARAM, i, 0, 0, 0, NULL, 0, 0, NULL, 0 };
+							LVITEM   lvi = { LVIF_PARAM, i, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 							ListView_GetItem(pNMH->hwndFrom, &lvi);
 							capture* cap = (size_t)lvi.lParam < probs->size() ? &probs->at(lvi.lParam) : NULL;
 
@@ -336,9 +337,9 @@ tstring DiscGetDirPath(ctstring& _path, int s)
 
 	if( special.size() )
 	{
-		tchar longdir[MAX_PATH] = _T("");
-		tchar shrtdir[MAX_PATH] = _T("");
-		int   p;
+		tchar  longdir[MAX_PATH] = _T("");
+		tchar  shrtdir[MAX_PATH] = _T("");
+		size_t p;
 
 		SHGetSpecialFolderPath(NULL, longdir, s, FALSE);
 
@@ -387,7 +388,7 @@ HKEY DiscGetRegHKEY(ctstring& _path, LPCTSTR* _subs)
 
 	HKEY path = NULL;
 
-	for( int s = 0; s < SIZEOF(hkeys); s++ )
+	for( size_t s = 0; s < SIZEOF(hkeys); s++ )
 	{
 		if( _tcsnicmp(_path.c_str(), hkeys[s].c_str(), hkeys[s].size()) == 0 )
 		{
@@ -421,10 +422,10 @@ tstring DiscGetRegPath(ctstring& _path)
 		_T("HKCC")
 	};
 
-	int     p;
+	size_t  p;
 	tstring path = _path;
 
-	for( int s = 0; s < SIZEOF(hkeys); s++ )
+	for( size_t s = 0; s < SIZEOF(hkeys); s++ )
 	{
 		while( (p = path.find(hkeys[s])) != tstring::npos )
 			path.replace(p, hkeys[s].size(), hsubs[s]);
@@ -454,12 +455,12 @@ BOOL CALLBACK RegIssueDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 
 			LPCTSTR acts[]   = { _T("Create"), _T("Access"), _T("Modify"), _T("Delete") };
 			LPCTSTR act      =   _T("<unknown>");
-			if( cap->action >= 0 && cap->action < SIZEOF(acts) )
+			if( cap->action >= (BYTE)0 && cap->action < (BYTE)SIZEOF(acts) )
 				act          = acts[cap->action];
 
 			LPCTSTR typs[]   = { _T("REG_NONE"), _T("REG_SZ"), _T("REG_EXPAND_SZ"), _T("REG_BINARY"), _T("REG_DWORD"), _T("REG_DWORD_BIG_ENDIAN"), _T("REG_LINK"), _T("REG_MULTI_SZ"), _T("REG_RESOURCE_LIST"), _T("REG_FULL_RESOURCE_DESCRIPTOR"), _T("REG_RESOURCE_REQUIREMENTS_LIST"), _T("REG_QWORD") };
 			LPCTSTR typ      =   _T("<unknown>");
-			if( cap->valtyp >= 0 && cap->valtyp < SIZEOF(typs) )
+			if( cap->valtyp >= (BYTE)0 && cap->valtyp < (BYTE)SIZEOF(typs) )
 				typ          = typs[cap->valtyp];
 
 			bool    rsz = cap->valtyp == REG_SZ || cap->valtyp == REG_EXPAND_SZ;
@@ -512,8 +513,8 @@ BOOL CALLBACK RegIssueDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 // ----------------------------------------------------------------------------
 void RegIssueUndo(HWND hDlg, UINT ctlID, capture* cap)
 {
-	LONG    retc;
 	wstring vnam;
+	LONG    retc = 0;
 	bool    ereg = false;
 	bool    diff = true;  // true if not the same as before app was run
 	bool    chgd = false; // true if not the same as after  app was run

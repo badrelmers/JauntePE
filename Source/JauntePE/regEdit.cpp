@@ -335,7 +335,6 @@ BOOL CALLBACK regEdit::DWORDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 
 			if( pData )
 			{
-//				SetDlgItemText  (hDlg, IDC_NAME, pData->name.c_str());
 				dlg::SetCtlTxt  (hDlg, IDC_NAME, pData->name);
 				SetDlgItemInt   (hDlg, IDC_DATA, pData->data, FALSE);
 				CheckRadioButton(hDlg, IDC_HEX,  IDC_DECIMAL, IDC_DECIMAL);
@@ -347,8 +346,6 @@ BOOL CALLBACK regEdit::DWORDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pData )
 			{
-//				tchar                          data[16];
-//				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
 				tstring data = dlg::GetCtlTxt(hDlg, IDC_DATA);
 
 				if( IsDlgButtonChecked(hDlg, IDC_HEX) == BST_CHECKED )
@@ -365,12 +362,8 @@ BOOL CALLBACK regEdit::DWORDDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 			else
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_HEX )
 			{
-//				tchar                          dect[16], hext[16];
-//				GetDlgItemText(hDlg, IDC_DATA, dect, SIZEOF(dect));
-//				_stprintf(hext, _T("%X"),     _ttol(dect));
-//				SetDlgItemText(hDlg, IDC_DATA, hext);
-				tchar     hext[16];
-				tstring   dect = dlg::GetCtlTxt(hDlg, IDC_DATA);
+				tchar      hext[16];
+				tstring    dect = dlg::GetCtlTxt(hDlg, IDC_DATA);
 				_sntprintf(hext, SIZEOF(hext), _T("%X"), _ttol(dect.c_str()));
 				dlg::SetCtlTxt(hDlg, IDC_DATA,  hext);
 			}
@@ -445,8 +438,6 @@ BOOL CALLBACK regEdit::StringDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 
 			if( pData )
 			{
-//				SetDlgItemText(hDlg, IDC_NAME, pData->name.c_str());
-//				SetDlgItemText(hDlg, IDC_DATA, pData->data.c_str());
 				dlg::SetCtlTxt(hDlg, IDC_NAME, pData->name);
 				dlg::SetCtlTxt(hDlg, IDC_DATA, pData->data);
 
@@ -463,9 +454,6 @@ BOOL CALLBACK regEdit::StringDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pData )
 			{
-//				tchar                          data[1024];
-//				GetDlgItemText(hDlg, IDC_DATA, data, SIZEOF(data));
-//				pData->data = data;
 				pData->data = dlg::GetCtlTxt(hDlg, IDC_DATA);
 			}
 		}

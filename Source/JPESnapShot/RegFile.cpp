@@ -50,7 +50,7 @@ void RegFile::CombineLines()
 {
 	tstring    line = _T("");
 	ctstringIt bit  =  lines.begin(), eit = lines.end(), it;
-	int        bpos, size;
+	size_t     bpos, size;
 	tstrings   nlines;
 	tstring    sbuf;
 
@@ -88,7 +88,7 @@ void RegFile::ContinueLines()
 	tstrings   nlines;
 	tstring    sbuf;
 	bool       onel;
-	int        bpos;
+	size_t     bpos;
 
 	for( it = bit; it != eit; ++it )
 	{
@@ -151,9 +151,9 @@ void RegFile::ConvertLines(bool toString, bool onlyJPE)
 	ctstringIt bit  =    lines.begin(), eit = lines.end(), it;
 	tstring    s1, s2, s3, s4;
 	LPCTSTR    cs;
-	int        p;
+	size_t     p;
 
-	for( int s = 0; s < SIZEOF(rt); s++ )
+	for( size_t s = 0; s < SIZEOF(rt); s++ )
 	{
 		if( !ok[s] ) continue;
 
@@ -244,9 +244,9 @@ tstring RegFile::HexToDword(LPCTSTR str)
 		_T('\0')
 	};
 
-	_stscanf (string, _T("%x"),    &dword);
-	_stprintf(string, _T("%8.8x"),  dword);
-	return    string;
+	_stscanf  (string, _T("%x"), &dword);
+	_sntprintf(string, SIZEOF(string), _T("%8.8x"), dword);
+	return     string;
 }
 
 // ----------------------------------------------------------------------------
@@ -274,9 +274,9 @@ tstring RegFile::HexToDwdBE(LPCTSTR str)
 		_T('\0')
 	};
 
-	_stscanf (string, _T("%x"),    &dword);
-	_stprintf(string, _T("%8.8x"),  dword);
-	return    string;
+	_stscanf  (string, _T("%x"), &dword);
+	_sntprintf(string, SIZEOF(string), _T("%8.8x"), dword);
+	return     string;
 }
 
 // ----------------------------------------------------------------------------
@@ -294,21 +294,21 @@ tstring RegFile::DwdBEToHex(LPCTSTR str)
 // ----------------------------------------------------------------------------
 tstring RegFile::DwdToDwd10(LPCTSTR str)
 {
-	DWORD     dword;
-	TCHAR     string[16];
-	_stscanf (str,    _T("%x"),  &dword);
-	_stprintf(string, _T("%lu"),  dword);
-	return    string;
+	DWORD      dword;
+	TCHAR      string[16];
+	_stscanf  (str,    _T("%x"), &dword);
+	_sntprintf(string, SIZEOF(string), _T("%lu"), dword);
+	return     string;
 }
 
 // ----------------------------------------------------------------------------
 tstring RegFile::Dwd10ToDwd(LPCTSTR str)
 {
-	DWORD     dword;
-	TCHAR     string[16];
-	_stscanf (str,    _T("%lu"),   &dword);
-	_stprintf(string, _T("%8.8x"),  dword);
-	return    string;
+	DWORD      dword;
+	TCHAR      string[16];
+	_stscanf  (str,    _T("%lu"), &dword);
+	_sntprintf(string, SIZEOF(string), _T("%8.8x"), dword);
+	return     string;
 }
 
 // ----------------------------------------------------------------------------
@@ -378,9 +378,9 @@ tstring RegFile::HexToQword(LPCTSTR str)
 		_T('\0')
 	};
 
-	_stscanf (string, _T("%I64x"),      &qword);
-	_stprintf(string, _T("%16.16I64x"),  qword);
-	return    string;
+	_stscanf  (string, _T("%I64x"), &qword);
+	_sntprintf(string, SIZEOF(string), _T("%16.16I64x"), qword);
+	return     string;
 }
 
 // ----------------------------------------------------------------------------

@@ -80,7 +80,8 @@ inline void CatKeySub(astring& key, const astring& subKey)
 {
 	if( key.size() )
 	{
-		int sklen = subKey.size();
+		size_t sklen = subKey.size();
+
 		if( sklen )
 		{
 			key += "\\";
@@ -96,7 +97,8 @@ inline void CatKeySub(wstring& key, const wstring& subKey)
 {
 	if( key.size() )
 	{
-		int sklen = subKey.size();
+		size_t sklen = subKey.size();
+
 		if( sklen )
 		{
 			key += L"\\";
@@ -148,7 +150,7 @@ inline LPCSTR GetKeyBaseA(HKEY hKey)
 		"HKEY_CURRENT_USER_LOCAL_SETTINGS"
 	};
 
-	const ULONG uKey = (ULONG)hKey;
+	const ULONG uKey = (ULONG)PtrToUlong(hKey);
 
 //	if( uKey >= LKEY_CLASSES_ROOT && uKey <= LKEY_DYN_DATA )
 	if( uKey >= LKEY_CLASSES_ROOT && uKey <= LKEY_CURRENT_USER_LOCAL_SETTINGS )
@@ -185,7 +187,7 @@ inline LPCWSTR GetKeyBaseW(HKEY hKey)
 		L"HKEY_CURRENT_USER_LOCAL_SETTINGS"
 	};
 
-	const ULONG uKey = (ULONG)hKey;
+	const ULONG uKey = (ULONG)PtrToUlong(hKey);
 
 //	if( uKey >= LKEY_CLASSES_ROOT && uKey <= LKEY_DYN_DATA )
 	if( uKey >= LKEY_CLASSES_ROOT && uKey <= LKEY_CURRENT_USER_LOCAL_SETTINGS )

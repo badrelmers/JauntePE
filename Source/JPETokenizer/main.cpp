@@ -30,7 +30,7 @@
 #pragma  warning(disable:4786)
 
 #define _CRT_SECURE_NO_WARNINGS       //
-#define _CRT_NON_CONFORMING_SWPRINTFS //
+//#define _CRT_NON_CONFORMING_SWPRINTFS //
 
 #include <windows.h>
 #include <shlobj.h>
@@ -82,7 +82,7 @@ struct tokens
 };
 
 void  GetSpecials(sfold* pFolds);
-int   IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, LPTSTR hext);
+int   IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, size_t tlen, LPTSTR hext, size_t hlen);
 void  GetUserSelects(token* pTokns, int nTokns);
 
 BYTE*  ReadFile(LPCTSTR path, DWORD& size);
@@ -91,7 +91,9 @@ LPTSTR GetIniData(BYTE* bytes, DWORD nbyts, LPCTSTR sect=NULL);
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
@@ -107,7 +109,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 		NULL, 0, 0, regp, SIZEOF(regp), NULL, 0, NULL,
 		_T("JPE Tokenizer - Open a JPE .reg file"),
 		OFN_ENABLESIZING | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST | OFN_DONTADDTORECENT,
-		0, 0, NULL, 0, NULL, NULL
+		0, 0, NULL, 0, NULL, NULL, 0, 0, 0
 	};
 
 	if( !GetOpenFileName(&ofn) ) return 1;
@@ -122,6 +124,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 //	DWORD   nbyts;
 	LPTSTR  hbeg, data;
 	TCHAR   name[MAX_PATH], valu[MAX_PATH], tokn[MAX_PATH], hext[MAX_PATH*3+8];
+	size_t  tlen   =  SIZEOF(tokn);
+	size_t  hlen   =  SIZEOF(hext);
 	TCHAR   hex1[] = _T("=hex(1):");
 	LPTSTR  sects  = GetIniData(regp);
 //	BYTE*   bytes  = ReadFile  (regp,  nbyts);
@@ -154,7 +158,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 				*valu = _T('\0');
 				*tokn = _T('\0');
 
-				if( (fold = IsTokenizable(gFolds, data, valu, tokn, hext)) != -1 )
+				if( (fold = IsTokenizable(gFolds, data, valu, tokn, tlen, hext, hlen)) != -1 )
 				{
 					_tcsncpy (name, parm, hbeg-parm);
 					name[hbeg-parm] = _T('\0');
@@ -213,8 +217,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 			{
 				if( gPaths[p].okay )
 				{
-//					_stprintf(data+_tcslen(data), _T("; tokenizes to and from %s\r\n"), gPaths[p].tokn);
-					_stprintf(data+_tcslen(data), _T("%d=%s\\%s\r\n"), l++, gPaths[p].sect, gPaths[p].name);
+//					_sntprintf(data+_tcslen(data), SIZEOF(data)-_tcslen(data), _T("; tokenizes to and from %s\r\n"), gPaths[p].tokn);
+					_sntprintf(data+_tcslen(data), SIZEOF(data)-_tcslen(data), _T("%d=%s\\%s\r\n"), l++, gPaths[p].sect, gPaths[p].name);
 					WritePrivateProfileString(gPaths[p].sect, gPaths[p].name, gPaths[p].hext, regp);
 				}
 			}
@@ -280,11 +284,11 @@ void GetSpecials(sfold* pFolds)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void CharToHex(LPCTSTR chr, LPTSTR hex);
+void CharToHex(LPCTSTR chr, LPTSTR hex, size_t hlen);
 void HexToChar(LPCTSTR hex, LPTSTR chr);
 /*
 // ----------------------------------------------------------------------------
-int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, LPTSTR hext)
+int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, size_t tlen, LPTSTR hext, size_t hlen)
 {
 	int ret = -1;
 
@@ -306,8 +310,8 @@ int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, L
 			{
 				if( (fl == pl) || (fl < pl && path[fl] == _T('\\')) )
 				{
-					_stprintf(tokn, frmt, pFolds[f].fold, _T('L'), path+fl);
-					CharToHex(tokn, hext);
+					_sntprintf(tokn, tlen, frmt, pFolds[f].fold, _T('L'), path+fl);
+					CharToHex (tokn, hext, hlen);
 					ret = f;
 					break;
 				}
@@ -317,8 +321,8 @@ int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, L
 			{
 				if( (fl == pl) || (fl < pl && path[fl] == _T('\\')) )
 				{
-					_stprintf(tokn, frmt, pFolds[f].fold, _T('S'), path+fl);
-					CharToHex(tokn, hext);
+					_sntprintf(tokn, tlen, frmt, pFolds[f].fold, _T('S'), path+fl);
+					CharToHex (tokn, hext, hlen);
 					ret = f;
 					break;
 				}
@@ -330,7 +334,7 @@ int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, L
 }*/
 
 // ----------------------------------------------------------------------------
-int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, LPTSTR hext)
+int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, size_t tlen, LPTSTR hext, size_t hlen)
 {
 	int ret = -1;
 
@@ -365,15 +369,15 @@ int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, L
 				fl = _tcslen(pFolds[f].lpth);
 				if( *(pbeg+fl) == _T('\0') || *(pbeg+fl) == _T('\\') )
 				{
-//					_stprintf(tokn, frmt, pFolds[f].fold, _T('L'), path+fl);
+//					_sntprintf(tokn, tlen, frmt, pFolds[f].fold, _T('L'), path+fl);
 					if( pbeg == lpth )
-						_stprintf(tokn, fmt1,       pFolds[f].fold, _T('L'), path+fl);
+						_sntprintf(tokn, tlen, fmt1,       pFolds[f].fold, _T('L'), path+fl);
 					else
 					{
 						path[pbeg-lpth] = _T('\0');
-						_stprintf(tokn, fmt2, path, pFolds[f].fold, _T('L'), path+(pbeg-lpth)+fl);
+						_sntprintf(tokn, tlen, fmt2, path, pFolds[f].fold, _T('L'), path+(pbeg-lpth)+fl);
 					}
-					CharToHex(tokn, hext);
+					CharToHex(tokn, hext, hlen);
 					ret = f;
 					break;
 				}
@@ -383,8 +387,8 @@ int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, L
 			{
 				if( (fl == pl) || (fl < pl && path[fl] == _T('\\')) )
 				{
-					_stprintf(tokn, frmt, pFolds[f].fold, _T('S'), path+fl);
-					CharToHex(tokn, hext);
+					_sntprintf(tokn, tlen, frmt, pFolds[f].fold, _T('S'), path+fl);
+					CharToHex (tokn, hext, hlen);
 					ret = f;
 					break;
 				}
@@ -397,7 +401,7 @@ int IsTokenizable(const sfold* pFolds, LPCTSTR data, LPTSTR valu, LPTSTR tokn, L
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void CharToHex(LPCTSTR chr, LPTSTR hex)
+void CharToHex(LPCTSTR chr, LPTSTR hex, size_t hlen)
 {
 	_tcscpy(hex, _T("hex(1):"));
 
@@ -413,7 +417,7 @@ void CharToHex(LPCTSTR chr, LPTSTR hex)
 			#endif
 		}
 
-		_stprintf  (hex+_tcslen(hex), _T("%02X"), (int)*chr);
+		_sntprintf (hex+_tcslen(hex), hlen-_tcslen(hex), _T("%02X"), (int)*chr);
 		chr++;
 	}
 
@@ -477,11 +481,11 @@ BOOL CALLBACK RegPathsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			pToks = (tokens*)lParam;
 			ret   =  TRUE;
 
-			LVCOLUMN lvc    = {  LVCF_TEXT };
-			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
+			LVCOLUMN lvc    = {  LVCF_TEXT, 0, 0, 0, 0, 0, 0, 0 };
+			LVITEM   lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 			LPCTSTR  cols[] = { _T("Stored Path"), _T("Tokenized Path"), _T("Name"), _T("Registry Key") };
 
-			for( int c = 0; c < SIZEOF(cols); c++ )
+			for( size_t c = 0; c < SIZEOF(cols); c++ )
 			{
 				lvc.pszText = (LPTSTR)cols[c];
 				ListView_InsertColumn(hList, c, &lvc);
@@ -515,7 +519,7 @@ BOOL CALLBACK RegPathsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 			case IDOK:
 				{
-					LVITEM lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0 };
+					LVITEM lvi    = {  LVIF_TEXT | LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 					int    nItems =    ListView_GetItemCount(hList);
 					int    t;
 

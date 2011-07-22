@@ -10,6 +10,12 @@ with VC++ 6.0. The only testing done for those builds was with the executables
 included in the JPE 0.6.0 "nightly" distros. No guarantees of any kind are made
 for any of the builds.
 
+The last checkin made by redllar on July 22, 2011 includes a number of mods to
+the JPE gui for new functionality not found in the "nightly" distribution.
+There were also a number of simple mods made to make the entire codebase build-
+able using mingw32/gcc, as well as some mods to begin adding 64 bit support
+using mingw64/gcc. None of these mods were ever tested.
+
 --------------------------------------------------------------------------------
 - VC++ 6.0 usage
   - use the JauntePE MS VC++ 6 Workspace found in JauntePE\Projects\VC06
@@ -61,8 +67,24 @@ NOTE: The VC10 project is no longer up-to-date with regards to the list of files
   - use the JauntePE Code::Block workspace found in JauntePE\Projects\CB10
   - STLport 5.1.5 should be used as a replacement for gcc's STL implementation
   - only the diStorm3, JauntePE, jauntePErt, and JPEPortable projects are usable
+    (as of this writing, all of the VC++ targeted builds are now buildable via
+    C::B projects as well, including 2 64 bit targeted builds as noted below)
   - All built executables are considerably larger than their VC++ counterparts
   - Using STLport will produce the smallest executables, but will generate a
     number of "might be used uninitialized in this function" warnings
   - the built JauntePE executable requires the unzip32.dll in its directory
-    in order to load and run (the ld tool has no delay loading capability)
+    in order to load and run (the ld tool has no delay loading capability and
+    the JPE codebase was not modified to dynamically load this dll when needed)
+
+--------------------------------------------------------------------------------
+- Code::Block 10.05 usage for Win64 build targets
+  - Win64 build targets were added for the jauntePErt and JPEPortable projects
+  - the mingw-w64-1.0-bin_i686-mingw_20110620 distro was used to create the
+    "GNU GCC 64 Compiler" that the Win64 build targets make use of - this tool
+    chain selection was created by first copying the included C::B "GNU GCC
+    Compiler" and then retargeted for an AMD64 bit build using the above
+    mentioned mingw Win64 targeting tools
+  - the JPE runtime dll and launcher executable were successfully built but no
+    testing was done on them as of this writing - I believe the injector code
+    mods may be sufficient, but there is work left to be done with the api
+    hooking functions to make them Win64/AMD64 usable

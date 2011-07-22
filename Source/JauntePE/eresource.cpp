@@ -424,7 +424,7 @@ bool eresource::Extract(HMODULE hModule, UINT resID, ctstring& name, HANDLE* hFi
 
 	if( ret )
 	{
-		*hFileMap = CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE | SEC_COMMIT, 0, extractSize+sizeof(int), name.c_str());
+		*hFileMap = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE | SEC_COMMIT, 0, extractSize+sizeof(int), name.c_str());
 
 		if( *hFileMap )
 		{

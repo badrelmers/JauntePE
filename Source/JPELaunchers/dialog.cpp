@@ -105,7 +105,7 @@ void dialog::ShowHelp(HWND hDlg, LPARAM lParam, bool useDlg)
 
 		tstring name = GetWndClass(hCtl);
 
-		for( int c = 0; c < SIZEOF(classes); c++ )
+		for( size_t c = 0; c < SIZEOF(classes); c++ )
 		{
 			if( _tcsicmp(name.c_str(), classes[c]) == 0 )
 			{
@@ -151,7 +151,7 @@ void dialog::ShowHelp(HWND hDlg, LPARAM lParam, bool useDlg)
 		static LPCTSTR strips[] = { _T("&"), _T(":"), _T("...") };
 		size_t beg, end;
 
-		for( int s = 0; s < SIZEOF(strips); s++ )
+		for( size_t s = 0; s < SIZEOF(strips); s++ )
 		{
 			while( (beg = txt.find(strips[s])) != tstring::npos )
 			{

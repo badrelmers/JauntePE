@@ -71,9 +71,9 @@ tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR
 
 	for( int e = 0; e < numExt; e++ )
 	{
-		_stprintf(filter+_tcslen(filter), _T("%s (*.%s)%s*.%s%s%s"),
-				  extID[e], ext[e], filterToken, ext[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
+		_sntprintf(filter+_tcslen(filter), SIZEOF(filter)-_tcslen(filter), _T("%s (*.%s)%s*.%s%s%s"),
+				   extID[e], ext[e], filterToken, ext[e], filterToken,
+				   e == numExt-1 ? filterToken : _T(""));
 	}
 
 	LPTSTR  f  =  filter;
@@ -182,7 +182,7 @@ tOSVersion OSVersion()
 		break;
    }
 
-   return version = osUnknown; 
+   return version = osUnknown;
 }
 
 // ----------------------------------------------------------------------------

@@ -221,7 +221,7 @@ BOOL CALLBACK PortDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			if( HIWORD(lParam) ) break; // window menu
 			if( LOWORD(lParam) ) break; // only mucking with File menu for now
 
-			int      i;
+			size_t   i;
 			tstrings cfgs;
 			UINT     citem   =   CFGITEMS;
 			HMENU    hMenu   =  (HMENU)wParam;
@@ -432,7 +432,7 @@ BOOL CALLBACK PortDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 									if( goodPath )
 									{
 										if( appzip )
-											PostMessage(hDlg, WM_COMMAND, MAKEWPARAM(ID_RUN_NORMALLY, 0), NULL);
+											PostMessage(hDlg, WM_COMMAND, MAKEWPARAM(ID_RUN_NORMALLY, 0), 0);
 										else
 										{
 											RECT  r;
@@ -461,7 +461,7 @@ BOOL CALLBACK PortDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 							{
 								size_t cfg = ctlID - CFGITEMS;
 
-								if( cfg >= 0 && cfg < appcfgs.size() )
+								if( (int)cfg >= 0 && cfg < appcfgs.size() )
 									RunPortable(hDlg, apppath, appsiz, appver, appmd5, appzip, appcfgs, discv, goodPath, rmNormally, appcfgs[cfg]);
 							}
 						}
@@ -799,9 +799,9 @@ void RunItPortable01(ctstring& apppath, LPCTSTR appfnm)
 // ----------------------------------------------------------------------------
 void RunItPortable02(LPCTSTR appfnm, ctstring& appname, int64 appsiz, cvervals& appver, ctstring& appmd5, ctstring& appcfg)
 {
-	tchar     sizestr[16];
-	_stprintf(sizestr, _T("%I64i"), appsiz);
-	tstring   cfg = appcfg.size() ? appcfg.substr(1) : _T("unknown");
+	tchar      sizestr[16];
+	_sntprintf(sizestr, SIZEOF(sizestr), _T("%I64i"), appsiz);
+	tstring    cfg = appcfg.size() ? appcfg.substr(1) : _T("unknown");
 
 	profile::ValOut(_T("Build"));
 	profile::ValOut(_T("Description"),  tstring(appfnm) + _T(" portablization"));
@@ -817,7 +817,7 @@ void RunItPortable02(LPCTSTR appfnm, ctstring& appname, int64 appsiz, cvervals& 
 	profile::ValOut(_T("BuildVers\\") + appname + _T("\\1"));
 	profile::ValOut(_T("FileSize"),     sizestr);
 
-	for( cvervalIt& vIt = appver.begin(); vIt != appver.end(); ++vIt )
+	for( cvervalIt vIt = appver.begin(); vIt != appver.end(); ++vIt )
 	{
 		if( vIt->second.size() )
 			profile::ValOut(WCHARTOTCHAR(vIt->first), WCHARTOTCHAR(vIt->second));
@@ -914,9 +914,9 @@ void RunItPortable04()
 		};
 
 		tstring  nam, val;
-		for( int f = 0; f < SIZEOF(folders); f++ )
+		for( size_t f = 0; f < SIZEOF(folders); f++ )
 		{
-			nam = string::totstr(f+1);
+			nam = string::totstr((int)f+1);
 			val = _T("%") + string::totstr(folders[f]) + _T("%\\*.*");
 			profile::ValOut(nam, val);
 		}
@@ -1448,7 +1448,7 @@ bool LaunchJPL(HWND hDlg, ctstring& jpltopath, ctstring& appwkpath, ctstring& ap
 		if( cfg.empty() || (cfg.size() && cfg[0] == _T('_')) )
 			cfg.erase(cfg.begin());
 
-		_stprintf(msg, fmt.c_str(), cfg.c_str());
+		_sntprintf(msg, SIZEOF(msg), fmt.c_str(), cfg.c_str());
 
 		bool runit = main::ErrorMsg(hDlg, NULL, msg, false, MB_YESNO | MB_ICONQUESTION) == IDYES;
 		promptme   = !gProps.noPrompts;
@@ -1571,7 +1571,7 @@ tstring GetTime(const FILETIME& gt, bool local)
 DWORD WINAPI WatcherThreadProc(LPVOID pParam)
 {
 	watchDlgParms* pWatch  =  (watchDlgParms*)pParam;
-	LVITEM         lvi     = { LVIF_TEXT, 0, 0, 0, 0, NULL };
+	LVITEM         lvi     = { LVIF_TEXT, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, 0 };
 	tstring        stats[] = { _T("Initializing"), _T("Starting"), _T("Running"), _T("Stopped") };
 	bool           done    =   false;
 	bool           first   =   true;
@@ -1649,7 +1649,7 @@ DWORD WINAPI WatcherThreadProc(LPVOID pParam)
 
 			if( !same )
 			{
-				_stprintf(txtbuf, _T("yyyymmddhhmmss%d_discovery"), rIt->pid);
+				_sntprintf(txtbuf, SIZEOF(txtbuf), _T("yyyymmddhhmmss%d_discovery"), rIt->pid);
 
 				fnmlen      = _tcslen(txtbuf);
 				sfnm        =  string::split (rIt->dscini, false, false, true, false);
@@ -1744,7 +1744,7 @@ BOOL CALLBACK WatchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			LPCTSTR  cols[] = { _T("Process"), _T("Job"),      _T("PID"),      _T("Status"),   _T("Start Time"), _T("CPU Time") };
 			UINT     fmts[] = {  LVCFMT_LEFT,   LVCFMT_CENTER,  LVCFMT_CENTER,  LVCFMT_CENTER,  LVCFMT_CENTER,    LVCFMT_CENTER };
-			LVCOLUMN lvc    = {  LVCF_TEXT };
+			LVCOLUMN lvc    = {  LVCF_TEXT, 0, 0, 0, 0, 0, 0, 0 };
 
 			pWatch->hDlg  = hDlg;
 			pWatch->hList = GetDlgItem(hDlg, IDC_LIST);
@@ -1753,7 +1753,7 @@ BOOL CALLBACK WatchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			dialog::SetIcon(hDlg, IDI_MAIN);
 			SetWindowText  (hDlg, title.c_str());
 
-			for( int c1 = 0; c1 < SIZEOF(cols); c1++ )
+			for( size_t c1 = 0; c1 < SIZEOF(cols); c1++ )
 			{
 				lvc.fmt     = fmts[c1];
 				lvc.pszText = (LPTSTR)cols[c1];
@@ -1821,7 +1821,7 @@ bool WatchrJPL(HWND hWnd, LPCTSTR fnm, HANDLE& hProcess, DWORD pid)
 	if(  pid )  WatchrJPL(pid, hProcess, true); // wait for the launcher to quit
 	if(  pid )  // non-zero pid is for the injected process
 	{
-		watchDlgParms parms = { fnm, pid, NULL, NULL };
+		watchDlgParms parms = { fnm, pid, 0, 0, 0 };
 		 okay = DialogBoxParam(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_WATCHER),
 							   hWnd, WatchDlgProc, (LPARAM)&parms) == IDOK;
 	}
@@ -2044,10 +2044,10 @@ void PackageUpDo(HWND hDlg, bool upxapps, ctstring& apppath, packDlgParms packPa
 				if( !discv.size() )
 				{
 //					main::ErrorMsg(hDlg, NULL, IDS_ERRDISCV1);
-					tchar     msg[1024];
-					tstring   fmt = main::LoadText(IDS_ERRDISCV1);
-					tstring   fnm = string::split(pth, false, false, true, false);
-					_stprintf(msg, fmt.c_str(), fnm.c_str());
+					tchar      msg[1024];
+					tstring    fmt = main::LoadText(IDS_ERRDISCV1);
+					tstring    fnm = string::split(pth, false, false, true, false);
+					_sntprintf(msg, SIZEOF(msg), fmt.c_str(), fnm.c_str());
 					main::ErrorMsg(hDlg, NULL, msg);
 //					promptme = !gProps.noPrompts;
 //					okay = false;
@@ -2702,7 +2702,7 @@ void SetExplicits(const captures& probs, ctstrings& _rexcs, ctstrings& _rincs, c
 	LPCTSTR   sects[] = { _T("RegistryExclude"), _T("RegistryInclude"), _T("FilesystemExclude"), _T("FilesystemInclude") };
 	tstrings* paths[] = { &rexcs, &rincs, &fexcs, &fincs };
 
-	for( int s = 0; s < SIZEOF(sects); s++ )
+	for( size_t s = 0; s < SIZEOF(sects); s++ )
 	{
 		profile::ValOut(sects[s]);
 
@@ -2812,7 +2812,7 @@ void LoadDiscovery(BYTE* pBuff, DWORD fSize, ctstrings& regexcs, ctstrings& wfse
 	for( wIt = wbIt; wIt != weIt; ++wIt )
 	{
 		d = n1 + _ttoi(wIt->c_str()) - 1;
-		if( d < 0 || d >= bdscv.size() ) continue;
+		if( (int)d < 0 || d >= bdscv.size() ) continue;
 
 		capt.reset();
 
@@ -3031,7 +3031,7 @@ tstring CalcMD5(ctstring& path, bool check)
 	tchar str[33];
 
 	for( int b = 0; b < 16; b++ )
-		_stprintf(str+b*2, _T("%2.2X"), *(digest+b));
+		_sntprintf(str+b*2, SIZEOF(str)-b*2, _T("%2.2X"), *(digest+b));
 
 	ret = str;
 
@@ -3082,7 +3082,7 @@ BYTE IsInstaller(LPCTSTR path, bool& wise)
 			tstring  verkeys[] = {    _T("Comment"),     _T("FileDescription"),    _T("InternalName"),    _T("OriginalFilename") };
 			wstring  vervals[] = { ver.GetComments(), ver.GetFileDescription(), ver.GetInternalName(), ver.GetOriginalFilename() };
 
-			for( int v = 0; v < SIZEOF(verkeys); v++ )
+			for( size_t v = 0; v < SIZEOF(verkeys); v++ )
 			{
 				for( int i = 0; i < 16; i++ )
 				{

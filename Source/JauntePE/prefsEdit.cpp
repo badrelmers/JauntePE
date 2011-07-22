@@ -127,6 +127,8 @@ BOOL CALLBACK prefsEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 
 			CheckDlgButton(hDlg, IDC_ONECLICK, gProps.oneclick ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_CNTTREE,  gProps.cnttree  ? BST_CHECKED : BST_UNCHECKED);
+			CheckDlgButton(hDlg, IDC_CNTVIRT,  gProps.cntvirt  ? BST_CHECKED : BST_UNCHECKED);
+			CheckDlgButton(hDlg, IDC_USEADVS,  gProps.useadvs  ? BST_CHECKED : BST_UNCHECKED);
 		}
 		break;
 
@@ -145,6 +147,8 @@ BOOL CALLBACK prefsEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 			{
 				gProps.oneclick = IsDlgButtonChecked(hDlg, IDC_ONECLICK) == BST_CHECKED;
 				gProps.cnttree  = IsDlgButtonChecked(hDlg, IDC_CNTTREE)  == BST_CHECKED;
+				gProps.cntvirt  = IsDlgButtonChecked(hDlg, IDC_CNTVIRT)  == BST_CHECKED;
+				gProps.useadvs  = IsDlgButtonChecked(hDlg, IDC_USEADVS)  == BST_CHECKED;
 			}
 		}
 		break;

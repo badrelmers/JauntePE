@@ -112,7 +112,40 @@
 					<Variable name="res_defines" value='&quot;-DWINDRES -D_DEBUG -DMINBUILD -DMINB_UC&quot;' />
 				</Environment>
 			</Target>
+			<Target title="ReleaseU Win64">
+				<Option output=".\ReleaseU64\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU64" />
+				<Option type="0" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Compiler>
+					<Add option="-march=athlon64" />
+					<Add option="-W" />
+					<Add option="-DMINBUILD" />
+					<Add option="-DWIN64" />
+					<Add option="-D_WIN64" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add option="-D_M_AMD64" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-DWINDRES -DNDEBUG -DMINBUILD -DMINB_UC&quot;' />
+				</Environment>
+			</Target>
 		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="ReleaseA Win32;ReleaseU Win32;DebugA Win32;DebugU Win32;ReleaseU Win64;" />
+		</VirtualTargets>
 		<Compiler>
 			<Add option="-fexpensive-optimizations" />
 			<Add option="-Os" />
@@ -127,6 +160,7 @@
 		<Unit filename="..\..\..\Source\JPELaunchers\Resource\main.rc">
 			<Option compilerVar="WINDRES" />
 			<Option compiler="gcc" use="1" buildCommand="$rescomp -i $file -J rc -o $resource_output -O coff $res_includes  $(res_defines)" />
+			<Option compiler="gnu_gcc_64_compiler" use="1" buildCommand="$rescomp -i $file -J rc -o $resource_output -O coff $res_includes  $(res_defines)" />
 		</Unit>
 		<Unit filename="..\..\..\Source\JPELaunchers\Resource\resource.h" />
 		<Unit filename="..\..\..\Source\JPELaunchers\apiHooks.cpp" />

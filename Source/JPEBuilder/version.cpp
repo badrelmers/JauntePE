@@ -74,7 +74,7 @@ tstring version::GetInfo(ctstring& infoName)
 
 			for( int i = 0; i < nlcpgs; i++ )
 			{
-				_stprintf(slcpg, _T("%4.4x%4.4x"), LOWORD(*pLCP), HIWORD(*pLCP));
+				_sntprintf(slcpg, SIZEOF(slcpg), _T("%4.4x%4.4x"), LOWORD(*pLCP), HIWORD(*pLCP));
 				lcpgs.push_back(slcpg);
 				pLCP += sizeof(DWORD);
 			}
@@ -109,12 +109,12 @@ void version::GetFileInfo(tstrings& sffi)
 
 	GetInfo(ffi);
 
-	_stprintf(nbr, fmt, HIWORD(ffi.dwFileVersionMS),    LOWORD(ffi.dwFileVersionMS),
-						HIWORD(ffi.dwFileVersionLS),    LOWORD(ffi.dwFileVersionLS));
+	_sntprintf(nbr, SIZEOF(nbr), fmt, HIWORD(ffi.dwFileVersionMS),    LOWORD(ffi.dwFileVersionMS),
+									  HIWORD(ffi.dwFileVersionLS),    LOWORD(ffi.dwFileVersionLS));
 	sffi.push_back(nbr);
 
-	_stprintf(nbr, fmt, HIWORD(ffi.dwProductVersionMS), LOWORD(ffi.dwProductVersionMS),
-						HIWORD(ffi.dwProductVersionLS), LOWORD(ffi.dwProductVersionLS));
+	_sntprintf(nbr, SIZEOF(nbr), fmt, HIWORD(ffi.dwProductVersionMS), LOWORD(ffi.dwProductVersionMS),
+									  HIWORD(ffi.dwProductVersionLS), LOWORD(ffi.dwProductVersionLS));
 	sffi.push_back(nbr);
 }
 

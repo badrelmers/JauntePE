@@ -94,16 +94,18 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 					SetWFSCurr (text);
 					SetCfgsList(hDlg, TABCONTENTS);
 				}
+
 				break;
 			}
 
-			if( !path::Exists(path) )
-			{
-				SetCfgsList(hDlg, TABCONTENTS);
-				break;
-			}
+//			if( !path::Exists(path) )
+//			{
+//				SetCfgsList(hDlg, TABCONTENTS);
+//				break;
+//			}
 
-			if( path::IsDir(path) )
+//			if( path::IsDir(path) )
+			if( path::IsDir(path) || lvi.lParam != -1 )
 			{
 				HWND      hTree = GetDlgItem(hDlg, IDC_CONTTREE);
 				HTREEITEM hItem = TreeView_GetSelection(hTree);
@@ -132,6 +134,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 						SetCfgsList(hDlg, TABCONTENTS);
 					}
 				}
+
 				break;
 			}
 
@@ -161,6 +164,12 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 						PostMessage(hDlg, WM_COMMAND, IDC_LAUNCHPKG, 0);
 				}
 
+				break;
+			}
+
+			if( !path::Exists(path) )
+			{
+				SetCfgsList(hDlg, TABCONTENTS);
 				break;
 			}
 
@@ -336,6 +345,38 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		}
 		break;
 
+	case LVN_KEYDOWN:
+//	case NM_CHAR:
+		{
+			NMLVKEYDOWN* pKD = (NMLVKEYDOWN*)pNMH;
+//			NMCHAR* pNMC = (NMCHAR*)pNMH;
+
+			switch( pKD->wVKey )
+//			switch( pNMC->ch )
+			{
+			case VK_APPS:
+				{
+					int         item =   ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
+					NMLISTVIEW  lv   = { hCtrl, ctrlID, NM_RCLICK, item, 0, 0, 0, 0, 0, 0, 0 };
+
+					SendMessage(hDlg, WM_NOTIFY, lv.hdr.idFrom, (LPARAM)&lv);
+				}
+				break;
+
+/*			case VK_RETURN:
+				{
+					int item  =  ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
+					if( item == -1 ) break;
+
+					NMITEMACTIVATE ia = { hCtrl, ctrlID, LVN_ITEMACTIVATE, item, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+					SendMessage(hDlg, WM_NOTIFY, ia.hdr.idFrom, (LPARAM)&ia);
+				}
+				break;*/
+			}
+		}
+		break;
+
 	case NM_RCLICK:
 		{
 			NMLISTVIEW* pLV     = (NMLISTVIEW*)pNMH;
@@ -349,11 +390,32 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			}
 			else
 			{
-				tchar                                      text[1024] = _T("");
-				ListView_GetItemText(hCtrl, pLV->iItem, 0, text, SIZEOF(text));
+//				tchar                                      text[1024] = _T("");
+//				ListView_GetItemText(hCtrl, pLV->iItem, 0, text, SIZEOF(text));
 
-				tstring path = ContentsDirGet() + _T("\\") + text;
-				tstring sfp  = main::GetJPESpecialFolderSystSubf(path);
+				tchar  text[1024] =  _T("");
+				LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, pLV->iItem, 0, 0, 0, text, SIZEOF(text), 0, -1, 0, 0, 0, 0 };
+
+				if( !ListView_GetItem(hCtrl, &lvi) ) break;
+				if( !text[0] )                       break;
+
+//				tstring path = ContentsDirGet() + _T("\\") + text;
+//				tstring sfp  = main::GetJPESpecialFolderSystSubf(path);
+
+				tstring name    =  text;
+
+				if( lvi.lParam != -1 )
+				{
+					name        =  main::GetJPESpecialFolder(lvi.lParam);
+//					size_t pos  =  name.find(_T("\\"));
+					size_t pos  =  name.rfind(_T("\\"));
+
+					if( pos    !=  tstring::npos )
+						name    =  name.substr(pos+1);
+				}
+
+				tstring path    =  curr + _T("\\") + name;
+				tstring sfp     =  main::GetJPESpecialFolderSystSubf(path);
 
 				redird = pkgEdit::IsPathIncluded(sfp);
 				merged = pkgEdit::IsPathMerged(sfp);
@@ -365,7 +427,8 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				else
 				if( path::IsDir(path) )
 				{
-					submenu = tstring(text) != GOBACKLABEL ? POPUPPFSDIR : submenu;
+//					submenu = tstring(text) != GOBACKLABEL ? POPUPPFSDIR : submenu;
+					submenu = tstring(name) != GOBACKLABEL ? POPUPPFSDIR : submenu;
 				}
 				else
 				{
@@ -389,8 +452,8 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.pfstype == 3 ? MF_CHECKED : MF_UNCHECKED));
 					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.pfstype == 4 ? MF_CHECKED : MF_UNCHECKED));
 
-					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
-					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);
+//					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
+//					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);
 
 					MapWindowPoints(hCtrl,  NULL, (POINT*)&pLV->ptAction, 2);
 
@@ -402,6 +465,16 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			}
 		}
 		break;
+
+	case NM_RETURN:
+		{
+			int item  =  ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
+			if( item == -1 ) break;
+
+			NMITEMACTIVATE ia = { hCtrl, ctrlID, LVN_ITEMACTIVATE, item, 0, 0, 0, 0, 0, 0, 0, 0 };
+			SendMessage(hDlg, WM_NOTIFY, ia.hdr.idFrom, (LPARAM)&ia);
+		}
+		break;
 	}
 
 	return ret;
@@ -409,36 +482,79 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+int CALLBACK SortCfgsList(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort);
+
+// ----------------------------------------------------------------------------
 void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 {
 	SHFILEINFO sfi;
 	tstring    lvtext;
-	tstrings   paths, files;
-	int        idx,   ovi,    sfn;
+	int        idx,   ovi;
 	bool       dir,   merged, included;
-	tstring    path,  sfp,    size, date, attr;
+	tstrings   sdirs, files,  paths, names;
+	tstring    path,  sfp,    size,  date, attr;
 
 #ifdef SHGFI_ADDOVERLAYS
     uint       gfif    =   SHGFI_ICON | SHGFI_LARGEICON | SHGFI_ADDOVERLAYS;
 #else
     uint       gfif    =   SHGFI_ICON | SHGFI_LARGEICON;
 #endif
-	uint       mask    =   LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
-	LVITEM     lvi     = { mask, -1, 0, 0, 0, 0, 0, NUMOVLAYS-1, 0, 0, 0, 0, 0 };
+	uint       mask    =   LVIF_TEXT  | LVIF_IMAGE | LVIF_PARAM | LVIF_STATE;
+	LVITEM     lvi     = { mask, -1,  0, 0, 0, 0,  0, NUMOVLAYS-1, 0, 0, 0, 0, 0 };
 	HIMAGELIST hILDatL =   ListView_GetImageList(hData, LVSIL_NORMAL);
 	HIMAGELIST hILDatS =   ListView_GetImageList(hData, LVSIL_SMALL);
 	tstring    jpedir  =   gRuntime.wrkpath + _T("\\JPE");
 	tstring    curr    =   ContentsDirGet();
+	int        sfn     =   main::GetJPESpecialFolder(curr, true);
 	bool       root    =   curr ==  jpedir;
 
 	if( !root )
-		paths.push_back(GOBACKLABEL);
+		sdirs.push_back(GOBACKLABEL);
 
 	if( updpaths )
 		SetContentPaths(hDlg, GetDlgItem(hDlg, IDC_CONTTREE), GetDlgItem(hDlg, IDC_CONTLIST), true);
 
-	main::FindFiles(curr.c_str(), _T("*.*"), paths, true,  false, true);
+	main::FindFiles(curr.c_str(), _T("*.*"), sdirs, true,  false, true);
 	main::FindFiles(curr.c_str(), _T("*.*"), files, false, true,  true);
+
+	if( gProps.cntvirt && (root || (!root && sfn != -1)) )
+	{
+		array<int> subsfns;
+		tstrings   subnams,  subdirs = main::GetJPESpecialFolderSubs(sfn, true, subsfns, &subnams, false);
+
+		for( size_t sd = 0; sd < subdirs.size(); sd++ )
+		{
+			if( std::find(sdirs.begin(), sdirs.end(), subdirs[sd]) == sdirs.end() )
+			{
+				for( size_t s = 0; s < gRuntime.wfspclk.size(); s++ )
+				{
+					if( _ttoi(gRuntime.wfspclk[s].c_str()) == subsfns[sd] )
+					{
+						path = path::RelPathToAbs(gRuntime.wrkpath + _T("\\JPE"), gRuntime.wfspclv[s]);
+
+						if(!path::IsDir(path) )
+						{
+							path = path::RelPathToAbs(gRuntime.pkgpath + _T("\\JPE"), gRuntime.wfspclv[s]);
+
+							if(!path::IsDir(path) )
+								path = subdirs[sd];
+						}
+
+						subdirs[sd] = path;
+						break;
+					}
+				}
+
+				sdirs.push_back(subdirs[sd]);
+			}
+		}
+	}
+
+	paths.reserve(sdirs.size()+files.size());
+	names.reserve(sdirs.size()+files.size());
+
+	for( tstringIt dIt = sdirs.begin(); dIt != sdirs.end(); ++dIt )
+		paths.push_back(*dIt);
 
 	for( tstringIt fIt = files.begin(); fIt != files.end(); ++fIt )
 		paths.push_back(*fIt);
@@ -447,7 +563,9 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 	ImageList_SetImageCount(hILDatL, minIco);
 	ImageList_SetImageCount(hILDatS, minIco);
 
-	for( tstringIt it = paths.begin(); it != paths.end(); ++it )
+	size_t nn = 0, p  = 0;
+
+	for( tstringIt it = paths.begin(); it != paths.end(); ++it, p++ )
 	{
 		path      = *it;
 		sfi.hIcon =  0;
@@ -455,13 +573,14 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 
 		if( path == GOBACKLABEL )
 		{
-			SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, 0, gfif);
+			SHGetFileInfo(gRuntime.wrkpath.c_str(), 0, &sfi, sizeof(sfi), gfif);
 			lvi.state = INDEXTOOVERLAYMASK(OVLGOBACK);
 			dir       = true;
 		}
 		else
 		{
-			dir = path::IsDir(path);
+//			dir = path::IsDir(path);
+			dir = p  <   sdirs.size();
 			if( root && !dir ) continue;
 
 			if( string::split(path, false, false, false, true) == _T(".lnk") )
@@ -506,17 +625,24 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 					}
 					else
 					{
-						SHGetFileInfo(path.c_str(), 0, &sfi, 0, gfif);
+						SHGetFileInfo(path.c_str(), 0, &sfi, sizeof(sfi), gfif);
 					}
 				}
 				else
 				{
-					SHGetFileInfo(path.c_str(), 0, &sfi, 0, gfif);
+					SHGetFileInfo(path.c_str(), 0, &sfi, sizeof(sfi), gfif);
 				}
 			}
 			else
 			{
-				SHGetFileInfo(path.c_str(), 0, &sfi, 0, gfif);
+				if( !SHGetFileInfo(path.c_str(), 0, &sfi,  sizeof(sfi), gfif) )
+				{
+					SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi), gfif | SHGFI_USEFILEATTRIBUTES);
+					ImageList_ReplaceIcon(hILDatL, lvi.iImage+1, sfi.hIcon);
+					DestroyIcon(sfi.hIcon);
+
+					sfi.hIcon = ImageList_GetIcon(hILDatL, lvi.iImage+1, ILD_BLEND50 | ILD_TRANSPARENT);
+				}
 			}
 
 			sfp       =  main::GetJPESpecialFolderSystSubf(path);
@@ -540,19 +666,27 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 		lvi.stateMask =  LVIS_OVERLAYMASK;
 		lvtext        =  string::split(path, false, false, true, true);
 		lvi.pszText   = (LPTSTR)lvtext.c_str();
-		lvi.lParam    =  sfn;
+//		lvi.lParam    =  sfn;
+		lvi.lParam    = ((LPARAM)sfn & 0xFF) | (dir ? (LPARAM)1 << 8 : (LPARAM)0) | ((LPARAM)nn++ << 16);
 
 		idx           =  ListView_InsertItem(hData, &lvi);
 
+		names.push_back(lvtext);
+
+		if( !SHGetFileInfo(path.c_str(), 0, &sfi, sizeof(sfi), SHGFI_TYPENAME) && dir )
+		{
+			if( path != GOBACKLABEL )
+				_tcscpy(sfi.szTypeName, _T("Virtual Folder"));
+		}
+
+		ListView_SetItemText(hData, idx, 1,  sfi.szTypeName);
+
 		if( !dir )
 		{
-			SHGetFileInfo(path.c_str(), 0, &sfi, 0, SHGFI_TYPENAME);
-
 			size = string::tosize(path::Size(path));
 			date = string::todate(path::Date(path));
 			attr = string::toattr(path::Attr(path));
 
-			ListView_SetItemText(hData, idx, 1,  sfi.szTypeName);
 			ListView_SetItemText(hData, idx, 2, (LPTSTR)size.c_str());
 			ListView_SetItemText(hData, idx, 3, (LPTSTR)date.c_str());
 			ListView_SetItemText(hData, idx, 4, (LPTSTR)attr.c_str());
@@ -562,11 +696,44 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 			DestroyIcon(sfi.hIcon);
 	}
 
+	{
+		ListView_SortItems(hData, SortCfgsList, (LPARAM)&names);
+
+		LVITEM lvi = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+		int    ni  =   ListView_GetItemCount(hData);
+
+		for( lvi.iItem = 0; lvi.iItem < ni; lvi.iItem++ )
+		{
+			ListView_GetItem(hData, &lvi);
+			lvi.lParam = (LPARAM)(lvi.lParam & 0xFF);
+			lvi.lParam =  lvi.lParam == 255 ? -1 : lvi.lParam;
+			ListView_SetItem(hData, &lvi);
+		}
+	}
+
 	if( gProps.cnttree && lvi.iImage == NUMOVLAYS-1 )
 	{
-		SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, 0, SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
+		SHGetFileInfo(_T("dir"), FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_LARGEICON | SHGFI_USEFILEATTRIBUTES);
 		ImageList_ReplaceIcon(hILDatL, lvi.iImage+1, sfi.hIcon);
 		ImageList_ReplaceIcon(hILDatS, lvi.iImage+1, sfi.hIcon);
 		DestroyIcon(sfi.hIcon);
 	}
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+int CALLBACK SortCfgsList(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
+{
+	tstrings* pNames =  (tstrings*)lParamSort;
+	bool      dir1   = ((lParam1 >>  8) & 0xFF) == 1;
+	bool      dir2   = ((lParam2 >>  8) & 0xFF) == 1;
+	int       p1     =   lParam1 >> 16;
+	int       p2     =   lParam2 >> 16;
+
+	if(  pNames->at(p1) == GOBACKLABEL ) return -1;
+	if(  pNames->at(p2) == GOBACKLABEL ) return  1;
+	if(  dir1 && !dir2 )                 return -1;
+	if( !dir1 &&  dir2 )                 return  1;
+
+	return _tcsicmp(pNames->at(p1).c_str(), pNames->at(p2).c_str());
 }

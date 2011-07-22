@@ -138,11 +138,11 @@ bool fakeDir::Init(cwstring& pfake, cwstring& pdir, bool readOnly, DWORD sizeMB)
 	int     chgcnt  =  16;
 	bool    pagemem =  pfake.size() == 0;
 	__int64 sizebyt =  sizeMB*1024*1024;
-	dirsiz.QuadPart =  pagemem      ?  sizebyt           : 0;
+	dirsiz.QuadPart =  pagemem      ?  sizebyt              : 0;
 	chgsiz.QuadPart = (((sizeof(chghead)+sizeof(chgentry)*chgcnt)/4096)+1)*4096;
-	DWORD   access  =  readOnly     ?  GENERIC_READ      : GENERIC_READ | GENERIC_WRITE;
-	DWORD   protect =  readOnly     ?  PAGE_READONLY     : PAGE_READWRITE;
-	_hDirFile       =  pagemem      ? (HANDLE)0xFFFFFFFF : ::CreateFileA(WCharToChar(pfake).c_str(), access, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+	DWORD   access  =  readOnly     ?  GENERIC_READ         : GENERIC_READ | GENERIC_WRITE;
+	DWORD   protect =  readOnly     ?  PAGE_READONLY        : PAGE_READWRITE;
+	_hDirFile       =  pagemem      ?  INVALID_HANDLE_VALUE : ::CreateFileA(WCharToChar(pfake).c_str(), access, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
 	if(    !pagemem && _hDirFile    == INVALID_HANDLE_VALUE ) return false;
 
 	wstring basName = L"JPEDrive.<" + FwdToBwd(pagemem ? pdir : pfake) + L">";
@@ -155,9 +155,9 @@ bool fakeDir::Init(cwstring& pfake, cwstring& pdir, bool readOnly, DWORD sizeMB)
 	_mapName  =  mapName;
 	_maxSize  =  sizebyt > 0xFFFFFFFF ? 0xFFFFFFFF : (DWORD)sizebyt;
 	_readOnly =  readOnly;
-	_hDirMap  =  ext::CreateFileMappingA(_hDirFile,          NULL, protect,        dirsiz.HighPart, dirsiz.LowPart, WCharToChar(mapName).c_str());
+	_hDirMap  =  ext::CreateFileMappingA(_hDirFile,            NULL, protect,        dirsiz.HighPart, dirsiz.LowPart, WCharToChar(mapName).c_str());
 	bool newm =  GetLastError()  !=  ERROR_ALREADY_EXISTS;
-	_hChgMap  =  ext::CreateFileMappingA((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, chgsiz.HighPart, chgsiz.LowPart, WCharToChar(chgName).c_str());
+	_hChgMap  =  ext::CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, chgsiz.HighPart, chgsiz.LowPart, WCharToChar(chgName).c_str());
 	bool newc =  GetLastError()  !=  ERROR_ALREADY_EXISTS;
 	_notValid = _hDirMap == NULL || _hChgMap == NULL || (!pagemem && ::GetFileSize(_hDirFile, NULL) < sizeof(dirhead));
 
@@ -426,7 +426,7 @@ DWORD WINAPI fakeDir::SDirGetChgThrdProc(LPVOID pParam)
 
 	chgentry* pEntry = (chgentry*)(peDat + (dofes - mofes));
 	HANDLE    hEvent =  CreateEvent(NULL, TRUE, FALSE, NULL);
-	HANDLE    hSMem  =  ext::CreateFileMappingA((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, 0, pEntry->dataEntry.call.bufLen, NULL);
+	HANDLE    hSMem  =  ext::CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, pEntry->dataEntry.call.bufLen, NULL);
 
 	pEntry->dataEntry.pid    = GetCurrentProcessId();
 	pEntry->dataEntry.hSMem  = hSMem;
@@ -1502,7 +1502,7 @@ HFILE fakeDir::FileOpen(LPCWSTR fpath, OFSTRUCT* ofs, UINT style)
 	}
 
 	if( access != 0xFFFFFFFF )
-		return (HFILE)FileCreate(fpath, access, share, disp, 0, NULL);
+		return (HFILE)PtrToUlong(FileCreate(fpath, access, share, disp, 0, NULL));
 
 	LOGWFS("fakeDir::FileOpen - exiting", (LPCSTR)NULL, true);
 
@@ -2692,7 +2692,7 @@ BOOL fakeDir::EntryRename(LPCWSTR file, LPCWSTR name) const
 	SetLastError(err);
 	return ret;
 }
-	
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 fakeDir::handleIt fakeDir::HandyFind(HANDLE hFile, LPCSTR funct, DWORD& err)

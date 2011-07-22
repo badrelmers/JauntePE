@@ -174,11 +174,11 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void main::CreateJPEDirHierarchy(int sfn)
+void main::CreateJPEDirHierarchy(int folder)
 {
-	if( sfn >=  0 )
+	if( folder >=  0 )
 	{
-		tstring sub = GetJPESpecialFolder(sfn);
+		tstring sub = GetJPESpecialFolder(folder);
 
 		if( sub.size() )
 		{
@@ -898,6 +898,42 @@ tstring main::GetJPESpecialFolderPath(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
+tstrings main::GetJPESpecialFolderSubs(int folder, bool full, array<int>& sfns, tstrings* names, bool abbrev)
+{
+	tstrings rets;
+	tstring  fold, name;
+	tstring  spath = GetJPESpecialFolder(folder);
+	tstring  fpath = gRuntime.wrkpath + _T("\\JPE") + (spath.size() ? _T("\\") + spath : _T(""));
+	size_t   ssize = spath.size(), size;
+
+	for( int f = 0; f < 256; f++ )
+	{
+		fold = GetJPESpecialFolder(f);
+		size = fold.size();
+
+		if( size > ssize && (!ssize || _tcsnicmp(spath.c_str(), fold.c_str(), ssize) == 0) )
+		{
+			name = ssize ? fold.substr(ssize+1) : fold;
+
+			if( name.find(_T("\\")) == tstring::npos )
+			{
+				if( full )
+					rets.push_back(fpath + _T("\\") + name);
+				else
+					rets.push_back(name);
+
+				sfns.push_back(f);
+
+				if( names )
+					names->push_back(shell::GetSpecialFolder(f, abbrev));
+			}
+		}
+	}
+
+	return rets;
+}
+
+// ----------------------------------------------------------------------------
 tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact, bool abbrev, int* spcl, tstring* subf)
 {
 	tstring fold;
@@ -1013,7 +1049,7 @@ tstring main::GetJPESpecialFolderSystSubf(ctstring& path, tstring* tpath)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring main::GetSpecialFolderPathDetokenize(ctstring& path)
+tstring main::GetSpecialFolderPathDetokenize(ctstring& path, bool syspath)
 {
 	tstring token;
 	tstring ret = path;
@@ -1026,7 +1062,10 @@ tstring main::GetSpecialFolderPathDetokenize(ctstring& path)
 
 			if( path == token )
 			{
-				ret  =  shell::GetSpecialFolderPath(s);
+				if( syspath )
+					ret = shell::GetSpecialFolderPath(s);
+				else
+					ret = shell::GetSpecialFolder(s, false);
 				break;
 			}
 			else
@@ -1036,7 +1075,12 @@ tstring main::GetSpecialFolderPathDetokenize(ctstring& path)
 
 				if( _tcsnicmp(path.c_str(), token.c_str(), token.size()) == 0 )
 				{
-					ret = shell::GetSpecialFolderPath(s) + path.substr(token.size());
+					if( syspath )
+						ret = shell::GetSpecialFolderPath(s);
+					else
+						ret = shell::GetSpecialFolder(s, false);
+
+					ret += path.substr(token.size());
 					break;
 				}
 			}

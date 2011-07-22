@@ -541,7 +541,7 @@ void    CryptDir(void*  buf, int buflen, int filpos, const void* pwd, int pwdlen
 astring CryptHex(LPSTR  str,                         const void* pwd, int pwdlen, int type, bool encrypt);
 wstring CryptHex(LPWSTR str,                         const void* pwd, int pwdlen, int type, bool encrypt);
 
-BOOL CALLBACK PwdProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+INT_PTR CALLBACK PwdProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 // ----------------------------------------------------------------------------
 bool     gFakeDrvs = false;
@@ -8747,7 +8747,7 @@ void xorCrypt(void* buf, int buflen, int filpos, const void* pwd, int pwdlen)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-BOOL CALLBACK PwdProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+INT_PTR CALLBACK PwdProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 astring GetDlgItemStr(HWND hDlg, int  item);
 
 struct PwdProcParms
@@ -8769,7 +8769,7 @@ bool GetPassword(astring* pwd, castring& vol, char drv)
 }
 
 // ----------------------------------------------------------------------------
-BOOL CALLBACK PwdProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK PwdProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	static bool     pwdHide   = false;
 	static astring* gPassword = NULL;

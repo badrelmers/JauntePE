@@ -109,7 +109,9 @@ BOOL CALLBACK GetFirstWndProc(HWND hWnd, LPARAM lParam)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JPESnapShot" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JPESnapShot" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JPESnapShot" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O1" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JPESnapShot" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JPESnapShot" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPESnapShot\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="DebugU Win32;ReleaseA Win32;ReleaseU Win32;DebugA Win32;" />
+		</VirtualTargets>
+		<Linker>
+			<Add library="comctl32" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JPESnapShot\Framework.h" />
+		<Unit filename="..\..\..\Source\JPESnapShot\RegFile.cpp" />
+		<Unit filename="..\..\..\Source\JPESnapShot\RegFile.h" />
+		<Unit filename="..\..\..\Source\JPESnapShot\RegSnap.cpp" />
+		<Unit filename="..\..\..\Source\JPESnapShot\RegSnap.h" />
+		<Unit filename="..\..\..\Source\JPESnapShot\Resource\main.ico" />
+		<Unit filename="..\..\..\Source\JPESnapShot\Resource\main.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPESnapShot\Resource\manifest.bin" />
+		<Unit filename="..\..\..\Source\JPESnapShot\Resource\resource.h" />
+		<Unit filename="..\..\..\Source\JPESnapShot\System.cpp" />
+		<Unit filename="..\..\..\Source\JPESnapShot\System.h" />
+		<Unit filename="..\..\..\Source\JPESnapShot\TxtFile.cpp" />
+		<Unit filename="..\..\..\Source\JPESnapShot\TxtFile.h" />
+		<Unit filename="..\..\..\Source\JPESnapShot\WFSSnap.cpp" />
+		<Unit filename="..\..\..\Source\JPESnapShot\WFSSnap.h" />
+		<Unit filename="..\..\..\Source\JPESnapShot\main.cpp" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

@@ -14,14 +14,10 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
-					<Add option="-D_DRVBUILD" />
+					<Add option="-D_M_IX86" />
 					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add option="-D_WIN32" />
+					<Add option="-D_DRVBUILD" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -30,6 +26,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -44,15 +41,11 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-D_WIN32" />
 					<Add option="-D_FULBUILD" />
 					<Add option="-D_NTOBUILD" />
-					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -61,6 +54,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -75,6 +69,9 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-D_WIN32" />
 					<Add option="-D_MINBUILD" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
@@ -84,6 +81,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -98,15 +96,11 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-D_WIN32" />
 					<Add option="-D_FULBUILD" />
 					<Add option="-D_LRGBUILD" />
-					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -115,6 +109,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -129,14 +124,10 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
-					<Add option="-D_WFSBUILD" />
+					<Add option="-D_M_IX86" />
 					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add option="-D_WIN32" />
+					<Add option="-D_WFSBUILD" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -145,6 +136,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -159,14 +151,10 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
-					<Add option="-D_REGBUILD" />
+					<Add option="-D_M_IX86" />
 					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add option="-D_WIN32" />
+					<Add option="-D_REGBUILD" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -175,6 +163,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -189,15 +178,11 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-D_WIN32" />
 					<Add option="-D_FULBUILD" />
 					<Add option="-D_LOGBUILD" />
-					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -206,6 +191,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -220,15 +206,11 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-D_WIN32" />
 					<Add option="-D_FULBUILD" />
 					<Add option="-D_DEFBUILD" />
-					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -237,6 +219,7 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -251,14 +234,10 @@
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-O1" />
-					<Add option="-W" />
-					<Add option="-D_SHLBUILD" />
+					<Add option="-D_M_IX86" />
 					<Add option="-DWIN32" />
-					<Add option="-DNDEBUG" />
-					<Add option="-D_WINDOWS" />
-					<Add option="-D_USRDLL" />
-					<Add option="-DJAUNTEPERT_EXPORTS" />
+					<Add option="-D_WIN32" />
+					<Add option="-D_SHLBUILD" />
 					<Add directory="..\_lib" />
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</Compiler>
@@ -267,21 +246,56 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="diStorm" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
 					<Variable name="res_defines" value='&quot;-D_SHLBUILD -DNDEBUG&quot;' />
 				</Environment>
 			</Target>
+			<Target title="ReleaseMin Win64">
+				<Option output="ReleaseMin64\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseMin64" />
+				<Option type="3" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-march=athlon64" />
+					<Add option="-fno-rtti" />
+					<Add option="-fmerge-all-constants" />
+					<Add option="-fshort-enums" />
+					<Add option="-fshort-wchar" />
+					<Add option="-D_M_AMD64" />
+					<Add option="-DWIN64" />
+					<Add option="-D_WIN64" />
+					<Add option="-D_MINBUILD" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add option="-static" />
+					<Add option="--relax" />
+					<Add option="-O" />
+					<Add library="diStorm64" />
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_MINBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
 		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="ReleaseDrv Win32;ReleaseNTO Win32;ReleaseMin Win32;ReleaseLrg Win32;ReleaseWFS Win32;ReleaseReg Win32;ReleaseLog Win32;ReleaseDef Win32;ReleaseShl Win32;ReleaseMin Win64;" />
+		</VirtualTargets>
 		<Compiler>
 			<Add option="-fexpensive-optimizations" />
 			<Add option="-Os" />
 			<Add option="-w" />
-			<Add option="-fno-rtti" />
-			<Add option="-fmerge-all-constants" />
-			<Add option="-D_M_IX86" />
-			<Add option="-DWIN32" />
 			<Add option="-DNDEBUG" />
 			<Add option="-D_WINDOWS" />
 			<Add option="-D_USRDLL" />
@@ -289,8 +303,6 @@
 		</Compiler>
 		<Linker>
 			<Add option="-s" />
-			<Add option="-m i386pe --kill-at" />
-			<Add library="diStorm" />
 		</Linker>
 		<Unit filename="..\..\..\Source\jauntePErt\Resource\discon.ico" />
 		<Unit filename="..\..\..\Source\jauntePErt\Resource\fakehdd.ico" />
@@ -299,6 +311,7 @@
 		<Unit filename="..\..\..\Source\jauntePErt\Resource\main.rc">
 			<Option compilerVar="WINDRES" />
 			<Option compiler="gcc" use="1" buildCommand="$rescomp -i $file -J rc -o $resource_output -O coff $res_includes  $(res_defines)" />
+			<Option compiler="gnu_gcc_64_compiler" use="1" buildCommand="$rescomp -i $file -J rc -o $resource_output -O coff $res_includes $(res_defines)" />
 		</Unit>
 		<Unit filename="..\..\..\Source\jauntePErt\Resource\manifest.bin" />
 		<Unit filename="..\..\..\Source\jauntePErt\Resource\registry.ico" />

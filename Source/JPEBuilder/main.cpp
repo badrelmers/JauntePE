@@ -365,7 +365,9 @@ void _tsplit(LPCTSTR path, LPTSTR drv, LPTSTR dir, LPTSTR fnm, LPTSTR ext)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
@@ -746,7 +748,7 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_NOTIFY:
 		{
 			UINT   ctlID = wParam;
-		    NMHDR* pNMH  = (NMHDR*)lParam; 
+		    NMHDR* pNMH  = (NMHDR*)lParam;
 
 			switch( ctlID )
 			{
@@ -2230,12 +2232,12 @@ void ShowLaunchProps(HWND hList, int cat, const portData& portnfo, const pipeDat
 
 	case 3: // identifier
 		{
-			_stprintf(msg, _T("%3.3d, %3.3d, %3.3d"), GetRValue(pipedat.frameInner),
-					  GetGValue(pipedat.frameInner),  GetBValue(pipedat.frameInner));
-			tstring   inn = msg;
-			_stprintf(msg, _T("%3.3d, %3.3d, %3.3d"), GetRValue(pipedat.frameOuter),
-					  GetGValue(pipedat.frameOuter),  GetBValue(pipedat.frameOuter));
-			tstring   out = msg;
+			_sntprintf(msg, SIZEOF(msg), _T("%3.3d, %3.3d, %3.3d"), GetRValue(pipedat.frameInner),
+					   GetGValue(pipedat.frameInner),  GetBValue(pipedat.frameInner));
+			tstring    inn = msg;
+			_sntprintf(msg, SIZEOF(msg), _T("%3.3d, %3.3d, %3.3d"), GetRValue(pipedat.frameOuter),
+					   GetGValue(pipedat.frameOuter),  GetBValue(pipedat.frameOuter));
+			tstring    out = msg;
 
 			ListView_Append(hList, lvi, _T("Border Frame"),     pipedat.drawFrame ? yes : no);
 			ListView_Append(hList, lvi, _T("Titlebar Icons"),   pipedat.drawIcon  ? yes : no);
@@ -3147,7 +3149,7 @@ tstring Tokenize(tstring& str, LPCTSTR app, bool tokenize)
 	if( app )
 	{
 		_tsplitpath(app, drv, dir, fnm, NULL);
-		_stprintf(adir, _T("%s%s"), drv, dir);
+		_sntprintf(adir, SIZEOF(adir), _T("%s%s"), drv, dir);
 		adir[_tcslen(adir)-1] = _T('\0'); // get rid of trailing slash
 	}
 
@@ -3412,9 +3414,9 @@ tstring GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt, LPCTSTR
 
 	for( int e = 0; e < numExt; e++ )
 	{
-		_stprintf(filter+_tcslen(filter), _T("%s (*.%s)%s*.%s%s%s"),
-				  extID[e], ext[e], filterToken, ext[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
+		_sntprintf(filter+_tcslen(filter), SIZEOF(filter)-_tcslen(filter), _T("%s (*.%s)%s*.%s%s%s"),
+				   extID[e], ext[e], filterToken, ext[e], filterToken,
+				   e == numExt-1 ? filterToken : _T(""));
 	}
 
 	LPTSTR  f  =  filter;
@@ -3887,7 +3889,7 @@ tstring CalcMD5(ctstring& fname, bool check)
 	tchar str[33];
 
 	for( int b = 0; b < 16; b++ )
-		_stprintf(str+b*2, _T("%2.2X"), *(digest+b));
+		_sntprintf(str+b*2, SIZEOF(str)-b*2, _T("%2.2X"), *(digest+b));
 
 	ret = str;
 

@@ -32,7 +32,7 @@ namespace toolhelp
 // ----------------------------------------------------------------------------
 DWORD GetChildProcess(DWORD pid)
 {
-	PROCESSENTRY32 pe32   = { sizeof(pe32) };
+	PROCESSENTRY32 pe32   = { sizeof(pe32), 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	HANDLE         hpSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
 	bool           gotpid = hpSnap && Process32First(hpSnap, &pe32) == TRUE;
 	DWORD          ret    = 0;

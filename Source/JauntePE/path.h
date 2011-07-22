@@ -24,6 +24,20 @@
 
 #include "frameWork.h"
 
+#ifndef IMAGE_FILE_MACHINE_ALPHA64
+#define IMAGE_FILE_MACHINE_ALPHA64 0x0284
+#endif
+
+#ifndef SCS_64BIT_BINARY
+#define SCS_64BIT_BINARY     6
+#endif
+
+#define SCS_BAT_BINARY       0x1230
+#define SCS_CMD_BINARY       0x1231
+#define SCS_32BIT_BINARY_DLL 0x1232
+#define SCS_64BIT_BINARY_DLL 0x1233
+#define SCS_UNK_BINARY       0x1234
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 namespace path
@@ -40,6 +54,7 @@ bool     IsDir       (ctstring& path);
 bool     IsDir       (LPCTSTR   path);
 ulong    Attr        (ctstring& path);
 ulong    Attr        (LPCTSTR   path);
+DWORD    BinaryType  (LPCTSTR   path);
 FILETIME Date        (ctstring& path);
 FILETIME Date        (LPCTSTR   path);
 int64    Size        (ctstring& path);

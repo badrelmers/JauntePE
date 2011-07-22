@@ -81,7 +81,7 @@
 #pragma warning(disable:4786) // due to long var names in stl templates
 
 #define _CRT_SECURE_NO_WARNINGS       //
-#define _CRT_NON_CONFORMING_SWPRINTFS //
+//#define _CRT_NON_CONFORMING_SWPRINTFS //
 
 #include <windows.h>
 #include <windowsx.h>

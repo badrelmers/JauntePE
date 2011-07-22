@@ -206,7 +206,7 @@ wstring RegSnapshot(HWND hWnd, int mode, bool ownMem)
 						   L"Keys deleted: ",  L"Values deleted: " };
 		int     divs[] = { 1, 1, 2, 2, 1, 1 };
 
-		for( int s = 0; s < SIZEOF(strs); s++ )
+		for( size_t s = 0; s < SIZEOF(strs); s++ )
 		{
 			msgs[mode-1] += BuildMessage(lbls[s], strs[s], divs[s]);
 			strs[s].clear();
@@ -220,7 +220,7 @@ wstring RegSnapshot(HWND hWnd, int mode, bool ownMem)
 		regsnap::memmgr.reset();
 		regsnap::memmgr.destroy();
 
-		for( int s = 0; s < SIZEOF(strs); s++ )
+		for( size_t s = 0; s < SIZEOF(strs); s++ )
 			strs[s].clear();
 
 		msgs[0] = msgs[1] = msgs[2] = L"";
@@ -231,7 +231,7 @@ wstring RegSnapshot(HWND hWnd, int mode, bool ownMem)
 	{
 		keys[1].Dump();
 
-		for( int s = 0; s < SIZEOF(strs); s++ )
+		for( size_t s = 0; s < SIZEOF(strs); s++ )
 			strs[s].clear();
 
 		msgs[0] = msgs[1] = msgs[2] = L"";
@@ -329,7 +329,7 @@ void regkeys::Shot(DWORD& td, DWORD& kt, DWORD& vt)
 //	bool   ok1    = OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES, &hToken);
 //	bool   ok2    = SetPrivilege(hToken, SE_BACKUP_NAME, TRUE);
 
-	for( int k = 0; k < SIZEOF(hkys); k++ )
+	for( size_t k = 0; k < SIZEOF(hkys); k++ )
 	{
 		hKey = NULL;
 		if( RegOpenKeyExW(hkys[k], NULL, 0, KEY_READ, &hKey) == ERROR_SUCCESS && hKey )

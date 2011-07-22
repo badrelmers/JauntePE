@@ -288,20 +288,20 @@ void HookAPIs(bool redirectMSI, bool winNT, bool init)
 			{
 				if( _stricmp(gaexeName, "msiexec.exe") == 0 )
 				{
-					MessageBoxA(NULL,
-					"The " APPNAMEA " runtime does not directly support the portablizing of Windows Installer-based installs,\n"
-					"since doing so requires applying itself to the installer *system user* service process. At this time,\n"
-					"it is not seen as a good idea to do that in an automated manner.\n\n"
-					"But, you can try following the instructions given in the JPE Sandbox archive to portablize the install\n"
-					"using a different technique that requires you to manually control the application of the " APPNAMEA "\n"
-					"runtime to the installer service.\n\n"
-					APPNAMEA " will now terminate this process, which should, hopefully and eventually, terminate all of the\n"
-					"installer processes as well. If not, you will need to manually terminate them all yourself. You may also\n"
-					"need to manually clean up any temporary files left behind by the installer processes.",
+//					MessageBoxA(NULL,
+//					"The " APPNAMEA " runtime does not directly support the portablizing of Windows Installer-based installs,\n"
+//					"since doing so requires applying itself to the installer *system user* service process. At this time,\n"
+//					"it is not seen as a good idea to do that in an automated manner.\n\n"
+//					"But, you can try following the instructions given in the JPE Sandbox archive to portablize the install\n"
+//					"using a different technique that requires you to manually control the application of the " APPNAMEA "\n"
+//					"runtime to the installer service.\n\n"
+//					APPNAMEA " will now terminate this process, which should, hopefully and eventually, terminate all of the\n"
+//					"installer processes as well. If not, you will need to manually terminate them all yourself. You may also\n"
+//					"need to manually clean up any temporary files left behind by the installer processes.",
 //					APPNAMEA " - prc::HookAPIs",
-					APPNAMEA,
+//					APPNAMEA,
 //					gaexeName,
-					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+//					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 					ExitProcess(1);
 				}
 			}
@@ -747,10 +747,10 @@ BOOL __stdcall hookCreateProcessA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIB
 	}
 	else
 	{
-/*		MessageBoxA(NULL,
-					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
-					APPNAMEA " - CreateProcess",
-					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);*/
+//		MessageBoxA(NULL,
+//					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
+//					APPNAMEA " - CreateProcess",
+//					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 		SetLastError(ERROR_NOT_SUPPORTED);
 	}
 
@@ -810,10 +810,10 @@ BOOL __stdcall hookCreateProcessW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTR
 	}
 	else
 	{
-/*		MessageBoxA(NULL,
-					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
-					APPNAMEA " - CreateProcess",
-					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);*/
+//		MessageBoxA(NULL,
+//					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
+//					APPNAMEA " - CreateProcess",
+//					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 		SetLastError(ERROR_NOT_SUPPORTED);
 	}
 
@@ -874,10 +874,10 @@ BOOL __stdcall hookCreateProcessAsUserA(HANDLE hUser, LPCSTR appName, LPSTR cmdL
 	}
 	else
 	{
-/*		MessageBoxA(NULL,
-					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
-					APPNAMEA " - CreateProcessAsUser",
-					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);*/
+//		MessageBoxA(NULL,
+//					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
+//					APPNAMEA " - CreateProcessAsUser",
+//					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 		SetLastError(ERROR_NOT_SUPPORTED);
 	}
 
@@ -937,10 +937,10 @@ BOOL __stdcall hookCreateProcessAsUserW(HANDLE hUser, LPCWSTR appName, LPWSTR cm
 	}
 	else
 	{
-/*		MessageBoxA(NULL,
-					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
-					APPNAMEA " - CreateProcessAsUser",
-					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);*/
+//		MessageBoxA(NULL,
+//					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
+//					APPNAMEA " - CreateProcessAsUser",
+//					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 		SetLastError(ERROR_NOT_SUPPORTED);
 	}
 
@@ -1085,10 +1085,10 @@ UINT __stdcall hookWinExec(LPCSTR cLine, UINT show)
 	}
 	else
 	{
-/*		MessageBoxA(NULL,
-					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
-					APPNAMEA " - WinExec",
-					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);*/
+//		MessageBoxA(NULL,
+//					APPNAMEA " does not yet support the portablizing of non-32-bit Windows applications.",
+//					APPNAMEA " - WinExec",
+//					MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 		SetLastError(ERROR_NOT_SUPPORTED);
 	}
 

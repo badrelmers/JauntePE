@@ -115,31 +115,33 @@ BEGIN
     LTEXT           "Help text.",IDC_HELPTXT,150,229,260,32
 END
 
-IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 310, 210
+IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 310, 230
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CTEXT           "JauntePE 0.6.6 Beta",IDC_STATIC,7,7,296,8
-    CTEXT           "Copyright Redllar's Software © 2006 - 2011",IDC_STATIC,
-                    7,19,296,8
-    CTEXT           "App 0.6.4 Build 20110618-001",IDC_STATIC,7,32,296,8
-    CTEXT           "Launcher 0.6.3 Build 20110618-001",IDC_STATIC,7,40,296,
+    CTEXT           "JauntePE 0.6.7 Beta",IDC_STATIC,7,7,296,8
+    CTEXT           "Copyright JauntePE on SourceForge © 2006 - 2011",
+                    IDC_STATIC,7,19,296,8
+    CTEXT           "App 0.6.5 Build 20110706-001",IDC_STATIC,7,32,296,8
+    CTEXT           "Launcher 0.6.4 Build 20110706-001",IDC_STATIC,7,40,296,
                     8
-    CTEXT           "Runtime 0.6.6 Build 20110618-001",IDC_STATIC,7,48,296,8
+    CTEXT           "Runtime 0.6.7 Build 20110706-001",IDC_STATIC,7,48,296,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
-                    IDC_STATIC,7,63,296,8
+                    IDC_STATIC,7,64,296,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
                     IDC_STATIC,7,72,296,8
     CTEXT           "Main JauntePE icon provided by and copyright © 2007\nLance Lueloff aka Kundalini",
-                    IDC_STATIC,7,87,296,24
-    CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003\nJean-loup Gaily and Mark Adler (http://www.zlib.net)",
-                    IDC_STATIC,7,111,296,24
-    CTEXT           "diStorm3 disassembler library provided by and copyright © 2003 - 2009\nRageStorm and Gil Dabah (http://distorm.sourceforge.net)",
-                    IDC_STATIC,7,135,296,24
-    CTEXT           "Additional icons provided by and copyright © 2005\nEveraldo Coelho (http://www.everaldo.com) and\nYellow Icon (http://www.yellowicon.com)",
-                    IDC_STATIC,7,167,296,32
-    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,258,161,45,42
+                    IDC_STATIC,7,88,296,24
+    CTEXT           "STLport provided by and copyright © 1994 - 2003\nHP, SGI, SPARC, and Boris Fomitchev ( http://www.stlport.org )",
+                    IDC_STATIC,7,112,296,24
+    CTEXT           "diStorm3 disassembler library provided by and copyright © 2003 - 2009\nRageStorm and Gil Dabah ( http://distorm.sourceforge.net )",
+                    IDC_STATIC,7,136,296,24
+    CTEXT           "Zlib compression library provided by and copyright © 1995 - 2003\nJean-loup Gaily and Mark Adler ( http://www.zlib.net )",
+                    IDC_STATIC,7,160,296,24
+    CTEXT           "Additional icons provided by and copyright © 2005\nEveraldo Coelho ( http://www.everaldo.com ) and\nYellow Icon ( http://www.yellowicon.com )",
+                    IDC_STATIC,7,186,296,32
+    CONTROL         148,IDC_STATIC,"Static",SS_BITMAP,258,181,45,42
     ICON            IDI_MAIN,IDC_ABOUT_ICON,7,7,20,20
 END
 
@@ -649,17 +651,18 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,80,57,100,14
 END
 
-IDD_PKG_PREFS_GENERAL DIALOGEX 0, 0, 325, 230
+IDD_PKG_PREFS_GENERAL DIALOGEX 0, 0, 350, 230
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    LTEXT           "Package &name:",IDC_STATIC,7,7,100,8
-    EDITTEXT        IDC_NAME,17,17,291,12,ES_AUTOHSCROLL
-    LTEXT           "Package path:",IDC_STATIC,7,37,100,8
-    LTEXT           "?",IDC_PATH,17,47,291,8
-    PUSHBUTTON      "&Advanced",IDC_ADVANCED,113,108,100,14
+    LTEXT           "Package &name:",IDC_STATIC,7,7,336,8
+    EDITTEXT        IDC_NAME,17,17,326,12,ES_AUTOHSCROLL
+    LTEXT           "Package path:",IDC_STATIC,7,37,336,8
+    LTEXT           "?",IDC_PATH,17,48,326,8
+    PUSHBUTTON      "&Advanced",IDC_ADVANCED,124,108,100,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
 END
 
 IDD_MAIN_ADD_APP7 DIALOGEX 0, 0, 284, 151
@@ -833,19 +836,28 @@ CAPTION "General"
 FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         "Lists &one click activation",IDC_ONECLICK,"Button",
-                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,7,246,10
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_GROUP | WS_TABSTOP,7,
+                    7,246,10
     CONTROL         "Content tabs hierarchy &tree",IDC_CNTTREE,"Button",
                     BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,18,246,10
+    CONTROL         "Package Content tab displays ""virtual"" special folders",
+                    IDC_CNTVIRT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,29,
+                    246,10
+    CONTROL         "Display &advanced Package Settings tabs",IDC_USEADVS,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,40,246,10
 END
 
-IDD_PKG_PREFS_PFS DIALOGEX 0, 0, 325, 230
+IDD_PKG_PREFS_SFS DIALOGEX 0, 0, 350, 230
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Special Folders"
 FONT 8, "MS Shell Dlg"
 BEGIN
+    LTEXT           "Special Folders &List",IDC_STATIC,7,0,336,8,NOT 
+                    WS_VISIBLE | WS_TABSTOP
     CONTROL         "List1",IDC_WFS_LIST,"SysListView32",LVS_REPORT | 
-                    LVS_SINGLESEL | WS_BORDER | WS_TABSTOP,7,7,311,216
+                    LVS_SINGLESEL | WS_BORDER | WS_GROUP | WS_TABSTOP,7,7,
+                    336,216
 END
 
 IDD_CONTENTS DIALOGEX 0, 0, 257, 192
@@ -880,30 +892,128 @@ BEGIN
                     WS_TABSTOP,0,20,257,171
 END
 
-IDD_PKG_PREFS_REG DIALOGEX 0, 0, 325, 230
+IDD_PKG_PREFS_REG_TYPE DIALOGEX 0, 0, 350, 230
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Registry Type"
 FONT 8, "MS Shell Dlg"
 BEGIN
     CONTROL         "&None",IDC_NONE,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
-                    WS_TABSTOP,7,7,311,10
+                    WS_TABSTOP,7,7,336,10
     CONTROL         "&Basic ( Standalone )",IDC_BASIC,"Button",
-                    BS_AUTORADIOBUTTON,7,17,311,10
+                    BS_AUTORADIOBUTTON,7,17,336,10
     CONTROL         "Basic &Plus ( Concurrent - runtime not finished - for testing only )",
-                    IDC_BASICPLUS,"Button",BS_AUTORADIOBUTTON,7,27,295,10
+                    IDC_BASICPLUS,"Button",BS_AUTORADIOBUTTON,7,27,336,10
     CONTROL         "&Restricted ( Standalone Isolated )",IDC_RESTRICTED,
-                    "Button",BS_AUTORADIOBUTTON,7,37,311,10
+                    "Button",BS_AUTORADIOBUTTON,7,37,336,10
     CONTROL         "&Sandbox ( Concurrent Isolated - runtime not finished - for testing only )",
-                    IDC_SANDBOX,"Button",BS_AUTORADIOBUTTON,7,47,311,10
+                    IDC_SANDBOX,"Button",BS_AUTORADIOBUTTON,7,47,336,10
     CONTROL         "Read-&only ( Standalone)",IDC_READONLY,"Button",
-                    BS_AUTORADIOBUTTON,7,57,311,10
+                    BS_AUTORADIOBUTTON,7,57,336,10
     CONTROL         "&Read-only Restricted ( Standalone Isolated )",
-                    IDC_ROPLUS,"Button",BS_AUTORADIOBUTTON,7,67,311,10
+                    IDC_ROPLUS,"Button",BS_AUTORADIOBUTTON,7,67,336,10
     CONTROL         "&Custom",IDC_CUSTOM,"Button",BS_AUTORADIOBUTTON | 
-                    WS_DISABLED,7,77,311,10
-    GROUPBOX        "Details",IDC_STATIC,7,91,311,104,WS_GROUP
-    LTEXT           "?",IDC_TEXT1,17,104,293,80
+                    WS_DISABLED,7,77,336,10
+    GROUPBOX        "Details",IDC_STATIC,7,94,336,129,WS_GROUP
+    LTEXT           "?",IDC_TEXT1,17,108,314,104
+END
+
+IDD_PKG_PREFS_PRC DIALOGEX 0, 0, 350, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Child Apps"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "&Portably run child apps",IDC_USE,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,23,336,1
+    CONTROL         "Portably run all &except those listed",IDC_EXCLUDES,
+                    "Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,7,32,
+                    336,10
+    CONTROL         "&Only portably run those listed",IDC_INCLUDES,"Button",
+                    BS_AUTORADIOBUTTON,7,44,336,10
+    LTEXT           "Child Apps &List",IDC_STATIC,7,54,336,8,NOT WS_VISIBLE | 
+                    WS_TABSTOP
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SHOWSELALWAYS | LVS_SORTASCENDING | LVS_AUTOARRANGE | 
+                    LVS_EDITLABELS | LVS_NOSORTHEADER | WS_BORDER | 
+                    WS_TABSTOP,7,61,336,140
+    PUSHBUTTON      "&Add",IDC_ADD,54,209,100,14,WS_GROUP
+    PUSHBUTTON      "&Remove",IDC_REMOVE,194,209,100,14
+END
+
+IDD_PKG_PREFS_PFS DIALOGEX 0, 0, 350, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "File System Usage"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "&Portably store file system changes",IDC_USE,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
+    LTEXT           "Portable file system (PFS) &base path:",IDC_STATIC,7,26,
+                    336,8
+    EDITTEXT        IDC_PATH,7,36,336,12,ES_AUTOHSCROLL
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,20,336,1
+    CONTROL         "Portably store changes for all &except those listed",
+                    IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
+                    WS_TABSTOP,7,52,336,10
+    CONTROL         "&Only portably store changes for those listed",
+                    IDC_INCLUDES,"Button",BS_AUTORADIOBUTTON,7,62,336,10
+    LTEXT           "File System Paths &List",IDC_STATIC,7,69,336,8,NOT 
+                    WS_VISIBLE | WS_TABSTOP
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SHOWSELALWAYS | LVS_SORTASCENDING | LVS_AUTOARRANGE | 
+                    LVS_EDITLABELS | LVS_NOSORTHEADER | WS_BORDER | 
+                    WS_TABSTOP,7,76,336,125
+    PUSHBUTTON      "&Add",IDC_ADD,54,209,100,14,WS_GROUP
+    PUSHBUTTON      "&Remove",IDC_REMOVE,194,209,100,14
+END
+
+IDD_PKG_PREFS_REG DIALOGEX 0, 0, 350, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Registry Usage"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "&Portably store registry changes",IDC_USE,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,20,336,1
+    LTEXT           "Portable registry &file path:",IDC_STATIC,7,26,336,8
+    EDITTEXT        IDC_PATH,7,36,336,12,ES_AUTOHSCROLL
+    CONTROL         "Portably store changes for all &except those listed",
+                    IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
+                    WS_TABSTOP,7,52,336,10
+    CONTROL         "&Only portably store changes for those listed",
+                    IDC_INCLUDES,"Button",BS_AUTORADIOBUTTON,7,62,336,10
+    LTEXT           "Registry Keys &List",IDC_STATIC,7,69,336,8,NOT 
+                    WS_VISIBLE | WS_TABSTOP
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SHOWSELALWAYS | LVS_SORTASCENDING | LVS_AUTOARRANGE | 
+                    LVS_EDITLABELS | LVS_NOSORTHEADER | WS_BORDER | 
+                    WS_TABSTOP,7,76,336,125
+    PUSHBUTTON      "&Add",IDC_ADD,54,209,100,14,WS_GROUP
+    PUSHBUTTON      "&Remove",IDC_REMOVE,194,209,100,14
+END
+
+IDD_PKG_PREFS_PRS DIALOGEX 0, 0, 350, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Portable Registry Storage"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "Portably store changes for all &except those listed",
+                    IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
+                    WS_TABSTOP,7,7,336,10
+    CONTROL         "&Only portably store changes for those listed",
+                    IDC_INCLUDES,"Button",BS_AUTORADIOBUTTON,7,19,336,10
+    LTEXT           "Portable Registry Keys &List",-1,7,29,336,8,NOT 
+                    WS_VISIBLE | WS_TABSTOP
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SHOWSELALWAYS | LVS_SORTASCENDING | LVS_AUTOARRANGE | 
+                    LVS_EDITLABELS | LVS_NOSORTHEADER | WS_BORDER | 
+                    WS_TABSTOP,7,36,336,165
+    PUSHBUTTON      "&Add",IDC_ADD,54,209,100,14,WS_GROUP
+    PUSHBUTTON      "&Remove",IDC_REMOVE,194,209,100,14
 END
 
 
@@ -928,7 +1038,7 @@ BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 303
         TOPMARGIN, 7
-        BOTTOMMARGIN, 203
+        BOTTOMMARGIN, 223
     END
 
     IDD_MAIN_NEW_PKG2, DIALOG
@@ -971,7 +1081,7 @@ BEGIN
     IDD_PKG_PREFS_GENERAL, DIALOG
     BEGIN
         LEFTMARGIN, 7
-        RIGHTMARGIN, 318
+        RIGHTMARGIN, 343
         TOPMARGIN, 7
         BOTTOMMARGIN, 223
     END
@@ -1024,10 +1134,34 @@ BEGIN
         BOTTOMMARGIN, 153
     END
 
+    IDD_PKG_PREFS_SFS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 343
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_PKG_PREFS_REG_TYPE, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 343
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_PKG_PREFS_PRC, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 343
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
     IDD_PKG_PREFS_PFS, DIALOG
     BEGIN
         LEFTMARGIN, 7
-        RIGHTMARGIN, 318
+        RIGHTMARGIN, 343
         TOPMARGIN, 7
         BOTTOMMARGIN, 223
     END
@@ -1035,7 +1169,15 @@ BEGIN
     IDD_PKG_PREFS_REG, DIALOG
     BEGIN
         LEFTMARGIN, 7
-        RIGHTMARGIN, 318
+        RIGHTMARGIN, 343
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_PKG_PREFS_PRS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 343
         TOPMARGIN, 7
         BOTTOMMARGIN, 223
     END
@@ -1057,8 +1199,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,6,4,0
- PRODUCTVERSION 0,6,6,0
+ FILEVERSION 0,6,5,0
+ PRODUCTVERSION 0,6,7,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x29L
@@ -1074,17 +1216,17 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "Your portable app maker\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE\0"
-            VALUE "FileVersion", "0.6.4\0"
+            VALUE "FileVersion", "0.6.5\0"
             VALUE "InternalName", "JauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
             VALUE "OriginalFilename", "JauntePE.exe\0"
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
-            VALUE "ProductVersion", "0.6.6\0"
-            VALUE "SpecialBuild", "20110618-001\0"
+            VALUE "ProductVersion", "0.6.7\0"
+            VALUE "SpecialBuild", "20110706-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -1217,6 +1359,7 @@ BEGIN
             MENUITEM "&Small Icons",                ID_VIEW_LVSMLICO
             MENUITEM "&List",                       ID_VIEW_LVLIST
         END
+        MENUITEM SEPARATOR
         MENUITEM "Add Desktop Folder",          ID_EDIT_NEW_DTOP
         MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
         MENUITEM "Add Documents Folder",        ID_EDIT_NEW_MYDOCS
@@ -1233,34 +1376,41 @@ BEGIN
     END
     POPUP "PFSApp"
     BEGIN
-        MENUITEM "Merged Contents",             ID_EDIT_MERGE
-        MENUITEM "Portably Stored",             ID_EDIT_REDIRECT
+        MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
+        MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
-        MENUITEM "Copy\tCtrl+C",                ID_EDIT_COPY
-        MENUITEM "Delete",                      ID_EDIT_DELETE
-        MENUITEM "Rename",                      ID_EDIT_RENAME
+        MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
+        MENUITEM "&Delete",                     ID_EDIT_DELETE
+        MENUITEM "Rena&me",                     ID_EDIT_RENAME
         MENUITEM SEPARATOR
-        MENUITEM "Add Launcher",                IDC_LAUNCHPKG
+        MENUITEM "&Add Launcher",               IDC_LAUNCHPKG
     END
     POPUP "PFSDoc"
     BEGIN
-        MENUITEM "Merged Contents",             ID_EDIT_MERGE
-        MENUITEM "Portably Stored",             ID_EDIT_REDIRECT
+        MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
+        MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
-        MENUITEM "Copy\tCtrl+C",                ID_EDIT_COPY
-        MENUITEM "Delete",                      ID_EDIT_DELETE
-        MENUITEM "Rename",                      ID_EDIT_RENAME
+        MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
+        MENUITEM "&Delete",                     ID_EDIT_DELETE
+        MENUITEM "Rena&me",                     ID_EDIT_RENAME
         MENUITEM SEPARATOR
-        MENUITEM "Choose Default App...",       ID_EDIT_SET_DEF
+        MENUITEM "Choose Default &App...",      ID_EDIT_SET_DEF
     END
     POPUP "PFSDir"
     BEGIN
-        MENUITEM "Merged Contents",             ID_EDIT_MERGE
-        MENUITEM "Portably Stored",             ID_EDIT_REDIRECT
+        POPUP "&Relocated To"
+        BEGIN
+            MENUITEM "In-Package &Base Folder",     ID_EDIT_RELTOROOT
+            MENUITEM "Out-of-Package &Relative Path", ID_EDIT_RELOUTREL
+            MENUITEM "Out-of-Package &Absolute Path", ID_EDIT_RELOUTABS
+        END
         MENUITEM SEPARATOR
-        MENUITEM "Copy\tCtrl+C",                ID_EDIT_COPY
-        MENUITEM "Delete",                      ID_EDIT_DELETE
-        MENUITEM "Rename",                      ID_EDIT_RENAME
+        MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
+        MENUITEM "&Merged Contents",            ID_EDIT_MERGE
+        MENUITEM SEPARATOR
+        MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
+        MENUITEM "&Delete",                     ID_EDIT_DELETE
+        MENUITEM "Rena&me",                     ID_EDIT_RENAME
     END
     POPUP "RegRoot"
     BEGIN
@@ -1272,6 +1422,7 @@ BEGIN
             MENUITEM "&Small Icons",                ID_VIEW_LVSMLICO
             MENUITEM "&List",                       ID_VIEW_LVLIST
         END
+        MENUITEM SEPARATOR
         MENUITEM "Add Classes Root Key",        ID_EDIT_NEW_HKCR
         MENUITEM "Add Current Config Key",      ID_EDIT_NEW_HKCC
         MENUITEM "Add Current User Key",        ID_EDIT_NEW_HKCU
@@ -1294,21 +1445,21 @@ BEGIN
     END
     POPUP "RegKey"
     BEGIN
-        MENUITEM "Merged Contents",             ID_EDIT_MERGE
-        MENUITEM "Portably Stored",             ID_EDIT_REDIRECT
+        MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
+        MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
-        MENUITEM "Copy\tCtrl+C",                ID_EDIT_COPY
-        MENUITEM "Delete",                      ID_EDIT_DELETE
-        MENUITEM "Rename",                      ID_EDIT_RENAME
+        MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
+        MENUITEM "&Delete",                     ID_EDIT_DELETE
+        MENUITEM "Rena&me",                     ID_EDIT_RENAME
     END
     POPUP "RegVal"
     BEGIN
-        MENUITEM "Merged Contents",             ID_EDIT_MERGE
-        MENUITEM "Portably Stored",             ID_EDIT_REDIRECT
+        MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
+        MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
-        MENUITEM "Copy\tCtrl+C",                ID_EDIT_COPY
-        MENUITEM "Delete",                      ID_EDIT_DELETE
-        MENUITEM "Rename",                      ID_EDIT_RENAME
+        MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
+        MENUITEM "&Delete",                     ID_EDIT_DELETE
+        MENUITEM "Rena&me",                     ID_EDIT_RENAME
     END
     POPUP "PFSNew"
     BEGIN

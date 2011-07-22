@@ -465,8 +465,8 @@ void wfdAppend(HWND hList, const WIN32_FIND_DATAW& wfd, int e)
 
 	ListView_SetItemText(hList, i, col++, (LPTSTR)dir.c_str());
 	ListView_SetItemText(hList, i, col++, (LPTSTR)sht.c_str());
-	ListView_SetItemText(hList, i, col++, fld ? _T("")          : (LPTSTR)siz.c_str());
-	ListView_SetItemText(hList, i, col++, fld ? _T("Directory") : _T("File"));
+	ListView_SetItemText(hList, i, col++, fld ? (LPTSTR)_T("")          : (LPTSTR)siz.c_str());
+	ListView_SetItemText(hList, i, col++, fld ? (LPTSTR)_T("Directory") : (LPTSTR)_T("File"));
 	ListView_SetItemText(hList, i, col++, (LPTSTR)crt.c_str());
 	ListView_SetItemText(hList, i, col++, (LPTSTR)mod.c_str());
 	ListView_SetItemText(hList, i, col++, (LPTSTR)acc.c_str());
@@ -553,7 +553,7 @@ tstring wfdSize(DWORD low, DWORD hih)
 
 	if( !hih && low < 1024 )
 	{
-		_stprintf(tstr, _T("%d B"), (int)low);
+		_sntprintf(tstr, SIZEOF(tstr), _T("%d B"), (int)low);
 	}
 	else
 	{
@@ -571,7 +571,7 @@ tstring wfdSize(DWORD low, DWORD hih)
 			l++;
 		}
 
-		_stprintf(tstr, _T("%.2f %s"), fnbr, lbls[l]);
+		_sntprintf(tstr, SIZEOF(tstr), _T("%.2f %s"), fnbr, lbls[l]);
 	}
 
 	return tstr;

@@ -33,7 +33,9 @@ void  ChgLauncher(ctstring& jplfrpath, ctstring& jpltopath, ctstring& appexpath,
 BYTE* ReadFile(ctstring& path, DWORD& size);
 
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
@@ -51,7 +53,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 //	cmdLine = _T("C:\\myDownloads\\7z920.exe");
 //	cmdLine = _T("C:\\myDownloads\\GPU-Z.0.5.1.exe");
 //	cmdLine = _T("C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe");
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+	cmdLine = "\"C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe\"";
+#else
 	cmdLine = _T("\"C:\\Users\\me\\Desktop\\GPU-Z.0.5.1.exe\"");
+#endif
 #endif
 #else
 	tchar                   modexpath[1024];
@@ -74,7 +80,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 #if    _MSC_VER == 1200
 	cmdline += _T(" ") + string::CharToWChar(cmdLine);
 #else
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+	cmdline += _T(" ") + string::CharToWChar(cmdLine);
+#else
 	cmdline += _T(" ") + tstring(cmdLine);
+#endif
 #endif
 #else
 	cmdline += _T(" ") + tstring(cmdLine);

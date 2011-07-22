@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JPELogger" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JPELogger" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JPELogger" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JPELogger" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JPELogger" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELogger\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="ReleaseU Win32;DebugA Win32;DebugU Win32;ReleaseA Win32;" />
+		</VirtualTargets>
+		<Linker>
+			<Add library="advapi32" />
+			<Add library="comctl32" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JPELogger\Resource\JPELogger.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPELogger\Resource\main.ico" />
+		<Unit filename="..\..\..\Source\JPELogger\Resource\manifest.bin" />
+		<Unit filename="..\..\..\Source\JPELogger\Resource\resource.h" />
+		<Unit filename="..\..\..\Source\JPELogger\main.cpp" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JPEConfigure" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JPEConfigure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JPEConfigure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JPEConfigure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O1" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JPEConfigure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEConfigure\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="DebugA Win32;DebugU Win32;ReleaseA Win32;ReleaseU Win32;" />
+		</VirtualTargets>
+		<Linker>
+			<Add library="comctl32" />
+			<Add library="shlwapi" />
+			<Add library="uxtheme" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JPEConfigure\Resource\main.ico" />
+		<Unit filename="..\..\..\Source\JPEConfigure\Resource\main.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPEConfigure\Resource\manifest.bin" />
+		<Unit filename="..\..\..\Source\JPEConfigure\Resource\resource.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\dialog.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\dialog.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\frameWork.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\genlDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\genlDlg.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\help.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\help.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\helpDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\helpDlg.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\main.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\main.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\mainDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\mainDlg.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\path.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\path.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\persDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\persDlg.h" />
+		<Unit filename="..\..\..\Source\JPEConfigure\string.cpp" />
+		<Unit filename="..\..\..\Source\JPEConfigure\string.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

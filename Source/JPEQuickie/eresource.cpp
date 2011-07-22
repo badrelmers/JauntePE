@@ -79,7 +79,7 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 				pResource->PackData(pResource->iconID, RT_GROUP_ICON, data, size);
 		}
 
-		UnlockResource(hResData);
+//		UnlockResource(hResData);
 		FreeResource(hResData);
 
 		NEWHEADER* nh = (NEWHEADER*)data;
@@ -111,7 +111,7 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 				fi++;
 			}
 
-			UnlockResource(hResData);
+//			UnlockResource(hResData);
 			FreeResource(hResData);
 		}
 
@@ -237,7 +237,7 @@ astring eresource::GetManifest(HMODULE hModule)
 		delete [] str;
 	}
 
-	UnlockResource(hResData);
+//	UnlockResource(hResData);
 	FreeResource(hResData);
 
 	if( hResMod != hModule )
@@ -381,7 +381,7 @@ bool eresource::Extract(HMODULE hModule, UINT resID, ctstring& name, HANDLE* hFi
 
 	if( ret )
 	{
-		*hFileMap = CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE | SEC_COMMIT, 0, extractSize+sizeof(int), name.c_str());
+		*hFileMap = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE | SEC_COMMIT, 0, extractSize+sizeof(int), name.c_str());
 
 		if( *hFileMap )
 		{
@@ -417,7 +417,7 @@ bool eresource::Extract(HMODULE hModule, UINT resID)
 // ----------------------------------------------------------------------------
 void eresource::ExtractClose()
 {
-	UnlockResource(hExtract);
+//	UnlockResource(hExtract);
 	FreeResource(hExtract);
 }
 
@@ -429,6 +429,6 @@ bool eresource::IsThere(HMODULE hModule, UINT resID, int& resSize)
 	HRSRC  hResInfo  = FindResource  (hModule, MAKEINTRESOURCE(resID), RT_RCDATA);
 	DWORD  size      = SizeofResource(hModule, hResInfo);
 	bool   packed    = hResInfo && !size && GetLastError() == ERROR_NOACCESS;
-	resSize          = packed ? -1 :size;
+	resSize          = packed ? -1 : (int)size;
 	return hResInfo != NULL;
 }

@@ -279,6 +279,7 @@
 				ProgramDataBaseFileName=".\ReleaseMin/"
 				WarningLevel="3"
 				SuppressStartupBanner="true"
+				Detect64BitPortabilityProblems="true"
 			/>
 			<Tool
 				Name="VCManagedResourceCompilerTool"

@@ -28,13 +28,13 @@
 // ----------------------------------------------------------------------------
 int sstring::Find(const tstring& str, const tstring& substr)
 {
-	int ret    = tstring::npos;
-	int lenstr = str.size();
-	int lensub = substr.size();
+	size_t ret    = tstring::npos;
+	size_t lenstr = str.size();
+	size_t lensub = substr.size();
 
 	if( lenstr && lensub )
 	{
-		for( int i = 0; i < lenstr-lensub+1; i++ )
+		for( size_t i = 0; i < lenstr-lensub+1; i++ )
 		{
 			if( _tcsnicmp(str.c_str()+i, substr.c_str(), lensub) == 0 )
 			{

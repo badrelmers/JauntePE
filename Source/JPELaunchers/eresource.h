@@ -50,7 +50,7 @@ public:
 	static bool Extract(UINT resID, BYTE**    pDLL);
 
 private:
-	static BOOL CALLBACK ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LPTSTR name, LONG lParam);
+	static BOOL CALLBACK ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LPTSTR name, LONG_PTR lParam);
 
 	static bool    Extract(UINT resID);
 	static void    ExtractClose();
@@ -69,9 +69,9 @@ private:
 
 	struct NEWHEADER
 	{
-		WORD Reserved; 
-		WORD ResType; 
-		WORD ResCount; 
+		WORD Reserved;
+		WORD ResType;
+		WORD ResCount;
 	};
 
 	struct ICONRESDIR

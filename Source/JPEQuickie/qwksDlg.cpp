@@ -32,6 +32,10 @@
 
 #include <commctrl.h>
 
+#ifndef LVN_HOTTRACK
+#define LVN_HOTTRACK (LVN_FIRST-21)
+#endif
+
 struct quickie
 {
 	tstring name;
@@ -151,10 +155,10 @@ bool UpdateList(HWND hDlg)
 
 	bool empty =  list.size() == 0;
 	int  top   =  ListView_GetTopIndex(hList);
-	int  sel   =  ListView_GetNextItem(hList, -1, LVNI_ALL | LVNI_SELECTED);
+	int  sel   =  ListView_GetNextItem(hList, (WPARAM)-1, LVNI_ALL | LVNI_SELECTED);
 	if(  sel   == -1 ) sel = 0;
-	
-	LVITEM lvi      = { LVIF_PARAM, sel, 0, 0, 0, NULL, 0, 0, 0 };
+
+	LVITEM lvi      = { LVIF_PARAM, sel, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, 0 };
 	bool   gotIt    =   ListView_GetItem(hList, &lvi) == TRUE;
 	UINT   selParam =   lvi.lParam;
 	if(    selParam ==  0 && !empty )
@@ -174,9 +178,9 @@ bool UpdateList(HWND hDlg)
 	if( empty )
 	{
 		UINT     mask =   LVCF_FMT | LVCF_SUBITEM | LVCF_TEXT | LVCF_WIDTH;
-		LVCOLUMN lvc0 = { mask, LVCFMT_LEFT,   0, _T(""), 0, 0 };
-		LVCOLUMN lvc1 = { mask, LVCFMT_CENTER, 0, _T(""), 0, 1 };
-		LVITEM   lvi  = { LVIF_TEXT, 0, 0, 0,  0, _T("") };
+		LVCOLUMN lvc0 = { mask, LVCFMT_LEFT,   0, _T(""), 0, 0, 0, 0 };
+		LVCOLUMN lvc1 = { mask, LVCFMT_CENTER, 0, _T(""), 0, 1, 0, 0 };
+		LVITEM   lvi  = { LVIF_TEXT, 0, 0, 0,  0, _T(""), 0, 0, 0, 0, 0, 0, 0 };
 
 		ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT | LVS_EX_TWOCLICKACTIVATE);
 		ListView_InsertColumn  (hList, 0, &lvc0);
@@ -192,11 +196,11 @@ bool UpdateList(HWND hDlg)
 	else
 	{
 		HIMAGELIST hIL  =   ImageList_Create(16, 16, ILC_COLOR32 | ILC_MASK, 0, 1);
-		LVCOLUMN   lvc0 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_LEFT,   0, _T("Name"),        0, 0 };
-		LVCOLUMN   lvc1 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_LEFT,   0, _T("Application"), 0, 1 };
-		LVCOLUMN   lvc2 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_CENTER, 0, _T("Job Runs"),    0, 2 };
-		LVCOLUMN   lvc3 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_CENTER, 0, _T("App Runs"),    0, 3 };
-		LVITEM     lvi  = { LVIF_TEXT | LVIF_IMAGE, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+		LVCOLUMN   lvc0 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_LEFT,   0, _T("Name"),        0, 0, 0, 0 };
+		LVCOLUMN   lvc1 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_LEFT,   0, _T("Application"), 0, 1, 0, 0 };
+		LVCOLUMN   lvc2 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_CENTER, 0, _T("Job Runs"),    0, 2, 0, 0 };
+		LVCOLUMN   lvc3 = { LVCF_TEXT | LVCF_FMT,   LVCFMT_CENTER, 0, _T("App Runs"),    0, 3, 0, 0 };
+		LVITEM     lvi  = { LVIF_TEXT | LVIF_IMAGE, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 		ListView_InsertColumn(hList, 0, &lvc0);
 		ListView_InsertColumn(hList, 1, &lvc1);
@@ -206,7 +210,7 @@ bool UpdateList(HWND hDlg)
 		ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT | LVS_EX_TWOCLICKACTIVATE | LVS_EX_SUBITEMIMAGES);
 		ListView_SetImageList(hList, hIL, LVSIL_SMALL);
 
-		for( int i = 0; i < SIZEOF(icons); i++ )
+		for( size_t i = 0; i < SIZEOF(icons); i++ )
 		{
 //			hIco = LoadIcon(hMod, MAKEINTRESOURCE(icons[i]));
 			switch( icons[i] )
@@ -286,7 +290,7 @@ bool UpdateList(HWND hDlg)
 		r.top = (r.bottom - r.top)*top;
 		ListView_Scroll(hList, r.left, r.top);
 
-		LVFINDINFO lvfi = { LVFI_PARAM, NULL, selParam };
+		LVFINDINFO lvfi = { LVFI_PARAM, NULL, selParam, 0, 0, 0 };
 		sel = ListView_FindItem(hList, -1, &lvfi);
 
 		if( sel >= 0 )
@@ -310,7 +314,7 @@ DWORD WINAPI DirChngProc(LPVOID pParam)
 	HANDLE  hWait[] = { gStop,  INVALID_HANDLE_VALUE,          INVALID_HANDLE_VALUE,         INVALID_HANDLE_VALUE };
 	DWORD   filts[] = {  0,     FILE_NOTIFY_CHANGE_LAST_WRITE, FILE_NOTIFY_CHANGE_FILE_NAME, FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_ATTRIBUTES };
 	tstring homes[] = { _T(""), gRuntime.dir,                  gRuntime.dir + QUICKPTH,      gRuntime.dir + QWIKSPTH };
-	int     nWait   =   SIZEOF(hWait), c;
+	size_t  nWait   =   SIZEOF(hWait), c;
 	bool    okay    =   true;
 
 	WIN32_FILE_ATTRIBUTE_DATA wfadProfile;
@@ -331,7 +335,7 @@ DWORD WINAPI DirChngProc(LPVOID pParam)
 		while( true )
 		{
 			DWORD event  = WaitForMultipleObjects(nWait, hWait, FALSE, INFINITE);
-			if(   event >= WAIT_OBJECT_0 && (event < WAIT_OBJECT_0+nWait) )
+			if(   event >= (DWORD)WAIT_OBJECT_0 && event < (DWORD)(WAIT_OBJECT_0+nWait) )
 			{
 				int type =  event - WAIT_OBJECT_0;
 
@@ -376,7 +380,7 @@ int GetSelected(HWND hDlg, tstring& selName, tstring& selApp, tstring& selIni)
 	HWND hList =   GetDlgItem(hDlg, IDC_LIST);
 	bool okay  =   ListView_GetSelectedCount(hList) > 0;
 	if( !okay )    return -1;
-	int  i =       ListView_GetNextItem(hList, -1, LVNI_ALL | LVNI_SELECTED);
+	int  i =       ListView_GetNextItem(hList, (WPARAM)-1, LVNI_ALL | LVNI_SELECTED);
 	if(  i == -1 ) return -1;
 
 	tchar name[MAX_PATH] = _T("");
@@ -525,7 +529,7 @@ BOOL CALLBACK QwksDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_NOTIFY:
 		{
 			UINT   ctlID = wParam;
-		    NMHDR* pNMH  = (NMHDR*)lParam; 
+		    NMHDR* pNMH  = (NMHDR*)lParam;
 
 			if( ctlID   != IDC_LIST ) break;
 
@@ -855,13 +859,13 @@ BOOL CALLBACK JDtlDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			SetDlgItemText(hDlg, IDC_JOBRUNS, runs.c_str());
 			SetDlgItemText(hDlg, IDC_APPRUNS, prcs.c_str());
 
-			for( int d = 0; d < SIZEOF(dtls); d++ )
+			for( size_t d = 0; d < SIZEOF(dtls); d++ )
 			{
 				int i = SendDlgItemMessage(hDlg, IDC_LIST, CB_ADDSTRING,   0, (LPARAM)dtls[d]);
 				int e = SendDlgItemMessage(hDlg, IDC_LIST, CB_SETITEMDATA, i, (LPARAM)typs[d]);
 			}
 
-			SendDlgItemMessage(hDlg, IDC_LIST, CB_SELECTSTRING,  -1, (LPARAM)dtls[0]);
+			SendDlgItemMessage(hDlg, IDC_LIST, CB_SELECTSTRING, (WPARAM)-1, (LPARAM)dtls[0]);
 			PostMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDC_LIST, CBN_SELCHANGE), (LPARAM)GetDlgItem(hDlg, IDC_LIST));
 
 			ListView_SetExtendedListViewStyle(GetDlgItem(hDlg, IDC_DETAIL), LVS_EX_FULLROWSELECT | LVS_EX_TWOCLICKACTIVATE);
@@ -932,7 +936,7 @@ void JobDtlAppRuns(HWND hDlg, HWND hList, LPCTSTR filter, jdtlDlgParms* parms)
 	int      col;
 	ulong    dif;
 	tstring  txt;
-	LVITEM   lvi    = {  LVIF_TEXT, 0, 0 };
+	LVITEM   lvi    = {  LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 //	LPCTSTR  cols[] = { _T("Run #"), _T("Job ID"), _T("App"), _T("Status"), _T("Startup"), _T("Run Length"), _T("Idle Point"), _T("Init Funcs"), _T("Total Funcs") };
 //  bool     ctrs[] = {     true,        false,        false,     false,        false,         false,            false,            true,             true };
 //	bool     hdrs[] = {     true,        false,        false,     false,        false,         false,            false,            true,             true };
@@ -1003,7 +1007,7 @@ void JobDtlAppRuns(HWND hDlg, HWND hList, LPCTSTR filter, jdtlDlgParms* parms)
 
 	if( ListView_GetItemCount(hList) )
 	{
-		for( int c = 1; c < SIZEOF(cols); c++ )
+		for( size_t c = 1; c < SIZEOF(cols); c++ )
 			ListView_SetColumnWidth(hList, c, hdrs[c] ? LVSCW_AUTOSIZE_USEHEADER : LVSCW_AUTOSIZE);
 	}
 
@@ -1345,7 +1349,7 @@ void JobDtlSpecialFolds(HWND hDlg, HWND hList, LPCTSTR filter, jdtlDlgParms* par
 {
 	tstring  txt;
 	tstrings skys[2], svls[2];
-	LVITEM   lvi    = { LVIF_TEXT, 0, 0 };
+	LVITEM   lvi    = { LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	LPCTSTR  cols[] = { _T("Type"), _T("Folder #"), _T("Path") };
 
 	JobDtlSetCols(hList, cols, SIZEOF(cols), true);
@@ -1411,11 +1415,11 @@ tstring JobDtlGetDirPath(ctstring& _path, ctstrings* keys, ctstrings* vals, bool
 // ----------------------------------------------------------------------------
 void JobDtlSetCols(HWND hList, LPCTSTR* cols, int ncol, bool sort, bool* ctrs)
 {
-	int      c;
+	size_t   c;
 	tstring  txt;
-	LVCOLUMN lvc = { LVCF_TEXT | LVCF_FMT, 0, 0 };
+	LVCOLUMN lvc = { LVCF_TEXT | LVCF_FMT, 0, 0, 0, 0, 0, 0, 0 };
 
-	for( c = 0; c < ncol; c++ )
+	for( c = 0; c < (size_t)ncol; c++ )
 	{
 		lvc.pszText = (LPTSTR)cols[c];
 		lvc.fmt     = ctrs && ctrs[c] ? LVCFMT_CENTER : LVCFMT_LEFT;
@@ -1448,7 +1452,7 @@ void JobDtlSetList(HWND hDlg, HWND hList, LPCTSTR filter, const job& runs, ctstr
 	bool      all    =    sects.size() >  1;
 	tstring   path   =   _T("path");
 	tstring   full   =   _T("full");
-	LVITEM    lvi    = {  LVIF_TEXT,   0, 0 };
+	LVITEM    lvi    = {  LVIF_TEXT,   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 //	LPCTSTR   alls[] = { _T("Path"), _T("Type") };
 	LPCTSTR   alls[] = { _T("Path") };
 	LPCTSTR   nrms[] = { _T("Path") };
@@ -1541,7 +1545,7 @@ void JobDtlSetSeqCalls(HWND hDlg, HWND hList, LPCTSTR filter, jdtlDlgParms* parm
 	bool     use;
 	tstring  seq, pth, api, mod, red;
 	tstrings keys,  vals;
-	LVITEM   lvi    = {  LVIF_TEXT, 0, 0 };
+	LVITEM   lvi    = {  LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	LPCTSTR  cols[] = { _T("Seq #"), _T("Path"), _T("API Function"), _T("Caller"), _T("Redirected") };
 	bool     ctrs[] = {     true,        false,      true,               true,         true };
 	bool     hdrs[] = {     true,        false,      true,               true,         true };
@@ -1592,8 +1596,8 @@ void JobDtlSetSeqCalls(HWND hDlg, HWND hList, LPCTSTR filter, jdtlDlgParms* parm
 					{
 						tchar num[16];
 						int   n = _ttol(seq.c_str());
-						_stprintf(num, _T("%5.5d"), n);
-						seq     = num;
+						_sntprintf(num, SIZEOF(num), _T("%5.5d"), n);
+						seq     =  num;
 					}
 
 //					lvi.iItem    = s   - 1;
@@ -1618,7 +1622,7 @@ void JobDtlSetSeqCalls(HWND hDlg, HWND hList, LPCTSTR filter, jdtlDlgParms* parm
 
 	if( ListView_GetItemCount(hList) )
 	{
-		for( int c = 1; c < SIZEOF(cols); c++ )
+		for( size_t c = 1; c < SIZEOF(cols); c++ )
 			ListView_SetColumnWidth(hList, c, hdrs[c] ? LVSCW_AUTOSIZE_USEHEADER : LVSCW_AUTOSIZE);
 	}
 

@@ -164,7 +164,7 @@ BOOL CALLBACK PackDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 							static UINT ctlIDs[] = { IDC_BROWSE, IDC_NORMAL, IDC_FULLOPT, IDC_PARTOPT, IDC_DISCOVERY, IDC_UPXAPPS, IDC_INITOPT, IDC_INEXECFG, IDC_BESTFITRT };
 
-							for( int c = 0; c < SIZEOF(ctlIDs); c++ )
+							for( size_t c = 0; c < SIZEOF(ctlIDs); c++ )
 							{
 								EnableWindow(GetDlgItem(hDlg, ctlIDs[c]), !quickies);
 							}

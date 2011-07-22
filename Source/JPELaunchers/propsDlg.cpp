@@ -553,7 +553,7 @@ BOOL CALLBACK propsDlg::PropsAppRProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			static LPCTSTR runTypes[] = { _T("Hidden"), _T("Minimized"), _T("Maximized"), _T("Normal") };
 			tstring sect              =   GetWndText(hDlg);
 
-			for( int t = 0; t < SIZEOF(runTypes); t++ )
+			for( size_t t = 0; t < SIZEOF(runTypes); t++ )
 			{
 				tstring text = settings::GetLocaleString(sect.c_str(), runTypes[t], runTypes[t]);
 				SendDlgItemMessage(hDlg, IDC_RUNTYPE, CB_ADDSTRING, 0, (LPARAM)text.c_str());
@@ -561,7 +561,7 @@ BOOL CALLBACK propsDlg::PropsAppRProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			static LPCTSTR runPriorities[] = { _T("Idle"), _T("Normal"), _T("High"), _T("Realtime") };
 
-			for( int p = 0; p < SIZEOF(runPriorities); p++ )
+			for( size_t p = 0; p < SIZEOF(runPriorities); p++ )
 			{
 				tstring text = settings::GetLocaleString(sect.c_str(), runPriorities[p], runPriorities[p]);
 				SendDlgItemMessage(hDlg, IDC_RUNPRIORITY, CB_ADDSTRING, 0, (LPARAM)text.c_str());
@@ -797,14 +797,14 @@ BOOL CALLBACK propsDlg::PropsPlgsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				static LPCTSTR columns[] = { _T("Name"), _T("Description") };
 				static bool    coldata[] = {     false,      false         };
 
-				for( int c = 0; c < SIZEOF(columns); c++ )
+				for( size_t c = 0; c < SIZEOF(columns); c++ )
 				{
 					LVCOLUMN lvc = { LVCF_TEXT, 0, 0, (LPTSTR)columns[c], 0, 0, 0, 0 };
 					plugins.InsertColumn(c, lvc);
 				}
 
 				int    itm  =   0;
-				LVITEM lvi  = { LVIF_TEXT, 0, 0, 0, 0, (LPTSTR)NULL, 0, 0, NULL, 0 };
+				LVITEM lvi  = { LVIF_TEXT, 0, 0, 0, 0, (LPTSTR)NULL, 0, 0, 0, 0, 0, 0, 0 };
 
 				LPCTSTR plugs[] =
 				{
@@ -814,7 +814,7 @@ BOOL CALLBACK propsDlg::PropsPlgsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					_T("Shell usage"), _T("Prevent shell's \"recent files\" additions")
 				};
 
-				for( int p = 0; p < SIZEOF(plugs); p += 2 )
+				for( size_t p = 0; p < SIZEOF(plugs); p += 2 )
 				{
 					lvi.pszText = (LPTSTR)plugs[p];
 					itm         = plugins.InsertItem(lvi);
@@ -861,7 +861,7 @@ BOOL CALLBACK propsDlg::PropsPlgsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 				FindClose(hFind);*/
 
-				for( int c = 0; c < SIZEOF(columns); c++ )
+				for( size_t c = 0; c < SIZEOF(columns); c++ )
 					plugins.SetColumnWidth(c, coldata[c] ? LVSCW_AUTOSIZE : LVSCW_AUTOSIZE_USEHEADER );
 			}
 
@@ -969,7 +969,7 @@ BOOL CALLBACK propsDlg::PropsRegrProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 //				UINT ids[] = { IDC_FILLINREG, IDC_MEMREG2, IDC_MEMREG3, IDC_BINTYPE, IDC_DIRLBL,  IDC_PATH,    IDC_BROWSE, IDC_STORE    };
 //				bool cds[] = { gpLA != NULL,  inmemory,    inmemory,    binary,      true,        true,        true,       gpLA == NULL };
 
-				for( int i = 0; i < SIZEOF(ids); i++ )
+				for( size_t i = 0; i < SIZEOF(ids); i++ )
 				{
 					if( cds[i] )
 						EnableWindow(GetDlgItem(hDlg, ids[i]), TRUE);
@@ -1010,7 +1010,7 @@ BOOL CALLBACK propsDlg::PropsRegrProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 								UINT ids[]     = { IDC_MEMREG1, IDC_MEMREG2, IDC_MEMREG3, IDC_BINTYPE };
 								bool cds[]     = { memReg,      memReg,      memReg,      binary };
 
-								for( int i = 0; i < SIZEOF(ids); i++ )
+								for( size_t i  = 0; i < SIZEOF(ids); i++ )
 								{
 									EnableWindow(GetDlgItem(hDlg, ids[i]), cds[i] ? TRUE : FALSE);
 									if( !memReg )
@@ -1237,7 +1237,7 @@ BOOL CALLBACK propsDlg::PropsExecProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 //				UINT ids[] = { IDC_INJECTONLY, IDC_PIPEONLY, IDC_LOGRUN, IDC_USEASDEF };
 				UINT ids[] = { IDC_INJECTONLY, IDC_PIPEONLY, IDC_LOGRUN };
 
-				for( int i = 0; i < SIZEOF(ids); i++ )
+				for( size_t i = 0; i < SIZEOF(ids); i++ )
 				{
 					ShowWindow  (GetDlgItem(hDlg, ids[i]), SW_SHOW);
 					EnableWindow(GetDlgItem(hDlg, ids[i]), TRUE);
@@ -1452,10 +1452,10 @@ BOOL CALLBACK propsDlg::PropsDrvsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			LPCTSTR types [] = { _T("Removable"), _T("Fixed") };
 			LPCTSTR crypts[] = { _T("None"),      _T("Simple XOR"), _T("RCA RS4"), _T("Rijndael") };
 
-			for( int t = 0; t < SIZEOF(types);   t++ )
+			for( size_t t = 0; t < SIZEOF(types);   t++ )
 			SendDlgItemMessage(hDlg, IDC_TYPE,   CB_ADDSTRING, 0, (LPARAM)types [t]);
 
-			for( int c = 0; c < SIZEOF(crypts);  c++ )
+			for( size_t c = 0; c < SIZEOF(crypts);  c++ )
 			SendDlgItemMessage(hDlg, IDC_CRYPTO, CB_ADDSTRING, 0, (LPARAM)crypts[c]);
 
 			bool useDrvs = gpIni ? gpIni->Get(baseSect, _T("Use"), gpOpts->fakeDrvs) : gpOpts->fakeDrvs;
@@ -1669,7 +1669,7 @@ BOOL CALLBACK propsDlg::PropsTabsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				style      |=   WS_CHILD;
 				SetWindowLong(hTab, GWL_STYLE, style);
 				SetParent    (hTab, hDlg);
-				SetWindowPos (hTab, hTabs, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE); 
+				SetWindowPos (hTab, hTabs, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
 				MoveWindow(hTab, cr.left, cr.top, cr.right, cr.bottom, FALSE);
 				ShowWindow(hTab, t == 0 ? SW_SHOW : SW_HIDE);
 			}
@@ -1690,7 +1690,7 @@ BOOL CALLBACK propsDlg::PropsTabsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			{
 			case TCN_SELCHANGE:
 				{
-					TCITEM tci   = { TCIF_PARAM };
+					TCITEM tci   = { TCIF_PARAM, 0, 0, 0, 0, 0, 0 };
 					int    tab   = TabCtrl_GetCurSel(pNMH->hwndFrom);
 					int    nTabs = TabCtrl_GetItemCount(pNMH->hwndFrom);
 
@@ -1704,7 +1704,7 @@ BOOL CALLBACK propsDlg::PropsTabsProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_APPLY:
 				{
-					TCITEM tci   = { TCIF_PARAM };
+					TCITEM tci   = { TCIF_PARAM, 0, 0, 0, 0, 0, 0 };
 					HWND   hTabs = GetDlgItem(hDlg, IDC_TABS);
 					int    nTabs = TabCtrl_GetItemCount(hTabs);
 
@@ -1824,14 +1824,14 @@ BOOL CALLBACK propsDlg::PropsXcptProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 								   IDC_EXCMOD,   IDC_INCMOD,   IDC_IGNMOD,
 								   IDC_EXCDEL,   IDC_INCDEL,   IDC_IGNDEL };
 
-					for( int l = 0; l < SIZEOF(lst); l++ )
+					for( size_t l = 0; l < SIZEOF(lst); l++ )
 					{
 						GetWindowRect(GetDlgItem(hDlg, lst[l]), &cr);
 						MapWindowPoints(NULL, hDlg, (POINT*)&cr, 2);
 						MoveWindow(GetDlgItem(hDlg, lst[l]), cr.left, cr.top, cr.right-cr.left+dw, cr.bottom-cr.top+dh, FALSE);
 					}
 
-					for( int b = 0; b < SIZEOF(btn); b++ )
+					for( size_t b = 0; b < SIZEOF(btn); b++ )
 					{
 						GetWindowRect(GetDlgItem(hDlg, btn[b]), &cr);
 						MapWindowPoints(NULL, hDlg, (POINT*)&cr, 2);
@@ -1873,8 +1873,8 @@ BOOL CALLBACK propsDlg::PropsXcptProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					case IDC_INCADD:
 					case IDC_IGNADD:
 						{
-							DLGPROC   proc;
-							UINT      iDlg, iList, iMod, iDel;
+							DLGPROC   proc = NULL;
+							UINT      iDlg = 0, iList = 0, iMod = 0, iDel = 0;
 							pathParms parms;
 
 							parms.type   = LOWORD(wParam);
@@ -1933,8 +1933,8 @@ BOOL CALLBACK propsDlg::PropsXcptProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					case IDC_INCMOD:
 					case IDC_IGNMOD:
 						{
-							DLGPROC   proc;
-							UINT      iDlg, iList;
+							DLGPROC   proc = NULL;
+							UINT      iDlg = 0, iList = 0;
 							pathParms parms;
 
 							TCHAR lpath[MAX_PATH] = _T("");
@@ -1994,8 +1994,8 @@ BOOL CALLBACK propsDlg::PropsXcptProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					case IDC_INCDEL:
 					case IDC_IGNDEL:
 						{
-							UINT iList, iMod;
-							int  tab = TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS));
+							UINT iList = 0, iMod = 0;
+							int  tab   = TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS));
 
 							switch( tab )
 							{
@@ -2036,7 +2036,7 @@ BOOL CALLBACK propsDlg::PropsXcptProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						delete [] sels;
 					}
 
-					UINT    mid, did;
+					UINT    mid = 0, did = 0;
 					switch( LOWORD(wParam) )
 					{
 					case IDC_EXCLUDES: mid = IDC_EXCMOD; did = IDC_EXCDEL; break;
@@ -2062,7 +2062,7 @@ BOOL CALLBACK propsDlg::PropsXcptProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 						if( modify )
 						{
-							UINT    iBtn;
+							UINT    iBtn = 0;
 							switch( LOWORD(wParam) )
 							{
 							case IDC_EXCLUDES: iBtn = IDC_EXCMOD; break;
@@ -2120,7 +2120,7 @@ BOOL CALLBACK propsDlg::PropsXcptProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						{
 							BOOL show = FALSE;
 
-							for( int i = 0; i < SIZEOF(excids); i++ )
+							for( size_t i = 0; i < SIZEOF(excids); i++ )
 							{
 								if( hChild == GetDlgItem(hDlg, ids[i]) )
 								{
@@ -2561,11 +2561,11 @@ BOOL CALLBACK propsDlg::PropsFSCUProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			{
 				tstring ssct;
 				tstring sects = gpIni ? gpIni->Get() : _T("");
-				int     begc  = 0, endc;
+				size_t  begc  = 0, endc;
 				#define DELIM _T(';')
 				#define BEGNM  15
 
-				int     maxw = 0;
+				size_t  maxw = 0;
 				HWND    hLst = GetDlgItem(hDlg, IDC_COMPUSER);
 				HDC     hDC  = GetDC(hLst);
 
@@ -2835,7 +2835,7 @@ BOOL CALLBACK propsDlg::PropsHokPProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				_T("GetProfileIntW"),                 _T("GetProfileSectionW"),             _T("GetProfileStringW"),
 				_T("WriteProfileSectionW"),           _T("WriteProfileStringW")
 			};
-			for( int f = 0; f < SIZEOF(names); f++ )
+			for( size_t f = 0; f < SIZEOF(names); f++ )
 				SendDlgItemMessage(hDlg, IDC_PATH, CB_ADDSTRING, 0, (LPARAM)names[f]);
 
 			return TRUE;

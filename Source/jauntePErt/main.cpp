@@ -1026,7 +1026,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 //	{
 		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - about to create deferred hooks thread", false);
 		DWORD  tid;
-		HANDLE hThread = CreateThread(NULL, 0, DeferredThreadProc, (LPVOID)GetCurrentThreadId(), 0, &tid);
+		HANDLE hThread = CreateThread(NULL, 0, DeferredThreadProc, UlongToPtr(GetCurrentThreadId()), 0, &tid);
 		#ifdef WIDPLUGIN
 		if( !gPipeData.launchApp && wid::gIdentMode )
 			wid::gDeferThread = hThread;
@@ -1648,12 +1648,22 @@ DWORD WINAPI DeferredThreadProc(LPVOID lParam)
 {
 	ByPassAllBeg();
 
-	DWORD  thd1stId = (DWORD)lParam; // initial thread's id
+	DWORD  thd1stId = (DWORD)PtrToUlong(lParam); // initial thread's id
 	DWORD  prcessId =  GetCurrentProcessId();
 	HANDLE hProcess =  GetCurrentProcess();
 	HANDLE hThread  =  GetCurrentThread();
+	HMODULE hUser   =  LoadLibraryA("user32.dll");
+	FARPROC pFunc   =  GetProcAddress(hUser, "WaitForInputIdle");
 
-	WaitForInputIdle(hProcess, INFINITE);
+	if( pFunc )
+	{
+		typedef int (*tdWaitForInputIdle)(HANDLE hProcess, DWORD milliSecs);
+		tdWaitForInputIdle pWaitForInputIdle = (tdWaitForInputIdle)pFunc;
+		pWaitForInputIdle(hProcess, INFINITE);
+	}
+
+	if( hUser )
+		FreeLibrary(hUser);
 
 //#ifdef TIMEFUNCS
 	gFuncsInit = sys::GetFTime();
@@ -2817,30 +2827,42 @@ INT __stdcall teExceptionFilter(DWORD code)
 // ----------------------------------------------------------------------------
 void ShowErrorMsg(LPCSTR message, LPCSTR exePath, bool choose, bool& error)
 {
-	CHAR msg[4096], fname[MAXPATH], ext[MAXPATH];
+	CHAR msg[1024], fname[MAXPATH], ext[MAXPATH];
 
 	_splitpath(exePath ? exePath : gaexePath, NULL, NULL, fname, ext);
 	strcat    (fname, ext);
 
+	error = true; // default to terminating the process
+
 	if( choose )
 	{
 		_snprintf(msg, SIZEOF(msg), "%s\n\n"
-				"You can either terminate this %s application process or\n"
-				"allow it to continue without the " APPNAMEA " required processing.\n\n"
-				"Would you prefer to terminate the process?",
-				message, fname);
+				 "You can either terminate this %s application process or\n"
+				 "allow it to continue without the " APPNAMEA " required processing.\n\n"
+				 "Would you prefer to terminate the process?",
+				  message, fname);
 	}
 	else
 	{
 		_snprintf(msg, SIZEOF(msg), "%s\n\n"
-				"This %s application process will now be terminated.",
-				message, fname);
+				 "This %s application process will now be terminated.",
+				  message, fname);
 	}
 
 	ByPassAllBeg();
 
-	UINT flags = MB_ICONERROR | MB_SETFOREGROUND | MB_TASKMODAL | MB_TOPMOST | (choose ? MB_YESNO : MB_OK);
-	error      = MessageBoxA(NULL, msg, DLLNAMEA " Runtime Error", flags) != IDNO;
+	HMODULE hUser = LoadLibraryA("user32.dll");
+	FARPROC pFunc = GetProcAddress(hUser, "MessageBoxA");
+	if(     pFunc )
+	{
+		typedef int (*tdMessageBoxA)(HWND hWnd, LPCSTR text, LPCSTR title, UINT type);
+		tdMessageBoxA  pMessageBoxA = (tdMessageBoxA)pFunc;
+		UINT flags =   MB_ICONERROR | MB_SETFOREGROUND | MB_TASKMODAL | MB_TOPMOST | (choose ? MB_YESNO : MB_OK);
+		error      =   pMessageBoxA(NULL, msg, DLLNAMEA " Runtime Error", flags) != IDNO;
+	}
+
+	if( hUser )
+		FreeLibrary(hUser);
 
 	ByPassAllEnd();
 }

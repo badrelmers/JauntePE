@@ -29,6 +29,7 @@ echo ".png\" width='95%'></center>";
 ?>
 </p>
 <p>
+<center>content &copy; JPE on SF and made available via <a href="http://en.wikipedia.org/wiki/Wikipedia:Text_of_Creative_Commons_Attribution-ShareAlike_3.0_Unported_License">CCA-ShareAlike</a></center>
 <center>jpe icon &copy; lance lueloff aka kundalini</center>
 <center>site css &copy; plastic of <a href="http://virtualplastic.net">virtual plastic</a></center>
 </p>

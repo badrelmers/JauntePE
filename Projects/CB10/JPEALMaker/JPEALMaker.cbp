@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JPEALMaker" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JPEALMaker" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JPEALMaker" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JPEALMaker" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O1" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JPEALMaker" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEALMaker\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="DebugA Win32;DebugU Win32;ReleaseA Win32;ReleaseU Win32;" />
+		</VirtualTargets>
+		<Linker>
+			<Add library="shlwapi" />
+			<Add library="version" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JPEALMaker\eresource.cpp" />
+		<Unit filename="..\..\..\Source\JPEALMaker\eresource.h" />
+		<Unit filename="..\..\..\Source\JPEALMaker\frameWork.h" />
+		<Unit filename="..\..\..\Source\JPEALMaker\main.cpp" />
+		<Unit filename="..\..\..\Source\JPEALMaker\path.cpp" />
+		<Unit filename="..\..\..\Source\JPEALMaker\path.h" />
+		<Unit filename="..\..\..\Source\JPEALMaker\string.cpp" />
+		<Unit filename="..\..\..\Source\JPEALMaker\string.h" />
+		<Unit filename="..\..\..\Source\JPEALMaker\version.cpp" />
+		<Unit filename="..\..\..\Source\JPEALMaker\version.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+			<lib_finder disable_auto="1" />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

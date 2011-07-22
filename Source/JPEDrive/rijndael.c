@@ -29,6 +29,10 @@
 #define   uchar   unsigned char
 #define   ulong   unsigned long
 
+#ifndef __min
+#define __min(x,y) (x < y ? x : y)
+#endif
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void reaDecrypt(void* buf, int buflen, int filpos, const void* pwd, int pwdlen)
@@ -115,27 +119,27 @@ void reaEncrypt(void* buf, int buflen, int filpos, const void* pwd, int pwdlen)
 // ----------------------------------------------------------------------------
 /*
 Title:
-    Rijndael Encryption Algorithm 
+    Rijndael Encryption Algorithm
 Language:
-    C 
+    C
 Author:
     Philip J. Erdelsky
 
         * pje@efgh.com
-        * http://www.alumni.caltech.edu/~pje/ 
+        * http://www.alumni.caltech.edu/~pje/
 
 Date:
-    September 3, 2002 
+    September 3, 2002
 Usage:
-    Public domain; no restrictions on use 
+    Public domain; no restrictions on use
 Portability:
-    Any C environment, also compiles as C++ 
+    Any C environment, also compiles as C++
 Keywords:
-    rijndael, cryptography 
+    rijndael, cryptography
 Abstract:
-    A C package for the Rijndael Encryption Algorithm 
+    A C package for the Rijndael Encryption Algorithm
 Source code:
-    rijndael.txt 
+    rijndael.txt
 
 The Rijndael encryption algorithm has been designed to replace the aging DES algorithm.
 Like DES, it is a block cipher. It uses 128-bit, 192-bit or 256-bit keys. This
@@ -146,7 +150,7 @@ public domain by the following persons:
 
     * Vincent Rijmen vincent.rijmen@esat.kuleuven.ac.be
     * Antoon Bosselaers antoon.bosselaers@esat.kuleuven.ac.be
-    * Paulo Barreto paulo.barreto@terra.com.br 
+    * Paulo Barreto paulo.barreto@terra.com.br
 
 The original code has been posted as rijndael.zip.
 

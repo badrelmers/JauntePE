@@ -20,6 +20,7 @@
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #include "path.h"
+#include "string.h"
 #include <shlwapi.h>
 
 // ----------------------------------------------------------------------------
@@ -84,7 +85,21 @@ bool path::IsApp(ctstring& path)
 bool path::IsApp(LPCTSTR path)
 {
 	DWORD  type;
-	return GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
+//	return GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
+#if   defined(_WIN32)
+	bool   ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
+#elif defined(_WIN64)
+	bool   ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_64BIT_BINARY));
+#else
+	bool   ret = false;
+#endif
+	if( !ret )
+	{
+		tstring ext = string::split(path, false, false, false, true);
+		ret = _tcsicmp(ext.c_str(), _T(".bat")) == 0 || _tcsicmp(ext.c_str(), _T(".cmd")) == 0;
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -112,6 +127,83 @@ ulong path::Attr(ctstring& path)
 ulong path::Attr(LPCTSTR path)
 {
 	return GetFileAttributes(path);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+DWORD path::BinaryType(LPCTSTR path)
+{
+	DWORD type = SCS_UNK_BINARY;
+
+	if( !GetBinaryType(path, &type) )
+	{
+		tstring pext = string::split(path, false, false, false, true);
+
+		if( _tcsicmp(pext.c_str(), _T(".bat")) == 0 )
+		{
+			type = SCS_BAT_BINARY;
+		}
+		else
+		if( _tcsicmp(pext.c_str(), _T(".cmd")) == 0 )
+		{
+			type = SCS_CMD_BINARY;
+		}
+		else
+		{
+			HANDLE hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
+
+			if( hFile && hFile != INVALID_HANDLE_VALUE )
+			{
+				#define stsizeof(s,m) sizeof(&(((s *)0)->m))
+
+				IMAGE_NT_HEADERS ntHeader;
+				BYTE             buffer[1024];
+				DWORD            nread, addressPE;
+				const DWORD      badptr   = 0xFFFFFFFF;
+				const int        offsetPE = offsetof(IMAGE_DOS_HEADER, e_lfanew);
+				const int        sizeofPE = stsizeof(IMAGE_DOS_HEADER, e_lfanew);
+				const int        sizeofNT = sizeof(ntHeader);
+				bool             ok       = true;
+
+				if( ok ) ok = SetFilePointer(hFile, 0,          0, FILE_BEGIN)       != badptr;
+				if( ok ) ok = ReadFile      (hFile, buffer,     2,        &nread, 0) == TRUE;
+				if( ok ) ok = nread              == 2;
+				if( ok ) ok = buffer[0]          =='M' && buffer[1] =='Z';
+				if( ok ) ok = SetFilePointer(hFile, offsetPE,   0, FILE_BEGIN)       != badptr;
+				if( ok ) ok = ReadFile      (hFile, &addressPE, sizeofPE, &nread, 0) == TRUE;
+				if( ok ) ok = nread              == sizeofPE;
+				if( ok ) ok = SetFilePointer(hFile, addressPE,  0, FILE_BEGIN)       != badptr;
+				if( ok ) ok = ReadFile      (hFile, &ntHeader,  sizeofNT, &nread, 0) == TRUE;
+				if( ok ) ok = nread              == sizeofNT;
+				if( ok ) ok = ntHeader.Signature == IMAGE_NT_SIGNATURE;
+
+				CloseHandle(hFile);
+
+				if( ok )
+				{
+					bool dll = (ntHeader.FileHeader.Characteristics & IMAGE_FILE_DLL) == IMAGE_FILE_DLL;
+
+					if( ntHeader.FileHeader.Machine )
+					{
+						switch( ntHeader.FileHeader.Machine )
+						{
+						case IMAGE_FILE_MACHINE_ALPHA64:
+						case IMAGE_FILE_MACHINE_AMD64:
+						case IMAGE_FILE_MACHINE_IA64:
+							type = dll ? SCS_64BIT_BINARY_DLL : SCS_64BIT_BINARY;
+							break;
+
+						default:
+							type = dll ? SCS_32BIT_BINARY_DLL : SCS_32BIT_BINARY;
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return type;
 }
 
 // ----------------------------------------------------------------------------

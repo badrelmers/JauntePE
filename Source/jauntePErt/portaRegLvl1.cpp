@@ -177,7 +177,7 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 			bool    updini = true;
 			wstring sclss  =  clss;
 			LPCWSTR wclss  = sclss.c_str();
-			int     lclss  = sclss.size () + 1;
+			size_t  lclss  = sclss.size () + 1;
 #ifdef INMEMREG
 #ifdef CONFIGREG
 			if( gPipeData.memReg )
@@ -190,8 +190,8 @@ HKEY AddRegKey(HKEY hKey, LPCWSTR subKey, LPCWSTR clss, bool create, DWORD opts,
 				memRegKeyIt mkIt = MemRegAddKey(it->pathW, temp, true);
 
 				if( sclss.size() )
-				MemRegAddVal(mkIt, REG_CLASSNMSZW, REG_SZ, (BYTE*)wclss, lclss*sizeof(WCHAR), true);
-				MemRegAddVal(mkIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"",         sizeof(WCHAR), true);
+				MemRegAddVal(mkIt, REG_CLASSNMSZW, REG_SZ, (BYTE*)wclss, (int)(lclss*sizeof(WCHAR)), true);
+				MemRegAddVal(mkIt, REG_DEFAULTSZW, REG_SZ, (BYTE*)L"",   (int)      (sizeof(WCHAR)), true);
 
 				if( gPipeData.filReg )
 					MemRegCreateHierarchy(mkIt, true);
@@ -1501,8 +1501,8 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, LPS
 			if( sznm )
 			{
 				if( *sznm < slen+1 ) ret = ERROR_MORE_DATA;
-				str::tcsmaxcpy(name, b, slen, *sznm);
-				*sznm = min(slen, *sznm);
+				str::tcsmaxcpy(name, b, (DWORD)slen, *sznm);
+				*sznm = (DWORD)min(slen, *sznm);
 			}
 
 			if( clss || szcl )
@@ -1578,8 +1578,8 @@ bool EnmRegKey(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, LP
 			if( sznm )
 			{
 				if( *sznm < slen+1 ) ret = ERROR_MORE_DATA;
-				str::tcsmaxcpy(name, b, slen, *sznm);
-				*sznm = min(slen, *sznm);
+				str::tcsmaxcpy(name, b, (DWORD)slen, *sznm);
+				*sznm = (DWORD)min(slen, *sznm);
 			}
 
 			if( clss || szcl )
@@ -1951,8 +1951,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 		if( sznm )
 		{
 			if( *sznm < slen+1 ) ret = ERROR_MORE_DATA;
-			str::tcsmaxcpy(name, str, slen, *sznm);
-			*sznm = min(slen, *sznm);
+			str::tcsmaxcpy(name, str, (DWORD)slen, *sznm);
+			*sznm = (DWORD)min(slen, *sznm);
 		}
 	}
 
@@ -2196,8 +2196,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 		if( sznm )
 		{
 			if( *sznm < slen+1 ) ret = ERROR_MORE_DATA;
-			str::tcsmaxcpy(name, str, slen, *sznm);
-			*sznm = min(slen, *sznm);
+			str::tcsmaxcpy(name, str, (DWORD)slen, *sznm);
+			*sznm = (DWORD)min(slen, *sznm);
 		}
 	}
 

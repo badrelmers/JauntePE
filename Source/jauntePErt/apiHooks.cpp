@@ -107,6 +107,7 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 {
 //	asmLoadLibrary_start();
 
+#if   defined(_M_IX86)
 	BYTE asmLoadLibrary[] =
 	{
 		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
@@ -119,23 +120,41 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 		0x9d,                         // popfd
 		0xc3                          // ret
 	};
+#elif defined(_M_AMD64)
+	BYTE asmLoadLibrary[] =
+	{
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0x50,                                                 // push rax
+		0x9c,                                                       // pushfd
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0x50,                                                 // push rax
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0xff, 0xd0,                                           // call rax
+		0x9d,                                                       // popfd
+		0xc3                                                        // ret
+	};
+#endif
 
 	bool    okay = true;
 
 	CONTEXT context;
 //	DWORD   codeLength     = gasmEnd - gasmStart;
 	DWORD   codeLength     = SIZEOF(asmLoadLibrary);
-	DWORD   loadLibraryA   = 0;
+	FARPROC loadLibraryA   = 0;
 	PVOID   pLibraryString = NULL;
 	PVOID   pCodeCave      = NULL;
+#if   defined(_M_IX86)
 	DWORD   currentEIP     = 0;
+#elif defined(_M_AMD64)
+	DWORD64 currentRIP     = 0;
+#endif
 //	DWORD   oldProtect     = 0;
 
 //	if( codeLength > 100 ) okay = false;
 
 	if( okay )
 	{
-		if( !(loadLibraryA = (DWORD)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryA")) ) okay = false;
+		if( !(loadLibraryA = GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryA")) ) okay = false;
 	}
 
 	if( okay )
@@ -156,7 +175,11 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 
 		if( okay )
 		{
+#if   defined(_M_IX86)
 			currentEIP = context.Eip;
+#elif defined(_M_AMD64)
+			currentRIP = context.Rip;
+#endif
 //			oldProtect = 0;
 		}
 	}
@@ -171,9 +194,15 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 //		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
 //		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
 //		memcpy((void*)(gasmStart + 13), &loadLibraryA,   4);
+#if   defined(_M_IX86)
 		memcpy((void*)(asmLoadLibrary +  1), &currentEIP,     4);
 		memcpy((void*)(asmLoadLibrary +  8), &pLibraryString, 4);
 		memcpy((void*)(asmLoadLibrary + 13), &loadLibraryA,   4);
+#elif defined(_M_AMD64)
+		memcpy((void*)(asmLoadLibrary +  2), &currentRIP,     8);
+		memcpy((void*)(asmLoadLibrary + 15), &pLibraryString, 8);
+		memcpy((void*)(asmLoadLibrary + 27), &loadLibraryA,   8);
+#endif
 	}
 
 //	if( okay )
@@ -195,8 +224,11 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCSTR dllPat
 	if( okay )
 	{
 		context.ContextFlags = CONTEXT_CONTROL;
-		context.Eip          = (DWORD)pCodeCave;
-
+#if   defined(_M_IX86)
+		context.Eip          = PtrToUlong(pCodeCave);
+#elif defined(_M_AMD64)
+		context.Rip          = (DWORD64)pCodeCave;
+#endif
 		if( !SetThreadContext(hThread, &context) ) okay = false;
 	}
 
@@ -208,6 +240,7 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 {
 //	asmLoadLibrary_start();
 
+#if   defined(_M_IX86)
 	BYTE asmLoadLibrary[] =
 	{
 		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
@@ -220,23 +253,41 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 		0x9d,                         // popfd
 		0xc3                          // ret
 	};
+#elif defined(_M_AMD64)
+	BYTE asmLoadLibrary[] =
+	{
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0x50,                                                 // push rax
+		0x9c,                                                       // pushfd
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0x50,                                                 // push rax
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0xff, 0xd0,                                           // call rax
+		0x9d,                                                       // popfd
+		0xc3                                                        // ret
+	};
+#endif
 
 	bool    okay = true;
 
 	CONTEXT context;
 //	DWORD   codeLength     = gasmEnd - gasmStart;
 	DWORD   codeLength     = SIZEOF(asmLoadLibrary);
-	DWORD   loadLibraryW   = 0;
+	FARPROC loadLibraryW   = 0;
 	PVOID   pLibraryString = NULL;
 	PVOID   pCodeCave      = NULL;
+#if   defined(_M_IX86)
 	DWORD   currentEIP     = 0;
+#elif defined(_M_AMD64)
+	DWORD64 currentRIP     = 0;
+#endif
 //	DWORD   oldProtect     = 0;
 
 //	if( codeLength > 100 ) okay = false;
 
 	if( okay )
 	{
-		if( !(loadLibraryW = (DWORD)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryW")) ) okay = false;
+		if( !(loadLibraryW = GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryW")) ) okay = false;
 	}
 
 	if( okay )
@@ -257,7 +308,11 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 
 		if( okay )
 		{
+#if   defined(_M_IX86)
 			currentEIP = context.Eip;
+#elif defined(_M_AMD64)
+			currentRIP = context.Rip;
+#endif
 //			oldProtect = 0;
 		}
 	}
@@ -272,9 +327,15 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 //		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
 //		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
 //		memcpy((void*)(gasmStart + 13), &loadLibraryW,   4);
+#if   defined(_M_IX86)
 		memcpy((void*)(asmLoadLibrary +  1), &currentEIP,     4);
 		memcpy((void*)(asmLoadLibrary +  8), &pLibraryString, 4);
 		memcpy((void*)(asmLoadLibrary + 13), &loadLibraryW,   4);
+#elif defined(_M_AMD64)
+		memcpy((void*)(asmLoadLibrary +  2), &currentRIP,     8);
+		memcpy((void*)(asmLoadLibrary + 15), &pLibraryString, 8);
+		memcpy((void*)(asmLoadLibrary + 27), &loadLibraryW,   8);
+#endif
 	}
 
 //	if( okay )
@@ -296,8 +357,11 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 	if( okay )
 	{
 		context.ContextFlags = CONTEXT_CONTROL;
-		context.Eip          = (DWORD)pCodeCave;
-
+#if   defined(_M_IX86)
+		context.Eip          = PtrToUlong(pCodeCave);
+#elif defined(_M_AMD64)
+		context.Rip          = (DWORD64)pCodeCave;
+#endif
 		if( !SetThreadContext(hThread, &context) ) okay = false;
 	}
 
@@ -307,7 +371,7 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 #ifdef _USENTHOOKENGINE
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#define  _HOOKRELJMP
+#define  _HOOKRELJMP                  // if you want to handle relative jumps
 
 #ifdef   _LOGHOOKS
 #define   GIVE_DECODE_STRS
@@ -395,12 +459,10 @@ namespace NtHookEngine
 
 // bridge size for the worst case scenario where an absolute jmp is required
 
-#ifdef  _M_IX86
+#if   defined(_M_IX86)
 #define  JUMP_WORST      10           //
-#else
-#ifdef  _M_AMD64
+#elif defined(_M_AMD64)
 #define  JUMP_WORST      14           //
-#endif
 #endif
 
 #define MAX_HOOKS            512          // should be enough when all "plugins" are used
@@ -413,8 +475,7 @@ typedef struct _HOOK_INFO
 						 // jmp, which overwrites some of the original function's instructions
 	ULONG_PTR* Next;     // Address of where the bridge (or next hook) location is stored
 
-}
-	HOOK_INFO, *PHOOK_INFO;
+}	HOOK_INFO, *PHOOK_INFO;
 
 // ----------------------------------------------------------------------------
 HOOK_INFO     gHookInfo[MAX_HOOKS];   //
@@ -465,40 +526,18 @@ PHOOK_INFO GetHookInfo(ULONG_PTR* Next)
 }
 
 // ----------------------------------------------------------------------------
-// Retrieve the necessary size for the jump
-//
 inline UINT GetJumpSize(ULONG_PTR PosA, ULONG_PTR PosB)
 {
 #ifdef _HOOKRELJMP
-
-	// if you want to handle relative jumps
-
 	ULONG_PTR res = max(PosA, PosB) - min(PosA, PosB);
 
 	if( res <= (ULONG_PTR)0x7FFF0000 )
-	{
 		return 5; // jmp rel
-	}
-//	else
-//	{
-//		// jmp [xxx] + addr
-//
-//#ifdef _M_IX86
-//		return 10;
-//#else ifdef _M_AMD64
-//		return 14;
-//#endif
-//		return JUMP_WORST;
-//	}
 #endif
-
-//	return 0; // error
 	return JUMP_WORST; // jmp [xxx] + addr
 }
 
 // ----------------------------------------------------------------------------
-// Write unconditional jumps both for x86 and x64
-//
 bool WriteJump(ULONG_PTR pAddress, ULONG_PTR JumpTo)
 {
 	DWORD oldProtect = 0;
@@ -510,36 +549,28 @@ bool WriteJump(ULONG_PTR pAddress, ULONG_PTR JumpTo)
 
 #ifdef _HOOKRELJMP
 
-		// if you want to handle relative jumps
-
-//		if( JumpTo - pAddress <= (ULONG_PTR)0x7FFF0000 )
 		if( GetJumpSize(pAddress, JumpTo) < JUMP_WORST )
 		{
 			*pCur = 0xE9; // jmp rel
-
-//			DWORD RelAddr = (DWORD)(JumpTo - pAddress) - 5;
 			LONG_PTR RelAddr = (LONG_PTR)((BYTE*)JumpTo - (pCur+5));
-
 			memcpy(++pCur, &RelAddr, sizeof(DWORD));
 		}
 		else
 #endif
 		{
-#ifdef _M_IX86
+#if   defined(_M_IX86)
 			*pCur               =  0xff; // jmp [addr]
 			*(++pCur)           =  0x25;
 			pCur++;
 			*((DWORD*)pCur)     = (DWORD)(((ULONG_PTR)pCur) + sizeof(DWORD));
 			pCur               +=  sizeof(DWORD);
 			*((ULONG_PTR*)pCur) =  JumpTo;
-#else
-#ifdef _M_AMD64
+#elif defined(_M_AMD64)
 			*pCur               =  0xff; // jmp [rip+addr]
 			*(++pCur)           =  0x25;
 			*((DWORD*)++pCur)   =  0;    // addr = 0
 			pCur               +=  sizeof(DWORD);
 			*((ULONG_PTR*)pCur) =  JumpTo;
-#endif
 #endif
 		}
 
@@ -556,7 +587,11 @@ bool WriteJump(ULONG_PTR pAddress, ULONG_PTR JumpTo)
 // ----------------------------------------------------------------------------
 void encodeAddr(BYTE* addr, const LONG_PTR& ptr, BYTE size)
 {
+#if   defined(_M_IX86)
 	BYTE*  src = (BYTE*)&ptr + 4 - size;
+#elif defined(_M_AMD64)
+	BYTE*  src = (BYTE*)&ptr + 8 - size;
+#endif
 	memcpy(addr,  src,   size);
 }
 
@@ -564,28 +599,29 @@ void encodeAddr(BYTE* addr, const LONG_PTR& ptr, BYTE size)
 LONG_PTR decodeAddr(const BYTE* addr, BYTE size)
 {
 	LONG_PTR ptr =  0;
+#if   defined(_M_IX86)
 	BYTE*    dst = (BYTE*)&ptr + 4 - size;
+#elif defined(_M_AMD64)
+	BYTE*    dst = (BYTE*)&ptr + 8 - size;
+#endif
 	memcpy  (dst,   addr,  size);
 	return   ptr;
 }
 
 // ----------------------------------------------------------------------------
-// Create a bridge of the original function
-//
 ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 {
-	if( !gpBridgeBuffer || !Function || !JumpSize ) return (ULONG_PTR)NULL;
+	if( !gpBridgeBuffer || !Function || !JumpSize )
+		return (ULONG_PTR)NULL;
 
 	_DecodeResult res;
 	_DecodedInst  daInsts[50];
 	unsigned int  daInstsCount = 0;
 
-#ifdef _M_IX86
+#if   defined(_M_IX86)
 	_DecodeType   dt           = Decode32Bits;
-#else
-#ifdef _M_AMD64
+#elif defined(_M_AMD64)
 	_DecodeType   dt           = Decode64Bits;
-#endif
 #endif
 
 	res = distorm_decode(
@@ -597,7 +633,8 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 			SIZEOF(daInsts),       // decoded instructions array size
 			&daInstsCount);        // # of instructions disassembled
 
-	if( res == DECRES_INPUTERR ) return (ULONG_PTR)NULL;
+	if( res == DECRES_INPUTERR )
+		return (ULONG_PTR)NULL;
 
 	BYTE  instrSize;
 	BYTE* pBridgeCur;                                     // current bridge instr addr
@@ -608,9 +645,9 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 	UINT  di         =  0;
 
 #if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
-	char    msg[1024], hex[128];
-	sprintf(msg, "***** original asm to be overlayed with a %d byte jump", JumpSize);
-	LOGANY (msg,  true);
+	char      msg[1024], hex[128];
+	_snprintf(msg, SIZEOF(msg), "***** original asm to be overlayed with a %d byte jump", JumpSize);
+	LOGANY   (msg,  true);
 #endif
 
 	for( di = 0; di  <   daInstsCount; di++ )
@@ -623,9 +660,9 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 		instrSize     =  daInsts[di].size;
 
 #if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
-		sprintf(msg, "    %08.8X    %s    %s    ; hex=(%s)",
-				pCurInstr, daInsts[di].mnemonic.p, daInsts[di].operands.p,
-				str::toHex(hex, pCurInstr, instrSize));
+		_snprintf(msg, SIZEOF(msg), "    %08.8p    %s    %s    ; hex=(%s)",
+				  pCurInstr, daInsts[di].mnemonic.p, daInsts[di].operands.p,
+				  str::toHex(hex, pCurInstr, instrSize));
 		LOGANY (msg, true);
 #endif
 
@@ -653,6 +690,8 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 		// of a 1 or 2 byte relative address, since the bridge will probably be out of
 		// reach relatively speaking
 
+		// TODO: need to handle 64 bit addressing via 0x48 REX.W and other REX.? prefixes
+
 		if( *pCurInstr == 0xE8 || *pCurInstr == 0xE9 ) // CALL or JMP with 2 or 4 byte relative target address
 		{
 			if( instrSize == 5 )
@@ -667,12 +706,12 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 				 LONG_PTR rTargAddrNew = ( LONG_PTR) pCallTarg - (LONG_PTR)pNxtInstrNew;
 
 #if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
-				sprintf(msg, "rTargAddr:    %08.8X", rTargAddr);    LOGANY(msg, true);
-				sprintf(msg, "pNxtInstr:    %08.8X", pNxtInstr);    LOGANY(msg, true);
-				sprintf(msg, "pCallTarg:    %08.8X", pCallTarg);    LOGANY(msg, true);
-				sprintf(msg, "pCurInstrNew: %08.8X", pCurInstrNew); LOGANY(msg, true);
-				sprintf(msg, "pNxtInstrNew: %08.8X", pNxtInstrNew); LOGANY(msg, true);
-				sprintf(msg, "rTargAddrNew: %08.8X", rTargAddrNew); LOGANY(msg, true);
+				_snprintf(msg, SIZEOF(msg), "rTargAddr:    %08.8p", rTargAddr);    LOGANY(msg, true);
+				_snprintf(msg, SIZEOF(msg), "pNxtInstr:    %08.8p", pNxtInstr);    LOGANY(msg, true);
+				_snprintf(msg, SIZEOF(msg), "pCallTarg:    %08.8p", pCallTarg);    LOGANY(msg, true);
+				_snprintf(msg, SIZEOF(msg), "pCurInstrNew: %08.8p", pCurInstrNew); LOGANY(msg, true);
+				_snprintf(msg, SIZEOF(msg), "pNxtInstrNew: %08.8p", pNxtInstrNew); LOGANY(msg, true);
+				_snprintf(msg, SIZEOF(msg), "rTargAddrNew: %08.8p", rTargAddrNew); LOGANY(msg, true);
 #endif
 				*pBridgeCur = *pCurInstr;                            // opcode
 
@@ -714,8 +753,8 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 
 			if( res != DECRES_INPUTERR )
 			{
-				sprintf(msg, "***** bridge asm of %d instructions (%d bytes)", daInstsCount, BridgeSize);
-				LOGANY (msg,  true);
+				_snprintf(msg, SIZEOF(msg), "***** bridge asm of %d instructions (%d bytes)", daInstsCount, BridgeSize);
+				LOGANY   (msg, true);
 
 				CodeSize = 0;
 
@@ -724,10 +763,10 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 					pCurInstr = pBridge + CodeSize;
 					instrSize = daInsts[di].size;
 
-					sprintf(msg, "    %08.8X    %s    %s    ; hex=(%s)",
-							pCurInstr, daInsts[di].mnemonic.p, daInsts[di].operands.p,
-							str::toHex(hex, pCurInstr, instrSize));
-					LOGANY (msg, true);
+					_snprintf(msg, SIZEOF(msg), "    %08.8p    %s    %s    ; hex=(%s)",
+							  pCurInstr, daInsts[di].mnemonic.p, daInsts[di].operands.p,
+							  str::toHex(hex, pCurInstr, instrSize));
+					LOGANY   (msg, true);
 
 					CodeSize += instrSize;
 				}
@@ -746,8 +785,6 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 }
 
 // ----------------------------------------------------------------------------
-// Hook a function address
-//
 bool HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 {
 	if( !Function || !Hook || !pNext ) return false;
@@ -796,8 +833,6 @@ bool HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 }
 
 // ----------------------------------------------------------------------------
-// Unhook a function address
-//
 void UnhookFunction(ULONG_PTR* Next)
 {
 	// Only previously hooked functions can be unhooked.
@@ -859,9 +894,9 @@ bool HookLibAPI(LPCSTR module, LPCSTR func, ULONG_PTR pCallback, ULONG_PTR* pNex
 	}
 
 #ifdef _LOGBUILD
-	CHAR    msg[1024];
-	sprintf(msg, "** %s hook set=%s", func, ret ? "yes" : "no");
-	LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+	CHAR      msg[1024];
+	_snprintf(msg, SIZEOF(msg), "** %s hook set=%s", func, ret ? "yes" : "no");
+	LogIt    (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 #endif
 
 	return  ret;
@@ -954,9 +989,9 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 					HMODULE hModule = GetModuleHandleW(gHookToDoList[f].module.c_str());
 #ifdef _LOGBUILD
 					{
-					CHAR    msg[1024];
-					sprintf(msg, "** %s delayed hook now=%s", gHookToDoList[f].func.c_str(), hModule != NULL ? "yes" : "no");
-					LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+					CHAR      msg[1024];
+					_snprintf(msg, SIZEOF(msg), "** %s delayed hook now=%s", gHookToDoList[f].func.c_str(), hModule != NULL ? "yes" : "no");
+					LogIt    (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 					}
 #endif
 					pAPIF = 0;
@@ -974,9 +1009,9 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 					}
 #ifdef _LOGBUILD
 					{
-					CHAR    msg[1024];
-					sprintf(msg, "** %s delayed hook set=%s", gHookToDoList[f].func.c_str(), okay ? "yes" : "no");
-					LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+					CHAR      msg[1024];
+					_snprintf(msg, SIZEOF(msg), "** %s delayed hook set=%s", gHookToDoList[f].func.c_str(), okay ? "yes" : "no");
+					LogIt    (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 					}
 #endif
 				}
@@ -1512,9 +1547,9 @@ bool HookLibAPI(LPCSTR module, LPCSTR func, PVOID pCallback, PVOID* pNextHook, D
 	}
 
 #ifdef _LOGBUILD
-	CHAR    msg[1024];
-	sprintf(msg, "** %s hook set=%s", func, ret ? "yes" : "no");
-	LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+	CHAR      msg[1024];
+	_snprintf(msg, SIZEOF(msg), "** %s hook set=%s", func, ret ? "yes" : "no");
+	LogIt    (msg, (HKEY)NULL, (LPCSTR)NULL, true);
 #endif
 
 	return ret;
@@ -1684,8 +1719,8 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 		{
 			char drv[MAXPATH], dir[MAXPATH], dll[MAXPATH];
 			_splitpath(gadllPath, drv, dir, NULL, NULL);
-			sprintf(dll, "%s%s" MCHNAMEA, drv, dir);
-			ghMCHDLL =  LoadLibrary(dll);
+			_snprintf(dll, SIZEOF(dll), "%s%s" MCHNAMEA, drv, dir);
+			ghMCHDLL = LoadLibrary(dll);
 		}
 
 		if( ghMCHDLL )
@@ -1701,18 +1736,18 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 			gpUninjectLibraryA = (pUninjectLibraryA)GetProcAddress(ghMCHDLL, "UninjectLibraryA");
 			gpUninjectLibraryW = (pUninjectLibraryW)GetProcAddress(ghMCHDLL, "UninjectLibraryW");
 		}
-		else
-			MessageBoxA(NULL,
-						"Failed to get the MadCHook DLL handle.",
-						DLLNAMEA " Runtime Error",
-						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+//		else
+//			MessageBoxA(NULL,
+//						"Failed to get the MadCHook DLL handle.",
+//						DLLNAMEA " Runtime Error",
+//						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 	}
 	else // this is an in-memory-loaded module, i.e., via LoadMemoryLibrary
 	{
-		MessageBoxA(NULL,
-					"In-memory loaded JauntePE DLL.",
-					DLLNAMEA " Runtime Message",
-					MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
+//		MessageBoxA(NULL,
+//					"In-memory loaded JauntePE DLL.",
+//					DLLNAMEA " Runtime Message",
+//					MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
 
 		typedef FARPROC (__stdcall *pGetResProcAddrA)(LPCSTR moduleName, LPCSTR name);
 		pGetResProcAddrA gpGetResProcAddr = (pGetResProcAddrA)GetProcAddress(hJPELdr, "GetResProcAddrA");
@@ -1731,11 +1766,11 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 			gpUninjectLibraryA = (pUninjectLibraryA)gpGetResProcAddr(strModule, "UninjectLibraryA");
 			gpUninjectLibraryW = (pUninjectLibraryW)gpGetResProcAddr(strModule, "UninjectLibraryW");
 		}
-		else
-			MessageBoxA(NULL,
-						"Failed to get the GetResProcAddrA function address.",
-						DLLNAMEA " Runtime Error",
-						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+//		else
+//			MessageBoxA(NULL,
+//						"Failed to get the GetResProcAddrA function address.",
+//						DLLNAMEA " Runtime Error",
+//						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 	}
 
 	if( !gpAutoUnhook     || !gpCollectHooks   || !gpFlushHooks || !gpGetCallingModule || !gpHookAPI          ||
@@ -1743,11 +1778,11 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 	{
 		if( exitProcess == false )
 		{
-			MessageBoxA(NULL,
-						"Unable to get the address of all the required MadCHook functions.\n\n"
-						"This application will now be terminated.",
-						DLLNAMEA " Runtime Error",
-						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
+//			MessageBoxA(NULL,
+//						"Unable to get the address of all the required MadCHook functions.\n\n"
+//						"This application will now be terminated.",
+//						DLLNAMEA " Runtime Error",
+//						MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST);
 			exitProcess =  true;
 		}
 	}

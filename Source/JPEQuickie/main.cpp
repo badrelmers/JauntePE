@@ -70,7 +70,9 @@ lockStrs gInstDirs;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
@@ -136,7 +138,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 		if( hOwn )
 		{
 			MSG  msg;
-			HWND hDlg = CreateDialogParam(hMod, MAKEINTRESOURCE(IDD_MAIN), hOwn, MainDlgProc, NULL);
+			HWND hDlg = CreateDialogParam(hMod, MAKEINTRESOURCE(IDD_MAIN), hOwn, MainDlgProc, 0);
 
 			if( hDlg )
 			{
@@ -158,7 +160,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 			}
 		}
 		else
-			DialogBoxParam(hMod, MAKEINTRESOURCE(IDD_MAIN), NULL, MainDlgProc, NULL);
+			DialogBoxParam(hMod, MAKEINTRESOURCE(IDD_MAIN), NULL, MainDlgProc, 0);
 
 		StorProps(gProps);
 	}
@@ -434,7 +436,7 @@ DWORD WINAPI FindSysInstallsProc(LPVOID lParam)
 // ----------------------------------------------------------------------------
 tstring ListView_GetSubItem(HWND hList, LPARAM lParam, int subItem)
 {
-	LVITEM  lvi = { LVIF_PARAM, 0, 0, 0, 0, NULL, 0, 0, NULL, 0 };
+	LVITEM  lvi = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	int     num =   ListView_GetItemCount(hList);
 	tchar   txt[1024];
 	tstring ret;
@@ -475,7 +477,7 @@ void SetTextModeText(ctstring& textMode, bool apply)
 	main::GetIniSectVals(helperSect.c_str(), NULL, 0, gRuntime.profile.c_str(), gHelpers);
 
 	if( apply )
-		EnumThreadWindows(GetCurrentThreadId(), SetTextModeProc, NULL);
+		EnumThreadWindows(GetCurrentThreadId(), SetTextModeProc, 0);
 }
 
 // ----------------------------------------------------------------------------
@@ -540,7 +542,7 @@ tstring Tokenize(tstring& str, LPCTSTR app, bool tokenize)
 	if( app )
 	{
 		string::split(app, drv, dir, fnm, NULL);
-		_stprintf(adir, _T("%s%s"), drv, dir);
+		_sntprintf(adir, SIZEOF(adir), _T("%s%s"), drv, dir);
 		adir[_tcslen(adir)-1] = _T('\0'); // get rid of trailing slash
 	}
 
@@ -554,7 +556,7 @@ tstring Tokenize(tstring& str, LPCTSTR app, bool tokenize)
 	LPCTSTR* fnds     =   tokenize ? values : tokens;
 	LPCTSTR* reps     =   tokenize ? tokens : values;
 
-	for( int t = 0; t < SIZEOF(tokens); t++ )
+	for( size_t t = 0; t < SIZEOF(tokens); t++ )
 		Tokenize(str, fnds[t], reps[t]);
 
 	return str;
@@ -565,8 +567,8 @@ tstring Tokenize(tstring& str, LPCTSTR fnd, LPCTSTR rep)
 {
 	if( str.size() && fnd && *fnd && rep && *rep )
 	{
-		int l = tstring::npos;
-		int n = _tcslen (fnd);
+		size_t  l = tstring::npos;
+		size_t  n = _tcslen (fnd);
 		while( (l = str.find(fnd)) != tstring::npos )
 			str.replace(l, n, rep);
 	}
@@ -854,7 +856,9 @@ void GetIniSectVals(LPCTSTR sect, BYTE* pIni, int nIni, LPCTSTR iniPath, tstring
 	tchar *e, *v, *k = data;
 
 	// from VC win64 tchar.h
+	#ifndef _strspnp
 	#define _strspnp(_cpc1, _cpc2) ((*((_cpc1)+strspn(_cpc1,_cpc2))) ? ((_cpc1)+strspn(_cpc1,_cpc2)) : NULL)
+	#endif
 
 	while( *k )
 	{
@@ -1012,9 +1016,9 @@ tstring GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR
 
 	for( int e = 0; e < numExt; e++ )
 	{
-		_stprintf(filter+_tcslen(filter), _T("%s%s%s%s%s"),
-				  typs[e], filterToken, exts[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
+		_sntprintf(filter+_tcslen(filter), SIZEOF(filter)-_tcslen(filter), _T("%s%s%s%s%s"),
+				   typs[e], filterToken, exts[e], filterToken,
+				   e == numExt-1 ? filterToken : _T(""));
 	}
 
 	LPTSTR  f  =  filter;
@@ -1151,7 +1155,7 @@ void UpdateWindowText(HWND hWnd, LPCTSTR newt)
 // ----------------------------------------------------------------------------
 bool IsNTBased()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
 	return (vi.dwPlatformId == VER_PLATFORM_WIN32_NT) ||
 		   (vi.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS && vi.dwMajorVersion >= 5);
@@ -1160,7 +1164,7 @@ bool IsNTBased()
 // ----------------------------------------------------------------------------
 bool Is2KPlus()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
 	return (vi.dwMajorVersion >= 5);
 }
@@ -1168,7 +1172,7 @@ bool Is2KPlus()
 // ----------------------------------------------------------------------------
 bool IsXPPlus()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
 	return (vi.dwMajorVersion >  5) ||
 		   (vi.dwMajorVersion == 5  && vi.dwMinorVersion > 0);
@@ -1182,7 +1186,7 @@ tstring ConvText(ctstring& txt, ctstring* sis, ctstring* sos, int cnt)
 
 	for( int s = 0; s < cnt; s++ )
 	{
-		int     i = tstring::npos;
+		size_t  i = tstring::npos;
 		while( (i = ret.find(sis[s])) != tstring::npos )
 			ret.replace(i, sis[s].size(), sos[s]);
 	}
@@ -1237,7 +1241,7 @@ bool CleanDir(LPCTSTR path, LPCTSTR match)
 	_tcscat(from, CHILDDIR);
 	_tcscat(from, match);
 	from[_tcslen(from)+1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_DELETE, from, NULL };
+	SHFILEOPSTRUCT fo = { NULL, FO_DELETE, from, NULL, 0, 0, 0, 0 };
 	return shell::FileOps(fo);
 }
 
@@ -1250,7 +1254,7 @@ bool CopyDir(LPCTSTR _from, LPCTSTR _to)
 	_tcscpy(to,   _to);
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_COPY, from, to };
+	SHFILEOPSTRUCT fo = { NULL, FO_COPY, from, to, 0, 0, 0, 0 };
 	return shell::FileOps(fo);
 }
 
@@ -1263,7 +1267,7 @@ bool MoveDir(LPCTSTR _from, LPCTSTR _to)
 	_tcscpy(to,   _to);
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_MOVE, from, to };
+	SHFILEOPSTRUCT fo = { NULL, FO_MOVE, from, to, 0, 0, 0, 0 };
 	return shell::FileOps(fo);
 }
 
@@ -1756,7 +1760,7 @@ tstring PathToJPE(ctstring& path, ctstring& jpe)
 		special sf;
 		tchar   folder[MAX_PATH];
 
-		for( int f = 0; f < SIZEOF(relPaths); f++ )
+		for( size_t f = 0; f < SIZEOF(relPaths); f++ )
 		{
 			*folder = _T('\0');
 

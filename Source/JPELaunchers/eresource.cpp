@@ -52,12 +52,12 @@ bool eresource::ChgIcon(HMODULE hModule, UINT iconid)
 {
 	iconID    = iconid;
 	foundIcon = false;
-	EnumResourceNames(hModule, RT_GROUP_ICON, ChgIconResourceEnum, (LONG)this);
+	EnumResourceNames(hModule, RT_GROUP_ICON, ChgIconResourceEnum, (LONG_PTR)this);
 	return foundIcon;
 }
 
 // ----------------------------------------------------------------------------
-BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LPTSTR name, LONG lParam)
+BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LPTSTR name, LONG_PTR lParam)
 {
 	eresource* pResource = (eresource*)lParam;
 	BOOL       ret       = TRUE;
@@ -298,7 +298,7 @@ bool eresource::Extract(UINT resID, ctstring& name, HANDLE* hFileMap)
 
 	if( ret )
 	{
-/*		*hFileMap = CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE | SEC_COMMIT, 0, extractSize+sizeof(int), name.c_str());
+/*		*hFileMap = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE | SEC_COMMIT, 0, extractSize+sizeof(int), name.c_str());
 
 		if( *hFileMap )
 		{

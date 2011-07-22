@@ -108,14 +108,14 @@ void listView::DropLite(int item) const
 // ----------------------------------------------------------------------------
 int listView::GetParam(int item) const
 {
-	LVITEM lvi = { LVIF_PARAM, item, 0 };
+	LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	return GetItem(lvi) ? lvi.lParam : -1;
 }
 
 // ----------------------------------------------------------------------------
 void listView::SetParam(int item, LPARAM lParam) const
 {
-	LVITEM  lvi = { LVIF_PARAM, item, 0, 0, 0, NULL, 0, 0, lParam };
+	LVITEM  lvi = { LVIF_PARAM, item, 0, 0, 0, NULL, 0, 0, lParam, 0, 0, 0, 0 };
 	SetItem(lvi);
 }
 
@@ -352,7 +352,7 @@ bool listView::SetItemState(int i, UINT s, UINT m) const
 //	return ListView_SetItemState(hCtl, i, s, m) == TRUE;
 //	bool ret = ListView_SetItemState(hCtl, i, s, m) == TRUE;
 //	return ret;
-	LVITEM lvi = { 0, i, 0, s, m };
+	LVITEM lvi = { 0, i, 0, s, m, 0, 0, 0, 0, 0, 0, 0, 0 };
 	return SendMessage(hCtl, LVM_SETITEMSTATE, (WPARAM)i, (LPARAM)&lvi) == TRUE;
 //	return ListView_SetItemState(hCtl, item, state, mask) == TRUE;
 }

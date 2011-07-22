@@ -266,8 +266,8 @@ bool RedirectPath(LPCSTR  func,    LPCSTR  pathIn,  LPSTR  pathOut, LPSTR  dirOu
 bool RedirectPath(LPCSTR  func,    LPCWSTR pathIn,  LPWSTR pathOut, LPWSTR dirOut, bool& ignore, bool find, int action);
 bool UnChangePath(LPSTR   path,    bool    gmfnFix, DWORD  buflen,  DWORD& reqlen);
 bool UnChangePath(LPWSTR  path,    bool    gmfnFix, DWORD  buflen,  DWORD& reqlen);
-bool SkipWFSRedir(LPCSTR  fulpath, int     pathlen);
-bool SkipWFSRedir(LPCWSTR fulpath, int     pathlen);
+bool SkipWFSRedir(LPCSTR  fulpath, size_t  pathlen);
+bool SkipWFSRedir(LPCWSTR fulpath, size_t  pathlen);
 bool ValidatePath(LPCSTR  pathIn,  LPSTR   pathOut, bool   find,    bool   modify);
 bool ValidatePath(LPCWSTR pathIn,  LPWSTR  pathOut, bool   find,    bool   modify);
 bool ValidatePath(LPCSTR  pathIn,  LPSTR   pathOut, LPSTR  dirOut,  bool   find,   bool  modify);
@@ -2592,9 +2592,9 @@ struct sysFolder
 	static bool initSort(const sysFolder& s1, const sysFolder& s2)
 	{
 		#ifdef _JPEANSI
-		int c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
+		size_t c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
 		#else
-		int c = _wcsicmp(s1.longPathW.c_str(), s2.longPathW.c_str());
+		size_t c = _wcsicmp(s1.longPathW.c_str(), s2.longPathW.c_str());
 		#endif
 		if( c == 0 )
 			c =  s1.number - s2.number;
@@ -3223,7 +3223,7 @@ void RectifyFolderList(astringsA& ielist)
 // ----------------------------------------------------------------------------
 void RectifyFolderList(wstringsA& ielist)
 {
-	int        last;
+	size_t     last;
 	WCHAR      fpath[MAXPATH];
 	wstring    shrt;
 	wstringsA  adlist;
@@ -3559,7 +3559,7 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
 			{
 				if( GetFullPathW(gwfsprf2W, lIt->c_str(), fpath) && *fpath )
 				{
-					int last = wcslen(fpath) - 1;
+					size_t last = wcslen(fpath) - 1;
 					if( fpath[last] == L'\\' ) fpath[last] = L'\0';
 					*lIt = fpath;
 					shrt = MakeShortPath(fpath);
@@ -4129,7 +4129,7 @@ void SetWFSA()
 #else
 				if( _wcsicmp(sit->relaPath.c_str(), CharToWChar(keys[p]).c_str()) == 0 )
 				{
-					int s        = grelPathsLW.size();
+					size_t s     = grelPathsLW.size();
 					sit->number  = s;
 					grelPathsLW.push_back(CharToWChar(vals[p]));
 					grelPathsSW.push_back(MakeShortPath(CharToWChar(vals[p])));
@@ -4189,7 +4189,7 @@ void SetWFSA()
 					grelPathsLA.push_back(sit->relaPath);
 					grelPathsSA.push_back(MakeShortPath(sit->relaPath));
 #else
-					int     s      = grelPathsLW.size();
+					size_t  s      = grelPathsLW.size();
 					wstring tmp    = sit->relaPath;
 					sit->number    = s;
 					sit->relaPath  = grelPathsLW[fIt->number];
@@ -4360,7 +4360,7 @@ bool IgnorePath(LPCSTR fulpath)
 {
 	if( !gWFSCheckIgnore ) return false;
 
-	int         itlen, pathlen = strlen(fulpath);
+	size_t      itlen, pathlen = strlen(fulpath);
 	bool        notme, ignore  = false;
 	castringAIt bIt = gWFSIgnoresA.begin(), eIt = gWFSIgnoresA.end(), it;
 
@@ -4397,7 +4397,7 @@ bool IgnorePath(LPCWSTR fulpath)
 {
 	if( !gWFSCheckIgnore ) return false;
 
-	int         itlen, pathlen = wcslen(fulpath);
+	size_t      itlen, pathlen = wcslen(fulpath);
 	bool        notme, ignore  = false;
 	cwstringAIt bIt = gWFSIgnoresW.begin(), eIt = gWFSIgnoresW.end(), it;
 
@@ -4877,8 +4877,8 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 		{
 			if( fIt->number == r )
 			{
-				reqlen = useLong ? fIt->longLen : fIt->shrtLen;
-				if( !equal ) reqlen += strlen(rest2);
+				reqlen = (DWORD)(useLong ? fIt->longLen : fIt->shrtLen);
+				if( !equal ) reqlen += (DWORD)strlen(rest2);
 
 //				LOGWFS("******** blen", itoa(buflen, nbr, 10), true);
 //				LOGWFS("******** rlen", itoa(reqlen, nbr, 10), true);
@@ -4891,7 +4891,7 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 
 				if( SkipWFSRedir(temp, strlen(temp)) )
 				{
-					reqlen = max(strlen(path), strlen(temp));
+					reqlen = (DWORD)max(strlen(path), strlen(temp));
 					break;
 				}
 
@@ -4986,8 +4986,8 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 		{
 			if( fIt->number == r )
 			{
-				reqlen = useLong ? fIt->longLen : fIt->shrtLen;
-				if( !equal ) reqlen += wcslen(rest2);
+				reqlen = (DWORD)(useLong ? fIt->longLen : fIt->shrtLen);
+				if( !equal ) reqlen += (DWORD)wcslen(rest2);
 
 //				LOGWFS("******** blen", _itow(buflen, nbr, 10), true);
 //				LOGWFS("******** rlen", _itow(reqlen, nbr, 10), true);
@@ -5000,7 +5000,7 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 
 				if( SkipWFSRedir(temp, wcslen(temp)) )
 				{
-					reqlen = max(wcslen(path), wcslen(temp));
+					reqlen = (DWORD)max(wcslen(path), wcslen(temp));
 					break;
 				}
 
@@ -5103,11 +5103,11 @@ bool UnChangePath(LPWSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 #ifdef USENEWINCMATCH
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool SkipWFSRedir(LPCSTR fulpath, int pathlen)
+bool SkipWFSRedir(LPCSTR fulpath, size_t pathlen)
 {
 	if( !gWFSCheckSkip ) return false;
 
-	int         exitlen = 0;
+	size_t      exitlen = 0;
 	castringAIt exIt    = gWFSExcludesA.end();
 	bool        skip    = gWFSExcludeAll;
 
@@ -5131,7 +5131,8 @@ bool SkipWFSRedir(LPCSTR fulpath, int pathlen)
 
 	if( skip )
 	{
-		int  initlen;
+		size_t initlen;
+
 		for( castringAIt inIt = gWFSIncludesA.begin(); inIt != gWFSIncludesA.end(); ++inIt )
 		{
 			initlen = inIt->size();
@@ -5163,11 +5164,11 @@ bool SkipWFSRedir(LPCSTR fulpath, int pathlen)
 }
 
 // ----------------------------------------------------------------------------
-bool SkipWFSRedir(LPCWSTR fulpath, int pathlen)
+bool SkipWFSRedir(LPCWSTR fulpath, size_t pathlen)
 {
 	if( !gWFSCheckSkip ) return false;
 
-	int         exitlen = 0;
+	size_t      exitlen = 0;
 	cwstringAIt exIt    = gWFSExcludesW.end();
 	bool        skip    = gWFSExcludeAll;
 
@@ -5191,7 +5192,8 @@ bool SkipWFSRedir(LPCWSTR fulpath, int pathlen)
 
 	if( skip )
 	{
-		int  initlen;
+		size_t initlen;
+
 		for( cwstringAIt inIt = gWFSIncludesW.begin(); inIt != gWFSIncludesW.end(); ++inIt )
 		{
 			initlen = inIt->size();
@@ -5226,7 +5228,7 @@ bool SkipWFSRedir(LPCWSTR fulpath, int pathlen)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool SkipWFSRedir(LPCSTR fulpath, int pathlen)
+bool SkipWFSRedir(LPCSTR fulpath, size_t pathlen)
 {
 	if( !gWFSCheckSkip ) return false;
 
@@ -5281,7 +5283,7 @@ bool SkipWFSRedir(LPCSTR fulpath, int pathlen)
 }
 
 // ----------------------------------------------------------------------------
-bool SkipWFSRedir(LPCWSTR fulpath, int pathlen)
+bool SkipWFSRedir(LPCWSTR fulpath, size_t pathlen)
 {
 	if( !gWFSCheckSkip ) return false;
 
@@ -6420,7 +6422,7 @@ bool ValidateEnvP(LPCWSTR pathIn, LPWSTR pathOut)
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, int plen, bool useLong, astrings& log, LPCSTR& fm1)
+void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, size_t plen, bool useLong, astrings& log, LPCSTR& fm1)
 {
 	if( !SkipWFSRedir(path, plen) )
 	{
@@ -6436,7 +6438,7 @@ void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, int plen, bool useLong, 
 #else // _JPEANSI
 
 // ----------------------------------------------------------------------------
-void InitLogSpecialsOut(csysFolderIt& fIt, LPCWSTR path, int plen, bool useLong, wstrings& log, LPCWSTR& fm1)
+void InitLogSpecialsOut(csysFolderIt& fIt, LPCWSTR path, size_t plen, bool useLong, wstrings& log, LPCWSTR& fm1)
 {
 	if( !SkipWFSRedir(path, plen) )
 	{

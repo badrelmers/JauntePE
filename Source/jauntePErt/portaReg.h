@@ -107,8 +107,8 @@ public:
 
 	HKEY Handle() const
 	{
-		return hKey && hKey != INVALID_HKEY ? hKey : (HKEY)(MAGIC_HKEY | index);
-//		return (HKEY)(MAGIC_HKEY | index);
+		return hKey && hKey != INVALID_HKEY ? hKey : (HKEY)UlongToPtr(MAGIC_HKEY | index);
+//		return (HKEY)UlongToPtr(MAGIC_HKEY | index);
 	}
 
 public:
@@ -249,7 +249,7 @@ public:
 
 		if( hKey && hKey != INVALID_HKEY )
 		{
-			DWORD dKey = (DWORD)hKey;
+			DWORD dKey = (DWORD)PtrToUlong(hKey);
 //			WORD  wKey = HIWORD(dKey);
 
 //			if( wKey > 0x00ff && wKey != 0x8000 ) // assume it's probably a JPE "handle"

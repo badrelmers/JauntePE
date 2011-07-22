@@ -84,7 +84,7 @@
 #define PAGECTRLID       _T("PageCtrlID")
 #define SCROLLBTNPUSHED  _T("ScrollBtnPushed")
 
-#undef  TESTADVPAGES // define to have advanced pages only shown when advanced button used
+#define TESTADVPAGES // define to have advanced pages only shown when advanced button used
 
 #define JPE_USER_DATA     0x4A504531
 #define WM_APP_APPINIT   (WM_APP+1)
@@ -132,6 +132,8 @@ struct props
 #ifdef VER060
 		oneclick =  true;
 		cnttree  =  false;
+		cntvirt  =  true;
+		useadvs  =  false;
 		pfstype  =  2;  // default to large icon view
 		regtype  =  0;  // default to details view
 		locale   = _T("en-US");
@@ -145,6 +147,8 @@ struct props
 #ifdef VER060
 	bool      oneclick; // one click activation
 	bool      cnttree;  // show a tree view when showing a content tab
+	bool      cntvirt;  // show "virtual" special folders in package's contents
+	bool      useadvs;  // display advanced package settings for use
 	uint      pfstype;  // portable file system's view type
 	uint      regtype;  // portable registry's view type
 	tstring   locale;   // user's selected locale
@@ -176,23 +180,45 @@ struct runtime
 	tstring   pkgname;   // current package's folder name
 	tstringsi launchs;   // current package's launchers list
 	tstringsi deletes;   // launchers marked for deletion
-	bool      regredi;   // current package's registry redirection indicator
 	int       regtype;   // current package's registry usage type (none, ...)
+	bool      regredi;   // current package's registry portablization indicator
+	tstring   regpath;   // current package's registry data path
 	tstrings  regexck;   // current package's registry excludes key list
-	tstrings  regexcv;   // current package's registry excludes val list
+	tstrings  regexcv;   // current package's registry excludes val list - detokenized
+	tstrings  regexcvo;  // current package's registry excludes val list - original
 	tstrings  reginck;   // current package's registry includes key list
-	tstrings  regincv;   // current package's registry includes val list
+	tstrings  regincv;   // current package's registry includes val list - detokenized
+	tstrings  regincvo;  // current package's registry includes val list - original
 	tstrings  regignk;   // current package's registry ignores key list
-	tstrings  regignv;   // current package's registry ignores val list
-	bool      wfsredi;   // current package's file system redirection indicator
+	tstrings  regignv;   // current package's registry ignores val list - detokenized
+	tstrings  regignvo;  // current package's registry ignores val list - original
+	tstrings  prsexck;   // current package's portable registry excludes key list
+	tstrings  prsexcv;   // current package's portable registry excludes val list - detokenized
+	tstrings  prsexcvo;  // current package's portable registry excludes val list - original
+	tstrings  prsinck;   // current package's portable registry includes key list
+	tstrings  prsincv;   // current package's portable registry includes val list - detokenized
+	tstrings  prsincvo;  // current package's portable registry includes val list - original
+	bool      wfsredi;   // current package's file system portablization indicator
+	tstring   wfspath;   // current package's file system data path
 	tstrings  wfsexck;   // current package's file system excludes key list
-	tstrings  wfsexcv;   // current package's file system excludes val list
+	tstrings  wfsexcv;   // current package's file system excludes val list - detokenized
+	tstrings  wfsexcvo;  // current package's file system excludes val list - original
 	tstrings  wfsinck;   // current package's file system includes key list
-	tstrings  wfsincv;   // current package's file system includes val list
+	tstrings  wfsincv;   // current package's file system includes val list - detokenized
+	tstrings  wfsincvo;  // current package's file system includes val list - original
 	tstrings  wfsignk;   // current package's file system ignores key list
-	tstrings  wfsignv;   // current package's file system ignores val list
+	tstrings  wfsignv;   // current package's file system ignores val list - detokenized
+	tstrings  wfsignvo;  // current package's file system ignores val list - original
 	tstrings  wfspclk;   // current package's file system special folders key list
-	tstrings  wfspclv;   // current package's file system special folders val list
+	tstrings  wfspclv;   // current package's file system special folders val list - detokenized
+	tstrings  wfspclvo;  // current package's file system special folders val list - original
+	bool      prcredi;   // current package's child apps portablization indicator
+	tstrings  prcexck;   // current package's child apps excludes key list
+	tstrings  prcexcv;   // current package's child apps excludes val list - detokenized
+	tstrings  prcexcvo;  // current package's child apps excludes val list - original
+	tstrings  prcinck;   // current package's child apps includes key list
+	tstrings  prcincv;   // current package's child apps includes val list - detokenized
+	tstrings  prcincvo;  // current package's child apps includes val list - original
 	bool      appinst;   // true if user in a "select package apps to add from install" loop
 	HFONT     hFntApps;  // second font used for the apps list view
 	HFONT     hFntCfgs;  // second font used for the settings list view
@@ -317,6 +343,7 @@ bool    GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
 int64   GetPkgsSize(HWND hDlg, bool show);
 bool    IsKeyIncluded(ctstring& path);
 bool    IsKeyMerged(ctstring& path);
+bool    IsKeyStored(ctstring& path);
 bool    IsRuntimeOkay(HWND hDlg=NULL);
 void    LoadCfgWFS();
 void    MainUpdateLocale(HWND hDlg);

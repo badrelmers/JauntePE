@@ -1750,13 +1750,12 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			if( pExes && pExes->size() )
 			{
 				SHFILEINFO sfi;
-				HIMAGELIST hIL = (HIMAGELIST)SHGetFileInfo(_T("C:\\"), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-
-				if( sfi.hIcon )
-					DestroyIcon(sfi.hIcon);
+				UINT       color = main::IsXPPlus() ? ILC_COLOR32 : ILC_COLOR24;
+				HIMAGELIST hIL   = ImageList_Create(16, 16, color | ILC_MASK, 0, 1);
+				HIMAGELIST hILo  = ListView_SetImageList(hList, hIL, LVSIL_SMALL);
+				if(        hILo )  ImageList_Destroy(hILo);
 
 				ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT);
-				ListView_SetImageList(hList, hIL, LVSIL_SMALL);
 				ListView_InsertColumn(hList, 0, &lvc1);
 				ListView_InsertColumn(hList, 1, &lvc2);
 				ListView_InsertColumn(hList, 2, &lvc3);
@@ -1764,23 +1763,39 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				shell::StartLinks();
 
 				int     ico;
+				HICON   hIcon;
 				tstring pth, dir, fnm, ext, exe, jpe;
 
 				for( size_t e = 0; e < pExes->size(); e++ )
 				{
-					ico = -1;
-					pth =  pExes->at(e);
-					dir =  string::split(pth, true,  true,  false, false);
-					fnm =  string::split(pth, false, false, true,  false);
-					ext =  string::split(pth, false, false, false, true);
+					ico   = -1;
+					hIcon =  NULL;
+					pth   =  pExes->at(e);
+					dir   =  string::split(pth, true,  true,  false, false);
+					fnm   =  string::split(pth, false, false, true,  false);
+					ext   =  string::split(pth, false, false, false, true);
 
+					if( _tcsicmp(ext.c_str(), _T(".bat")) == 0 )
+					{
+						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_SMALLICON);
+						ext   = main::LoadText(_T("Batch Script"));
+						hIcon = sfi.hIcon;
+					}
+					else
+					if( _tcsicmp(ext.c_str(), _T(".cmd")) == 0 )
+					{
+						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_SMALLICON);
+						ext   = main::LoadText(_T("Command Script"));
+						hIcon = sfi.hIcon;
+					}
+					else
 					if( _tcsicmp(ext.c_str(), _T(".exe")) == 0 )
 					{
 						if( !path::IsApp(pth) ) continue;
 
-						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-						ext = main::LoadText(_T("App"));
-						ico = sfi.iIcon;
+						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_SMALLICON);
+						ext   = main::LoadText(_T("App"));
+						hIcon = sfi.hIcon;
 					}
 					else
 					if( _tcsicmp(ext.c_str(), _T(".lnk")) == 0 )
@@ -1795,9 +1810,9 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 						if( !path::IsApp(exe) ) continue;
 
-						SHGetFileInfo(exe.c_str(), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-						ext = main::LoadText(_T("Shortcut"));
-						ico = sfi.iIcon;
+						SHGetFileInfo(exe.c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_SMALLICON);
+						ext   = main::LoadText(_T("Shortcut"));
+						hIcon = sfi.hIcon;
 
 						pExes->at(e) = exe;
 					}
@@ -1806,16 +1821,22 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					{
 						if( !path::IsApp(pth) ) continue;
 
-						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_SMALLICON | SHGFI_SYSICONINDEX);
-						ext = main::LoadText(_T("Screensaver"));
-						ico = sfi.iIcon;
+						SHGetFileInfo(pth.c_str(), 0, &sfi, sizeof(sfi), SHGFI_ICON | SHGFI_SMALLICON);
+						ext   = main::LoadText(_T("Screensaver"));
+						hIcon = sfi.hIcon;
 					}
 					else
 						continue;
 
+					if( hIcon   ==  NULL )
+						hIcon   =   LoadIcon(NULL, IDI_APPLICATION);
+
+					ico         =   ImageList_AddIcon(hIL, hIcon);
 					tstring loc =   main::GetJPESpecialFolderSyst(pth);
 					LVITEM  lvi = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, e, 0, 0, 0, (LPTSTR)fnm.c_str(), 0, ico, e, 0, 0, 0, 0 };
 					int     idx =   ListView_InsertItem(hList, &lvi);
+
+					DestroyIcon(hIcon);
 
 					ListView_SetItemText(hList, idx, 1, (LPTSTR)ext.c_str());
 					ListView_SetItemText(hList, idx, 2, (LPTSTR)loc.c_str());

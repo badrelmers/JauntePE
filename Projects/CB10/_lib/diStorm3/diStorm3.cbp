@@ -39,12 +39,54 @@
 					<Add option="-D_M_IX86" />
 				</Compiler>
 			</Target>
+			<Target title="Release Win64">
+				<Option output="..\libdiStorm64" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="Release64" />
+				<Option type="2" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-march=athlon64" />
+					<Add option="-DWIN64" />
+					<Add option="-D_WIN64" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_LIB" />
+					<Add option="-DLIBDISTORM" />
+					<Add option="-DSUPPORT_64BIT_OFFSET" />
+					<Add option="-D_M_AMD64" />
+				</Compiler>
+			</Target>
+			<Target title="ReleaseFull Win64">
+				<Option output="..\libdiStormFull64" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="ReleaseFull64" />
+				<Option type="2" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-march=athlon64" />
+					<Add option="-DWIN64" />
+					<Add option="-D_WIN64" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_LIB" />
+					<Add option="-DLIBDISTORM" />
+					<Add option="-DSUPPORT_64BIT_OFFSET" />
+					<Add option="-DGIVE_DECODE_STRS" />
+					<Add option="-D_M_AMD64" />
+				</Compiler>
+			</Target>
 		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="Release Win32;ReleaseFull Win32;Release Win64;ReleaseFull Win64;" />
+		</VirtualTargets>
 		<Compiler>
 			<Add option="-fexpensive-optimizations" />
 			<Add option="-Os" />
-			<Add option="-D_M_IX86" />
 		</Compiler>
+		<Linker>
+			<Add option="-s" />
+		</Linker>
 		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\config.h" />
 		<Unit filename="..\..\..\..\SourceForLibs\diStorm3\decoder.c">
 			<Option compilerVar="CC" />

@@ -359,7 +359,7 @@ HANDLE BldPipe(const pipeData& pd, DWORD pid)
 		CHAR    name[32];
 		sprintf(name, PIPENAMEA "%lu", pid);
 
-		hMap = ext::CreateFileMappingA((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE | SEC_COMMIT, 0, PIPESIZE+sizeof(int), name);
+		hMap = ext::CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE | SEC_COMMIT, 0, PIPESIZE+sizeof(int), name);
 
 		if( hMap )
 		{

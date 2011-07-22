@@ -102,7 +102,7 @@ public:
 	static HANDLE CreateInMemoryFile(LPCTSTR name, const BYTE* data, DWORD size);
 
 private:
-	static UINT CALLBACK GetFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+	static UINT_PTR CALLBACK GetFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 	static BOOL CALLBACK GetPopupProc(HWND hWnd, LPARAM lParam);
 
 	static tOSVersion version;

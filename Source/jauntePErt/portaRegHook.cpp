@@ -33,7 +33,7 @@ bool RegClientInit()
 	strcpy(name, sharedName);
 	strcat(name, GetPrfA());
 
-	hShared = ext::CreateFileMappingA((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, 0, 1024*1024, name);
+	hShared = ext::CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 1024*1024, name);
 	if( !hShared ) return false;
 	pShared = ext::MapViewOfFile(hShared, FILE_MAP_ALL_ACCESS, 0, 0, 0);
 	if( !pShared ) return false;
@@ -2465,12 +2465,12 @@ LONG __stdcall hookRegQueryMultipleValuesA(HKEY hKey, VALENT* valList, DWORD num
 			CALLREDIRD();
 			REGREDIROPN(hash, hKey, "", szRegQueryMultipleValuesA);
 
-/*			// TODO: NEED TO DO SOME INI STUFF HERE
-
-			CHAR exeName[MAXPATH];
-			GetModuleFileNameA(NULL, exeName,  SIZEOF(exeName));
-			astring msg = astring(exeName) + " is attempting a RegQueryMultipleValues call that " DLLNAMEA " is not yet equipped to properly redirect.";
-			MessageBoxA(NULL, msg.c_str(), DLLNAMEA " Runtime Warning", MB_OK);*/
+//			// TODO: NEED TO DO SOME INI STUFF HERE
+//
+//			CHAR exeName[MAXPATH];
+//			GetModuleFileNameA(NULL, exeName,  SIZEOF(exeName));
+//			astring msg = astring(exeName) + " is attempting a RegQueryMultipleValues call that " DLLNAMEA " is not yet equipped to properly redirect.";
+//			MessageBoxA(NULL, msg.c_str(), DLLNAMEA " Runtime Warning", MB_OK);
 
 			if( kIt->hKey )
 				hSys = kIt->hKey;
@@ -2529,12 +2529,12 @@ LONG __stdcall hookRegQueryMultipleValuesW(HKEY hKey, VALENT* valList, DWORD num
 			CALLREDIRD();
 			REGREDIROPN(hash, hKey, L"", szRegQueryMultipleValuesW);
 
-/*			// TODO: NEED TO DO SOME INI STUFF HERE
-
-			CHAR exeName[MAXPATH];
-			GetModuleFileNameA(NULL, exeName,  SIZEOF(exeName));
-			astring msg = astring(exeName) + " is attempting a RegQueryMultipleValues call that " DLLNAMEA " is not yet equipped to properly redirect.";
-			MessageBoxA(NULL, msg.c_str(), DLLNAMEA " Runtime Warning", MB_OK);*/
+//			// TODO: NEED TO DO SOME INI STUFF HERE
+//
+//			CHAR exeName[MAXPATH];
+//			GetModuleFileNameA(NULL, exeName,  SIZEOF(exeName));
+//			astring msg = astring(exeName) + " is attempting a RegQueryMultipleValues call that " DLLNAMEA " is not yet equipped to properly redirect.";
+//			MessageBoxA(NULL, msg.c_str(), DLLNAMEA " Runtime Warning", MB_OK);
 
 			if( kIt->hKey )
 				hSys = kIt->hKey;
@@ -2592,11 +2592,11 @@ LONG iRegQueryMultipleValues(HKEY hKey, VALENT* valList, DWORD numVals, LPVOID v
 			CALLREDIRD();
 			REGREDIROPNAW(hash, hKey, "", fname, ansi);
 
-			// TODO: NEED TO DO SOME INI STUFF HERE
-
-			CHAR exeName[MAXPATH];
-			GetModuleFileNameA(NULL, exeName,  SIZEOF(exeName));
-			astring msg = astring(exeName) + " is attempting a RegQueryMultipleValues call that " DLLNAMEA " is not yet equipped to properly redirect.";
+//			// TODO: NEED TO DO SOME INI STUFF HERE
+//
+//			CHAR exeName[MAXPATH];
+//			GetModuleFileNameA(NULL, exeName,  SIZEOF(exeName));
+//			astring msg = astring(exeName) + " is attempting a RegQueryMultipleValues call that " DLLNAMEA " is not yet equipped to properly redirect.";
 //			MessageBoxA(NULL, msg.c_str(), DLLNAMEA " Runtime Warning", MB_OK);
 
 			if( kIt->hKey )

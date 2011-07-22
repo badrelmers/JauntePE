@@ -758,11 +758,11 @@ bool MemRegGetVal(castring& key, castring& val, BYTE* data, DWORD* size, DWORD* 
 	if(   type )
 		 *type = vit->second.type;
 
-	DWORD vsiz = vit->second.size();
-	bool  strt = vit->second.type == REG_SZ       || vit->second.type == REG_EXPAND_SZ;
-	bool  str  = vit->second.type == REG_MULTI_SZ || strt;
-	DWORD mult = str  ?  2 : 1;
-	if(   str )  vsiz /= 2;
+	DWORD vsiz = (DWORD)vit->second.size();
+	bool  strt =  vit->second.type == REG_SZ       || vit->second.type == REG_EXPAND_SZ;
+	bool  str  =  vit->second.type == REG_MULTI_SZ || strt;
+	DWORD mult =  str  ?  2 : 1;
+	if(   str )   vsiz /= 2;
 
 #ifdef WFSPLUGIN
 	bool    tokn = strt && gRegTokens == 2 && gPipeData.redirWFS && TokensRegKey(key, val);
@@ -824,10 +824,10 @@ bool MemRegGetVal(cwstring& key, cwstring& val, BYTE* data, DWORD* size, DWORD* 
 	ret = ERROR_SUCCESS;
 
 	if(   type )
-		 *type = vit->second.type;
+		 *type =  vit->second.type;
 
-	DWORD vsiz = vit->second.size();
-	bool  strt = vit->second.type == REG_SZ || vit->second.type == REG_EXPAND_SZ;
+	DWORD vsiz = (DWORD)vit->second.size();
+	bool  strt =  vit->second.type == REG_SZ || vit->second.type == REG_EXPAND_SZ;
 
 #ifdef WFSPLUGIN
 	bool    tokn = strt && gRegTokens == 2 && gPipeData.redirWFS && TokensRegKey(key, val);
@@ -889,10 +889,10 @@ bool MemRegSetVal(castring& key, castring& val, const BYTE* data, DWORD size, DW
 
 		if( vit != sdat.vals.end() )
 		{
-			memRegVal& vdat  = vit->second;
-			DWORD      vsiz  = vdat.size();
-			bool       str   = vdat.type == REG_SZ || vdat.type == REG_EXPAND_SZ || vdat.type == REG_MULTI_SZ;
-			if( str )  vsiz /= 2;
+			memRegVal& vdat  =  vit->second;
+			DWORD      vsiz  = (DWORD)vdat.size();
+			bool       str   =  vdat.type == REG_SZ || vdat.type == REG_EXPAND_SZ || vdat.type == REG_MULTI_SZ;
+			if( str )  vsiz /=  2;
 
 			if( (type == vdat.type) && (size == vsiz) )
 			{
@@ -937,9 +937,9 @@ bool MemRegSetVal(cwstring& key, cwstring& val, const BYTE* data, DWORD size, DW
 
 		if( vit != sdat.vals.end() )
 		{
-			memRegVal& vdat = vit->second;
+			memRegVal& vdat =  vit->second;
 #ifdef REGDBASE
-			DWORD      vsiz = vdat.size();
+			DWORD      vsiz = (DWORD)vdat.size();
 #endif
 			if( (type == vdat.type) && (size == vdat.size()) )
 			{
@@ -989,11 +989,11 @@ wstring MemRegGetStr(cmemRegKeyIt& sit, cmemRegValIt& vit, bool name)
 #ifdef WFSPLUGIN
 	if( token )
 	{
-		DWORD size = s;
-		BYTE* data = new BYTE[s];
+		DWORD size = (DWORD)s;
+		BYTE* data =  new BYTE[s];
 		vit->second.get(data, s, 1);
-		tokd       = TokenizeRegVal(sit->first.wname, vit->first.wname, data, size);
-		s          = size;
+		tokd       =  TokenizeRegVal(sit->first.wname, vit->first.wname, data, size);
+		s          =  size;
 		delete []  data;
 	}
 
@@ -1082,7 +1082,7 @@ bool MemRegLoadText(LPCSTR mapname, bool regmap)
 	BYTE*     buf = new BYTE[max];
 	CHAR*     d   = (CHAR*)buf;
 	const int l   = max/sizeof(CHAR);
-	int       bn;
+	size_t    bn;
 	astringsA lines;
 
 	while( prf->gets(d, l) )
@@ -1288,7 +1288,7 @@ void MemRegLoadKeys(const astringsA& lines)
 							dtsz =  n;
 						}
 
-						HtoBA (c, data, n);
+						HtoBA (c, data, (int)n);
 						mv.set(data, n);
 					}
 
@@ -1378,11 +1378,11 @@ void MemRegLoadTokens(memRegKeyIt& mkIt, memRegID& id, memRegVal& mv, size_t len
 
 	if( tokn )
 	{
-		len           /= 2;
-		DWORD     size = len;
-		BYTE*     ipth = new BYTE[len+MAXPATH];
-		mv.get   (ipth,  len, 2);
-		astring   opth = DeTokenizeRegVal(mkIt->first.aname, id.aname, (LPSTR)ipth, len*2, len+MAXPATH, size);
+		len           /=  2;
+		DWORD     size = (DWORD)len;
+		BYTE*     ipth =  new BYTE[len+MAXPATH];
+		mv.get   (ipth,   len, 2);
+		astring   opth =  DeTokenizeRegVal(mkIt->first.aname, id.aname, (LPSTR)ipth, (DWORD)(len*2), (DWORD)(len+MAXPATH), size);
 //		mv.str   (opth.c_str(), size);
 		if( opth.size() )
 		mv.str   (opth.c_str(), size);
@@ -1783,7 +1783,7 @@ bool MemRegUnload(bool closeOnly)
 	cmemRegKeyIt begs = gMemKeys.begin();
 	cmemRegKeyIt ends = gMemKeys.end();
 #ifdef WFSPLUGIN
-	int          eqsn;
+	size_t       eqsn;
 	wstring      key,   typ,  val;
 	bool         toks = gRegTokens == 1 && gPipeData.redirWFS, tokn;
 #endif
@@ -1847,7 +1847,7 @@ bool MemRegUnload(bool closeOnly)
 void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname, const wstring& whexval)
 {
 	DWORD writ;
-	DWORD namelen = wname.size()*sizeof(wchar_t);
+	DWORD namelen = (DWORD)(wname.size()*sizeof(wchar_t));
 
 	if( namelen )
 	{
@@ -1856,9 +1856,9 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 		WriteFile(file, wname.c_str(), namelen, &writ, 0);
 	}
 
-	astring ahexval   = WCharToChar(whexval);
-	LPCSTR  hexvalp   = ahexval.c_str();
-	DWORD   hexvallen = ahexval.size();
+	astring ahexval   =  WCharToChar(whexval);
+	LPCSTR  hexvalp   =  ahexval.c_str();
+	DWORD   hexvallen = (DWORD)ahexval.size();
 
 	if( hexvallen )
 	{
@@ -1884,7 +1884,7 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname, cmemRegValIt* regvalIt)
 {
 	DWORD writ;
-	DWORD namelen = wname.size()*sizeof(wchar_t);
+	DWORD namelen = (DWORD)(wname.size()*sizeof(wchar_t));
 
 	if( namelen )
 	{
@@ -1895,7 +1895,7 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 
 	if( regvalIt )
 	{
-		int         num =  (*regvalIt)->second.size();
+		int         num = (int)((*regvalIt)->second.size());
 		const BYTE* val = &(*regvalIt)->second.get().front();
 
 		if( num )
@@ -2050,7 +2050,7 @@ bool MemRegCheckBinaryVal(memRegValIt& vit, bool update)
 		if( update )
 		{
 			DWORD size = 0;
-			DWORD offs = 4 + vit->first.wname.size()*sizeof(wchar_t);
+			DWORD offs = (DWORD)(4 + vit->first.wname.size()*sizeof(wchar_t));
 			ov.Offset += 1 + offs; // point lock to data size
 
 			SetFilePointer(file, offs, 0, FILE_CURRENT); // skip name size & name
@@ -2150,7 +2150,7 @@ void MemRegWriteBinaryKey(memRegKeyIt& kit, bool remove)
 			if( !offs )
 			{
 				BYTE        sechdr =   0xFF;
-				DWORD       nlen   =   kit->first.wname.size()*sizeof(wchar_t);
+				DWORD       nlen   =  (DWORD)(kit->first.wname.size()*sizeof(wchar_t));
 				kit->second.offs   =   SetFilePointer(file, 0, 0,  FILE_END);
 				OVERLAPPED  ov     = { 0, 0, kit->second.offs, 0, 0 };
 
@@ -2185,7 +2185,7 @@ void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool
 		DWORD       nlen,    writ;
 		cmemRegID&  vid  =   vit->first;
 		memRegVal&  vdat =   vit->second;
-		DWORD       size =   vdat.size();
+		DWORD       size =  (DWORD)vdat.size();
 		DWORD       offs =   vdat.offs;
 		OVERLAPPED  ov   = { 0, 0, 0, 0, 0 };
 		const BYTE* data =  &vdat.get().front();
@@ -2213,7 +2213,7 @@ void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool
 			if( append )
 			{
 				BYTE  sechdr = 0xFF;
-				nlen         = kid.wname.size()*sizeof(wchar_t);
+				nlen         = (DWORD)(kid.wname.size()*sizeof(wchar_t));
 				DWORD koffs  = SetFilePointer(file, 0, 0, FILE_END);
 				ov.Offset    = koffs;
 
@@ -2223,9 +2223,9 @@ void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool
 				WriteFile   (file,  kid.wname.c_str(), nlen, &writ, 0);
 				UnlockFileEx(file,  0, 1+4+nlen, 0, &ov);
 
-				nlen         = vid.wname.size()*sizeof(wchar_t);
-				vdat.offs    = SetFilePointer(file, 0, 0, FILE_END);
-				ov.Offset    = vdat.offs;
+				nlen         = (DWORD)(vid.wname.size()*sizeof(wchar_t));
+				vdat.offs    =  SetFilePointer(file, 0, 0, FILE_END);
+				ov.Offset    =  vdat.offs;
 
 				LockFileEx  (file,  LOCKFILE_EXCLUSIVE_LOCK, 0, 1+4+nlen, 0, &ov);
 				WriteFile   (file, &vdat.type,         1,    &writ, 0);
@@ -2236,8 +2236,8 @@ void MemRegWriteBinaryVal(cmemRegID& kid, memRegValIt& vit, DWORD prevSize, bool
 			}
 			else
 			{
-				nlen         = 5 + vid.wname.size()*sizeof(wchar_t);
-				ov.Offset    = SetFilePointer(file, nlen, 0, FILE_CURRENT); // point to value's size
+				nlen         = (DWORD)(5 + vid.wname.size()*sizeof(wchar_t));
+				ov.Offset    =  SetFilePointer(file, nlen, 0, FILE_CURRENT); // point to value's size
 			}
 
 			LockFileEx  (file,  LOCKFILE_EXCLUSIVE_LOCK, 0, 4, 0, &ov);

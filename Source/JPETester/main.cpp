@@ -74,7 +74,7 @@
 #pragma  warning(disable:4786)
 
 #define _CRT_SECURE_NO_WARNINGS       //
-#define _CRT_NON_CONFORMING_SWPRINTFS //
+//#define _CRT_NON_CONFORMING_SWPRINTFS //
 
 #include <windows.h>
 //#include <winerror.h> to easily get at error codes
@@ -116,7 +116,9 @@ typedef  array<tstring>::citerator ctstringIt;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifdef _MSC_VER
 #include <winternl.h> // for Nt...Key use testing
+#endif
 
 #ifndef KEY_INFORMATION_CLASS
 enum KEY_INFORMATION_CLASS
@@ -139,7 +141,7 @@ int Return(int rc, LPCTSTR ttl)
 		TCHAR         msg[1024];
 		DWORD         gle = GetLastError();
 		FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, gle, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&err, 0, NULL);
-		_stprintf    (msg, _T("Return code: %d\nLast error code: 0x%8.8X\nLast error msg:  %s"), rc, gle, err);
+		_sntprintf   (msg, SIZEOF(msg), _T("Return code: %d\nLast error code: 0x%8.8X\nLast error msg:  %s"), rc, gle, err);
 		MessageBox(0, msg, ttl, MB_OK);
 		LocalFree    (err);
 	}
@@ -159,7 +161,9 @@ TCHAR* tgets(TCHAR* string, int n, FILE* stream)
 // Call each of the JauntePE hookable api functions at least once, so they all
 // show up as being called in the log output's "Hooked API" table
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
@@ -368,7 +372,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 
 					size_t   d;
 					tstrings delaysA;
-					
+
 					for( d = 0; d < SIZEOF(delays); d++ )
 						delaysA.push_back(delays[d]);
 
@@ -394,10 +398,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 					}
 					else
 					{
-						TCHAR     msg[1024];
-						_stprintf(msg, _T("   At least %d delay loaded module api functions were eventually hooked.\n\n"), d);
-						endmsg += msg;
-						okay    = true;
+						TCHAR      msg[1024];
+						_sntprintf(msg, SIZEOF(msg), _T("   At least %d delay loaded module api functions were eventually hooked.\n\n"), d);
+						endmsg +=  msg;
+						okay    =  true;
 					}
 				}
 
@@ -638,7 +642,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 								break;
 
 							if(  _tcschr(line, _T(' ')) )
-								*_tcschr(line, _T(' ')) = NULL;
+								*_tcschr(line, _T(' ')) = 0;
 
 							if( !(okay = std::find(funcsA.begin(), funcsA.end(), line) != funcsA.end()) )
 							{
@@ -667,10 +671,10 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 						}
 						else
 						{
-							TCHAR     msg[1024];
-							_stprintf(msg, _T("   At least %d to-be-hooked api functions were eventually called.\n\n   The following to-be-hooked api functions were never called:\n"), f);
-//							_stprintf(msg, _T("   At least %d to-be-hooked api functions were eventually called.\n\n   The following to-be-hooked api functions were never called:\n\n"), f);
-							endmsg += msg;
+							TCHAR      msg[1024];
+							_sntprintf(msg, SIZEOF(msg), _T("   At least %d to-be-hooked api functions were eventually called.\n\n   The following to-be-hooked api functions were never called:\n"), f);
+//							_sntprintf(msg, SIZEOF(msg), _T("   At least %d to-be-hooked api functions were eventually called.\n\n   The following to-be-hooked api functions were never called:\n\n"), f);
+							endmsg +=  msg;
 
 							for( size_t c = 0; c < callsA.size(); c++ )
 							{
@@ -760,6 +764,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 
 	HMODULE hNTDLL = GetModuleHandleA("ntdll.dll");
 
+#ifdef _MSC_VER
 	typedef NTSTATUS (__stdcall *tdNtClose)(IN HANDLE handle);
 	tdNtClose pNtClose = (tdNtClose)GetProcAddress(hNTDLL, "NtClose");
 
@@ -795,6 +800,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 
 	if( pNtQueryKey )
 		pNtQueryKey(0, KeyInfoClass0, 0, 0, 0);
+#endif
 
 	RegConnectRegistryA(0, HKEY_LOCAL_MACHINE, &(hKey=0));
 	RegLoadKeyA(HKEY_LOCAL_MACHINE, 0, 0);
@@ -806,11 +812,15 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 	RegUnLoadKeyW(HKEY_LOCAL_MACHINE, 0);
 	RegCloseKey(hKey);
 
+#ifdef _MSC_VER
 	RegOpenCurrentUser(KEY_ALL_ACCESS, &hKey);
+#endif
 	RegCloseKey(hKey);
 
 	OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &(hToken=0));
+#ifdef _MSC_VER
 	RegOpenUserClassesRoot(hToken, 0, KEY_ALL_ACCESS, &hKey);
+#endif
 	CloseHandle(hToken);
 	RegCloseKey(hKey);
 
@@ -906,7 +916,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 	WCHAR                     sfpW[4096], buffW[4096], *fileW;
 //	MSCRAP1                   msc1   =  { 2, SW_HIDE };
 //	MSCRAP2                   msc2   =  { 0, "", (LPSTR)&msc1, 0 };
-	OFSTRUCT                  ofs    =  { sizeof(ofs) };
+	OFSTRUCT                  ofs    =  { sizeof(ofs), 0, 0, 0, 0, 0 };
 	LPITEMIDLIST              pIDLDT =    0;
 	BOOL                      stop   =    FALSE;
 
@@ -1059,7 +1069,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 
 //	SHFILEINFOW       sfiW;
 	WIN32_FIND_DATAW  wfdW;
-	SHELLEXECUTEINFOW seiW = { sizeof(seiW), SEE_MASK_FLAG_NO_UI, 0, L"pickleIt", fpathWC, 0, dpathWC, SW_HIDE };
+	SHELLEXECUTEINFOW seiW = { sizeof(seiW), SEE_MASK_FLAG_NO_UI, 0, L"pickleIt", fpathWC, 0, dpathWC, SW_HIDE, 0, 0, 0, 0, 0, 0, 0 };
 	STARTUPINFOW      siW  = { sizeof(siW), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 //	SHFILEOPSTRUCTW   sfoW = { 0, FO_COPY, fpathWC, tpathWC, FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT, 0, 0, 0 };
 //	OPENFILENAMEW     ofnW = { sizeof(ofnA), 0, GetModuleHandleW(0), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -1079,10 +1089,14 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 	CreateProcessAsUserW(0, fpathWC, 0, 0, 0, FALSE, 0, 0, dpathWC, &siW, &pi);
 	CreateProcessWithLogonW(0, 0, 0, 0, fpathWC, 0, 0, 0, dpathWC, &siW, &pi);
 	EncryptFileW(fpathWC);
+#ifdef _MSC_VER
 	DecryptFileW(fpathWC, 0);
+#endif
 	MoveFileW(fpathWC, tpathWC);
 	MoveFileExW(fpathWC, tpathWC, MOVEFILE_REPLACE_EXISTING);
+#ifdef _MSC_VER
 	MoveFileWithProgressW(fpathWC, tpathWC, 0, 0, MOVEFILE_REPLACE_EXISTING);
+#endif
 	ReadDirectoryChangesW(0, 0, 0, 0, 0, 0, 0, 0);
 	FreeLibrary(LoadLibraryW(fpathWC));
 	FreeLibrary(LoadLibraryExW(fpathWC, 0, 0));
@@ -1134,7 +1148,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 	SHGetPathFromIDListW(pIDLDT, buffW);
 	WritePrivateProfileSectionW(sectW, L"Key=value\0", fpathWC);
 	WritePrivateProfileStringW(sectW, keyW, 0, fpathWC);
-	WritePrivateProfileStructW(sectW, keyW, L"Key=value\0", 10, fpathWC);
+	WritePrivateProfileStructW(sectW, keyW, (LPVOID)L"Key=value\0", 10, fpathWC);
 
 /*	WriteProfileSectionW(sectW, L"Key=value\0");
 	WriteProfileStringW(sectW, keyW, 0);*/
@@ -2070,7 +2084,7 @@ void RegNotifyChangeTest(HKEY rkey, LPCTSTR skey)
 //	MessageBox(NULL, msg.c_str(), title.c_str(), MB_OK);
 //
 //	// ------------------------------------------------------------------------
-//	
+//
 //	RegOpenKey(rkey, skey, &hKey); // re-open the key that was just closed
 //
 //	// ------------------------------------------------------------------------
@@ -2686,10 +2700,10 @@ void RegEnumValueTest(HKEY rkey, LPCTSTR skey)
 				default:         styp = _T("unknown"); break;
 			}
 
-			if( *name ) _stprintf(snam, _T("name=\"%s\""), name);
-			else        _tcscpy  (snam, _T("<default> value"));
+			if( *name ) _sntprintf(snam, SIZEOF(snam), _T("name=\"%s\""), name);
+			else        _tcscpy   (snam, _T("<default> value"));
 
-			_stprintf(line, _T("%s, type=%lu(%s), size=%lu"), snam, type, styp, dasz);
+			_sntprintf(line, SIZEOF(line), _T("%s, type=%lu(%s), size=%lu"), snam, type, styp, dasz);
 
 			if( type == REG_SZ )
 			{
@@ -2699,9 +2713,9 @@ void RegEnumValueTest(HKEY rkey, LPCTSTR skey)
 			}
 			else if( type == REG_DWORD )
 			{
-				_stprintf(numb, _T("%lu"), *((DWORD*)data));
-				_tcscat  (line, _T(", data="));
-				_tcscat  (line,  (LPTSTR)numb);
+				_sntprintf(numb,  SIZEOF(numb), _T("%lu"), *((DWORD*)data));
+				_tcscat   (line, _T(", data="));
+				_tcscat   (line,  (LPTSTR)numb);
 			}
 
 			list.push_back(line);

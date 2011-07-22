@@ -738,13 +738,12 @@ void DumpLog()
 
 		while( (file = fopen(profile, "wb")) == NULL )
 		{
-			CHAR    msg[1024];
-			_snprintf(msg, SIZEOF(msg), "Cannot access discovery mode output file:\n\n%s.\n\n"
-						 "If you have corrected the problem, select OK, otherwise Cancel.",
-						  profile);
-			UINT    cmd = MessageBoxA(NULL, msg, DLLNAMEA " Runtime Message",
-									  MB_OKCANCEL | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
-			if( cmd == IDCANCEL )
+//			CHAR      msg[1024];
+//			_snprintf(msg, SIZEOF(msg), "Cannot access discovery mode output file:\n\n%s.\n\n"
+//					  "If you have corrected the problem, select OK, otherwise Cancel.", profile);
+//			UINT      cmd = MessageBoxA(NULL, msg, DLLNAMEA " Runtime Message",
+//										MB_OKCANCEL | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
+//			if( cmd == IDCANCEL )
 				break;
 		}
 

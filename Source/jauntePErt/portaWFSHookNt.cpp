@@ -40,7 +40,7 @@ OBJECT_ATTRIBUTES* NtRedirectNewObject(LPWSTR newName, OBJECT_ATTRIBUTES& newAtt
 	newAttrs.SecurityDescriptor       =  NULL;
 	newAttrs.SecurityQualityOfService =  NULL;
 	newAttrs.ObjectName               = &newUCStr;
-	newUCStr.Length                   =  wcslen(newName)*sizeof(WCHAR);
+	newUCStr.Length                   = (USHORT)wcslen(newName)*sizeof(WCHAR);
 	newUCStr.MaximumLength            =  MAXPATH;
 	newUCStr.Buffer                   =  newName;
 
@@ -494,7 +494,7 @@ NTSTATUS __stdcall hookNtQueryDirectoryFile(IN HANDLE fileHandle, IN HANDLE even
 								else
 								{
 									// this is the only entry in the buffer
-									entrySize = ioStatusBlock->Information;
+									entrySize = (ULONG)ioStatusBlock->Information;
 								}
 							}
 

@@ -392,7 +392,7 @@ BOOL CALLBACK buildWiz::Dialog2Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 					bpCopyApp = IsDlgButtonChecked(hDlg, IDC_COPYAPPEXE) == BST_CHECKED;
 					bpRenmApp = IsDlgButtonChecked(hDlg, IDC_RENAME)     == BST_CHECKED;
 
-					if( pSHN->hdr.code == PSN_WIZFINISH )
+					if( pSHN->hdr.code == (UINT)PSN_WIZFINISH )
 					{
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						PostMessage(hDlg, WM_APP, 1, 1);
@@ -501,7 +501,7 @@ BOOL CALLBACK buildWiz::Dialog3Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				{
 					bpCopyJPE = IsDlgButtonChecked(hDlg, IDC_COPYJPERT) == BST_CHECKED;
 
-					if( pSHN->hdr.code == PSN_WIZFINISH )
+					if( pSHN->hdr.code == (UINT)PSN_WIZFINISH )
 					{
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						PostMessage(hDlg, WM_APP, 1, 1);
@@ -623,7 +623,7 @@ BOOL CALLBACK buildWiz::Dialog4Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 						if( nowrite ) bpMemReg = !binary ? 4 : 5;
 					}
 
-					if( pSHN->hdr.code == PSN_WIZFINISH )
+					if( pSHN->hdr.code == (UINT)PSN_WIZFINISH )
 					{
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						PostMessage(hDlg, WM_APP, 1, 1);
@@ -690,7 +690,7 @@ BOOL CALLBACK buildWiz::Dialog5Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				{
 					bpUseFS = IsDlgButtonChecked(hDlg, IDC_OPTIONYES) == BST_CHECKED;
 
-					if( pSHN->hdr.code == PSN_WIZFINISH )
+					if( pSHN->hdr.code == (UINT)PSN_WIZFINISH )
 					{
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						PostMessage(hDlg, WM_APP, 1, 1);
@@ -757,7 +757,7 @@ BOOL CALLBACK buildWiz::Dialog6Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				{
 					bpUseIcon = IsDlgButtonChecked(hDlg, IDC_OPTIONYES) == BST_CHECKED;
 
-					if( pSHN->hdr.code == PSN_WIZFINISH )
+					if( pSHN->hdr.code == (UINT)PSN_WIZFINISH )
 					{
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						PostMessage(hDlg, WM_APP, 1, 1);
@@ -824,7 +824,7 @@ BOOL CALLBACK buildWiz::Dialog7Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				{
 					bpStoreExe = IsDlgButtonChecked(hDlg, IDC_OPTIONYES) == BST_CHECKED;
 
-					if( pSHN->hdr.code == PSN_WIZFINISH )
+					if( pSHN->hdr.code == (UINT)PSN_WIZFINISH )
 					{
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						PostMessage(hDlg, WM_APP, 1, 1);
@@ -891,7 +891,7 @@ BOOL CALLBACK buildWiz::Dialog8Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 				{
 					bpStoreFiles = IsDlgButtonChecked(hDlg, IDC_OPTIONYES) == BST_CHECKED;
 
-					if( pSHN->hdr.code == PSN_WIZFINISH )
+					if( pSHN->hdr.code == (UINT)PSN_WIZFINISH )
 					{
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						PostMessage(hDlg, WM_APP, 1, 1);
@@ -958,14 +958,14 @@ BOOL CALLBACK buildWiz::Dialog9Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 	{
 	case WM_INITDIALOG:
 		{
-			LVCOLUMN lvc  = { 0 };
-			LVITEM   lvi  = { LVIF_TEXT, 0, 0 };
+			LVCOLUMN lvc  = { 0, 0, 0, 0, 0, 0, 0, 0 };
+			LVITEM   lvi  = { LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 			HWND     hLst =   GetDlgItem(hDlg, IDC_LIST);
 
 			ListView_InsertColumn(hLst, 0, &lvc);
 			ListView_SetExtendedListViewStyle(hLst, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT);
 
-			for( int i = 0; i < SIZEOF(gBuildItems); i++ )
+			for( size_t i = 0; i < SIZEOF(gBuildItems); i++ )
 			{
 				lvi.iItem   = i;
 				lvi.pszText = (LPTSTR)gBuildItems[i].desc;
@@ -996,9 +996,9 @@ BOOL CALLBACK buildWiz::Dialog9Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 					relPath = settings::GetRelDir (bpJPEDir.c_str());
 					sstring::SetDlgItemPath(hDlg,  IDD_BUILDWIZ3, relPath);
 
-					HWND hLst  = GetDlgItem(hDlg, IDC_LIST);
+					HWND hLst = GetDlgItem(hDlg, IDC_LIST);
 
-					for( int i = 0; i < SIZEOF(gBuildItems); i++ )
+					for( size_t i = 0; i < SIZEOF(gBuildItems); i++ )
 						ListView_SetCheckState(hLst, i, *gBuildItems[i].flag ? TRUE : FALSE);
 
 					ListView_SetColumnWidth(hLst, 0, LVSCW_AUTOSIZE);
@@ -1013,16 +1013,16 @@ BOOL CALLBACK buildWiz::Dialog9Proc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM 
 
 			case PSN_WIZFINISH:
 				{
-					HWND hLst   = GetDlgItem(hDlg, IDC_LIST);
+					HWND hLst = GetDlgItem(hDlg, IDC_LIST);
 
-					for( int i  = 0; i < SIZEOF(gBuildItems); i++ )
+					for( size_t i = 0; i < SIZEOF(gBuildItems); i++ )
 						*gBuildItems[i].flag = ListView_GetCheckState(hLst, i) == TRUE;
 
-					if( bpMemReg >  0 && !bpMemReg1 )
-						bpMemReg =  0;
+					if( bpMemReg  > 0 && !bpMemReg1 )
+						bpMemReg  = 0;
 					else
 					if( bpMemReg == 0 &&  bpMemReg1 )
-						bpMemReg =  1;
+						bpMemReg  = 1;
 				}
 				break;
 			}

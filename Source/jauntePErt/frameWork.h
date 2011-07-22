@@ -93,7 +93,7 @@
 #endif
 
 #define _CRT_SECURE_NO_WARNINGS       //
-#define _CRT_NON_CONFORMING_SWPRINTFS //
+//#define _CRT_NON_CONFORMING_SWPRINTFS //
 
 #ifdef  _USENTDDK
 #define _X86_

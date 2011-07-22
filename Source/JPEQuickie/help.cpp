@@ -64,7 +64,7 @@ bool Init(HWND hPar, HMODULE hMod, int maxW, tstrings& wndTxts, keyvals& helpers
 BOOL GetHelp(HWND hDlg, UINT ctlID, UINT msgID)
 {
 	RECT     wr;
-	HELPINFO hi = { sizeof(hi), HELPINFO_WINDOW, ctlID, GetDlgItem(hDlg, ctlID), 0 };
+	HELPINFO hi = { sizeof(hi), HELPINFO_WINDOW, ctlID, GetDlgItem(hDlg, ctlID), 0, 0, 0 };
 
 	GetCursorPos(&hi.MousePos);
 	GetWindowRect((HWND)hi.hItemHandle, &wr);
@@ -104,7 +104,7 @@ BOOL GetHelp(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT msgID)
 					if( ghHelpTTip )
 					{
 						ghHelpCtl   =   hCtl;
-						TOOLINFO ti = { sizeof(ti), TTF_IDISHWND | TTF_SUBCLASS | TTF_TRANSPARENT, hDlg, (UINT)hCtl, 0, 0, 0, 0, NULL, LPSTR_TEXTCALLBACK, NULL };
+						TOOLINFO ti = { sizeof(ti), TTF_IDISHWND | TTF_SUBCLASS | TTF_TRANSPARENT, hDlg, (UINT)hCtl, 0, 0, 0, 0, NULL, LPSTR_TEXTCALLBACK, 0 };
 						SendMessage(ghHelpTTip, TTM_ADDTOOL, 0, (LPARAM)&ti);
 					}
 				}
@@ -179,7 +179,7 @@ LRESULT CALLBACK HelpWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 						}
 						else
 						{
-							for( int c = 0; c < SIZEOF(clsss); c++ )
+							for( size_t c = 0; c < SIZEOF(clsss); c++ )
 							{
 								if( _tcsicmp(clss, clsss[c]) == 0 )
 								{

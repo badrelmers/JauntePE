@@ -30,6 +30,8 @@
 #include "system.h"
 #include "shell.h"
 
+#include <ctype.h>
+#include <stdlib.h>
 #include <time.h>
 //#include <shlwapi.h>
 
@@ -120,7 +122,7 @@ void launchView::Create(HWND hPar, appList* _pApps, profile* _gpIni, int id, int
 
 	if( menu )
 	{
-		LVCOLUMN lvc = { LVCF_WIDTH, 0, w };
+		LVCOLUMN lvc = { LVCF_WIDTH, 0, w, 0, 0, 0, 0, 0 };
 		InsertColumn(0,  lvc);
 		SetHoverTime(1);
 		SetHotCursor(LoadCursor(NULL, IDC_ARROW));
@@ -350,7 +352,7 @@ void launchView::Add(int item, int image, listApp& la, int lParam)
 	LPCTSTR vol     =   la.volume.c_str();
 	LPCTSTR ser     =   la.serialno.c_str();
 	LPCTSTR ipath   =   icoPath;
-	LVITEM  lvi     = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, item, 0 };
+	LVITEM  lvi     = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	lvi.pszText     =   showtext ? (LPTSTR)name : (LPTSTR)NULL;
 	lvi.iImage      =   la.icon;
 	lvi.lParam      =   lParam;
@@ -410,7 +412,7 @@ void launchView::Context(HWND hPar, int icon, POINT p, int id) const
 	UINT       def    = select ?  'L' : 'A';
 	tstring    txts;
 
-	for( int i = 0; i < SIZEOF(item); i++ )
+	for( size_t i = 0; i < SIZEOF(item); i++ )
 	{
 		if( show[i] && (select || (!select && !selo[i])) )
 //		if( select || (!select && !selo[i]) )
@@ -489,7 +491,7 @@ void launchView::SetDisplayMode(bool _smallicon, bool _showicon, bool _showlist,
 		int ils   =   smallicon ? 0 : 1;
 		int iIL[] = { LVSIL_SMALL, LVSIL_NORMAL };
 
-		for( int il = 0; il < SIZEOF(iIL); il++ )
+		for( size_t il = 0; il < SIZEOF(iIL); il++ )
 		{
 			SetImageList(pApps->AppIL(ils)->hIL(), iIL[il]);
 		}
@@ -546,7 +548,7 @@ int launchView::SetIcon(LPCTSTR icoPath, int i, LPCTSTR vol, LPCTSTR ser) const
 // ----------------------------------------------------------------------------
 void launchView::SetIcon(int item, LPCTSTR icoPath, LPCTSTR vol, LPCTSTR ser)
 {
-	LVITEM lvi = { LVIF_IMAGE, item, 0 };
+	LVITEM lvi = { LVIF_IMAGE, item, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	GetItem(lvi);
 	SetIcon(icoPath, lvi.iImage, vol, ser);
 	RedrawItems(item, item);
@@ -718,7 +720,7 @@ bool launchView::Notify(HWND hPar, WPARAM wParam, LPARAM lParam, int& selRet, bo
 
 						for( int i = 0; i < GetItemCount(); i++ )
 						{
-							LVITEM  lvi = { LVIF_IMAGE, i, 0 };
+							LVITEM  lvi = { LVIF_IMAGE, i, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 							GetItem(lvi);
 
 							if( lvi.iImage > icon )
@@ -868,7 +870,7 @@ bool launchView::Notify(HWND hPar, WPARAM wParam, LPARAM lParam, int& selRet, bo
 
 					listApp    la;
 					runOpts    ro;
-					WNDCLASSEX wce = { sizeof(wce) };
+					WNDCLASSEX wce = { sizeof(wce), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 					pApps->GetInfo(sel, group, la, true);
 					GetClassInfoEx(hInstance(), WNDCLASS, &wce);

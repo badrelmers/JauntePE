@@ -274,7 +274,7 @@ public:
 	{
 		index  =  TlsAlloc();
 		size   = _size;
-		defval = _defval;
+		defval =  UlongToPtr(_defval);
 	};
 
 	~ThreadLocalStorage()
@@ -285,10 +285,10 @@ public:
 	void  Init  (const T v) const { Set(v); };
 	void  DeInit(const T v) const { Set(v); };
 
-	  operator T()    const { LPVOID v = Get();                 return (T)v;  };
-	T operator =(const T v) {            Set(v);                return *this; };
-	T operator++(int) const {            Set((((int)Get())+1)); return *this; };
-	T operator--(int) const {            Set((((int)Get())-1)); return *this; };
+	  operator T()    const { LPVOID v = Get();  return (T)PtrToUlong(v);  };
+	T operator =(const T v) {            Set(v); return *this; };
+	T operator++(int) const {            Set((((int)PtrToUlong(Get()))+1)); return *this; };
+	T operator--(int) const {            Set((((int)PtrToUlong(Get()))-1)); return *this; };
 
 	DWORD Index ()          { return index; };
 
@@ -306,7 +306,7 @@ private:
 		}
 
 		if( v == 0 && GetLastError() != NO_ERROR )
-			v = (LPVOID)defval;
+			v =  defval;
 
 		SetLastError(ec);
 		return v;
@@ -315,13 +315,13 @@ private:
 	void Set(T v) const
 	{
 		DWORD ec = GetLastError();
-		TlsSetValue(index, (LPVOID)v);
+		TlsSetValue(index, UlongToPtr(v));
 		SetLastError(ec);
 	};
 
-	DWORD index;
-	int   size;
-	DWORD defval;
+	DWORD  index;
+	int    size;
+	LPVOID defval;
 };
 #endif
 
@@ -791,6 +791,7 @@ inline HMODULE __stdcall myGetCallingModule()
 	return hModule;
 }*/
 
+#ifdef BASICLOG
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 // taken from http://support.microsoft.com/kb/q118626/ and reworked
@@ -921,3 +922,5 @@ astring GetSidStr(PSID pSid)
 
 	return ret;
 }
+
+#endif // BASICLOG

@@ -158,10 +158,14 @@
 #define IDD_EDIT_MULTISZ                236
 #define IDI_NEWFOLDER                   236
 #define IDD_PREFS_GENERAL               237
-#define IDD_PKG_PREFS_PFS               238
+#define IDD_PKG_PREFS_SFS               238
 #define IDD_CONTENTS                    239
 #define IDD_REGISTRY                    240
-#define IDD_PKG_PREFS_REG               241
+#define IDD_PKG_PREFS_REG_TYPE          241
+#define IDD_PKG_PREFS_PRC               242
+#define IDD_PKG_PREFS_PFS               243
+#define IDD_PKG_PREFS_REG               244
+#define IDD_PKG_PREFS_PRS               245
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -182,13 +186,17 @@
 #define IDC_BUTTON1                     1018
 #define IDC_CREATE                      1018
 #define IDC_ADVANCED                    1018
+#define IDC_ADD                         1018
 #define IDC_TOKENIZER                   1019
 #define IDC_LAUNCH2                     1020
 #define IDC_BUTTON2                     1021
+#define IDC_REMOVE                      1021
 #define IDC_SNAPSHOT                    1022
 #define IDC_CHECK2                      1023
+#define IDC_CNTVIRT                     1023
 #define IDC_CMDLINE                     1024
 #define IDC_CHECK3                      1025
+#define IDC_USEADVS                     1025
 #define IDC_LAUNCHER                    1026
 #define IDC_CHECK4                      1027
 #define IDC_CHECK5                      1028
@@ -198,6 +206,7 @@
 #define IDC_CHECK9                      1032
 #define IDC_CHECK1                      1033
 #define IDC_ONECLICK                    1033
+#define IDC_USE                         1033
 #define IDC_CHECK10                     1034
 #define IDC_CNTTREE                     1034
 #define IDC_LIST                        1035
@@ -285,6 +294,8 @@
 #define IDC_REGISTRY                    1116
 #define IDC_VIEW                        1117
 #define IDC_NEW                         1118
+#define IDC_INCLUDES                    1121
+#define IDC_EXCLUDES                    1123
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -357,6 +368,9 @@
 #define ID_VIEW_LVLRGICO                40071
 #define ID_VIEW_LVSMLICO                40072
 #define ID_VIEW_LVLIST                  40073
+#define ID_EDIT_RELTOROOT               40074
+#define ID_EDIT_RELOUTREL               40075
+#define ID_EDIT_RELOUTABS               40076
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -364,8 +378,8 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        237
-#define _APS_NEXT_COMMAND_VALUE         40072
-#define _APS_NEXT_CONTROL_VALUE         1120
+#define _APS_NEXT_COMMAND_VALUE         40077
+#define _APS_NEXT_CONTROL_VALUE         1125
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

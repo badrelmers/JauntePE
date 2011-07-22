@@ -121,7 +121,7 @@ void appList::Load(LPCTSTR appName)
 	};
 
 	tstring sects = settings::Get();
-	int     begc  = 0, endc, eql;
+	size_t  begc  = 0, endc, eql;
 
 	while( (endc = sects.find(DELIM, begc)) != tstring::npos )
 	{
@@ -142,7 +142,7 @@ void appList::Load(LPCTSTR appName)
 		la.name  = it->substr(0, eql);
 		la.path  = it->substr(eql+1);
 
-		int      k;
+		size_t   k;
 		ctstring sdef = _T("");
 
 		for( k = 0; k < SIZEOF(skeys); k++ )
@@ -196,7 +196,7 @@ void appList::LoadIcons(LPCTSTR appName)
 {
 	ilread = true;
 
-	for( int il = 0; il < SIZEOF(tIL); il++ )
+	for( size_t il = 0; il < SIZEOF(tIL); il++ )
 	{
 		tstring pth = settings::IniDir() + _T("\\Data\\") + tstring(appName) + tIL[il] + _T(".ils");
 
@@ -224,7 +224,7 @@ void appList::LoadIcons(LPCTSTR appName)
 // ----------------------------------------------------------------------------
 void appList::UnloadIcons(LPCTSTR appName)
 {
-	for( int il = 0; il < SIZEOF(tIL); il++ )
+	for( size_t il = 0; il < SIZEOF(tIL); il++ )
 	{
 		tstring pth = settings::IniDir() + _T("\\Data\\") + tstring(appName) + tIL[il] + _T(".ils");
 
@@ -240,7 +240,7 @@ void appList::UnloadIcons(LPCTSTR appName)
 // ----------------------------------------------------------------------------
 void appList::RefreshIcons(LPCTSTR appName)
 {
-	for( int il = 0; il < SIZEOF(tIL); il++ )
+	for( size_t il = 0; il < SIZEOF(tIL); il++ )
 	{
 		tstring pth = settings::IniDir() + _T("\\Data\\") + tstring(appName) + tIL[il] + _T(".ils");
 		DeleteFile(pth.c_str());
@@ -528,7 +528,7 @@ int appList::SetInfo(int i, int group, clistApp& la, bool usepin, bool save, boo
 			Delete (i, group, false);
 		}
 
-		int       k;
+		size_t    k;
 		ctstring  sdef = _T("");
 		tstring   sect = la.name + EQUAL + la.path;
 
@@ -593,7 +593,7 @@ int appList::SetInfo(int i, int group, clistApp& la, bool usepin, bool save, boo
 		{
 			settings::Set(sect, _T("MemRegistry"));
 
-			for( int k = 0; k < SIZEOF(bkeys); k++ )
+			for( size_t k = 0; k < SIZEOF(bkeys); k++ )
 				settings::Set(sect, bkeys[k]);
 		}
 

@@ -21,14 +21,16 @@
 #pragma  warning(disable:4786)
 
 #define _WIN32_WINNT 0x0501
+#define _WIN32_IE    0x0500
 //#define _UNICODE
 //#define  UNICODE
 //#undef  _MBCS
 
 #define _CRT_SECURE_NO_WARNINGS       //
-#define _CRT_NON_CONFORMING_SWPRINTFS //
+//#define _CRT_NON_CONFORMING_SWPRINTFS //
 
 #include <windows.h>
+#include <commctrl.h>
 #include <shlobj.h>
 #include <stdio.h>
 #include <tchar.h>
@@ -160,7 +162,9 @@ captTIDs  gTIDs;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
@@ -467,10 +471,10 @@ void ToggleColView(HMENU hMenu, HWND hList, UINT cmd, int col)
 // ----------------------------------------------------------------------------
 void ListErr(LPCTSTR msg)
 {
-	LVCOLUMN lvc = { LVCF_FMT, LVCFMT_CENTER };
+	LVCOLUMN lvc = { LVCF_FMT, LVCFMT_CENTER, 0, 0, 0, 0, 0, 0 };
 	ListView_SetColumn(hList, gNCols-1, &lvc);
 
-	LVITEM   lvi = { LVIF_TEXT, append, 0, 0, 0, _T(""), 0, 0, 0, 0 };
+	LVITEM   lvi = { LVIF_TEXT, append, 0, 0, 0, _T(""), 0, 0, 0, 0, 0, 0, 0 };
 	lvi.iItem    =   ListView_InsertItem(hList, &lvi);
 	lvi.iSubItem =   gNCols - 1;
 	lvi.pszText  =  (LPTSTR)msg;
@@ -579,8 +583,8 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 					{
 						if( !_fgetts(text, size, f) ) break;
 
-						_stscanf (text, _T("%d\t%f\t%lu\t%lu"),  &lno, &tim, &pid, &tid);
-						_stprintf(key,  _T("%8.8d-%8.8d(%5.5d)"), pid,  tid,  lno);
+						_stscanf(text, _T("%d\t%f\t%lu\t%lu"), &lno, &tim, &pid, &tid);
+						_sntprintf(key, SIZEOF(key), _T("%8.8d-%8.8d(%5.5d)"), pid,  tid,  lno);
 
 						str = tstring(key) + _T("=") + &text[33] + _T("\n");
 
@@ -740,7 +744,7 @@ LRESULT CALLBACK MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			case VIEWMENU+vmAll:
 				{
-					for( int c = 0; c < SIZEOF(viewCols); c++ )
+					for( size_t c = 0; c < SIZEOF(viewCols); c++ )
 					{
 						viewCols[c] = false;
 						ToggleColView(GetMenu(hWnd), hList, VIEWMENU+c+1, c);
@@ -1176,7 +1180,7 @@ void CaptureAdd(ctstring& lstStr, DWORD pid, float tim)
 	tchar             slin[6], sstm[16], spid[9], stid[9];
 	LPCTSTR txt[] = { slin,    sstm,     spid,    stid,    msg+25 };
 	size_t  msgs  =   gMessages.Size();
-	float   dt;
+	float   dt    =   0.0f;
 
 	if( msgs == 0 )
 	{
@@ -1208,10 +1212,10 @@ void CaptureAdd(ctstring& lstStr, DWORD pid, float tim)
 		loc--;
 	}
 
-	_tcsncpy (spid, msg,    8); spid[8] = 0;
-	_tcsncpy (stid, msg+9,  8); stid[8] = 0;
-	_tcsncpy (slin, msg+18, 5); slin[5] = 0;
-	_stprintf(sstm, _T("%f"),   dt);
+	_tcsncpy  (spid, msg,    8); spid[8] = 0;
+	_tcsncpy  (stid, msg+9,  8); stid[8] = 0;
+	_tcsncpy  (slin, msg+18, 5); slin[5] = 0;
+	_sntprintf(sstm, SIZEOF(sstm), _T("%f"),   dt);
 
 	captInfo    ci;
 	ci.item   = msgs;
@@ -1267,51 +1271,51 @@ DWORD WINAPI CaptureThread(LPVOID lParam)
 
 	if( !InitializeSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION) )
 	{
-		_stprintf(err, _T("Unable to InitializeSecurityDescriptor, error: %d\n"), GetLastError());
-		ListErr  (err);
-		return    0;
+		_sntprintf(err, SIZEOF(err), _T("Unable to InitializeSecurityDescriptor, error: %d\n"), GetLastError());
+		ListErr   (err);
+		return     0;
 	}
 
 	if( !SetSecurityDescriptorDacl(&sd, TRUE, (PACL)NULL, FALSE) )
 	{
-		_stprintf(err, _T("Unable to SetSecurityDescriptorDacl, error: %d\n"), GetLastError());
-		ListErr  (err);
-		return    0;
+		_sntprintf(err, SIZEOF(err), _T("Unable to SetSecurityDescriptorDacl, error: %d\n"), GetLastError());
+		ListErr   (err);
+		return     0;
 	}
 
 	if( !(hBuffReady = CreateEvent(&sa, FALSE, FALSE, _T("DBWIN_BUFFER_READY"))) )
 	{
-		_stprintf(err, _T("Unable to create synchronization object, error: %d\n"), GetLastError());
-		ListErr  (err);
-		return    0;
+		_sntprintf(err, SIZEOF(err), _T("Unable to create synchronization object, error: %d\n"), GetLastError());
+		ListErr   (err);
+		return     0;
 	}
 
 	if( GetLastError() == ERROR_ALREADY_EXISTS )
 	{
-		_stprintf(err, _T("An OutputDebugString capturer is already running\n"));
-		ListErr  (err);
-		return    0;
+		_sntprintf(err, SIZEOF(err), _T("An OutputDebugString capturer is already running\n"));
+		ListErr   (err);
+		return     0;
 	}
 
 	if( !(hDataReady = CreateEvent(&sa, FALSE, FALSE, _T("DBWIN_DATA_READY"))) )
 	{
-		_stprintf(err, _T("Unable to create synchronization object, error: %d\n"), GetLastError());
-		ListErr  (err);
-		return    0;
+		_sntprintf(err, SIZEOF(err), _T("Unable to create synchronization object, error: %d\n"), GetLastError());
+		ListErr   (err);
+		return     0;
 	}
 
 	if( !(hFile = CreateFileMapping((HANDLE)-1, &sa, PAGE_READWRITE, 0, 4096, _T("DBWIN_BUFFER"))) )
 	{
-		_stprintf(err, _T("Unable to create file mapping object, error: %d\n"), GetLastError());
-		ListErr  (err);
-		return    0;
+		_sntprintf(err, SIZEOF(err), _T("Unable to create file mapping object, error: %d\n"), GetLastError());
+		ListErr   (err);
+		return     0;
 	}
 
 	if( !(pMap = MapViewOfFile(hFile, FILE_MAP_READ, 0, 0, 512)) )
 	{
-		_stprintf(err, _T("Unable to map shared memory, error: %d\n"), GetLastError());
-		ListErr  (err);
-		return    0;
+		_sntprintf(err, SIZEOF(err), _T("Unable to map shared memory, error: %d\n"), GetLastError());
+		ListErr   (err);
+		return     0;
 	}
 
 	tstring lstStr,  tmpStr;
@@ -1368,8 +1372,8 @@ DWORD WINAPI CaptureThread(LPVOID lParam)
 		}
 	}
 
-	_stprintf(err, _T("Wait failed, error: %d\n"), GetLastError());
-	ListErr  (err);
+	_sntprintf(err, SIZEOF(err), _T("Wait failed, error: %d\n"), GetLastError());
+	ListErr   (err);
 
 	return 0;
 }
@@ -1378,7 +1382,7 @@ DWORD WINAPI CaptureThread(LPVOID lParam)
 // ----------------------------------------------------------------------------
 bool IsNTBased()
 {
-	OSVERSIONINFO vi = { sizeof(vi) };
+	OSVERSIONINFO vi = { sizeof(vi), 0, 0, 0, 0, 0 };
 	GetVersionEx(&vi);
 	return (vi.dwPlatformId == VER_PLATFORM_WIN32_NT) ||
 		   (vi.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS && vi.dwMajorVersion >= 5);
@@ -1465,7 +1469,7 @@ void rc4Crypt(void* buf, int buflen, int filpos, const void* pwd, int pwdlen)
 			l  = pwdlen;
 			p  = (uchar*)pwd;
 		}
-	}	 
+	}
 
 	// scramble sbox1 with sbox2
 
@@ -1500,5 +1504,5 @@ void rc4Crypt(void* buf, int buflen, int filpos, const void* pwd, int pwdlen)
 		tbox  = sbox1[i]; sbox1[i] = sbox1[j]; sbox1[j] = tbox;
 
 		b[x] ^= sbox1[((ulong)sbox1[i] + (ulong)sbox1[j]) % KEYSIZE];
-	}	 
+	}
 }

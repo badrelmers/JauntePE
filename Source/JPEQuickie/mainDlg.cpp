@@ -40,7 +40,7 @@ HWND TabCtrl_GethDlg(HWND hCtl, int ctab)
 	HWND hDlg  =  NULL;
 	if(  ctab != -1 )
 	{
-		TCITEM  tci = { TCIF_PARAM };
+		TCITEM  tci = { TCIF_PARAM, 0, 0, 0, 0, 0, 0 };
 		TabCtrl_GetItem(hCtl, ctab, &tci);
 		hDlg        = (HWND)tci.lParam;
 	}
@@ -66,7 +66,7 @@ void SwitchToTab(HWND hCtl, int ctab, bool setcur=false)
 	{
 		if( t != ctab )
 		{
-			TCITEM  tci = { TCIF_PARAM };
+			TCITEM  tci = { TCIF_PARAM, 0, 0, 0, 0, 0, 0 };
 			TabCtrl_GetItem(hCtl, t, &tci);
 			if( hDlg    =   TabCtrl_GethDlg(hCtl, t) )
 				ShowWindow(hDlg, SW_HIDE);
@@ -103,7 +103,7 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			HMODULE hMod  =   GetModuleHandle(NULL);
 			HWND    hTab  =   GetDlgItem(hDlg, IDC_TAB);
-			TCITEM  tci   = { TCIF_TEXT | TCIF_PARAM };
+			TCITEM  tci   = { TCIF_TEXT | TCIF_PARAM, 0, 0, 0, 0, 0, 0 };
 //			tstring title =   gRuntime.apptitl + main::GetWindowText(hDlg);
 			tstring title =   (gProps.lastQwk.size() ? gProps.lastQwk : _T("<new>")) + _T(" - ") + gRuntime.apptitl;
 
@@ -134,7 +134,7 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			dialog::SetIcon(hDlg, IDI_MAIN);
 			SetWindowText  (hDlg, title.c_str());
 
-			for( int t = 0; t < SIZEOF(tabs); t++ )
+			for( size_t t = 0; t < SIZEOF(tabs); t++ )
 			{
 				tstring  tab = main::LoadText(tabs[t].strID);
 				tabs[t].hTab = CreateDialogParam(hMod, MAKEINTRESOURCE(tabs[t].dlgID), hDlg, tabs[t].proc, lParam);
@@ -213,7 +213,7 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_NOTIFY:
 		{
 			UINT   ctlID = wParam;
-		    NMHDR* pNMH  = (NMHDR*)lParam; 
+		    NMHDR* pNMH  = (NMHDR*)lParam;
 
 			switch( ctlID )
 			{
@@ -271,7 +271,7 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 							static UINT    ctls[] = { ID_TOOLS_LOGGER, ID_TOOLS_REGGER, ID_TOOLS_SNAPSHOT, ID_TOOLS_TOKENIZER, ID_TOOLS_CONFIGURE   };
 							static LPCTSTR apps[] = {      _T("Logger"),    _T("Regger"),    _T("SnapShot"),    _T("Tokenizer"),    _T("Configure") };
 
-							for( int c = 0; c < SIZEOF(ctls); c++ )
+							for( size_t c = 0; c < SIZEOF(ctls); c++ )
 							{
 								if( ctls[c] == ctlID )
 								{
@@ -312,7 +312,7 @@ BOOL CALLBACK MainDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 							static UINT ctls[] = { ID_TAB_QUICKIE, ID_TAB_QUICKIES, ID_TAB_SETTINGS, ID_TAB_HELP, ID_TAB_ABOUT, ID_HELP_USING, ID_APP_ABOUT };
 							static int  tabs[] = { 0,              1,               2,               3,           4,            3,             4 };
 
-							for( int c = 0; c < SIZEOF(ctls); c++ )
+							for( size_t c = 0; c < SIZEOF(ctls); c++ )
 							{
 								if( ctls[c] == ctlID )
 								{

@@ -68,7 +68,13 @@ HANDLE CreateFileMappingW(HANDLE hFile, LPSECURITY_ATTRIBUTES secAttrs, DWORD pr
 // ----------------------------------------------------------------------------
 BOOL UnmapViewOfFile(LPCVOID addr)
 {
+// CodeBlocks 10.05 included mingw version
+
+#if __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+	return ::UnmapViewOfFile((LPVOID)addr);
+#else
 	return ::UnmapViewOfFile(addr);
+#endif
 }
 
 // ----------------------------------------------------------------------------
@@ -138,11 +144,11 @@ bool fakeDir::Init(cwstring& pfake, cwstring& pdir, bool readOnly, DWORD sizeMB)
 	int     chgcnt  =  16;
 	bool    pagemem =  pfake.size() == 0;
 	__int64 sizebyt =  sizeMB*1024*1024;
-	dirsiz.QuadPart =  pagemem      ?  sizebyt           : 0;
+	dirsiz.QuadPart =  pagemem      ?  sizebyt              : 0;
 	chgsiz.QuadPart = (((sizeof(chghead)+sizeof(chgentry)*chgcnt)/4096)+1)*4096;
-	DWORD   access  =  readOnly     ?  GENERIC_READ      : GENERIC_READ | GENERIC_WRITE;
-	DWORD   protect =  readOnly     ?  PAGE_READONLY     : PAGE_READWRITE;
-	_hDirFile       =  pagemem      ? (HANDLE)0xFFFFFFFF : ::CreateFileA(WCharToChar(pfake).c_str(), access, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+	DWORD   access  =  readOnly     ?  GENERIC_READ         : GENERIC_READ | GENERIC_WRITE;
+	DWORD   protect =  readOnly     ?  PAGE_READONLY        : PAGE_READWRITE;
+	_hDirFile       =  pagemem      ?  INVALID_HANDLE_VALUE : ::CreateFileA(WCharToChar(pfake).c_str(), access, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
 	if(    !pagemem && _hDirFile    == INVALID_HANDLE_VALUE ) return false;
 
 	wstring basName = L"JPEDrive.<" + FwdToBwd(pagemem ? pdir : pfake) + L">";
@@ -155,9 +161,9 @@ bool fakeDir::Init(cwstring& pfake, cwstring& pdir, bool readOnly, DWORD sizeMB)
 	_mapName  =  mapName;
 	_maxSize  =  sizebyt > 0xFFFFFFFF ? 0xFFFFFFFF : (DWORD)sizebyt;
 	_readOnly =  readOnly;
-	_hDirMap  =  ext::CreateFileMappingA(_hDirFile,          NULL, protect,        dirsiz.HighPart, dirsiz.LowPart, WCharToChar(mapName).c_str());
+	_hDirMap  =  ext::CreateFileMappingA(_hDirFile,            NULL, protect,        dirsiz.HighPart, dirsiz.LowPart, WCharToChar(mapName).c_str());
 	bool newm =  GetLastError()  !=  ERROR_ALREADY_EXISTS;
-	_hChgMap  =  ext::CreateFileMappingA((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, chgsiz.HighPart, chgsiz.LowPart, WCharToChar(chgName).c_str());
+	_hChgMap  =  ext::CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, chgsiz.HighPart, chgsiz.LowPart, WCharToChar(chgName).c_str());
 	bool newc =  GetLastError()  !=  ERROR_ALREADY_EXISTS;
 	_notValid = _hDirMap == NULL || _hChgMap == NULL || (!pagemem && ::GetFileSize(_hDirFile, NULL) < sizeof(dirhead));
 
@@ -432,7 +438,7 @@ DWORD WINAPI fakeDir::SDirGetChgThrdProc(LPVOID pParam)
 
 	chgentry* pEntry = (chgentry*)(peDat + (dofes - mofes));
 	HANDLE    hEvent =  CreateEvent(NULL, TRUE, FALSE, NULL);
-	HANDLE    hSMem  =  ext::CreateFileMappingA((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, 0, pEntry->dataEntry.call.bufLen, NULL);
+	HANDLE    hSMem  =  ext::CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, pEntry->dataEntry.call.bufLen, NULL);
 
 	pEntry->dataEntry.pid    = GetCurrentProcessId();
 	pEntry->dataEntry.hSMem  = hSMem;
@@ -1514,7 +1520,7 @@ DWORD fakeDir::FilePosit(HANDLE hFile, LONG moveDist, PLONG pMoveHigh, DWORD met
 		case FILE_END:     ret = pWFD->nFileSizeLow - moveDist; break;
 		}
 
-		if( ret != 0xFFFFFFFF ) it->posit = ret;
+		if( ret != (BOOL)0xFFFFFFFF ) it->posit = ret;
 		if( pMoveHigh ) *pMoveHigh = 0;
 
 		EntryUnlock();
@@ -1954,7 +1960,7 @@ BOOL fakeDir::FindClose(HANDLE hFile)
 // ----------------------------------------------------------------------------
 inline size_t CountOfChr(cwstring& str, WCHAR chr)
 {
-	size_t  cnt = 0, pos = -1;
+	size_t  cnt = 0, pos = (size_t)-1;
 	while( (pos = str.find(chr, ++pos)) != wstring::npos ) cnt++;
 	return  cnt;
 }
@@ -2100,10 +2106,10 @@ void fakeDir::EntryChanged(const chgnotify* pNotifys, int count) const
 				size  = offsetof(FILE_NOTIFY_INFORMATION, FileName) + plen;
 				totl += size;
 				left -= size;
-				if( left < 0 ) break;
+				if( (int)left < 0 ) break;
 			}
 
-			if( left >= 0 )
+			if( (int)left >= 0 )
 			{
 				LOGWFS("fakeDir::EntryChanged - returning all notifications", (LPCSTR)NULL, true);
 
@@ -2576,7 +2582,7 @@ BOOL fakeDir::EntryRename(LPCWSTR file, LPCWSTR name) const
 	SetLastError(err);
 	return ret;
 }
-	
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 fakeDir::handleIt fakeDir::HandyFind(HANDLE hFile, LPCSTR funct, DWORD& err)

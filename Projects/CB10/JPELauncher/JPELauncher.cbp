@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JPELauncher" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JPELauncher" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-DLAUNCHPAD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JPELauncher" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DLAUNCHPAD" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JPELauncher" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DLAUNCHPAD" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JPELauncher" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DLAUNCHPAD" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O1" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="ReleaseU Win32;DebugA Win32;DebugU Win32;ReleaseA Win32;" />
+		</VirtualTargets>
+		<Linker>
+			<Add library="comctl32" />
+			<Add library="ole32" />
+			<Add library="shlwapi" />
+			<Add library="uuid" />
+			<Add library="version" />
+			<Add library="zlibmt" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JPELaunchers\Resource\main.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPELaunchers\Resource\resource.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\apiHooks.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\apiHooks.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\app.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\app.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\appList.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\appList.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\buildWiz.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\buildWiz.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\dialog.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\dialog.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\discoverWiz.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\discoverWiz.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\eresource.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\eresource.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\frameWork.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\gdiPlus.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\imageList.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\imageList.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\launchPad.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\launchPad.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\launchView.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\launchView.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\listView.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\listView.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\main.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\md5.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\pipeData.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\profile.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\profile.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\propsDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\propsDlg.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\settings.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\settings.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\shell.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\shell.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\sstring.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\sstring.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\standAlone.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\system.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\system.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\toolBar.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\toolBar.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\tray.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\tray.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\version.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\version.h" />
+		<Unit filename="..\..\..\Source\JPELaunchers\winstream.cpp" />
+		<Unit filename="..\..\..\Source\JPELaunchers\winstream.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

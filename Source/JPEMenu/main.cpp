@@ -18,7 +18,7 @@
 #define _WIN32_WINDOWS 0x0501
 
 #define _CRT_SECURE_NO_WARNINGS       //
-#define _CRT_NON_CONFORMING_SWPRINTFS //
+//#define _CRT_NON_CONFORMING_SWPRINTFS //
 
 #include <windows.h>
 #include <commctrl.h>
@@ -34,11 +34,12 @@
 
 #define  SIZEOF(a) sizeof(a)/sizeof(a[0])
 
+#ifdef _MSC_VER
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow);
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void __stdcall main()
+int __stdcall main()
 {
 	TCHAR* cmdLine = GetCommandLine();
 
@@ -63,6 +64,7 @@ void __stdcall main()
 
 	ExitProcess(ret);
 }
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -78,7 +80,11 @@ HINSTANCE ghInstance = NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR  cmdLine, int cmdShow)
+#else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, int cmdShow)
+#endif
 {
 	HWND hStart = FindWindowEx(FindWindow(_T("Shell_TrayWnd"), NULL), NULL, _T("Button"), NULL);
 	if( !hStart ) return 1;

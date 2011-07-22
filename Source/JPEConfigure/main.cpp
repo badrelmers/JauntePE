@@ -67,7 +67,9 @@ keyvals  gHelpers;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if _MSC_VER == 1200
+#if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
+int WINAPI   WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+#elif _MSC_VER == 1200
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
 #else
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLine, int showCmd)
@@ -482,7 +484,7 @@ tstring Tokenize(tstring& str, LPCTSTR app, bool tokenize)
 	if( app )
 	{
 		string::split(app, drv, dir, fnm, NULL);
-		_stprintf(adir, _T("%s%s"), drv, dir);
+		_sntprintf(adir, SIZEOF(adir), _T("%s%s"), drv, dir);
 		adir[_tcslen(adir)-1] = _T('\0'); // get rid of trailing slash
 	}
 
@@ -971,9 +973,9 @@ tstring GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, LPCTSTR
 
 	for( int e = 0; e < numExt; e++ )
 	{
-		_stprintf(filter+_tcslen(filter), _T("%s%s%s%s%s"),
-				  typs[e], filterToken, exts[e], filterToken,
-				  e == numExt-1 ? filterToken : _T(""));
+		_sntprintf(filter+_tcslen(filter), SIZEOF(filter)-_tcslen(filter), _T("%s%s%s%s%s"),
+				   typs[e], filterToken, exts[e], filterToken,
+				   e == numExt-1 ? filterToken : _T(""));
 	}
 
 	LPTSTR  f  =  filter;

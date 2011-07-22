@@ -59,13 +59,23 @@ typedef struct tagLVTILEVIEWINFO
 	RECT rcLabelMargin;
 } LVTILEVIEWINFO, *PLVTILEVIEWINFO;
 
+#ifndef LVM_SETVIEW
 #define LVM_SETVIEW         (LVM_FIRST + 142)
+#endif
+
+#ifndef ListView_SetView
 #define ListView_SetView(hwnd, iView) \
     (DWORD)SNDMSG((hwnd), LVM_SETVIEW, (WPARAM)(DWORD)iView, 0)
+#endif
 
+#ifndef LVM_SETTILEVIEWINFO
 #define LVM_SETTILEVIEWINFO (LVM_FIRST + 162)
+#endif
+
+#ifndef ListView_SetTileViewInfo
 #define ListView_SetTileViewInfo(hwnd, ptvi) \
     SNDMSG((hwnd), LVM_SETTILEVIEWINFO, 0, (LPARAM)ptvi)
+#endif
 #endif
 
 #endif

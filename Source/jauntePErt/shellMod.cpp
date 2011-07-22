@@ -484,8 +484,8 @@ int __stdcall hookSHFileOperationA(SHFILEOPSTRUCTA* fileOp)
 			  (from[0] >= 'A'  && from[0] <= 'Z')) &&
 			   from[1] == ':'  && from[2] == '\\' )
 		{
-			int len = strlen(from);
-			if( len > MAXPATH ) break;
+			size_t len = strlen(from);
+			if(    len > MAXPATH ) break;
 			PathSecure(from);
 			from   += len + 1;
 		}
@@ -550,8 +550,8 @@ int __stdcall hookSHFileOperationW(SHFILEOPSTRUCTW* fileOp)
 			   (from[0] >= L'A' && from[0] <= L'Z')) &&
 			    from[1] == L':' && from[2] == L'\\' )
 		{
-			int len = wcslen(from);
-			if( len > MAXPATH ) break;
+			size_t len = wcslen(from);
+			if(    len > MAXPATH ) break;
 			PathSecure(from);
 			from   += len + 1;
 		}

@@ -58,7 +58,9 @@
 // missing from mingw32
 #ifndef _MSC_VER
 #if    (_WIN32_WINNT >= 0x0501)
+#ifndef CS_DROPSHADOW
 #define CS_DROPSHADOW   0x00020000
+#endif
 #endif /* _WIN32_WINNT >= 0x0501 */
 #endif
 
@@ -393,7 +395,7 @@ tstring launchPad::TokenizeCmdLine(LPTSTR* cmdLine, LPTSTR cmdPath, LPTSTR* cmdF
 	if( cmdLine && *cmdLine && **cmdLine )
 	{
 		tstring cmdLineS = *cmdLine;
-		int     start    =  cmdLineS.find_first_not_of(space);
+		size_t  start    =  cmdLineS.find_first_not_of(space);
 
 		if( start != tstring::npos )
 		{
@@ -408,7 +410,7 @@ tstring launchPad::TokenizeCmdLine(LPTSTR* cmdLine, LPTSTR cmdPath, LPTSTR* cmdF
 
 			if( start != tstring::npos )
 			{
-				int end =  cmdLineS.find_first_of(quoted ? quote : space, start);
+				size_t end = cmdLineS.find_first_of(quoted ? quote : space, start);
 
 				if( end == tstring::npos ) end = cmdLineS.size();
 				else                       end--;
@@ -1101,8 +1103,8 @@ bool launchPad::BuildPortables(tstrings& apps, tstrings* pors, tstrings* dlls, b
 	{
 		ret  = true;
 
-		tstringIt pit, dit;
-		
+		tstringIt  pit = 0, dit = 0;
+
 		if( pors ) pit = pors->begin();
 		if( dlls ) dit = dlls->begin();
 
@@ -2084,7 +2086,7 @@ void launchPad::LaunchApp(HWND hWnd, LPCTSTR exe, LPCTSTR cmd, LPCTSTR prm, cons
 // ----------------------------------------------------------------------------
 void launchPad::SetIcon(HWND hDlg)
 {
-	WNDCLASSEX wce = { sizeof(wce) };
+	WNDCLASSEX wce = { sizeof(wce), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	GetClassInfoEx(ghInstance, WNDCLASS, &wce);
 	SendMessage(hDlg, WM_SETICON, ICON_BIG,   (LPARAM)wce.hIcon);
 	SendMessage(hDlg, WM_SETICON, ICON_SMALL, (LPARAM)wce.hIconSm);
@@ -3293,7 +3295,7 @@ bool launchPad::Resize(HWND hWnd, WPARAM wParam, LPARAM lParam)
 	int  h    = wh - 1*tm - 1  *wm;
 	int  x    = ww - 1*wm - w;
 
-	int  xl, yl, xd;
+	int  xl, yl, xd = 0;
 //	LPCTSTR  s;
 
 	if( settings::gShowPanel )

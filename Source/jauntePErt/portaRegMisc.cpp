@@ -699,7 +699,7 @@ bool ByPassRegKey(HKEY hKey, LPCSTR subKey)
 
 	if( okay )
 	{
-		int    pathlen = sect.size (), itlen;
+		size_t pathlen = sect.size (), itlen;
 		LPCSTR fulpath = sect.c_str();
 
 		if( !bypass )
@@ -771,7 +771,7 @@ bool ByPassRegKey2(HKEY hKey, LPCSTR subKey, astring& sect)
 
 	if( okay )
 	{
-		int    pathlen = sect.size (), itlen;
+		size_t pathlen = sect.size (), itlen;
 		LPCSTR fulpath = sect.c_str();
 
 		if( !bypass )
@@ -841,7 +841,7 @@ bool ByPassRegKey(HKEY hKey, LPCWSTR subKey)
 
 	if( okay )
 	{
-		int     pathlen = sect.size (), itlen;
+		size_t  pathlen = sect.size (), itlen;
 		LPCWSTR fulpath = sect.c_str();
 
 		if( !bypass )
@@ -913,7 +913,7 @@ bool ByPassRegKey2(HKEY hKey, LPCWSTR subKey, wstring& sect)
 
 	if( okay )
 	{
-		int     pathlen = sect.size (), itlen;
+		size_t  pathlen = sect.size (), itlen;
 		LPCWSTR fulpath = sect.c_str();
 
 		if( !bypass )
@@ -1479,7 +1479,7 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 
 	if( chg )
 	{
-		size = (str.size()+1)*sizeof(CHAR);
+		size = (DWORD)((str.size()+1)*sizeof(CHAR));
 		ret  =  new BYTE[size];
 		memcpy (ret, str.c_str(), size);
 		LOGREG ("TokenizeRegVal: tokenized string", NULL, (LPCSTR)ret, true);
@@ -1546,7 +1546,7 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 
 	if( chg )
 	{
-		size = (str.size()+1)*sizeof(WCHAR);
+		size = (DWORD)((str.size()+1)*sizeof(WCHAR));
 		ret  =  new BYTE[size];
 		memcpy (ret, str.c_str(), size);
 		LOGREG ("TokenizeRegVal: tokenized string", NULL, (LPCWSTR)ret, true);
@@ -1588,8 +1588,8 @@ astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, D
 			#endif
 
 			str.replace(pos,  8, *pth);
-//			size = max(bsiz,  str.size());
-			size = str.size() + 1;
+//			size = (DWORD)max(bsiz,  str.size());
+			size = (DWORD)(str.size() + 1);
 			ret  = str;
 		}
 
@@ -1638,8 +1638,8 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 			#endif
 
 			str.replace(pos,   8, *pth);
-//			size = max(bsiz,   str.size());
-			size = (str.size() + 1)*sizeof(WCHAR);
+//			size = (DWORD)max(bsiz,   str.size());
+			size = (DWORD)((str.size() + 1)*sizeof(WCHAR));
 			ret  = str;
 		}
 

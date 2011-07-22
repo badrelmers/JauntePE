@@ -63,7 +63,7 @@ int Show(HWND hWnd, LPCTSTR text, LPCTSTR caption, UINT type, LPCTSTR check, boo
 	gCheck   = check ? check : _T("");
 	gChecked = checked;
 
-	return DialogBoxParam(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_MSGBOX), hWnd, MsgBoxProc, NULL);
+	return DialogBoxParam(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_MSGBOX), hWnd, MsgBoxProc, 0);
 }
 
 // ----------------------------------------------------------------------------
@@ -80,35 +80,35 @@ BOOL CALLBACK MsgBoxProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			SetDlgItemText(hDlg, IDC_MSGTXT, gText.c_str());
 
 			{
-				RECT    or, nr;
+				RECT    oldr, newr;
 				HWND    hCtl    =  GetDlgItem(hDlg, IDC_MSGTXT);
 				HDC     hDC     =  GetDC(hCtl);
 				HFONT   hFont   = (HFONT)SendMessage(hCtl, WM_GETFONT, 0, 0);
 				HGDIOBJ hDCFont =  SelectObject(hDC, hFont);
 
-				GetClientRect(hCtl, &or);
-				GetClientRect(hCtl, &nr);
-				DrawText(hDC, gText.c_str(), -1, &nr, DT_CALCRECT | DT_LEFT | DT_NOPREFIX | DT_TOP | DT_WORDBREAK);
+				GetClientRect(hCtl, &oldr);
+				GetClientRect(hCtl, &newr);
+				DrawText(hDC, gText.c_str(), -1, &newr, DT_CALCRECT | DT_LEFT | DT_NOPREFIX | DT_TOP | DT_WORDBREAK);
 
 				SelectObject(hDC, hFont);
 				ReleaseDC(hCtl, hDC);
 
-				int diffh = nr.bottom - or.bottom;
+				int diffh = newr.bottom - oldr.bottom;
 
-				SetWindowPos(hCtl, NULL, 0, 0, or.right, nr.bottom, SWP_NOMOVE | SWP_NOZORDER);
+				SetWindowPos(hCtl, NULL, 0, 0, oldr.right, newr.bottom, SWP_NOMOVE | SWP_NOZORDER);
 
 				static UINT ctls[] = { IDC_DONTSHOW, IDC_BUTTON1, IDC_BUTTON2, IDC_BUTTON3, IDC_BUTTON4 };
 
-				for( int c = 0; c < SIZEOF(ctls); c++ )
+				for( size_t c = 0; c < SIZEOF(ctls); c++ )
 				{
 					hCtl = GetDlgItem(hDlg, ctls[c]);
-					GetWindowRect(hCtl, &nr);
-					MapWindowPoints(NULL, hDlg, (POINT*)&nr, 2);
-					SetWindowPos (hCtl, NULL, nr.left, nr.top+diffh, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+					GetWindowRect(hCtl, &newr);
+					MapWindowPoints(NULL, hDlg, (POINT*)&newr, 2);
+					SetWindowPos (hCtl, NULL, newr.left, newr.top+diffh, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
 				}
 
-				GetWindowRect(hDlg, &nr);
-				SetWindowPos (hDlg, NULL, nr.left, nr.top-diffh/2, nr.right-nr.left, nr.bottom-nr.top+diffh, SWP_NOZORDER);
+				GetWindowRect(hDlg, &newr);
+				SetWindowPos (hDlg, NULL, newr.left, newr.top-diffh/2, newr.right-newr.left, newr.bottom-newr.top+diffh, SWP_NOZORDER);
 			}
 
 			{
@@ -151,7 +151,7 @@ BOOL CALLBACK MsgBoxProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				IDNO,     NULL, MB_YESNOCANCEL,      _T("&No")
 			};
 
-			int  b;
+			size_t b;
 			for( b = 0; b < SIZEOF(btns); b++ )
 			{
 				if( (gType &0xF) == btns[b].type )
@@ -163,7 +163,7 @@ BOOL CALLBACK MsgBoxProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			if( (gType & MB_DEFBUTTON3) == MB_DEFBUTTON3 ) b = 2;
 			if( (gType & MB_DEFBUTTON4) == MB_DEFBUTTON4 ) b = 3;
 
-			for( int c = 0; c < SIZEOF(btns); c++ )
+			for( size_t c = 0; c < SIZEOF(btns); c++ )
 			{
 				if( btns[c].hCtl )
 				{

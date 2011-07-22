@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="JPEDrive" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="DebugA Win32">
+				<Option output=".\DebugA\JPEDrive" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseA Win32">
+				<Option output=".\ReleaseA\JPEDrive" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseA" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-W" />
+					<Add option="-O1" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="DebugU Win32">
+				<Option output=".\DebugU\JPEDrive" prefix_auto="1" extension_auto="1" />
+				<Option object_output="DebugU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-W" />
+					<Add option="-O0" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+			<Target title="ReleaseU Win32">
+				<Option output=".\ReleaseU\JPEDrive" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseU" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O1" />
+					<Add option="-W" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_WINDOWS" />
+					<Add option="-DUNICODE" />
+					<Add option="-D_UNICODE" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\JPEDrive\Resource" />
+					<Add directory="..\..\..\Source\common" />
+				</ResourceCompiler>
+				<Linker>
+					<Add directory="..\_lib" />
+				</Linker>
+			</Target>
+		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="DebugA Win32;ReleaseA Win32;DebugU Win32;ReleaseU Win32;" />
+		</VirtualTargets>
+		<Linker>
+			<Add library="comctl32" />
+			<Add library="shlwapi" />
+			<Add library="uxtheme" />
+		</Linker>
+		<Unit filename="..\..\..\Source\JPEDrive\Resource\main.ico" />
+		<Unit filename="..\..\..\Source\JPEDrive\Resource\main.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPEDrive\Resource\manifest.bin" />
+		<Unit filename="..\..\..\Source\JPEDrive\Resource\resource.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\contentDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\contentDlg.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\crypt.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\crypt.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\dialog.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\dialog.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\driveDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\driveDlg.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\fakeDir.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\fakeDir.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\frameWork.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\help.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\help.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\helpDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\helpDlg.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\main.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\main.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\mainDlg.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\mainDlg.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\md5.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPEDrive\md5.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\path.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\path.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\rijndael.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPEDrive\rijndael.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\rsa_rc4.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\Source\JPEDrive\string.cpp" />
+		<Unit filename="..\..\..\Source\JPEDrive\string.h" />
+		<Unit filename="..\..\..\Source\JPEDrive\utility.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

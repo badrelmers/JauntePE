@@ -49,7 +49,7 @@ BOOL CALLBACK InstDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_INITDIALOG:
 		{
 			SHFILEINFO sfi;
-			int        c, f, i;
+			size_t     c, f, i;
 			tchar      drv[_MAX_DRIVE], dir[_MAX_DIR], fnm[_MAX_FNAME], ext[_MAX_EXT];
 
 			fnds = (tstrings*)lParam;
@@ -60,7 +60,7 @@ BOOL CALLBACK InstDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			HIMAGELIST hILN   =   ImageList_Create(16, 16, ILC_COLOR32 | ILC_MASK, 0, 1);
 			tstring    base   =   gRuntime.dir + main::QuickDir(true) + JPESHDIR;
 			LVCOLUMN   lvc    = { LVCF_TEXT, LVCFMT_LEFT, 0, NULL, 0,  0, 0, 0 };
-			LVITEM     lvi    = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, 0, 0, 0, 0, NULL, 0, 0, NULL, 0 };
+			LVITEM     lvi    = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 			LPCTSTR    cols[] = { _T("Name"), _T("Type"), _T("Location") };
 
 			dialog::SetIcon(hDlg, IDI_MAIN);
@@ -129,7 +129,7 @@ BOOL CALLBACK InstDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			if( ListView_GetItemCount(hList) )
 			{
-				ListView_SetItemState(hList, -1, 0,                            LVIS_FOCUSED | LVIS_SELECTED);
+				ListView_SetItemState(hList, (WPARAM)-1, 0,                    LVIS_FOCUSED | LVIS_SELECTED);
 				ListView_SetItemState(hList,  0, LVIS_FOCUSED | LVIS_SELECTED, LVIS_FOCUSED | LVIS_SELECTED);
 			}
 
@@ -149,7 +149,7 @@ BOOL CALLBACK InstDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_NOTIFY:
 		{
 			UINT   ctlID = wParam;
-		    NMHDR* pNMH  = (NMHDR*)lParam; 
+		    NMHDR* pNMH  = (NMHDR*)lParam;
 
 			switch( ctlID )
 			{
@@ -166,7 +166,7 @@ BOOL CALLBACK InstDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 							if( okay )
 							{
-								int i  =  ListView_GetNextItem(pNMH->hwndFrom, -1, LVNI_ALL | LVNI_SELECTED);
+								int i  =  ListView_GetNextItem(pNMH->hwndFrom, (WPARAM)-1, LVNI_ALL | LVNI_SELECTED);
 								if( i != -1 )
 								{
 									if( fnds )
@@ -179,7 +179,7 @@ BOOL CALLBACK InstDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 										}
 										else
 										{
-											LVITEM  lvi = { LVIF_PARAM, i, 0, 0, 0, NULL, 0, 0, NULL, 0 };
+											LVITEM  lvi = { LVIF_PARAM, i, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 											ListView_GetItem(pNMH->hwndFrom, &lvi);
 											int     num = apps.size();
 											tstring app = lvi.lParam < num ? apps[lvi.lParam] : _T("");

@@ -119,6 +119,7 @@ void system::ExeVerInfo(ctstring& path, tstring& version, tstrings& information)
 }
 
 // ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 bool system::GetBinaryType(LPCTSTR path, DWORD& type)
 {
 	bool ret = true;
@@ -139,7 +140,7 @@ bool system::GetBinaryType(LPCTSTR path, DWORD& type)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-UINT CALLBACK system::GetFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+UINT_PTR CALLBACK system::GetFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch( uMsg )
 	{
@@ -501,7 +502,19 @@ bool system::PathIsExecutable(ctstring& path)
 	{
 		DWORD type;
 		ret = GetBinaryType(path.c_str(), type);
+#if   defined(_WIN32)
 		ret = ret && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
+#elif defined(_WIN64)
+		ret = ret && ((type == SCS_32BIT_BINARY) || (type == SCS_64BIT_BINARY));
+#else
+		ret = false;
+#endif
+		if( !ret )
+		{
+			TCHAR  ext[_MAX_EXT] = _T("");
+			_tsplitpath(path.c_str(), 0, 0, 0, ext);
+			ret = _tcsicmp(ext, _T(".bat")) == 0 || _tcsicmp(ext, _T(".cmd")) == 0;
+		}
 	}
 
 	return ret;
@@ -735,7 +748,7 @@ HANDLE system::LoadInMemoryFile(LPCTSTR path, LPCTSTR name)
 
 		if( fsize && fsize != 0xFFFFFFFF )
 		{
-			hMap = CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE | SEC_COMMIT, 0, fsize+sizeof(int), name);
+			hMap = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE | SEC_COMMIT, 0, fsize+sizeof(int), name);
 
 			if( hMap )
 			{
@@ -777,7 +790,7 @@ HANDLE system::CreateFileMap(LPCTSTR path, LPCTSTR name, DWORD& fsize)
 // ----------------------------------------------------------------------------
 HANDLE system::CreateInMemoryFile(LPCTSTR name, const BYTE* data, DWORD size)
 {
-	HANDLE hMap = CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE | SEC_COMMIT, 0, size+sizeof(int), name);
+	HANDLE hMap = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE | SEC_COMMIT, 0, size+sizeof(int), name);
 
 	if( hMap )
 	{

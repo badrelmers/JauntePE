@@ -56,7 +56,7 @@ BOOL CALLBACK OptsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			HWND     hCats =   GetDlgItem(hDlg, IDC_INSTALL_CAT);
 			HWND     hList =   GetDlgItem(hDlg, IDC_INSTALL_LIST);
-			LVCOLUMN lvc   = { LVCF_TEXT, 0, 0, _T("Identifying String") };
+			LVCOLUMN lvc   = { LVCF_TEXT, 0, 0, _T("Identifying String"), 0, 0, 0, 0 };
 
 			ListView_InsertColumn(hList, 0, &lvc);
 //			ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT | LVS_EX_ONECLICKACTIVATE);
@@ -65,7 +65,7 @@ BOOL CALLBACK OptsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 			LPCTSTR cats[] = { _T("Comment"), _T("FileDescription"), _T("InternalName"), _T("OriginalFilename"), _T("Manifest"), _T("Path") };
 
-			for( int c = 0; c < SIZEOF(cats); c++ )
+			for( size_t c = 0; c < SIZEOF(cats); c++ )
 				SendMessage(hCats, CB_ADDSTRING, 0, (LPARAM)cats[c]);
 
 			SendMessage(hCats, CB_SETCURSEL, 0, 0);
@@ -159,7 +159,7 @@ BOOL CALLBACK OptsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 						{
 							tchar  cat[1024];
 							int    i     =  -1;
-							LVITEM lvi   = { LVIF_TEXT, 0, 0 };
+							LVITEM lvi   = { LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 							HWND   hList =   GetDlgItem(hDlg, IDC_INSTALL_LIST);
 							int    len   =   GetDlgItemText(hDlg, IDC_INSTALL_CAT, cat, SIZEOF(cat));
 							int    c     =   SendDlgItemMessage(hDlg, IDC_INSTALL_CAT, CB_GETCURSEL, 0, 0);
@@ -187,7 +187,7 @@ BOOL CALLBACK OptsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_NOTIFY:
 		{
 			UINT   ctlID = wParam;
-		    NMHDR* pNMH  = (NMHDR*)lParam; 
+		    NMHDR* pNMH  = (NMHDR*)lParam;
 
 			switch( ctlID )
 			{
@@ -201,7 +201,7 @@ BOOL CALLBACK OptsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 							if( okay )
 							{
-								int i  =  ListView_GetNextItem(pNMH->hwndFrom, -1, LVNI_ALL | LVNI_SELECTED);
+								int i  =  ListView_GetNextItem(pNMH->hwndFrom, (WPARAM)-1, LVNI_ALL | LVNI_SELECTED);
 								if( i != -1 )
 								{
 //									main::ErrorMsg(hDlg, NULL, IDS_ERRNOIMPL);
