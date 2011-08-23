@@ -73,6 +73,7 @@ struct runOpts
 	bool     wfsMerge;
 	bool     stopMRU;
 	bool     fakeDrvs;
+	BYTE     runMonitor;
 	BYTE     runPriority;
 	BYTE     runType;
 	COLORREF innerCol;
@@ -83,6 +84,8 @@ struct runOpts
 	tstring  jpePath;
 	tstring  dllPaths;
 	tstring  jobini;
+	tstring  prePath;
+	tstring  postPath;
 };
 
 #include "pipeData.h" // is here since it needs DLLNAME definition

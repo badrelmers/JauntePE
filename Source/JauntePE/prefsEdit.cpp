@@ -422,8 +422,9 @@ BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 			}
 
 			HWND hMain = GetParent(GetParent(hDlg));
-			main::SetStatusText(hMain, main::LoadText(_T("Creating new locale...")));
+
 			main::SetCursor(true);
+			main::SetStatusText(hMain, main::LoadText(_T("Creating new locale...")));
 
 			HANDLE  hNuFile =  CreateFile(nupath.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
 			bool    okay    =  hNuFile != INVALID_HANDLE_VALUE;
@@ -441,8 +442,10 @@ BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 			if( !okay )
 			{
 				main::SetStatusText(hMain);
-				main::SetCursor(false);
+				main::SetCursor();
+
 //				ErrorMsg(hDlg, _T("Error writing the clipboard text to the locale file."), _T(""));
+
 				break;
 			}
 
@@ -455,8 +458,10 @@ BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 			if( !(okay = nusects == ensects) )
 			{
 				main::SetStatusText(hMain);
-				main::SetCursor(false);
+				main::SetCursor();
+
 //				ErrorMsg(hDlg, _T("The clipboard text doesn't have the correct section headers in it."), _T(""));
+
 				break;
 			}
 
@@ -490,7 +495,7 @@ BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 			}
 
 			main::SetStatusText(hMain);
-			main::SetCursor(false);
+			main::SetCursor();
 
 			if( okay )
 			{

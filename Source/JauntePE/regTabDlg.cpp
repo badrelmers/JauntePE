@@ -354,11 +354,11 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 					CheckMenuItem  (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
 					CheckMenuItem  (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
 
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.regtype == 0 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.regtype == 1 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.regtype == 2 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.regtype == 3 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.regtype == 4 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.regview == 0 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.regview == 1 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.regview == 2 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.regview == 3 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.regview == 4 ? MF_CHECKED : MF_UNCHECKED));
 
 //					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
 //					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);

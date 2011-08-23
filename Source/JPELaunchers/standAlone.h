@@ -37,6 +37,8 @@ public:
 
 private:
 	static bool LaunchExes(const runOpts& runopts);
+	static bool LaunchJobWait(HANDLE hProcess);
+	static void LaunchPrePost(ctstring& path);
 	static bool SearchPathEx(LPCTSTR file, LPTSTR pathOut, runOpts& runopts, LPTSTR iniRelDir);
 #if _JPEBUILD < 0x00060000
 	static bool ExtractExecutable(const runOpts& runopts, bool& delExe, bool& delJPE, bool& delReg);

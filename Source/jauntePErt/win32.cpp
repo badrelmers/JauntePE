@@ -4379,11 +4379,19 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 					}
 
 					#if defined BASICLOG || defined DISCOVER
-					WCHAR   path[MAXPATH], drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH];
-					LPCWSTR inip = skipIni ? (reg ? gPipeData.regIni : gPipeData.wfsIni) : inf;
+					WCHAR   path[MAXPATH];
+
+					#ifdef DISCOVER
+					WCHAR   drv[MAXPATH], dir[MAXPATH], fnm[MAXPATH];
+					#endif
+
+					LPCWSTR inip    = skipIni ? (reg ? gPipeData.regIni : gPipeData.wfsIni) : inf;
 
 					gLogRunPathW    = CharToWChar(gLogRunPathA);
+
+					#ifdef DISCOVER
 					gDiscoveryPathW = CharToWChar(gDiscoveryPathA);
+					#endif
 
 					#ifdef _LOGBUILD
 					{
@@ -4396,8 +4404,10 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 						LogToIni(msg, true);
 						_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     logpath=%s", gLogRunPathW.c_str());
 						LogToIni(msg, true);
+						#ifdef DISCOVER
 						_snwprintf(msg, SIZEOF(msg), L"SetPrfA:     dscpath=%s", gDiscoveryPathW.c_str());
 						LogToIni(msg, true);
+						#endif
 					}
 					#endif
 
@@ -4495,7 +4505,7 @@ void SetPrfA(bool skipIni, LPCWSTR wsect, bool reg, LPCWSTR ino, bool& redirect,
 			}
 
 			astringsA*  lst[] = { &excsA, &incsA, &ignsA };
-			GetIniLists(asect, inf, edrv,   adir,   efnm, lst);
+			GetIniLists(asect, inf, edrv, adir, efnm, lst);
 
 			// following reworked since it must go through no matter what
 			// to get possible hook and module settings, unless reg & wfs

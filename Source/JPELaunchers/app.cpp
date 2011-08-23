@@ -96,6 +96,7 @@ runOpts::runOpts()
 	wfsMerge    = false;
 	stopMRU     = false;
 	fakeDrvs    = false;
+	runMonitor  = 0;
 	runPriority = 0;
 	runType     = 0;
 	iniPath     = _T("");
@@ -424,7 +425,7 @@ bool app::LaunchExes(HWND hWnd, const runOpts& ro, void (*ProcessOK)(DWORD pid))
 			else
 			{
 				pd.launchApp = true;
-				DWORD flags = CREATE_DEFAULT_ERROR_MODE;
+				DWORD flags  = CREATE_DEFAULT_ERROR_MODE;
 
 				switch( ro.runPriority )
 				{
@@ -491,16 +492,22 @@ bool app::LaunchExes(HWND hWnd, const runOpts& ro, void (*ProcessOK)(DWORD pid))
 						else
 							ret = 98; // create pipe error
 
-						if( hData ) CloseHandle(hData);
-						if( hPipe ) CloseHandle(hPipe);
+						if( hData )
+							CloseHandle(hData);
+
+						if( hPipe )
+							CloseHandle(hPipe);
 #ifdef _TIMELAUNCH
 						gPipedTime = TimeFuncTime() - bTime;
 #endif
 					}
 				}
 
-				if( pi.hThread ) CloseHandle(pi.hThread);
-				if( pi.hProcess && ret ) CloseHandle(pi.hProcess);
+				if( pi.hThread )
+					CloseHandle(pi.hThread);
+
+				if( pi.hProcess && ret && !ro.runMonitor )
+					CloseHandle(pi.hProcess);
 			}
 		}
 

@@ -30,8 +30,21 @@
 namespace launchEdit
 {
 
-void Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc);
-bool Popup(pkgLauncher* newPrefs);
+struct prefs
+{
+	bool operator !=(const prefs& p) const
+	{
+		return launcher != p.launcher || lpath != p.lpath || ipath != p.ipath || iindx != p.iindx;
+	}
+
+	pkgLauncher launcher;
+	tstring     lpath;    // launcher's path
+	tstring     ipath;    // launcher icon's path
+	int         iindx;    // launcher icon's icon index
+};
+
+void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc);
+bool Popup(prefs* newPrefs);
 
 };
 

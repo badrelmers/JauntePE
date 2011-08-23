@@ -158,7 +158,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				}
 				else
 				{
-					tstring msg = _T("There is no launcher for this app.\n\nRight click to add one.\n\nWould you like one added now.");
+					tstring msg = _T("There is no launcher for this app.\n\nRight click to add one.\n\nWould you like one added now?");
 
 					if( ErrorMsg(hDlg, msg, _T(""), MB_YESNO | MB_ICONQUESTION) == IDYES )
 						PostMessage(hDlg, WM_COMMAND, IDC_LAUNCHPKG, 0);
@@ -446,11 +446,11 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 					CheckMenuItem  (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND | (redird ? MF_CHECKED : MF_UNCHECKED));
 					CheckMenuItem  (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND | (merged ? MF_CHECKED : MF_UNCHECKED));
 
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.pfstype == 0 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.pfstype == 1 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.pfstype == 2 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.pfstype == 3 ? MF_CHECKED : MF_UNCHECKED));
-					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.pfstype == 4 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (gProps.pfsview == 0 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (gProps.pfsview == 1 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLRGICO,  MF_BYCOMMAND | (gProps.pfsview == 2 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVSMLICO,  MF_BYCOMMAND | (gProps.pfsview == 3 ? MF_CHECKED : MF_UNCHECKED));
+					CheckMenuItem  (hPopup, ID_VIEW_LVLIST,    MF_BYCOMMAND | (gProps.pfsview == 4 ? MF_CHECKED : MF_UNCHECKED));
 
 //					EnableMenuItem (hPopup, ID_EDIT_REDIRECT,  MF_BYCOMMAND |  MF_GRAYED);
 //					EnableMenuItem (hPopup, ID_EDIT_MERGE,     MF_BYCOMMAND |  MF_GRAYED);
@@ -550,8 +550,10 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 		}
 	}
 
-	paths.reserve(sdirs.size()+files.size());
-	names.reserve(sdirs.size()+files.size());
+	size_t nents = sdirs.size()+files.size();
+
+	paths.reserve(nents);
+	names.reserve(nents);
 
 	for( tstringIt dIt = sdirs.begin(); dIt != sdirs.end(); ++dIt )
 		paths.push_back(*dIt);
@@ -560,6 +562,7 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 		paths.push_back(*fIt);
 
 	int minIco = NUMOVLAYS + max(paths.size(), 1);
+
 	ImageList_SetImageCount(hILDatL, minIco);
 	ImageList_SetImageCount(hILDatS, minIco);
 
@@ -579,7 +582,6 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 		}
 		else
 		{
-//			dir = path::IsDir(path);
 			dir = p  <   sdirs.size();
 			if( root && !dir ) continue;
 
@@ -666,10 +668,12 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 		lvi.stateMask =  LVIS_OVERLAYMASK;
 		lvtext        =  string::split(path, false, false, true, true);
 		lvi.pszText   = (LPTSTR)lvtext.c_str();
-//		lvi.lParam    =  sfn;
 		lvi.lParam    = ((LPARAM)sfn & 0xFF) | (dir ? (LPARAM)1 << 8 : (LPARAM)0) | ((LPARAM)nn++ << 16);
 
 		idx           =  ListView_InsertItem(hData, &lvi);
+
+		if( sfi.hIcon )
+			DestroyIcon(sfi.hIcon);
 
 		names.push_back(lvtext);
 
@@ -691,9 +695,6 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 			ListView_SetItemText(hData, idx, 3, (LPTSTR)date.c_str());
 			ListView_SetItemText(hData, idx, 4, (LPTSTR)attr.c_str());
 		}
-
-		if( sfi.hIcon )
-			DestroyIcon(sfi.hIcon);
 	}
 
 	{

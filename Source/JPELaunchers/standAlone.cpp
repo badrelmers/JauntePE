@@ -284,7 +284,7 @@ bool standAlone::LaunchExes(const runOpts& runopts)
 	app::gGetOptTime = app::TimeFuncTime() - begTime;
 #endif
 
-//	MessageBox(0, ro.wfsPath.c_str(), _T("standAlone::LaunchExes::Runopts wfsPath"), MB_OK);
+	LaunchPrePost(ro.prePath);
 
 	ret = app::LaunchExes(NULL, ro, ProcessOK);
 
@@ -295,14 +295,37 @@ bool standAlone::LaunchExes(const runOpts& runopts)
 		{
 			system::ResetMemUsage();
 			WaitForSingleObject(procs[0], INFINITE);
-			if( delReg ) DeleteFile(reg.c_str());
-			if( delJPE ) DeleteFile(jpe.c_str());
-			if( delExe ) DeleteFile(exe.c_str());
+
+			if( delReg )
+				DeleteFile(reg.c_str());
+			if( delJPE )
+				DeleteFile(jpe.c_str());
+			if( delExe )
+				DeleteFile(exe.c_str());
+
+			CloseHandle(procs[0]);
+		}
+#else
+		if( ro.runMonitor )
+		{
+			system::ResetMemUsage();
+
+			if( ro.runMonitor == 1 )
+				WaitForSingleObject(procs[0], INFINITE);
+			else
+			if( ro.runMonitor == 2 )
+			{
+				if( !LaunchJobWait(procs[0]) )
+					WaitForSingleObject(procs[0], INFINITE);
+			}
+
 			CloseHandle(procs[0]);
 		}
 #endif
 		ret = true;
 	}
+
+	LaunchPrePost(ro.postPath);
 
 #ifdef _TRAYICON
 	if( ret && ro.injectOnly >= 3 )
@@ -375,6 +398,89 @@ bool standAlone::LaunchExes(const runOpts& runopts)
 #endif
 
 	return ret;
+}
+
+// ----------------------------------------------------------------------------
+bool standAlone::LaunchJobWait(HANDLE hProcess)
+{
+	bool   err  = true;
+	HANDLE hJob = CreateJobObject(NULL, APPNAME _T("_LaunchJobWait"));
+
+	if( hJob )
+	{
+		HANDLE hCompPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, 0, 0, 1);
+
+		if( hCompPort )
+		{
+			JOBOBJECT_ASSOCIATE_COMPLETION_PORT jacp = { 0, hCompPort };
+
+			if( SetInformationJobObject(hJob, JobObjectAssociateCompletionPortInformation, &jacp, sizeof(jacp)) )
+			{
+				if( AssignProcessToJobObject(hJob, hProcess) )
+				{
+					DWORD       nbt = 0, ck = 0;
+					OVERLAPPED* pO  = NULL;
+
+					while( true )
+					{
+						if( GetQueuedCompletionStatus(hCompPort, &nbt, &ck, &pO, 500) )
+						{
+							if( nbt == JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO )
+							{
+								err =  false;
+								break;
+							}
+						}
+					}
+				}
+			}
+
+			CloseHandle(hCompPort);
+
+			if( err )
+				TerminateJobObject(hJob, 0);
+		}
+
+		CloseHandle(hJob);
+	}
+
+	return !err;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void standAlone::LaunchPrePost(ctstring& path)
+{
+	if( path.size() && system::PathExists(path) )
+	{
+		STARTUPINFO         si;
+		PROCESS_INFORMATION pi;
+		tstring             cd = system::PathDir(path);
+
+		ZeroMemory(&si,  sizeof(si));
+		ZeroMemory(&pi,  sizeof(pi));
+
+		si.cb          = sizeof(si);
+		si.dwFlags     = STARTF_USESHOWWINDOW;
+		si.wShowWindow = SW_HIDE;
+
+		CreateProcess(path.c_str(), 0, 0, 0, FALSE, 0, 0, cd.c_str(), &si, &pi);
+
+		if( pi.hThread )
+			CloseHandle(pi.hThread);
+
+		if( pi.hProcess )
+		{
+			if( ro.runMonitor == 2 )
+			{
+				if( !LaunchJobWait(pi.hProcess) )
+					WaitForSingleObject(pi.hProcess, INFINITE);
+			}
+			else
+				WaitForSingleObject(pi.hProcess, INFINITE);
+			CloseHandle(pi.hProcess);
+		}
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -596,23 +702,26 @@ void standAlone::GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts)
 	tstring jperuntimeini = _T("");
 	tstring jperuntimereg = _T("");
 	tstring jperuntimewfs = _T("");
-	BYTE    logrun        = runopts.logRun;
-	BYTE    memreg        = runopts.memReg;
-	BYTE    runtype       = runopts.runType;
-	BYTE    runpriority   = runopts.runPriority;
-	BYTE    injectonly    = runopts.injectOnly;
-	BYTE    injector      = runopts.injector;
-	bool    noplugins     = runopts.noPlugins;
-	bool    pipeonly      = runopts.pipeOnly;
-	bool    usereg        = runopts.useReg;
-	bool    usewfs        = runopts.useFS;
-	bool    appreg        = runopts.appReg;
-	bool    appwfs        = runopts.appFS;
-	bool    prompt        = false;
-	bool    runscr        = runopts.runScr;
-	bool    exedir        = runopts.exeDir;
+	tstring runprepath    = _T("");
+	tstring runpostpath   = _T("");
+	BYTE    logrun        =  runopts.logRun;
+	BYTE    memreg        =  runopts.memReg;
+	BYTE    runtype       =  runopts.runType;
+	BYTE    runmonitor    =  runopts.runMonitor;
+	BYTE    runpriority   =  runopts.runPriority;
+	BYTE    injectonly    =  runopts.injectOnly;
+	BYTE    injector      =  runopts.injector;
+	bool    noplugins     =  runopts.noPlugins;
+	bool    pipeonly      =  runopts.pipeOnly;
+	bool    usereg        =  runopts.useReg;
+	bool    usewfs        =  runopts.useFS;
+	bool    appreg        =  runopts.appReg;
+	bool    appwfs        =  runopts.appFS;
+	bool    prompt        =  false;
+	bool    runscr        =  runopts.runScr;
+	bool    exedir        =  runopts.exeDir;
 	tstring jobini        = _T("");
-	bool    memini        = false;
+	bool    memini        =  false;
 
 	static jpeKeyVal jkvs[] =
 	{
@@ -634,6 +743,9 @@ void standAlone::GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts)
 		jkvBool, _T("Prompt"),        &prompt,
 		jkvBool, _T("RedirReg"),      &usereg,
 		jkvBool, _T("RedirWFS"),      &usewfs,
+		jkvTStr, _T("RunPrePath"),    &runprepath,
+		jkvTStr, _T("RunPostPath"),   &runpostpath,
+		jkvByte, _T("RunMonitor"),    &runmonitor,
 		jkvByte, _T("RunPriority"),   &runpriority,
 		jkvBool, _T("RunScr"),        &runscr,
 		jkvTStr, _T("Runtime"),       &runtime,
@@ -687,10 +799,6 @@ void standAlone::GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts)
 		jperuntimewfs   = Detokenize(apps[0].c_str(), jperuntimewfs);
 		jperuntimewfs   = system::PathDetokenize(jperuntimewfs);
 		runopts.wfsPath = system::PathRelFileToAbsDir(iniDir, jperuntimewfs);
-
-//		MessageBox(0, iniDir.c_str(),          _T("standAlone::GetRunOpts::Ini Dir"),         MB_OK);
-//		MessageBox(0, jperuntimewfs.c_str(),   _T("standAlone::GetRunOpts::JPE Runtime WFS"), MB_OK);
-//		MessageBox(0, runopts.wfsPath.c_str(), _T("standAlone::GetRunOpts::Runopts wfsPath"), MB_OK);
 	}
 
 	if( runtime.size() )
@@ -708,6 +816,20 @@ void standAlone::GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts)
 		runopts.jobini = jobini;
 	}
 
+	if( runprepath.size() )
+	{
+		runprepath      = Detokenize(apps[0].c_str(), runprepath);
+		runprepath      = system::PathDetokenize(runprepath);
+		runopts.prePath = system::PathRelFileToAbsDir(iniDir, runprepath);
+	}
+
+	if( runpostpath.size() )
+	{
+		runpostpath      = Detokenize(apps[0].c_str(), runpostpath);
+		runpostpath      = system::PathDetokenize(runpostpath);
+		runopts.postPath = system::PathRelFileToAbsDir(iniDir, runpostpath);
+	}
+
 	if( appreg      != runopts.appReg )      runopts.appReg      = appreg;
 	if( appwfs      != runopts.appFS )       runopts.appFS       = appwfs;
 	if( exedir      != runopts.exeDir )      runopts.exeDir      = exedir;
@@ -722,6 +844,7 @@ void standAlone::GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts)
 	if( usewfs      != runopts.useFS )       runopts.useFS       = usewfs;
 	if( runscr      != runopts.runScr )      runopts.runScr      = runscr;
 	if( runtype     != runopts.runType )     runopts.runType     = runtype;
+	if( runmonitor  != runopts.runMonitor )  runopts.runMonitor  = runmonitor;
 	if( runpriority != runopts.runPriority ) runopts.runPriority = runpriority;
 
 	if( runopts.injectOnly )

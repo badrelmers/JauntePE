@@ -372,7 +372,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "                                                               .\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110706-001\0"
+            VALUE "SpecialBuild", "20110822-001\0"
         END
     END
     BLOCK "VarFileInfo"

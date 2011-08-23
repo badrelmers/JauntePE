@@ -24,7 +24,7 @@ class zip
 {
 public:
 	static bool IsValid         (LPCTSTR zip);
-	static bool UnZipToDirectory(LPCTSTR zip, LPCTSTR dir, bool expDir=false, int numInFiles=0, LPCSTR* inFiles=NULL, int numExFiles=0, LPCSTR* exFiles=NULL);
+	static bool UnZipToDirectory(HWND    hWnd, LPCTSTR zip, LPCTSTR dir, bool expDir=false, int numInFiles=0, LPCSTR* inFiles=NULL, int numExFiles=0, LPCSTR* exFiles=NULL);
 
 private:
 	static int  WINAPI DisplayBuf         (LPSTR buf, unsigned long size);

@@ -23,7 +23,6 @@
 #define _pkgEdit_h_
 
 #include "frameWork.h"
-#include "main.h" // must go here to get TESTADVPAGES (needs redesign)
 #include <shlobj.h>
 #include <shlwapi.h>
 #include "commctrlx.h"
@@ -33,21 +32,26 @@
 namespace pkgEdit
 {
 
-#ifdef TESTADVPAGES
-void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID, bool showAdvanced);
-#else
-void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc);
-#endif
+enum regtype
+{
+	rtCustom       = -1,
+	rtNone         =  0,
+	rtBasic        =  1,
+	rtBasicPlus    =  2,
+	rtRestricted   =  3,
+	rtSandbox      =  4,
+	rtReadonly     =  5,
+	rtReadonlyPlus =  6,
+};
 
+void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID, bool showAdvanced);
 bool Popup();
 
 tstring GetJPESpecialFolder(int folder);
+LPARAM  GetUniqueKey(HWND hList);
 bool    IsPathIncluded(ctstring& path);
 bool    IsPathMerged(ctstring& path);
 
-//#ifdef TESTADVPAGES
-//void    ShowAdvanced(HWND hPSDlg); // called when "showAdvID" is received
-//#endif
 };
 
 #endif

@@ -53,7 +53,7 @@ public:
 	bool ChgDescription(cwstring& description);
 	bool ChgProductName(cwstring& productName);
 	bool ChgManifest   (castring& manifest);
-	bool ChgIcon (HMODULE hModule, UINT iconid);
+	bool ChgIcon (HMODULE hModule, UINT iconid, int modindex=0);
 	bool DelIcons(HMODULE hModule);
 
 	static  bool Extract(HMODULE hModule, UINT resID, ctstring& path, bool overwrite, bool& extracted);
@@ -85,7 +85,10 @@ private:
 	BYTE*   verInfo;
 	DWORD   verSize;
 	UINT    iconID;
+	int     iconIndex;
+	int     enumIndex;
 	bool    foundIcon;
+	bool    goodUpdate;
 
 	// ----------------------------------------------------------------------------
 	#pragma pack(push, packkeep, 1) // need byte-aligned struct sizes

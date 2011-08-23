@@ -160,6 +160,20 @@
 // Build switches that define what log-build log output gets included/excluded
 
 #ifdef  _LOGBUILD
+#if     _JPEBUILD == 0x00060000 // log is built as minbuild + basic logging (but not debug logging)
+#undef   DISCOVER
+#undef   TIMEFUNCS
+#undef   TIMEINTFS
+#undef  _MODBUILD
+#undef  _USESEH
+#undef   WIDPLUGIN
+#undef   SHLPLUGIN
+#undef   DRVPLUGIN
+#undef   NOAPLUGIN
+#undef   DTMPLUGIN
+#undef   VERPLUGIN
+#undef   ADMPLUGIN
+#else
 #define _LOGREG
 #define _LOGRETS
 #define _LOGGETS
@@ -167,6 +181,7 @@
 #define _LOGMISC
 #define _LOGIDENT
 #define _LOGHOOKS
+#endif
 #endif
 
 // Setups for each distribution build type
@@ -204,6 +219,9 @@
 #undef  _MODBUILD
 #undef  _USESEH
 #undef   WIDPLUGIN
+#if     _JPEBUILD == 0x00060000
+#undef   SHLPLUGIN
+#endif
 #undef   DRVPLUGIN
 #undef   NOAPLUGIN
 #undef   DTMPLUGIN
@@ -1316,7 +1334,9 @@ BOOL ProcessDetach(HMODULE hDLL)
 		size_t len    = 0, f      = 1;
 		size_t tcalls = 0, ttimes = 0;
 		size_t rcalls = 0;
+		#ifdef TIMEFUNCS
 		size_t pcalls,     ptimes,  tpcall;
+		#endif
 
 		if( file = _wfopen(gLogRunPathW.c_str(), L"ab") )
 		{

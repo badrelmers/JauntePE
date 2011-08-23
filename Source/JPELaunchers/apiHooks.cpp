@@ -526,10 +526,10 @@ int apiHooks::CreateProcessWithDLL(LPCTSTR appName, LPCTSTR cmdLine,
 
 		#ifdef _DEBUG
 		{
-			TCHAR*    msg = new TCHAR[npath.size()+1024];
+			TCHAR*     msg = new TCHAR[npath.size()+1024];
 			_sntprintf(msg, SIZEOF(msg), _T("apiHooks::CreateProcessWithDLL: Path=\"%s\"\n"), npath.c_str());
 			OutputDebugString(msg);
-			delete [] msg;
+			delete []  msg;
 		}
 		#endif
 	}

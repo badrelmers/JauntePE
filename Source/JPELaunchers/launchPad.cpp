@@ -221,7 +221,9 @@ void launchPad::Run()
 			if( gBld )
 			{
 //				#ifdef LAUNCHPAD
-				BuildPortables(apps, NULL, NULL, settings::gAppReg);
+//				BuildPortables(apps, NULL, NULL, settings::gAppReg);
+				tstrings             mpty;
+				BuildPortables(apps, mpty, mpty, settings::gAppReg);
 //				#else
 //				ShowHelp();
 //				#endif
@@ -1095,7 +1097,8 @@ void launchPad::RunWnd()
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool launchPad::BuildPortables(tstrings& apps, tstrings* pors, tstrings* dlls, bool exeIni)
+//bool launchPad::BuildPortables(tstrings& apps, tstrings* pors, tstrings* dlls, bool exeIni)
+bool launchPad::BuildPortables(ctstrings& apps, const tstrings& pors, const tstrings& dlls, bool exeIni)
 {
 	bool ret = false;
 
@@ -1103,19 +1106,34 @@ bool launchPad::BuildPortables(tstrings& apps, tstrings* pors, tstrings* dlls, b
 	{
 		ret  = true;
 
-		tstringIt  pit = 0, dit = 0;
+//		tstringIt  pit = 0, dit = 0;
 
-		if( pors ) pit = pors->begin();
-		if( dlls ) dit = dlls->begin();
+//		if( pors ) pit = pors->begin();
+//		if( dlls ) dit = dlls->begin();
 
-		for( tstringIt ait = apps.begin(); ait != apps.end(); ++ait )
+		LPCTSTR    porPath,  dllDir;
+		ctstringIt pit     =        pors.begin();
+		ctstringIt dit     =        dlls.begin();
+		bool       gotPors = pit != pors.end();
+		bool       gotDlls = dit != dlls.end();
+
+//		for( tstringIt ait = apps.begin(); ait != apps.end(); ++ait )
+		for( ctstringIt ait = apps.begin(); ait != apps.end(); ++ait )
 		{
-			if( !MakePortable(ait->c_str(),
-							  pors ? pit->c_str() : NULL,
-							  dlls ? dit->c_str() : NULL,
-							  exeIni) )
+//			if( !MakePortable(ait->c_str(),
+//							  pors ? pit->c_str() : NULL,
+//							  dlls ? dit->c_str() : NULL,
+//							  exeIni) )
+
+			porPath = gotPors ? pit->c_str() : 0;
+			dllDir  = gotDlls ? dit->c_str() : 0;
+
+			if( !MakePortable(ait->c_str(), porPath, dllDir, exeIni) )
 				ret = false;
-			if( pors ) ++pit;
+
+//			if( pors ) ++pit;
+			if( gotPors )
+				pit++;
 		}
 	}
 
@@ -1811,7 +1829,8 @@ void launchPad::DoBuild(HWND hWnd, bool useMouse, listApp* pLA)
 		gStopMRU          = buildWiz::bpStopMRU;
 		gDrvFakes         = buildWiz::bpDrvFakes;
 
-		BuildPortables(apps, &pors, &dlls, true);
+//		BuildPortables(apps, &pors, &dlls, true);
+		BuildPortables(apps, pors, dlls, true);
 
 		settings::gUseReg = useReg;
 		settings::gMemReg = memReg;
@@ -1860,7 +1879,9 @@ void launchPad::DoDropFiles(HWND hWnd, HDROP hDrop)
 	else
 	if( dp.x > rb.left && dp.x < rb.right && dp.y > rb.top && dp.y < rb.bottom )
 	{
-		BuildPortables(apps, NULL, NULL, settings::gAppReg);
+//		BuildPortables(apps, NULL, NULL, settings::gAppReg);
+		tstrings             mpty;
+		BuildPortables(apps, mpty, mpty, settings::gAppReg);
 	}
 	else
 	if( dp.x > ro.left && dp.x < ro.right && dp.y > ro.top && dp.y < ro.bottom )
@@ -2004,6 +2025,7 @@ void launchPad::DoSettings(HWND hWnd, bool useMouse, HICON hIcon)
 //	ro.wfsMerge    = false;
 //	ro.stopMRU     = false;
 //	ro.fakeDrvs    = false;
+//  ro.runMonitor  = 0;
 //	ro.runPriority = 0;
 //	ro.runType     = 0;
 	ro.innerCol    = settings::gInnerCol;

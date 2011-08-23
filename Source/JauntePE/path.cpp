@@ -86,13 +86,14 @@ bool path::IsApp(LPCTSTR path)
 {
 	DWORD  type;
 //	return GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
-#if   defined(_WIN32)
+/*#if   defined(_WIN32)
 	bool   ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
 #elif defined(_WIN64)
 	bool   ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_64BIT_BINARY));
 #else
 	bool   ret = false;
-#endif
+#endif*/
+	bool ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_64BIT_BINARY));
 	if( !ret )
 	{
 		tstring ext = string::split(path, false, false, false, true);

@@ -31,6 +31,7 @@ namespace main
 {
 
 bool     BrowseToFolder(HWND hWnd, LPCTSTR prompt, LPCTSTR start, bool create, bool jpepkg, tstring& folder);
+void     CreateDirHierarchy(LPCTSTR path);
 void     CreateJPEDirHierarchy(int folder);
 tstring  Detokenize   (ctstring& str, LPCTSTR app=NULL);
 tstring  Tokenize     (ctstring& str, LPCTSTR app=NULL);
@@ -73,15 +74,15 @@ tstring  LoadText(LPCTSTR   txt);
 tstring  LoadText(ctstring& txt);
 tstring  LoadText(UINT      id);
 void     LoadText(HMENU     hMenu);
-void     SetCursor (bool wait);
+void     SetCursor(bool wait=false, bool hand=false);
 void     SetDlgCtlMode(HWND hDlg, UINT ctlID, bool      enable);
 void     SetDlgCtlPath(HWND hDlg, UINT ctlID, ctstring& path);
 void     SetDlgCtlPath(HWND hDlg, UINT ctlID, LPCTSTR   path);
 void     SetStatusText(HWND hDlg, LPCTSTR   text=NULL);
 void     SetStatusText(HWND hDlg, ctstring& text);
-bool     CleanDir (LPCTSTR   path, LPCTSTR  match);
-bool     CopyDir  (LPCTSTR  _from, LPCTSTR _to);
-bool     MoveDir  (LPCTSTR  _from, LPCTSTR _to);
+bool     CleanDir (LPCTSTR   path, LPCTSTR  match, bool showWait);
+bool     CopyDir  (LPCTSTR  _from, LPCTSTR _to,    bool showWait);
+bool     MoveDir  (LPCTSTR  _from, LPCTSTR _to,    bool showWait);
 int64    SizeDir  (LPCTSTR   path);
 bool     FindFiles(LPCTSTR   dirpath, LPCTSTR filter, tstrings& fndpaths, bool dirs=true, bool files=true, bool sorted=false, bool fndsubs=false, bool names=false);
 bool     FindFiles(LPCTSTR   dirpath, LPCTSTR exts[], int nexts, bool fndsubs, tstrings& fndpaths);

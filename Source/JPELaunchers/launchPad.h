@@ -48,7 +48,9 @@ private:
 
 	static bool    LaunchExes(HWND hWnd, const runOpts& runopts, LPCTSTR plugins);
 
-	static bool    BuildPortables(tstrings& apps, tstrings* pors, tstrings* dlls, bool exeIni);
+//	static bool    BuildPortables(tstrings& apps, tstrings* pors, tstrings* dlls, bool exeIni);
+	static bool    BuildPortables(ctstrings& apps, ctstrings& pors, ctstrings& dlls, bool exeIni);
+
 	static bool    MakePortable(LPCTSTR appPath, LPCTSTR newPath, LPCTSTR dllDir, bool exeIni);
 
 	static void    RunWnd();

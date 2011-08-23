@@ -481,7 +481,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 						{
 							if( path::IsDir(path) )
 							{
-								if( main::CleanDir(path.c_str(), _T("*.*")) )
+								if( main::CleanDir(path.c_str(), _T("*.*"), true) )
 								{
 									RemoveDirectory(path.c_str());
 									okay = true;
@@ -576,20 +576,30 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( path::Exists(gRuntime.launchs[launcher]) )
 			{
-				pkgLauncher prefsold;
-				GetLauncherCfg(gRuntime.launchs[launcher], prefsold);
-				pkgLauncher prefsnew = prefsold;
+				launchEdit::prefs prefsold;
+				prefsold.lpath = gRuntime.launchs[launcher];
+				prefsold.ipath = prefsold.lpath;
+				prefsold.iindx = 0;
 
-				launchEdit::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc);
+				GetLauncherCfg(prefsold.lpath, prefsold.launcher);
+
+				launchEdit::prefs prefsnew = prefsold;
+
+//				launchEdit::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc);
+				launchEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
 
 				if( launchEdit::Popup(&prefsnew) )
 				{
 					if( prefsnew != prefsold )
 					{
-						if( prefsnew.lexe   != prefsold.lexe && prefsnew.lexe.size() )
+//						bool lchg = prefsnew.launcher.lexe.size() && prefsnew.launcher.lexe != prefsold.launcher.lexe;
+						bool lchg = prefsnew.launcher != prefsold.launcher;
+						bool ichg = prefsnew.ipath != prefsold.ipath || prefsnew.iindx != prefsold.iindx;
+
+						if( lchg || ichg )
 						{
 							tstringi launcho = gRuntime.launchs[launcher];
-							tstringi launchn = gRuntime.wrkpath + _T("\\") + prefsnew.lexe;
+							tstringi launchn = gRuntime.wrkpath + _T("\\") + prefsnew.launcher.lexe;
 							launchn         += string::split(launcho, false, false, false, true);
 							bool     newf    = path::Exists(launcho) && !path::Exists(launchn);
 							bool     same    = launcho == launchn;
@@ -608,9 +618,28 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 							}
 						}
 
-						tstring                                                    lpath;
-						SetLauncherCfg(hDlg, gRuntime.launchs[launcher], prefsnew, lpath);
-						SelApp(hDlg, lpath);
+						tstring lpath = gRuntime.launchs[launcher];
+
+						if( lchg )
+							SetLauncherCfg(hDlg, gRuntime.launchs[launcher], prefsnew.launcher, lpath);
+
+						if( ichg )
+						{
+							tstring opath = lpath + _T(".old");
+							tstring npath = lpath + _T(".new");
+
+							CopyFile(lpath.c_str(), npath.c_str(), FALSE);
+							ChgLauncherIcon(lpath, npath, prefsnew.ipath, prefsnew.iindx);
+
+							MoveFile(lpath.c_str(), opath.c_str());
+							MoveFile(npath.c_str(), lpath.c_str());
+							DeleteFile(opath.c_str());
+						}
+
+						SetAppsList(hDlg);
+						SelApp     (hDlg, lpath);
+						SetCfgsList(hDlg, TABLAUNCHER);
+						SetTitle   (hDlg, true, false);
 					}
 				}
 			}
@@ -1113,11 +1142,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				break;
 			}
 
-#ifdef TESTADVPAGES
 			pkgEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, WM_APP_SHOWADV, gProps.useadvs);
-#else
-			pkgEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
-#endif
+
 			if( pkgEdit::Popup() )
 			{
 				LoadCfgWFS();
@@ -1420,14 +1446,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_UPGRADERT:
 		{
 			pkgLauncher lcfg;
-//			int         type, vers;
-			tstring     apth, fpth, lpth;
+			tstring     apth, fpth,  lpth;
 			tstring     curDir     = ContentsDirGet();
+			tstring     dlltype    = gRuntime.logtype ? _T("log") : _T("min");
 			tstring     jpeDir     = gRuntime.wrkpath + _T("\\JPE\\");
 			tstring     jplCurPath = gRuntime.dir     + _T("\\Toolbox\\JPEPortable.exe");
-//			tstring     cfgCurPath = boxDir           + _T("Configs\\");
+			tstring     dllCurPath = gRuntime.dir     + _T("\\Runtime\\jauntePE\\") + dlltype + _T("\\jauntePE.dll");
 			tstring     cfgNewPath = jpeDir           + _T("JauntePE_jauntePE.ini");
-			tstring     dllCurPath = gRuntime.dir     + _T("\\Runtime\\jauntePE\\min\\jauntePE.dll");
 			tstring     dllNewPath = jpeDir           + _T("jauntePE.dll");
 			tstring     regCurPath = jpeDir           + _T("jauntePE.reg");
 			int         curcfg     = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgNewPath.c_str());
@@ -1545,7 +1570,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				}
 
 				main::SetStatusText(hDlg);
-				main::SetCursor(false);
+				main::SetCursor();
 
 				GetPkgsSize(hDlg, false);
 				SetCfgsList(hDlg);
@@ -1598,7 +1623,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 					if( ctrlID == IDC_VIEW )
 					{
-						uint type = pfs ? gProps.pfstype : gProps.regtype;
+						uint type = pfs ? gProps.pfsview : gProps.regview;
 
 						CheckMenuItem(hPopup, ID_VIEW_LVDETAILS, MF_BYCOMMAND | (type == 0 ? MF_CHECKED : MF_UNCHECKED));
 						CheckMenuItem(hPopup, ID_VIEW_LVDETREE,  MF_BYCOMMAND | (type == 1 ? MF_CHECKED : MF_UNCHECKED));

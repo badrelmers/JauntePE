@@ -115,6 +115,7 @@
 		<Compiler>
 			<Add option="-fexpensive-optimizations" />
 			<Add option="-Os" />
+			<Add directory="..\_lib" />
 		</Compiler>
 		<Linker>
 			<Add option="-s" />
@@ -146,6 +147,8 @@
 		<Unit filename="..\..\..\Source\JauntePE\Resource\wizhead.bmp" />
 		<Unit filename="..\..\..\Source\JauntePE\about.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\about.h" />
+		<Unit filename="..\..\..\Source\JauntePE\cabX.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\cabX.h" />
 		<Unit filename="..\..\..\Source\JauntePE\commands.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\commctrlx.h" />
 		<Unit filename="..\..\..\Source\JauntePE\config.h" />
@@ -169,6 +172,8 @@
 		<Unit filename="..\..\..\Source\JauntePE\locale.h" />
 		<Unit filename="..\..\..\Source\JauntePE\main.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\main.h" />
+		<Unit filename="..\..\..\Source\JauntePE\msiX.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\msiX.h" />
 		<Unit filename="..\..\..\Source\JauntePE\path.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\path.h" />
 		<Unit filename="..\..\..\Source\JauntePE\pfsTabDlg.cpp" />

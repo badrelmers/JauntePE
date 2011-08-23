@@ -258,7 +258,7 @@
 				PreprocessorDefinitions="WIN32;_DEBUG;_WINDOWS;UNICODE;VER060"
 				StringPooling="true"
 				ExceptionHandling="1"
-				RuntimeLibrary="2"
+				RuntimeLibrary="3"
 				EnableFunctionLevelLinking="true"
 				PrecompiledHeaderFile=".\DebugU/JauntePE.pch"
 				AssemblerListingLocation=".\DebugU/"
@@ -429,6 +429,10 @@
 			>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\about.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\cabX.cpp"
 				>
 			</File>
 			<File
@@ -764,6 +768,10 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\msiX.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\path.cpp"
 				>
 				<FileConfiguration
@@ -1085,6 +1093,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\cabX.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\commctrlx.h"
 				>
 			</File>
@@ -1134,6 +1146,10 @@
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\main.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\msiX.h"
 				>
 			</File>
 			<File

@@ -231,15 +231,15 @@ tstring dlg::GetCtlTxt(HWND hDlg, UINT ctrl)
 }
 
 // ----------------------------------------------------------------------------
-void dlg::SetCtlTxt(HWND hDlg, UINT ctrl, LPCTSTR text)
+void dlg::SetCtlTxt(HWND hDlg, UINT ctrl, ctstring& text)
 {
-	SetDlgItemText(hDlg, ctrl, text);
+	SetCtlTxt(hDlg, ctrl, text.c_str());
 }
 
 // ----------------------------------------------------------------------------
-void dlg::SetCtlTxt(HWND hDlg, UINT ctrl, ctstring& text)
+void dlg::SetCtlTxt(HWND hDlg, UINT ctrl, LPCTSTR text)
 {
-	SetDlgItemText(hDlg, ctrl, text.c_str());
+	SetDlgItemText(hDlg, ctrl, text);
 }
 
 // ----------------------------------------------------------------------------

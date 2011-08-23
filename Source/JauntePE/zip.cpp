@@ -23,12 +23,10 @@
 // ----------------------------------------------------------------------------
 #pragma comment(lib, "unzip32")
 
-//#ifdef _DELAYLOAD
 #if _MSC_VER == 1200
 	#pragma comment(lib,    "delayimp")
 	#pragma comment(linker, "/DELAYLOAD:unzip32.dll")
 #endif
-//#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -50,7 +48,7 @@ bool zip::IsValid(LPCTSTR zip)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool zip::UnZipToDirectory(LPCTSTR zip, LPCTSTR dir, bool expDir, int numInFiles, LPCSTR* inFiles, int numExFiles, LPCSTR* exFiles)
+bool zip::UnZipToDirectory(HWND hWnd, LPCTSTR zip, LPCTSTR dir, bool expDir, int numInFiles, LPCSTR* inFiles, int numExFiles, LPCSTR* exFiles)
 {
 	DCL           dcl;
 	USERFUNCTIONS ufs;

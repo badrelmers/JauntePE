@@ -162,6 +162,23 @@ SOURCE=..\..\..\Source\JauntePE\about.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\cabX.cpp
+
+!IF  "$(CFG)" == "JauntePE - Win32 DebugA"
+
+!ELSEIF  "$(CFG)" == "JauntePE - Win32 DebugU"
+
+!ELSEIF  "$(CFG)" == "JauntePE - Win32 ReleaseA"
+
+!ELSEIF  "$(CFG)" == "JauntePE - Win32 ReleaseU"
+
+# ADD CPP /O1 /Ob1
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\commands.cpp
 # End Source File
 # Begin Source File
@@ -203,6 +220,23 @@ SOURCE=..\..\..\Source\JauntePE\main.cpp
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\Resource\main.rc
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\msiX.cpp
+
+!IF  "$(CFG)" == "JauntePE - Win32 DebugA"
+
+!ELSEIF  "$(CFG)" == "JauntePE - Win32 DebugU"
+
+!ELSEIF  "$(CFG)" == "JauntePE - Win32 ReleaseA"
+
+!ELSEIF  "$(CFG)" == "JauntePE - Win32 ReleaseU"
+
+# ADD CPP /O1 /Ob1
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -274,6 +308,10 @@ SOURCE=..\..\..\Source\JauntePE\about.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\cabX.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\commctrlx.h
 # End Source File
 # Begin Source File
@@ -323,6 +361,10 @@ SOURCE=..\..\..\Source\JauntePE\locale.h
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\main.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\msiX.h
 # End Source File
 # Begin Source File
 
@@ -427,6 +469,10 @@ SOURCE=..\..\..\Source\JauntePE\Resource\newfolder.ico
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\Resource\open.ico
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\Resource\pkgedtadv.ico
 # End Source File
 # Begin Source File
 

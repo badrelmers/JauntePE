@@ -1273,10 +1273,10 @@ BOOL CALLBACK pkgMake::AddApp2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
 			{
 				tstring path;
-				bool    iszip;
+				bool    iszip, ismsi;
 				DWORD   flags  =  PSWIZB_BACK;
 
-				if( GetAppInstall(hDlg, path, iszip) )
+				if( GetAppInstall(hDlg, path, iszip, ismsi) )
 				{
 					if( pData )
 						pData->path = path;
@@ -1740,10 +1740,12 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			HWND     hList =   GetDlgItem(hDlg, IDC_LIST);
 			tstring  lvc1n =   main::LoadText(_T("Name"));
 			tstring  lvc2n =   main::LoadText(_T("Type"));
-			tstring  lvc3n =   main::LoadText(_T("Folder"));
+			tstring  lvc3n =   main::LoadText(_T("Root Folder"));
+			tstring  lvc4n =   main::LoadText(_T("App Folder"));
 			LVCOLUMN lvc1  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc1n.c_str(), 0, 0, 0, 0 };
 			LVCOLUMN lvc2  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc2n.c_str(), 0, 0, 0, 0 };
 			LVCOLUMN lvc3  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc3n.c_str(), 0, 0, 0, 0 };
+			LVCOLUMN lvc4  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc4n.c_str(), 0, 0, 0, 0 };
 
 			pExes = (tstrings*)lParam;
 
@@ -1759,6 +1761,7 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				ListView_InsertColumn(hList, 0, &lvc1);
 				ListView_InsertColumn(hList, 1, &lvc2);
 				ListView_InsertColumn(hList, 2, &lvc3);
+				ListView_InsertColumn(hList, 3, &lvc4);
 
 				shell::StartLinks();
 
@@ -1771,7 +1774,8 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					ico   = -1;
 					hIcon =  NULL;
 					pth   =  pExes->at(e);
-					dir   =  string::split(pth, true,  true,  false, false);
+//					dir   =  string::split(pth, true,  true,  false, false);
+					dir   =  string::split(pth, false, true,  false, false);
 					fnm   =  string::split(pth, false, false, true,  false);
 					ext   =  string::split(pth, false, false, false, true);
 
@@ -1838,15 +1842,23 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 					DestroyIcon(hIcon);
 
+					size_t sp, dl  =   dir.size() - 1;
+					if( dir.at(dl) == _T('\\') )
+						dir.resize(dl);
+					if( (sp = dir.find_last_of(_T('\\'))) != tstring::npos && sp < dl-1 )
+						dir = dir.substr(sp+1);
+
 					ListView_SetItemText(hList, idx, 1, (LPTSTR)ext.c_str());
 					ListView_SetItemText(hList, idx, 2, (LPTSTR)loc.c_str());
+					ListView_SetItemText(hList, idx, 3, (LPTSTR)dir.c_str());
 				}
 
 				shell::StopLinks();
 
 				ListView_SetColumnWidth(hList, 0, LVSCW_AUTOSIZE);
 				ListView_SetColumnWidth(hList, 1, LVSCW_AUTOSIZE);
-				ListView_SetColumnWidth(hList, 2, LVSCW_AUTOSIZE_USEHEADER);
+				ListView_SetColumnWidth(hList, 2, LVSCW_AUTOSIZE);
+				ListView_SetColumnWidth(hList, 3, LVSCW_AUTOSIZE_USEHEADER);
 			}
 			else
 			{

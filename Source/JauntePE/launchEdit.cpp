@@ -22,7 +22,11 @@
 #include "launchEdit.h"
 #include "resource.h"
 #include "dialog.h"
+#include "string.h"
+#include "path.h"
+#include "main.h"
 
+#include <shlobj.h>
 #include <shlwapi.h>
 #include "commctrlx.h"
 
@@ -31,48 +35,189 @@
 namespace launchEdit
 {
 
-BOOL CALLBACK LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK StartupDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK PrePostDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-typedef BOOL (CALLBACK *tdBasicDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+typedef BOOL (CALLBACK *tdBasicDlgProc) (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+typedef int  (CALLBACK *tdPropSheetProc)(HWND hDlg, UINT uMsg, LPARAM lParam);
+typedef BOOL (CALLBACK *tdWizardDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-HMODULE        ghModule       = NULL;
-HWND           ghDlg          = NULL;
-tdBasicDlgProc gpBasicDlgProc = NULL;
+HMODULE         ghModule        = NULL;
+HWND            ghDlg           = NULL;
+tdBasicDlgProc  gpBasicDlgProc  = NULL;
+tdPropSheetProc gpPropSheetProc = NULL;
+tdWizardDlgProc gpWizardDlgProc = NULL;
+prefs*          gpPrefs         = NULL;
 
 }; // namespace launchEdit
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void launchEdit::Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc)
+void launchEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc)
 {
-	ghModule       =  hModule;
-	ghDlg          =  hDlg;
-	gpBasicDlgProc = (tdBasicDlgProc)BasicDlgProc;
+	ghModule        =  hModule;
+	ghDlg           =  hDlg;
+	gpBasicDlgProc  = (tdBasicDlgProc) BasicDlgProc;
+	gpPropSheetProc = (tdPropSheetProc)PropSheetProc;
+	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
 }
 
 // ----------------------------------------------------------------------------
-bool launchEdit::Popup(pkgLauncher* newPrefs)
+bool launchEdit::Popup(prefs* newPrefs)
 {
-	return DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_LAUNCH_PREFS), ghDlg, LaunchDlgProc, (LPARAM)newPrefs) == IDOK;
+	static uint     idds[] = { IDD_LAUNCH_PREFS, IDD_LAUNCH_PREFS1, IDD_LAUNCH_PREFS2 };
+	static DLGPROC  prcs[] = { GeneralDlgProc,   StartupDlgProc,    PrePostDlgProc };
+
+	gpPrefs = newPrefs;
+
+	tstring         title  =   main::LoadText(_T("Launcher Settings"));
+	LPCTSTR         ttls   =   title.c_str();
+	const int       npgs   =  (int)SIZEOF(idds);
+	PROPSHEETPAGE   psp[npgs];
+	PROPSHEETHEADER psh;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		memset(&psp[p], 0,   sizeof(psp[0]));
+		psp[p].dwSize      = sizeof(psp[0]);
+		psp[p].dwFlags     = PSP_PREMATURE | PSP_USECALLBACK;
+		psp[p].hInstance   = ghModule;
+		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+		psp[p].pfnDlgProc  = prcs[p];
+	}
+
+	memset(&psh, 0,   sizeof(psh));
+	psh.dwSize      = sizeof(psh);
+	psh.dwFlags     = PSH_PROPSHEETPAGE | PSH_NOAPPLYNOW | PSH_USECALLBACK;
+	psh.hwndParent  = ghDlg;
+	psh.hInstance   = ghModule;
+	psh.pszCaption  = ttls;
+	psh.nPages      = npgs;
+	psh.ppsp        = psp;
+	psh.pfnCallback = gpPropSheetProc;
+
+	return PropertySheet(&psh) > 0;
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-BOOL CALLBACK launchEdit::LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+BOOL CALLBACK launchEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	static pkgLauncher* pPrefs = NULL;
+	static tstring icoPath;
+	static int     icoIndx;
+	static HICON   hIcon;
 
 	switch( uMsg )
 	{
 	case WM_INITDIALOG:
 		{
-			static  LPCTSTR prios[] = { _T("Normal"), _T("Idle"),   _T("High"),      _T("Realtime")  };
-			static  LPCTSTR types[] = { _T("Normal"), _T("Hidden"), _T("Minimized"), _T("Maximized") };
+			dlg::Init(hDlg);
+
+			if( gpPrefs )
+			{
+				SetDlgItemPath(hDlg, IDC_NAME,    gpPrefs->launcher.name.c_str());
+				SetDlgItemPath(hDlg, IDC_EXENAME, gpPrefs->launcher.lexe.c_str());
+				SetDlgItemPath(hDlg, IDC_PATH,    gpPrefs->launcher.apath.c_str());
+
+				icoPath = gpPrefs->ipath;
+				icoIndx = gpPrefs->iindx;
+				hIcon   = ExtractIcon(gRuntime.hModule, icoPath.c_str(), icoIndx);
+
+				SendDlgItemMessage(hDlg, IDC_LICON, STM_SETICON, (WPARAM)hIcon, 0);
+			}
+
+			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 50, 0);
+		}
+		break;
+
+	case WM_DESTROY:
+		{
+			if( hIcon )
+				DestroyIcon(hIcon);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && gpPrefs )
+			{
+				gpPrefs->launcher.name = dlg::GetCtlTxt(hDlg, IDC_NAME);
+				gpPrefs->launcher.lexe = dlg::GetCtlTxt(hDlg, IDC_EXENAME);
+				gpPrefs->ipath         = icoPath;
+				gpPrefs->iindx         = icoIndx;
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE )
+			{
+				typedef int (__stdcall *tdPickIconDlg)(HWND hWnd, LPWSTR path, UINT pathLen, int* pIndex);
+
+				HMODULE       hDLL         =  LoadLibrary(_T("shell32.dll"));
+				tdPickIconDlg pPickIconDlg = (tdPickIconDlg)GetProcAddress(hDLL, "PickIconDlg");
+
+				if( pPickIconDlg )
+				{
+					int     indx       =  icoIndx;
+					wchar   path[4096] = L"";
+					wstring icop       = string::towstr(icoPath);
+
+					wcscpy(path, icop.c_str());
+
+					if( pPickIconDlg(hDlg, path, SIZEOF(path), &indx) )
+					{
+						if( hIcon )
+							DestroyIcon(hIcon);
+
+						icoPath = string::totstr(path);
+						icoIndx = indx;
+						hIcon   = ExtractIcon(gRuntime.hModule, icoPath.c_str(), icoIndx);
+
+						SendDlgItemMessage(hDlg, IDC_LICON, STM_SETICON, (WPARAM)hIcon, 0);
+					}
+				}
+				else
+					MessageBox(hDlg, _T("This functionality is not yet available."), JPEAPPNM, MB_OK | MB_ICONINFORMATION);
+
+				FreeLibrary(hDLL);
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == (UINT)PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+		}
+		break;
+	}
+
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK launchEdit::StartupDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			static  LPCTSTR monis[] = { _T("No Waiting"), _T("Wait for App"), _T("Wait for All Apps") };
+			static  LPCTSTR prios[] = { _T("Normal"),     _T("Idle"),         _T("High"),      _T("Realtime")  };
+			static  LPCTSTR types[] = { _T("Normal"),     _T("Hidden"),       _T("Minimized"), _T("Maximized") };
 			tstring text;
 
 			dlg::Init(hDlg);
 
-			pPrefs = (pkgLauncher*)lParam;
+			for( size_t m = 0; m < SIZEOF(monis); m++ )
+			{
+				text = main::LoadText(monis[m]);
+				SendDlgItemMessage(hDlg, IDC_MONITOR, CB_ADDSTRING, 0, (LPARAM)text.c_str());
+			}
+
+			SendDlgItemMessage(hDlg, IDC_MONITOR, CB_SETCURSEL, 0, 0);
 
 			for( size_t p = 0; p < SIZEOF(prios); p++ )
 			{
@@ -90,37 +235,109 @@ BOOL CALLBACK launchEdit::LaunchDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 
 			SendDlgItemMessage(hDlg, IDC_TYPE, CB_SETCURSEL, 0, 0);
 
-			if( pPrefs )
+			if( gpPrefs )
 			{
-				SetDlgItemPath(hDlg, IDC_NAME,    pPrefs->name.c_str());
-				SetDlgItemPath(hDlg, IDC_EXENAME, pPrefs->lexe.c_str());
-				SetDlgItemPath(hDlg, IDC_PATH,    pPrefs->apath.c_str());
-				dlg::SetCtlTxt(hDlg, IDC_PARAMS,  pPrefs->parms);
-				dlg::SetCtlTxt(hDlg, IDC_RTPATH,  pPrefs->paths);
+				dlg::SetCtlTxt(hDlg, IDC_PARAMS, gpPrefs->launcher.parms);
+				dlg::SetCtlTxt(hDlg, IDC_RTPATH, gpPrefs->launcher.paths);
 
-				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, pPrefs->priority, 0);
-				SendDlgItemMessage(hDlg, IDC_TYPE,     CB_SETCURSEL, pPrefs->wtype,    0);
+				SendDlgItemMessage(hDlg, IDC_MONITOR,  CB_SETCURSEL, gpPrefs->launcher.monitor,  0);
+				SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_SETCURSEL, gpPrefs->launcher.priority, 0);
+				SendDlgItemMessage(hDlg, IDC_TYPE,     CB_SETCURSEL, gpPrefs->launcher.wtype,    0);
+				SendDlgItemMessage(hDlg, IDC_EXEDIR,   BM_SETCHECK,  gpPrefs->launcher.exedir    ? BST_CHECKED : BST_UNCHECKED, 0);
 			}
-
-			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 50, 0);
 		}
 		break;
 
 	case WM_COMMAND:
 		{
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pPrefs )
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && gpPrefs )
 			{
-				pPrefs->name     = dlg::GetCtlTxt(hDlg, IDC_NAME);
-				pPrefs->parms    = dlg::GetCtlTxt(hDlg, IDC_PARAMS);
-				pPrefs->paths    = dlg::GetCtlTxt(hDlg, IDC_RTPATH);
-				pPrefs->lexe     = dlg::GetCtlTxt(hDlg, IDC_EXENAME);
+				gpPrefs->launcher.parms    = dlg::GetCtlTxt(hDlg, IDC_PARAMS);
+				gpPrefs->launcher.paths    = dlg::GetCtlTxt(hDlg, IDC_RTPATH);
 
-				pPrefs->priority = SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_GETCURSEL, 0, 0);
-				pPrefs->wtype    = SendDlgItemMessage(hDlg, IDC_TYPE,     CB_GETCURSEL, 0, 0);
+				gpPrefs->launcher.monitor  = SendDlgItemMessage(hDlg, IDC_MONITOR,  CB_GETCURSEL, 0, 0);
+				gpPrefs->launcher.priority = SendDlgItemMessage(hDlg, IDC_PRIORITY, CB_GETCURSEL, 0, 0);
+				gpPrefs->launcher.wtype    = SendDlgItemMessage(hDlg, IDC_TYPE,     CB_GETCURSEL, 0, 0);
+				gpPrefs->launcher.exedir   = SendDlgItemMessage(hDlg, IDC_EXEDIR,   BM_GETCHECK,  0, 0) == BST_CHECKED;
 			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == (UINT)PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
 		}
 		break;
 	}
 
-	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK launchEdit::PrePostDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
+
+			SetDlgItemPath(hDlg, IDC_PATH1, gpPrefs->launcher.prepath.c_str());
+			SetDlgItemPath(hDlg, IDC_PATH2, gpPrefs->launcher.postpath.c_str());
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && gpPrefs )
+			{
+				gpPrefs->launcher.prepath  = dlg::GetCtlTxt(hDlg, IDC_PATH1);
+				gpPrefs->launcher.postpath = dlg::GetCtlTxt(hDlg, IDC_PATH2);
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE1 && gpPrefs )
+			{
+				tstringi              path;
+				if( GetAppInPkg(hDlg, path) )
+				{
+					tstringi apth = gpPrefs->launcher.apath;
+					tstring  jped = gRuntime.wrkpath + _T("\\JPE");
+					path          = path::AbsToRelDir(jped, path);
+
+					if( path != apth )
+						SetDlgItemPath(hDlg, IDC_PATH1, path.c_str());
+				}
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_BROWSE2 && gpPrefs )
+			{
+				tstringi              path;
+				if( GetAppInPkg(hDlg, path) )
+				{
+					tstringi apth = gpPrefs->launcher.apath;
+					tstring  jped = gRuntime.wrkpath + _T("\\JPE");
+					path          = path::AbsToRelDir(jped, path);
+
+					if( path != apth )
+						SetDlgItemPath(hDlg, IDC_PATH2, path.c_str());
+				}
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == (UINT)PSN_APPLY )
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+		}
+		break;
+	}
+
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
 }

@@ -61,6 +61,7 @@ IDI_TYPESZ              ICON    DISCARDABLE     "typesz.ico"
 IDI_BACK                ICON    DISCARDABLE     "back.ico"
 IDI_VIEWCHOOSE          ICON    DISCARDABLE     "viewchoose.ico"
 IDI_NEWFOLDER           ICON    DISCARDABLE     "newfolder.ico"
+IDI_PKGEDTADV           ICON    DISCARDABLE     "pkgedtadv.ico"
 
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
@@ -123,10 +124,10 @@ BEGIN
     CTEXT           "JauntePE 0.6.7 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright JauntePE on SourceForge © 2006 - 2011",
                     IDC_STATIC,7,19,296,8
-    CTEXT           "App 0.6.5 Build 20110706-001",IDC_STATIC,7,32,296,8
-    CTEXT           "Launcher 0.6.4 Build 20110706-001",IDC_STATIC,7,40,296,
+    CTEXT           "App 0.6.6 Build 20110822-001",IDC_STATIC,7,32,296,8
+    CTEXT           "Launcher 0.6.4 Build 20110822-001",IDC_STATIC,7,40,296,
                     8
-    CTEXT           "Runtime 0.6.7 Build 20110706-001",IDC_STATIC,7,48,296,8
+    CTEXT           "Runtime 0.6.7 Build 20110822-001",IDC_STATIC,7,48,296,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
                     IDC_STATIC,7,64,296,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
@@ -568,27 +569,20 @@ END
 IDD_LAUNCH_PREFS DIALOGEX 0, 0, 284, 202
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
-CAPTION "Launcher Settings"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+CAPTION "General"
+FONT 8, "MS Shell Dlg"
 BEGIN
-    LTEXT           "Launcher &name:",IDC_STATIC,7,7,100,8
+    LTEXT           "Launcher &name:",IDC_STATIC,7,7,270,8
     EDITTEXT        IDC_NAME,17,17,260,12,ES_AUTOHSCROLL
-    LTEXT           "Launcher &file name:",IDC_STATIC,7,37,100,8
+    LTEXT           "Launcher &file name:",IDC_STATIC,7,37,270,8
     EDITTEXT        IDC_EXENAME,17,47,260,12,ES_AUTOHSCROLL
-    LTEXT           "Launched app path:",IDC_STATIC,7,67,100,8
+    LTEXT           "Launched app path:",IDC_STATIC,7,67,270,8
     LTEXT           "?",IDC_PATH,17,77,260,8
-    LTEXT           "&Command line parameters:",IDC_STATIC,7,91,100,8
-    EDITTEXT        IDC_PARAMS,17,101,260,12,ES_AUTOHSCROLL
-    LTEXT           "&Run priority:",IDC_STATIC,7,121,100,8
-    COMBOBOX        IDC_PRIORITY,17,131,100,100,CBS_DROPDOWNLIST | 
-                    WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Run &window type:",IDC_STATIC,167,121,100,8
-    COMBOBOX        IDC_TYPE,177,131,100,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
-                    WS_TABSTOP
-    LTEXT           "Runtime &paths:",IDC_STATIC,7,151,100,8
-    EDITTEXT        IDC_RTPATH,17,161,260,12,ES_AUTOHSCROLL
-    DEFPUSHBUTTON   "OK",IDOK,173,181,50,14,WS_GROUP
-    PUSHBUTTON      "Cancel",IDCANCEL,227,181,50,14
+    LTEXT           "Launcher Icon:",IDC_STATIC,7,97,270,8
+    ICON            "",IDC_LICON,17,107,20,20
+    PUSHBUTTON      "Launcher &Icon...",IDC_BROWSE,69,110,100,14
+    LTEXT           "( this new functionality has not been fully tested and may be buggy )",
+                    IDC_STATIC,7,131,270,8
 END
 
 IDD_MAIN_ADD_DAT2 DIALOGEX 0, 0, 284, 166
@@ -839,12 +833,16 @@ BEGIN
                     BS_AUTOCHECKBOX | BS_MULTILINE | WS_GROUP | WS_TABSTOP,7,
                     7,246,10
     CONTROL         "Content tabs hierarchy &tree",IDC_CNTTREE,"Button",
-                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,18,246,10
-    CONTROL         "Package Content tab displays ""virtual"" special folders",
-                    IDC_CNTVIRT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,29,
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,20,246,10
+    CONTROL         "Package Contents tab displays ""&virtual"" special folders",
+                    IDC_CNTVIRT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,33,
                     246,10
+    LTEXT           "( this new functionality is not finished and may be buggy )",
+                    IDC_STATIC,19,43,234,8
     CONTROL         "Display &advanced Package Settings tabs",IDC_USEADVS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,40,246,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,56,246,10
+    LTEXT           "( this new functionality is not finished and may be buggy )",
+                    IDC_STATIC,19,66,234,8
 END
 
 IDD_PKG_PREFS_SFS DIALOGEX 0, 0, 350, 230
@@ -908,7 +906,7 @@ BEGIN
                     "Button",BS_AUTORADIOBUTTON,7,37,336,10
     CONTROL         "&Sandbox ( Concurrent Isolated - runtime not finished - for testing only )",
                     IDC_SANDBOX,"Button",BS_AUTORADIOBUTTON,7,47,336,10
-    CONTROL         "Read-&only ( Standalone)",IDC_READONLY,"Button",
+    CONTROL         "Read-&only ( Standalone )",IDC_READONLY,"Button",
                     BS_AUTORADIOBUTTON,7,57,336,10
     CONTROL         "&Read-only Restricted ( Standalone Isolated )",
                     IDC_ROPLUS,"Button",BS_AUTORADIOBUTTON,7,67,336,10
@@ -948,16 +946,17 @@ EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "File System Usage"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         "&Portably store file system changes",IDC_USE,"Button",
-                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
+    CONTROL         "&Portably redirect and store file system changes",
+                    IDC_USE,"Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,
+                    7,7,336,10
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,20,336,1
     LTEXT           "Portable file system (PFS) &base path:",IDC_STATIC,7,26,
                     336,8
     EDITTEXT        IDC_PATH,7,36,336,12,ES_AUTOHSCROLL
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,20,336,1
-    CONTROL         "Portably store changes for all &except those listed",
+    CONTROL         "Portably redirect and store all file system changes &except those listed",
                     IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
                     WS_TABSTOP,7,52,336,10
-    CONTROL         "&Only portably store changes for those listed",
+    CONTROL         "&Only portably redirect and store file system changes for those listed",
                     IDC_INCLUDES,"Button",BS_AUTORADIOBUTTON,7,62,336,10
     LTEXT           "File System Paths &List",IDC_STATIC,7,69,336,8,NOT 
                     WS_VISIBLE | WS_TABSTOP
@@ -975,15 +974,16 @@ EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Registry Usage"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         "&Portably store registry changes",IDC_USE,"Button",
-                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
+    CONTROL         "&Portably redirect and store registry changes",IDC_USE,
+                    "Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,
+                    10
     CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,20,336,1
     LTEXT           "Portable registry &file path:",IDC_STATIC,7,26,336,8
     EDITTEXT        IDC_PATH,7,36,336,12,ES_AUTOHSCROLL
-    CONTROL         "Portably store changes for all &except those listed",
+    CONTROL         "Portably redirect all registry changes &except those listed",
                     IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
                     WS_TABSTOP,7,52,336,10
-    CONTROL         "&Only portably store changes for those listed",
+    CONTROL         "&Only portably redirect registry changes for those listed",
                     IDC_INCLUDES,"Button",BS_AUTORADIOBUTTON,7,62,336,10
     LTEXT           "Registry Keys &List",IDC_STATIC,7,69,336,8,NOT 
                     WS_VISIBLE | WS_TABSTOP
@@ -1001,10 +1001,10 @@ EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Portable Registry Storage"
 FONT 8, "MS Shell Dlg"
 BEGIN
-    CONTROL         "Portably store changes for all &except those listed",
+    CONTROL         "Portably store all registry changes &except those listed",
                     IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
                     WS_TABSTOP,7,7,336,10
-    CONTROL         "&Only portably store changes for those listed",
+    CONTROL         "&Only portably store registry changes for those listed",
                     IDC_INCLUDES,"Button",BS_AUTORADIOBUTTON,7,19,336,10
     LTEXT           "Portable Registry Keys &List",-1,7,29,336,8,NOT 
                     WS_VISIBLE | WS_TABSTOP
@@ -1014,6 +1014,80 @@ BEGIN
                     WS_TABSTOP,7,36,336,165
     PUSHBUTTON      "&Add",IDC_ADD,54,209,100,14,WS_GROUP
     PUSHBUTTON      "&Remove",IDC_REMOVE,194,209,100,14
+END
+
+IDD_WAIT DIALOG DISCARDABLE  0, 0, 260, 101
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "JauntePE - %s"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CTEXT           "Waiting for the %s to finish completely.",IDC_TEXT1,7,7,
+                    246,8
+    CTEXT           "Use the Cancel button to terminate the %s to get back to the main window. But only if something goes wrong and you are sure that the %s will never finish properly.",
+                    IDC_TEXT2,7,23,246,24
+    LTEXT           "?",IDC_TEXT3,7,52,246,8
+    CONTROL         "Progress1",IDC_PBAR,"msctls_progress32",WS_BORDER,7,62,
+                    246,10
+    PUSHBUTTON      "Cancel",IDCANCEL,80,80,100,14
+END
+
+IDD_LAUNCH_PREFS1 DIALOGEX 0, 0, 284, 202
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Startup"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "&Command line parameters:",IDC_STATIC,7,7,270,8
+    EDITTEXT        IDC_PARAMS,17,17,260,12,ES_AUTOHSCROLL
+    LTEXT           "Run &monitoring:",IDC_STATIC,7,37,270,8
+    COMBOBOX        IDC_MONITOR,17,47,100,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "( this new functionality has not been fully tested and may be buggy )",
+                    IDC_STATIC,17,61,260,8
+    LTEXT           "&Run priority:",IDC_STATIC,7,77,270,8
+    COMBOBOX        IDC_PRIORITY,17,87,100,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "Run &window type:",IDC_STATIC,7,107,270,8
+    COMBOBOX        IDC_TYPE,17,117,100,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+                    WS_TABSTOP
+    LTEXT           "Runtime &paths:",IDC_STATIC,7,137,270,8
+    EDITTEXT        IDC_RTPATH,17,147,260,12,ES_AUTOHSCROLL
+    CONTROL         "Use app's folder as the &startup folder",IDC_EXEDIR,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,167,270,10
+END
+
+IDD_LAUNCH_PREFS2 DIALOGEX 0, 0, 284, 202
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Pre/Post Actions"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    LTEXT           "P&re-launching executable:",IDC_STATIC,7,7,270,8
+    LTEXT           "?",IDC_PATH1,17,17,260,8
+    PUSHBUTTON      "Select P&re-launcher...",IDC_BROWSE1,17,29,100,14
+    LTEXT           "( this new functionality has not been fully tested and may be buggy )",
+                    IDC_STATIC,17,45,260,8
+    LTEXT           "P&ost-launching executable:",IDC_STATIC,7,70,270,8
+    LTEXT           "?",IDC_PATH2,17,80,260,8
+    PUSHBUTTON      "Select P&ost-launcher...",IDC_BROWSE2,17,92,100,14
+    LTEXT           "( this new functionality has not been fully tested and may be buggy )",
+                    IDC_STATIC,17,108,260,8
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,133,270,1
+    LTEXT           "NOTE: In most cases, you will probably want to set Run Monitoring ( see the Startup tab )  to ""Wait for All Apps"". This is not done automatically for you when using a pre and/or post action.",
+                    IDC_STATIC,7,137,270,24
+END
+
+IDD_PKG_PREFS_LOG DIALOGEX 0, 0, 350, 230
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Basic Run Logging"
+FONT 8, "MS Shell Dlg"
+BEGIN
+    CONTROL         "&Log basic runtime information",IDC_USE,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
+    CONTROL         "",-1,"Static",SS_ETCHEDHORZ,7,20,336,1
+    LTEXT           "Log &file path:",-1,7,26,336,8
+    EDITTEXT        IDC_PATH,7,36,336,12,ES_AUTOHSCROLL
 END
 
 
@@ -1181,6 +1255,38 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 223
     END
+
+    IDD_WAIT, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 253
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 94
+    END
+
+    IDD_LAUNCH_PREFS1, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 277
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 195
+    END
+
+    IDD_LAUNCH_PREFS2, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 277
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 195
+    END
+
+    IDD_PKG_PREFS_LOG, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 343
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -1199,7 +1305,7 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,6,5,0
+ FILEVERSION 0,6,6,0
  PRODUCTVERSION 0,6,7,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -1218,7 +1324,7 @@ BEGIN
             VALUE "Comments", "Your portable app maker\0"
             VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE\0"
-            VALUE "FileVersion", "0.6.5\0"
+            VALUE "FileVersion", "0.6.6\0"
             VALUE "InternalName", "JauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
@@ -1226,7 +1332,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110706-001\0"
+            VALUE "SpecialBuild", "20110822-001\0"
         END
     END
     BLOCK "VarFileInfo"

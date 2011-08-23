@@ -25,7 +25,7 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool shell::FileOps(SHFILEOPSTRUCT& fo)
+bool shell::FileOps(SHFILEOPSTRUCT& fo, bool showWait)
 {
 	tchar curdir[MAX_PATH];
 
@@ -36,11 +36,13 @@ bool shell::FileOps(SHFILEOPSTRUCT& fo)
 	fo.hNameMappings         = NULL;
 	fo.lpszProgressTitle     = NULL;
 
-	HCURSOR cur = SetCursor(LoadCursor(NULL, IDC_WAIT));
+	HCURSOR cur = showWait ? SetCursor(LoadCursor(NULL, IDC_WAIT)) : 0;
 	int     ret = SHFileOperation(&fo);
 	DWORD   err = GetLastError();
 
-	SetCursor(cur);
+	if( showWait )
+		SetCursor(cur);
+
 	SetCurrentDirectory(curdir);
 	SetLastError(err);
 

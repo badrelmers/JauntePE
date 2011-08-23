@@ -158,6 +158,7 @@
 #define IDD_EDIT_MULTISZ                236
 #define IDI_NEWFOLDER                   236
 #define IDD_PREFS_GENERAL               237
+#define IDI_PKGEDTADV                   237
 #define IDD_PKG_PREFS_SFS               238
 #define IDD_CONTENTS                    239
 #define IDD_REGISTRY                    240
@@ -166,6 +167,10 @@
 #define IDD_PKG_PREFS_PFS               243
 #define IDD_PKG_PREFS_REG               244
 #define IDD_PKG_PREFS_PRS               245
+#define IDD_WAIT                        246
+#define IDD_LAUNCH_PREFS1               247
+#define IDD_LAUNCH_PREFS2               248
+#define IDD_PKG_PREFS_LOG               249
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -187,7 +192,9 @@
 #define IDC_CREATE                      1018
 #define IDC_ADVANCED                    1018
 #define IDC_ADD                         1018
+#define IDC_BROWSE1                     1018
 #define IDC_TOKENIZER                   1019
+#define IDC_BROWSE2                     1019
 #define IDC_LAUNCH2                     1020
 #define IDC_BUTTON2                     1021
 #define IDC_REMOVE                      1021
@@ -207,6 +214,7 @@
 #define IDC_CHECK1                      1033
 #define IDC_ONECLICK                    1033
 #define IDC_USE                         1033
+#define IDC_EXEDIR                      1033
 #define IDC_CHECK10                     1034
 #define IDC_CNTTREE                     1034
 #define IDC_LIST                        1035
@@ -296,6 +304,9 @@
 #define IDC_NEW                         1118
 #define IDC_INCLUDES                    1121
 #define IDC_EXCLUDES                    1123
+#define IDC_PBAR                        1125
+#define IDC_LICON                       1126
+#define IDC_MONITOR                     1127
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -377,9 +388,9 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        237
+#define _APS_NEXT_RESOURCE_VALUE        238
 #define _APS_NEXT_COMMAND_VALUE         40077
-#define _APS_NEXT_CONTROL_VALUE         1125
+#define _APS_NEXT_CONTROL_VALUE         1129
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

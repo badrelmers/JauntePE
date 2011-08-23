@@ -136,6 +136,9 @@
 					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add option="-static" />
+					<Add option="--relax" />
+					<Add option="-O" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>

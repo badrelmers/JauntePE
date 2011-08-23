@@ -174,6 +174,24 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+void main::CreateDirHierarchy(LPCTSTR path)
+{
+	tstring dir;
+	tstring sdp = path;
+	size_t  beg = 0, end;
+
+	while( (end = sdp.find_first_of(_T("\\"), beg)) != tstring::npos )
+	{
+		dir = sdp.substr(0, end);
+		CreateDirectory(dir.c_str(), NULL);
+		beg  = end + 1;
+	}
+
+	CreateDirectory(path, NULL);
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 void main::CreateJPEDirHierarchy(int folder)
 {
 	if( folder >=  0 )
@@ -1566,7 +1584,7 @@ void main::LoadText(HMENU hMenu)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool main::CleanDir(LPCTSTR path, LPCTSTR match)
+bool main::CleanDir(LPCTSTR path, LPCTSTR match, bool showWait)
 {
 	tchar   from[MAX_PATH+1];
 	_tcscpy(from, path);
@@ -1574,11 +1592,11 @@ bool main::CleanDir(LPCTSTR path, LPCTSTR match)
 	_tcscat(from, match);
 	from[_tcslen(from)+1] = _T('\0');
 	SHFILEOPSTRUCT fo = { NULL, FO_DELETE, from, NULL, 0, 0, 0, 0 };
-	return shell::FileOps(fo);
+	return shell::FileOps(fo, showWait);
 }
 
 // ----------------------------------------------------------------------------
-bool main::CopyDir(LPCTSTR _from, LPCTSTR _to)
+bool main::CopyDir(LPCTSTR _from, LPCTSTR _to, bool showWait)
 {
 	tchar   from[MAX_PATH+1], to[MAX_PATH+1];
 	_tcscpy(from, _from);
@@ -1587,11 +1605,11 @@ bool main::CopyDir(LPCTSTR _from, LPCTSTR _to)
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
 	SHFILEOPSTRUCT fo = { NULL, FO_COPY, from, to, 0, 0, 0, 0 };
-	return shell::FileOps(fo);
+	return shell::FileOps(fo, showWait);
 }
 
 // ----------------------------------------------------------------------------
-bool main::MoveDir(LPCTSTR _from, LPCTSTR _to)
+bool main::MoveDir(LPCTSTR _from, LPCTSTR _to, bool showWait)
 {
 	tchar   from[MAX_PATH+1], to[MAX_PATH+1];
 	_tcscpy(from, _from);
@@ -1600,7 +1618,7 @@ bool main::MoveDir(LPCTSTR _from, LPCTSTR _to)
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
 	SHFILEOPSTRUCT fo = { NULL, FO_MOVE, from, to, 0, 0, 0, 0 };
-	return shell::FileOps(fo);
+	return shell::FileOps(fo, showWait);
 }
 
 // ----------------------------------------------------------------------------
@@ -1798,9 +1816,18 @@ tstring main::QuickDir(bool predir, bool postdir)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void main::SetCursor(bool wait)
+void main::SetCursor(bool wait, bool hand)
 {
-	::SetCursor(LoadCursor(NULL, wait ? IDC_WAIT : IDC_ARROW));
+//	if( (hand || (!wait && !hand)) && GetCursor() == LoadCursor(NULL, IDC_WAIT) )
+//	{
+//		// leave the wait cursor alone until the app turns it off
+//	}
+//	else
+//	{
+//		wait = true; hand = false;
+		LPCTSTR type = wait ? IDC_WAIT : (hand ? IDC_HAND : IDC_ARROW);
+		::SetCursor(LoadCursor(NULL, type));
+//	}
 }
 
 // ----------------------------------------------------------------------------

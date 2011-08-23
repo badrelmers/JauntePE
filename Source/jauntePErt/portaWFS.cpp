@@ -2592,9 +2592,9 @@ struct sysFolder
 	static bool initSort(const sysFolder& s1, const sysFolder& s2)
 	{
 		#ifdef _JPEANSI
-		size_t c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
+		int c = _stricmp(s1.longPathA.c_str(), s2.longPathA.c_str());
 		#else
-		size_t c = _wcsicmp(s1.longPathW.c_str(), s2.longPathW.c_str());
+		int c = _wcsicmp(s1.longPathW.c_str(), s2.longPathW.c_str());
 		#endif
 		if( c == 0 )
 			c =  s1.number - s2.number;
@@ -3370,7 +3370,7 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 
 #ifdef USENEWSFSEARCH2
 // ----------------------------------------------------------------------------
-void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
+void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType)
 {
 	size_t       fnd;
 	sysFolderK   fk;
@@ -3492,7 +3492,7 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
 #else // USENEWSFSEARCH2
 
 // ----------------------------------------------------------------------------
-void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCWSTR listType)
+void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType)
 {
 	size_t       fnd;
 	wstring      shrt,   rpath;
@@ -3619,9 +3619,9 @@ void SetWFSA()
 
 	BuildSpecialsList(gsysFolders);
 
-	RectifyFolderList(gWFSExcludesW, gsysFolders, L"excludes");
-	RectifyFolderList(gWFSIncludesW, gsysFolders, L"includes");
-	RectifyFolderList(gWFSIgnoresW,  gsysFolders, L"ignores ");
+	RectifyFolderList(gWFSExcludesW, gsysFolders, "excludes");
+	RectifyFolderList(gWFSIncludesW, gsysFolders, "includes");
+	RectifyFolderList(gWFSIgnoresW,  gsysFolders, "ignores ");
 
 	gsysFolders.sort();
 
@@ -3949,9 +3949,9 @@ void SetWFSA()
 	RectifyFolderList(gWFSIncludesA, gsysFolders, "includes");
 	RectifyFolderList(gWFSIgnoresA,  gsysFolders, "ignores ");
 #else
-	RectifyFolderList(gWFSExcludesW, gsysFolders, L"excludes");
-	RectifyFolderList(gWFSIncludesW, gsysFolders, L"includes");
-	RectifyFolderList(gWFSIgnoresW,  gsysFolders, L"ignores ");
+	RectifyFolderList(gWFSExcludesW, gsysFolders, "excludes");
+	RectifyFolderList(gWFSIncludesW, gsysFolders, "includes");
+	RectifyFolderList(gWFSIgnoresW,  gsysFolders, "ignores ");
 #endif
 
 	gsysFolders.sort();

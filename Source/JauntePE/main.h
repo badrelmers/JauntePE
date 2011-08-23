@@ -84,41 +84,12 @@
 #define PAGECTRLID       _T("PageCtrlID")
 #define SCROLLBTNPUSHED  _T("ScrollBtnPushed")
 
-#define TESTADVPAGES // define to have advanced pages only shown when advanced button used
 
 #define JPE_USER_DATA     0x4A504531
 #define WM_APP_APPINIT   (WM_APP+1)
 #define WM_APP_COMMAND   (WM_APP+2)
 #define WM_APP_LVRENAME  (WM_APP+3)
-
-#ifdef  TESTADVPAGES
 #define WM_APP_SHOWADV   (WM_APP+4)
-#endif
-/*
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-#define SetDlgItemPath PathSetDlgItemPath
-
-#ifndef TreeView_SetExtendedStyle
-#define TreeView_SetExtendedStyle(hWnd, flags, flagmask) \
-		SendMessage((hWnd), TVM_SETEXTENDEDSTYLE, (WPARAM)flags, (LPARAM)flagmask)
-#endif
-
-#ifndef TVM_SETEXTENDEDSTYLE
-#define TVM_SETEXTENDEDSTYLE (TV_FIRST+44)
-#endif
-
-#ifndef TVS_EX_DOUBLEBUFFER
-#define TVS_EX_DOUBLEBUFFER   0x0004
-#endif
-
-#ifndef LVS_EX_AUTOAUTOARRANGE
-#define LVS_EX_AUTOAUTOARRANGE  0x01000000
-#endif
-
-#ifndef LVS_EX_HEADERINALLVIEWS
-#define LVS_EX_HEADERINALLVIEWS 0x02000000
-#endif*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -134,8 +105,8 @@ struct props
 		cnttree  =  false;
 		cntvirt  =  true;
 		useadvs  =  false;
-		pfstype  =  2;  // default to large icon view
-		regtype  =  0;  // default to details view
+		pfsview  =  2;  // default to large icon view
+		regview  =  0;  // default to details view
 		locale   = _T("en-US");
 		pkgpath  = _T("");
 #endif
@@ -149,8 +120,8 @@ struct props
 	bool      cnttree;  // show a tree view when showing a content tab
 	bool      cntvirt;  // show "virtual" special folders in package's contents
 	bool      useadvs;  // display advanced package settings for use
-	uint      pfstype;  // portable file system's view type
-	uint      regtype;  // portable registry's view type
+	uint      pfsview;  // portable file system's view type
+	uint      regview;  // portable registry's view type
 	tstring   locale;   // user's selected locale
 	tstring   pkgpath;  // last package worked with
 	tstrings  recents;  // previously opened packages list
@@ -219,6 +190,8 @@ struct runtime
 	tstrings  prcinck;   // current package's child apps includes key list
 	tstrings  prcincv;   // current package's child apps includes val list - detokenized
 	tstrings  prcincvo;  // current package's child apps includes val list - original
+	int       logtype;   // current package's info logging type (none, basic, ...)
+	tstring   logpath;   // current package's info logging file path
 	bool      appinst;   // true if user in a "select package apps to add from install" loop
 	HFONT     hFntApps;  // second font used for the apps list view
 	HFONT     hFntCfgs;  // second font used for the settings list view
@@ -263,31 +236,39 @@ struct pkgLauncher
 {
 	bool operator ==(const pkgLauncher& p) const
 	{
-		return name == p.name && lexe == p.lexe && apath == p.apath && parms == p.parms && paths == p.paths &&
-			   priority == p.priority && wtype == p.wtype && ltype == p.ltype && vers == p.vers;
+		return name     == p.name     && lexe    == p.lexe    && apath    == p.apath    && parms   == p.parms   &&
+			   paths    == p.paths    && prepath == p.prepath && postpath == p.postpath && monitor == p.monitor &&
+			   priority == p.priority && wtype   == p.wtype   && ltype    == p.ltype    && vers    == p.vers    &&
+			   exedir   == p.exedir;
 	}
 
 	bool operator !=(const pkgLauncher& p) const
 	{
-		return name != p.name || lexe != p.lexe || apath != p.apath || parms != p.parms || paths != p.paths ||
-			   priority != p.priority || wtype != p.wtype || ltype != p.ltype || vers != p.vers;
+		return name     != p.name     || lexe    != p.lexe    || apath    != p.apath    || parms   != p.parms   ||
+			   paths    != p.paths    || prepath != p.prepath || postpath != p.postpath || monitor != p.monitor ||
+			   priority != p.priority || wtype   != p.wtype   || ltype    != p.ltype    || vers    != p.vers    ||
+			   exedir   != p.exedir;
 	}
 
-	tstring name;
-	tstring lexe;
-	tstring apath; // same as pkgApp::path
+	tstring name;     // name shown for launcher in listview
+	tstring lexe;     // launcher's file name
+	tstring apath;    // same as pkgApp::path
 	tstring parms;
 	tstring paths;
+	tstring prepath;  // launch pre-processing path
+	tstring postpath; // launch post-processing path
+	int     monitor;
 	int     priority;
 	int     wtype;
-	int     ltype; // same as pkgApp::type
+	int     ltype;    // same as pkgApp::type
 	int     vers;
+	bool    exedir;
 };
 
 // ----------------------------------------------------------------------------
 struct runAppData
 {
-	HWND    hDlg;   // the app's main window
+	HWND    hMain;  // the app's main window
 	HWND    hFocus; // the window the popup message window sets as its parent
 	HWND    hMsg;   // the popup message window
 	tstring launch; // path to the app launcher to run
@@ -325,6 +306,7 @@ bool    AddDocs(HWND hDlg, ctstrings& paths);
 bool    AddDocDirs(HWND hDlg, tstrings& paths);
 bool    AddFonts(HWND hDlg, ctstrings& paths);
 bool    AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool nooverride, tstring& jplRetPath);
+void    ChgLauncherIcon(ctstring& jplfrpath, ctstring& jpltopath, ctstring& iconpath, int iconindx);
 bool    ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd=0, int appDataIgnCmd=0, int usrDataIsoCmd=0, int usrDataIgnCmd=0);
 tstring ContentsDirGet();
 tstring ContentsRegGet(HKEY& hKey, tstring& hKeystr);
@@ -332,14 +314,13 @@ bool    CopyDroppedFiles(HWND hList, HDROP hDrop);
 uint    ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add, uint type=MB_OK | MB_ICONINFORMATION);
 bool    ExtractZip(HWND hDlg, ctstring& path);
 bool    GetAppInPkg(HWND hDlg, tstring& path);
-bool    GetAppInstall(HWND hDlg, tstring& path, bool& iszip);
+bool    GetAppInstall(HWND hDlg, tstring& path, bool& iszip, bool& ismsi);
 bool    GetAppOutPkg(HWND hDlg, tstring& path);
 bool    GetDirOutPkg(HWND hDlg, tstring& path);
 bool    GetDocs(HWND hDlg, tstrings& paths);
 bool    GetDocDirs(HWND hDlg, tstrings& paths);
 bool    GetFonts(HWND hDlg, tstrings& paths);
 bool    GetLauncherCfg(ctstring& lpth, pkgLauncher& settings);
-//bool  GetLauncherCfg(ctstring& lpth, int& type, int& vers, tstring& apth);
 int64   GetPkgsSize(HWND hDlg, bool show);
 bool    IsKeyIncluded(ctstring& path);
 bool    IsKeyMerged(ctstring& path);

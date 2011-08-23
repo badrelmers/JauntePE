@@ -55,19 +55,24 @@ void eresource::End(bool discard)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool eresource::ChgIcon(HMODULE hModule, UINT iconid)
+bool eresource::ChgIcon(HMODULE hModule, UINT iconid, int modindx)
 {
-	iconID    = iconid;
-	foundIcon = false;
+	iconID     = iconid;
+	iconIndex  = modindx;
+	enumIndex  = 0;
+	foundIcon  = false;
+	goodUpdate = false;
 	EnumResourceNames(hModule, RT_GROUP_ICON, ChgIconResourceEnum, (LONG)this);
-	return foundIcon;
+	return foundIcon && goodUpdate;
 }
 
 // ----------------------------------------------------------------------------
 BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LPTSTR name, LONG lParam)
 {
 	EnumResourceLanguages(hModule, type, name, ChgIconResourceEnum, lParam);
-	return FALSE; // only copy the 1st icon group and its icons
+//	return FALSE; // only copy the 1st icon group and its icons
+	eresource* pResource = (eresource*)lParam;
+	return !pResource->foundIcon;
 }
 
 // ----------------------------------------------------------------------------
@@ -81,6 +86,12 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 
 	if( pResource && dataGroup && sizeGroup )
 	{
+		if( pResource->enumIndex < pResource->iconIndex )
+		{
+			pResource->enumIndex++;
+			return TRUE;
+		}
+
 		pResource->foundIcon = true;
 
 		BYTE*  buffGroup  = new BYTE[sizeGroup];
@@ -117,7 +128,7 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 				VOID*   dataIcon = LockResource  (hResData);
 
 				if( dataIcon && sizeIcon )
-					UpdateResource(pResource->hUpdate, type, name, langID, dataIcon, sizeIcon);
+					pResource->goodUpdate = UpdateResource(pResource->hUpdate, type, name, langID, dataIcon, sizeIcon) == TRUE;
 
 //				UnlockResource(hResData);
 				FreeResource(hResData);
@@ -125,7 +136,7 @@ BOOL CALLBACK eresource::ChgIconResourceEnum(HINSTANCE hModule, LPCTSTR type, LP
 			}
 		}
 
-		UpdateResource(pResource->hUpdate, type, MAKEINTRESOURCE(pResource->iconID), langID, dataGroup, sizeGroup);
+		pResource->goodUpdate =	UpdateResource(pResource->hUpdate, type, MAKEINTRESOURCE(pResource->iconID), langID, dataGroup, sizeGroup) == TRUE;
 
 		delete [] buffGroup;
 	}
