@@ -89,7 +89,7 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     CTEXT           "JPE Quickie v Beta 0.6.0 (build 20101111-001)",
                     IDC_STATIC,0,0,250,8
-    CTEXT           "Copyright Redllar's Software © 2006 - 2010",IDC_STATIC,
+    CTEXT           "Copyright JauntePE on SourceForge © 2006 - 2010",IDC_STATIC,
                     0,9,250,8
     CTEXT           "A portablizing launcher for use with the JauntePE 0.6.0 runtime.",
                     IDC_STATIC,0,27,250,16
@@ -690,7 +690,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A JauntePE portablizing launcher\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE portablizing launcher\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JauntePE Quickie\0"

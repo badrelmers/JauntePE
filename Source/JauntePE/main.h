@@ -28,10 +28,10 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#define CHILDDIR         _T("\\")
 #define JPESHORT         _T("JPE")
 #define JPEAPPNM         _T("JauntePE")
-#define JPESHPTH          CHILDDIR _T("JPE")
+#define JPESHPTH          PATHSEP  _T("JPE")
+#define JPESHPTH2         PATHSEP  _T("JPE") PATHSEP
 #define JPEWNDPROC        JPEAPPNM _T("WndProc")
 
 #define LVFF_FANCY_DRAW
@@ -41,10 +41,11 @@
 #define LVFF_FANCY_HEADER 0x80000000
 #define LVFF_FANCY_MASK   0xF0000000
 
-#define IDC_MAINTABS     (32763-4)
-#define IDC_CONTTREE      32763
-#define IDC_CONTLIST      32764
-#define IDC_CONTBTNS      32765
+#define IDC_MAINTABS     (32762-5)
+#define IDC_CONTTREE      32762
+#define IDC_CONTLIST      32763
+#define IDC_CONTBTNS      32764
+#define IDC_LOGCONTS      32765
 #define IDC_TOOLBAR       32766
 #define IDC_STATUSBAR     32767
 
@@ -75,12 +76,18 @@
 #define POPUPREGVAL       10
 #define POPUPPFSNEW       11
 #define POPUPREGNEW       12
+#define POPUPPFSVDIR      13
 
 #define TABPACKAGE        0
 #define TABLAUNCHER       1
 #define TABCONTENTS       2
 #define TABREGISTRY       3
+#define TABLOGGING        4
 
+#define PKGSMENUITEM      8
+
+#define TAGDSYNCHD       _T("<DS>")
+#define TAGINPLACE       _T("<IP>")
 #define PAGECTRLID       _T("PageCtrlID")
 #define SCROLLBTNPUSHED  _T("ScrollBtnPushed")
 
@@ -97,62 +104,56 @@ struct props
 {
 	props()
 	{
-		textMode = _T("Default");
-		htmPath  = _T("");
-		config   = _T("");
+		textMode   = _T("Default");
+		htmPath    = _T("");
+		config     = _T("");
 #ifdef VER060
-		oneclick =  true;
-		cnttree  =  false;
-		cntvirt  =  true;
-		useadvs  =  false;
-		pfsview  =  2;  // default to large icon view
-		regview  =  0;  // default to details view
-		locale   = _T("en-US");
-		pkgpath  = _T("");
+		oneclick   =  true;
+		cnttree    =  false;
+		cntvirt    =  true;
+		useadvs    =  false;
+		noshowFODS =  false;
+		noshowFOIP =  false;
+		noshowIMSI =  false;
+		pfsview    =  2;  // default to large icon view
+		regview    =  0;  // default to details view
+		locale     = _T("en-US");
+		pkgpath    = _T("");
 #endif
 	};
 
-	tstring   textMode; // mode for displaying text
-	tstring   htmPath;  // app relative path to html viewer app
-	tstring   config;   // default jpe launch/runtime config
+	tstring   textMode;   // mode for displaying text
+	tstring   htmPath;    // app relative path to html viewer app
+	tstring   config;     // default jpe launch/runtime config
 #ifdef VER060
-	bool      oneclick; // one click activation
-	bool      cnttree;  // show a tree view when showing a content tab
-	bool      cntvirt;  // show "virtual" special folders in package's contents
-	bool      useadvs;  // display advanced package settings for use
-	uint      pfsview;  // portable file system's view type
-	uint      regview;  // portable registry's view type
-	tstring   locale;   // user's selected locale
-	tstring   pkgpath;  // last package worked with
-	tstrings  recents;  // previously opened packages list
+	bool      oneclick;   // one click activation
+	bool      cnttree;    // show a tree view when showing a content tab
+	bool      cntvirt;    // show "virtual" special folders in package's contents
+	bool      useadvs;    // display advanced package settings for use
+	bool      noshowFODS; // don't show the "file open synchronized may be buggy" prompt
+	bool      noshowFOIP; // don't show the "file open in-place may be buggy" prompt
+	bool      noshowIMSI; // don't show the "install .msi may be buggy" prompt
+	uint      pfsview;    // portable file system's view type
+	uint      regview;    // portable registry's view type
+	tstring   locale;     // user's selected locale
+	tstring   pkgpath;    // last package worked with
+	tstrings  recents;    // previously opened packages list
 #endif
 };
 
 // ----------------------------------------------------------------------------
-struct runtime
+struct pkgcfg
 {
-	HMODULE   hModule;
-	tstring   appname;
-	tstring   apptitl;
-	tstring   profIni;
-	tstring   profile;
-	tstring   dir;
-#ifdef VER060
-	tstring   wrkpath;   // current package's contents are worked on here
-	tstring   wfscurr;   // current package's current portable file system contents navigation parent path
-	HKEY      regckey;   // current package's current portable registry contents navigation parent path
-	tstring   regcurr;   // current package's current portable registry contents navigation parent path
-	bool      pkgchgd;   // current package's edited indicator
-	bool      jpechgd;   // current package's edited indicator for JPE dir's contents
 	int       pkgtype;   // current package's type (none, basic, sandbox, ...)
 	int       pkgdata;   // current package's user data type (none, basic, sandbox, ...)
-	int64     pkgsz64;   // current package's file system work storage used bytes
-	tstring   pkgpath;   // current package being worked on
-	tstring   pkgname;   // current package's folder name
-	tstringsi launchs;   // current package's launchers list
-	tstringsi deletes;   // launchers marked for deletion
 	int       regtype;   // current package's registry usage type (none, ...)
 	bool      regredi;   // current package's registry portablization indicator
+	bool      regdbase;  //
+	bool      regfill;   //
+	bool      regigndel; //
+	int       regmem;    //
+	bool      regmerge;  //
+	bool      regtokens; //
 	tstring   regpath;   // current package's registry data path
 	tstrings  regexck;   // current package's registry excludes key list
 	tstrings  regexcv;   // current package's registry excludes val list - detokenized
@@ -163,6 +164,12 @@ struct runtime
 	tstrings  regignk;   // current package's registry ignores key list
 	tstrings  regignv;   // current package's registry ignores val list - detokenized
 	tstrings  regignvo;  // current package's registry ignores val list - original
+	tstrings  tokexck;   // current package's registry tokens excludes key list
+	tstrings  tokexcv;   // current package's registry tokens excludes val list - detokenized
+	tstrings  tokexcvo;  // current package's registry tokens excludes val list - original
+	tstrings  tokinck;   // current package's registry tokens includes key list
+	tstrings  tokincv;   // current package's registry tokens includes val list - detokenized
+	tstrings  tokincvo;  // current package's registry tokens inccludes val list - original
 	tstrings  prsexck;   // current package's portable registry excludes key list
 	tstrings  prsexcv;   // current package's portable registry excludes val list - detokenized
 	tstrings  prsexcvo;  // current package's portable registry excludes val list - original
@@ -170,6 +177,8 @@ struct runtime
 	tstrings  prsincv;   // current package's portable registry includes val list - detokenized
 	tstrings  prsincvo;  // current package's portable registry includes val list - original
 	bool      wfsredi;   // current package's file system portablization indicator
+	bool      wfsexcapp; //
+	bool      wfsmerge;  //
 	tstring   wfspath;   // current package's file system data path
 	tstrings  wfsexck;   // current package's file system excludes key list
 	tstrings  wfsexcv;   // current package's file system excludes val list - detokenized
@@ -192,11 +201,40 @@ struct runtime
 	tstrings  prcincvo;  // current package's child apps includes val list - original
 	int       logtype;   // current package's info logging type (none, basic, ...)
 	tstring   logpath;   // current package's info logging file path
+};
+
+// ----------------------------------------------------------------------------
+struct runtime
+{
+	HMODULE   hModule;
+	tstring   appname;
+	tstring   apptitl;
+	tstring   profIni;
+	tstring   profile;
+	tstring   dir;
+#ifdef VER060
+	tstring   pkgname;   // current package's folder name
+	tstring   pkgpath;   // current package being worked on
+	int64     pkgsz64;   // current package's file system work storage used bytes
+	tstring   wrkpath;   // current package's contents are worked on here
+	tstring   wfscurr;   // current package's current portable file system contents navigation parent path
+	HKEY      regckey;   // current package's current portable registry contents navigation parent path
+	tstring   regcurr;   // current package's current portable registry contents navigation parent path
+	bool      dsynchd;   // current package's synchronized editing/use indicator
+	bool      inplace;   // current package's in-place editing/use indicator
+	bool      pkgchgd;   // current package's edited indicator
+	bool      jpechgd;   // current package's edited indicator for JPE dir's contents
 	bool      appinst;   // true if user in a "select package apps to add from install" loop
+	bool      norefresh; // true if app is not to refresh contents listview
+	HFONT     hFont;     // font to use for all UI elements
 	HFONT     hFntApps;  // second font used for the apps list view
 	HFONT     hFntCfgs;  // second font used for the settings list view
+	HFONT     hFntLogC;  // second font used for the logging list view
+	HFONT     hFntMsgs;  // font to use for "don't show again" message box
 	uint      cfRegDrop; // registered clipboard format id
-	bool      norefresh; // true if app is not to refresh contents listview
+	tstringsi launchs;   // current package's launchers list
+	tstringsi deletes;   // launchers marked for deletion
+	pkgcfg    package;   // current package's configuration settings
 #endif
 };
 
@@ -273,7 +311,7 @@ struct runAppData
 	HWND    hMsg;   // the popup message window
 	tstring launch; // path to the app launcher to run
 	tstring parms;  // parameters passed to the app launcher
-	bool    unpkgd; // true if the launcher is in the working storage folder
+	bool    unpkgd; // true if the launcher is in the work folder
 	bool    quit;   // app sets this to true to terminate the running apps
 	int     rc;     // high level return code - 0 is for a good run
 	DWORD   le;     // last error for failed api call (when rc > 1)
@@ -299,6 +337,7 @@ public:
 private:
 	CRITICAL_SECTION m_cs;
 };
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool    AddApp(HWND hDlg, int ans, LPCTSTR apppath);
@@ -311,10 +350,13 @@ bool    ClearWork(HWND hDlg, bool save, bool exit, int appDataIsoCmd=0, int appD
 tstring ContentsDirGet();
 tstring ContentsRegGet(HKEY& hKey, tstring& hKeystr);
 bool    CopyDroppedFiles(HWND hList, HDROP hDrop);
+void    DataListInit(HWND hList);
 uint    ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add, uint type=MB_OK | MB_ICONINFORMATION);
-bool    ExtractZip(HWND hDlg, ctstring& path);
+bool    ExtractMSI(HWND hDlg, ctstring& path, bool& quit);
+bool    ExtractZip(HWND hDlg, ctstring& path, bool& quit);
 bool    GetAppInPkg(HWND hDlg, tstring& path);
 bool    GetAppInstall(HWND hDlg, tstring& path, bool& iszip, bool& ismsi);
+bool    GetAppLauncher(HWND hDlg, tstring& path);
 bool    GetAppOutPkg(HWND hDlg, tstring& path);
 bool    GetDirOutPkg(HWND hDlg, tstring& path);
 bool    GetDocs(HWND hDlg, tstrings& paths);
@@ -330,7 +372,8 @@ void    LoadCfgWFS();
 void    MainUpdateLocale(HWND hDlg);
 void    NewPkg(HWND hDlg, bool save, int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd, bool addapp, LPCTSTR name);
 bool    NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int usrDataIgnCmd);
-bool    OpnPkg(HWND hDlg, ctstring& path);
+bool    OpnPkg(HWND hDlg, ctstring& path, bool dsynchd, bool inplace);
+bool    PkgCfgUpdate(ctstring& pkgname, const pkgcfg& package);
 bool    PkgRegInit(LPCTSTR path=NULL);
 void    PkgRegDeInit();
 void    RenameLVItem(HWND hDlg, HWND hLV, int item);
@@ -340,6 +383,7 @@ bool    SavePkg(HWND hDlg, ctstring& wrkdir, ctstring& pkgdir, bool dellaunchs, 
 bool    SavePkgAs(HWND hDlg, ctstring& wrkdir);
 bool    SavePkgPrompted(HWND hDlg, ctstring& wrkdir);
 int     SelApp(HWND hDlg, ctstring& path);
+void    SelItem(HWND hLV, int item);
 void    SelPFS(HWND hDlg, int item);
 void    SelReg(HWND hDlg, int item);
 void    SetAppsList(HWND hDlg, LPCTSTR path=NULL, LPCTSTR name=NULL);
@@ -350,8 +394,17 @@ void    SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs);
 bool    SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstring& jplRetPath);
 void    SetListViewStyles(HWND hDlg);
 void    SetRegCurr(HKEY hKey, ctstring& path);
-void    SetWFSCurr(ctstring& path);
 void    SetTitle(HWND hDlg, bool chgd, bool chgdjpe=true);
+void    SetWFSCurr(ctstring& path);
+bool    WritePrivateProfile(LPCTSTR sect, LPCTSTR    name,  bool       value,  ctstring& cfgpath);
+bool    WritePrivateProfile(LPCTSTR sect, LPCTSTR    name,  int        value,  ctstring& cfgpath);
+bool    WritePrivateProfile(LPCTSTR sect, LPCTSTR    name,  LPCTSTR    value,  ctstring& cfgpath);
+bool    WritePrivateProfile(LPCTSTR sect, LPCTSTR    name,  ctstring&  value,  ctstring& cfgpath);
+bool    WritePrivateProfile(LPCTSTR sect, ctstrings& names, ctstrings& values, ctstring& cfgpath);
+
+BOOL    MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH);
+
+LRESULT CALLBACK HelpTextWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 BOOL    CALLBACK BasicDlgProc (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 int     CALLBACK PropSheetProc(HWND hDlg, UINT uMsg, LPARAM lParam);

@@ -99,16 +99,12 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 			{
 				bool okpath = pBTFData->start.size() && pBTFData->start[0] > _T(' ');
 
-				// form own path - shell can't handle embedded relative paths
+				// form own path since shell can't handle embedded relative paths
 
 				if( okpath )
 				{
-					tchar curr[4096], path[4096];
-
-					GetCurrentDirectory(SIZEOF(curr), curr);
-					SetCurrentDirectory(pBTFData->start.c_str());
-					GetCurrentDirectory(SIZEOF(path), path);
-					SetCurrentDirectory(curr);
+					tchar                                           path[1024],  *file;
+					GetFullPathName(pBTFData->start.c_str(), SIZEOF(path), path, &file);
 
 					SendMessage(hWnd, BFFM_SETSELECTION, TRUE,  (LPARAM)path);
 				}
@@ -134,7 +130,7 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 				{
 					jpes.clear();
 
-					_tcscat(path, CHILDDIR JPESHORT);
+					_tcscat(path, PATHSEP JPESHORT);
 
 					okay = FindFiles(path, _T("JauntePE_jauntePE.ini"), jpes) && jpes.size() == 1 &&
 						   (int)GetPrivateProfileInt(_T("Package"), _T("Type"), -2, jpes.front().c_str()) != -2;
@@ -180,11 +176,11 @@ void main::CreateDirHierarchy(LPCTSTR path)
 	tstring sdp = path;
 	size_t  beg = 0, end;
 
-	while( (end = sdp.find_first_of(_T("\\"), beg)) != tstring::npos )
+	while( (end = sdp.find_first_of(PATHSEP, beg)) != tstring::npos )
 	{
 		dir = sdp.substr(0, end);
 		CreateDirectory(dir.c_str(), NULL);
-		beg  = end + 1;
+		beg = end + 1;
 	}
 
 	CreateDirectory(path, NULL);
@@ -194,20 +190,20 @@ void main::CreateDirHierarchy(LPCTSTR path)
 // ----------------------------------------------------------------------------
 void main::CreateJPEDirHierarchy(int folder)
 {
-	if( folder >=  0 )
+	if( folder >= 0 )
 	{
 		tstring sub = GetJPESpecialFolder(folder);
 
 		if( sub.size() )
 		{
-			tstring dir = gRuntime.wrkpath + _T("\\JPE\\");
+			tstring dir = gRuntime.wrkpath + JPESHPTH2;
 			tstring pfd = dir + sub;
 			size_t  beg = dir.size();
 			size_t  end;
 
 			if( beg < pfd.size() )
 			{
-				while( (end = pfd.find_first_of(_T("\\"), beg)) != tstring::npos )
+				while( (end = pfd.find_first_of(PATHSEP, beg)) != tstring::npos )
 				{
 					dir += pfd.substr(beg, end-beg+1);
 					CreateDirectory(dir.c_str(), NULL);
@@ -728,7 +724,7 @@ tstring main::GetJPERegKeyName(HKEY hKey, bool friendly, bool abbrev)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring main::GetJPESpecialFolder(int folder)
+tstring main::GetJPESpecialFolder(int folder, bool retvirt)
 {
 	// default redirected special folder relative paths
 	// taken from jauntePE dll's portaWFS::SetWFSA function
@@ -799,11 +795,27 @@ tstring main::GetJPESpecialFolder(int folder)
 		_T("ComputersNearMe"),							// 3d 61
 		_T("")                                          // 3e 62
 	};
+//	static int virts[] = { 1, 3, 4, 10, 17, 18, 49, 61 };
+	static int virts[] = { 1, 3, 4, 10, 12, 15, 17, 18, 49, 50, 51, 52, 57, 58, 60, 61 };
 
 	tstring ret;
 
 	if( folder >= 0 && folder < (int)SIZEOF(relPaths) )
+	{
 		ret     = relPaths[folder];
+
+		if( !retvirt )
+		{
+			for( int v = 0; v < SIZEOF(virts); v++ )
+			{
+				if( virts[v] == folder )
+				{
+					ret = _T("");
+					break;
+				}
+			}
+		}
+	}
 
 	return  ret;
 }
@@ -812,7 +824,7 @@ tstring main::GetJPESpecialFolder(int folder)
 int main::GetJPESpecialFolder(ctstring& path, bool exact)
 {
 	int     ret  = -1;
-	tstring jpep =  gRuntime.wrkpath + _T("\\JPE\\");
+	tstring jpep =  gRuntime.wrkpath + JPESHPTH2;
 
 	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
 	{
@@ -857,7 +869,7 @@ int main::GetJPESpecialFolder(ctstring& path, tstring& subf)
 	int fold  =  GetJPESpecialFolder(path);
 	if( fold != -1 )
 	{
-		tstring  jpep = gRuntime.wrkpath + _T("\\JPE\\");
+		tstring  jpep = gRuntime.wrkpath + JPESHPTH2;
 		tstring  spcl = GetJPESpecialFolder(fold);
 		subf          = path.substr(jpep.size()+spcl.size());
 	}
@@ -887,7 +899,7 @@ tstring main::GetJPESpecialFolderPath(ctstring& path)
 {
 	tstring fold;
 	tstring retp = path;
-	tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
+	tstring jpep = gRuntime.wrkpath + JPESHPTH2;
 
 	if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
 	{
@@ -916,34 +928,43 @@ tstring main::GetJPESpecialFolderPath(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
-tstrings main::GetJPESpecialFolderSubs(int folder, bool full, array<int>& sfns, tstrings* names, bool abbrev)
+tstrings main::GetJPESpecialFolderSubs(int folder, bool full, array<int>& sfns, tstrings* names, bool abbrev, bool getall, bool virts)
 {
 	tstrings rets;
-	tstring  fold, name;
+	tstring  fold, name, ret;
 	tstring  spath = GetJPESpecialFolder(folder);
-	tstring  fpath = gRuntime.wrkpath + _T("\\JPE") + (spath.size() ? _T("\\") + spath : _T(""));
-	size_t   ssize = spath.size(), size;
+	tstring  fpath = gRuntime.wrkpath + JPESHPTH + (spath.size() ? PATHSEP + spath : _T(""));
+	size_t   ssize = spath.size(), size, next;
 
 	for( int f = 0; f < 256; f++ )
 	{
-		fold = GetJPESpecialFolder(f);
+		fold = GetJPESpecialFolder(f, virts);
 		size = fold.size();
 
 		if( size > ssize && (!ssize || _tcsnicmp(spath.c_str(), fold.c_str(), ssize) == 0) )
 		{
 			name = ssize ? fold.substr(ssize+1) : fold;
+			next = name.find(PATHSEP);
 
-			if( name.find(_T("\\")) == tstring::npos )
+			if( next != tstring::npos && getall )
 			{
-				if( full )
-					rets.push_back(fpath + _T("\\") + name);
-				else
-					rets.push_back(name);
+				name  = name.substr(0, next);
+				next  = name.find(PATHSEP);
+			}
 
-				sfns.push_back(f);
+			if( next == tstring::npos )
+			{
+				ret  =  full ? fpath + PATHSEP : _T("");
+				ret +=  name;
 
-				if( names )
-					names->push_back(shell::GetSpecialFolder(f, abbrev));
+				if( std::find(rets.begin(), rets.end(), ret) == rets.end() )
+				{
+					rets.push_back(ret);
+					sfns.push_back(f);
+
+					if( names )
+						names->push_back(shell::GetSpecialFolder(f, abbrev));
+				}
 			}
 		}
 	}
@@ -956,7 +977,7 @@ tstring main::GetJPESpecialFolderSyst(ctstring& path, bool exact, bool abbrev, i
 {
 	tstring fold;
 	tstring retp = path;
-	tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
+	tstring jpep = gRuntime.wrkpath + JPESHPTH2;
 
 	if( spcl ) *spcl = -1;
 	if( subf ) *subf = _T("");
@@ -1032,16 +1053,16 @@ tstring main::GetJPESpecialFolderSystSubf(ctstring& path, tstring* tpath)
 	}
 	else
 	{
-		tstring jpep = gRuntime.wrkpath + _T("\\JPE\\");
+		tstring jpep = gRuntime.wrkpath + JPESHPTH2;
 
 		if( _tcsnicmp(path.c_str(), jpep.c_str(), jpep.size()) == 0 )
 		{
 			subf           = path.substr(jpep.size());
 			size_t    slen = subf.size(), vlen;
-			tstringIt kit  = gRuntime.wfspclk.begin();
-			tstringIt vit  = gRuntime.wfspclv.begin();
+			tstringIt kit  = gRuntime.package.wfspclk.begin();
+			tstringIt vit  = gRuntime.package.wfspclv.begin();
 
-			for( ; kit != gRuntime.wfspclk.end(); ++kit, ++vit )
+			for( ; kit != gRuntime.package.wfspclk.end(); ++kit, ++vit )
 			{
 				vlen = vit->size();
 
@@ -1052,7 +1073,7 @@ tstring main::GetJPESpecialFolderSystSubf(ctstring& path, tstring* tpath)
 						if( slen == vlen )
 							retp = *kit;
 						else
-						if( slen >  vlen && subf[vlen] == _T('\\') )
+						if( slen >  vlen && subf[vlen] == PATHSEPC )
 							retp = *kit + subf.substr(vlen+1);
 
 						break;
@@ -1266,7 +1287,7 @@ tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 				{
 					if( path.size() ) path += _T(" ");
 
-					path +=  tstring(_T("\"")) + file + CHILDDIR + p + _T("\"");
+					path +=  tstring(_T("\"")) + file + PATHSEP + p + _T("\"");
 					p    += _tcslen(p) + 1;
 				}
 			}
@@ -1403,7 +1424,7 @@ tstring main::GetSaveFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 				{
 					if( path.size() ) path += _T(" ");
 
-					path +=  tstring(_T("\"")) + file + CHILDDIR + p + _T("\"");
+					path +=  tstring(_T("\"")) + file + PATHSEP + p + _T("\"");
 					p    += _tcslen(p) + 1;
 				}
 			}
@@ -1584,41 +1605,41 @@ void main::LoadText(HMENU hMenu)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool main::CleanDir(LPCTSTR path, LPCTSTR match, bool showWait)
+bool main::CleanDir(HWND hDlg, LPCTSTR path, LPCTSTR match, bool showWait, bool showUI)
 {
 	tchar   from[MAX_PATH+1];
 	_tcscpy(from, path);
-	_tcscat(from, CHILDDIR);
+	_tcscat(from, PATHSEP);
 	_tcscat(from, match);
 	from[_tcslen(from)+1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_DELETE, from, NULL, 0, 0, 0, 0 };
-	return shell::FileOps(fo, showWait);
+	SHFILEOPSTRUCT fo = { hDlg, FO_DELETE, from, NULL, 0, 0, 0, 0 };
+	return shell::FileOps(fo, showWait, showUI);
 }
 
 // ----------------------------------------------------------------------------
-bool main::CopyDir(LPCTSTR _from, LPCTSTR _to, bool showWait)
+bool main::CopyDir(HWND hDlg, LPCTSTR _from, LPCTSTR _to, bool showWait, bool showUI)
 {
 	tchar   from[MAX_PATH+1], to[MAX_PATH+1];
 	_tcscpy(from, _from);
-	_tcscat(from, _T("\\*.*"));
+	_tcscat(from,  PATHSEP  _T("*.*"));
 	_tcscpy(to,   _to);
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_COPY, from, to, 0, 0, 0, 0 };
-	return shell::FileOps(fo, showWait);
+	SHFILEOPSTRUCT fo = { hDlg, FO_COPY, from, to, 0, 0, 0, 0 };
+	return shell::FileOps(fo, showWait, showUI);
 }
 
 // ----------------------------------------------------------------------------
-bool main::MoveDir(LPCTSTR _from, LPCTSTR _to, bool showWait)
+bool main::MoveDir(HWND hDlg, LPCTSTR _from, LPCTSTR _to, bool showWait, bool showUI)
 {
 	tchar   from[MAX_PATH+1], to[MAX_PATH+1];
 	_tcscpy(from, _from);
-	_tcscat(from, _T("\\*.*"));
+	_tcscat(from,  PATHSEP  _T("*.*"));
 	_tcscpy(to,   _to);
 	from[_tcslen(from)+1] = _T('\0');
 	to  [_tcslen(to)  +1] = _T('\0');
-	SHFILEOPSTRUCT fo = { NULL, FO_MOVE, from, to, 0, 0, 0, 0 };
-	return shell::FileOps(fo, showWait);
+	SHFILEOPSTRUCT fo = { hDlg, FO_MOVE, from, to, 0, 0, 0, 0 };
+	return shell::FileOps(fo, showWait, showUI);
 }
 
 // ----------------------------------------------------------------------------
@@ -1649,7 +1670,7 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool d
 	bool            isdir;
 	tstring         fulpath;
 	tstring         dirp  = dirpath;
-	tstring         mask  = dirp + CHILDDIR + filter;
+	tstring         mask  = dirp  +  PATHSEP + filter;
 	HANDLE          hFind = FindFirstFile(mask.c_str(), &wfd);
 	bool            okay  = hFind != INVALID_HANDLE_VALUE;
 
@@ -1665,8 +1686,8 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool d
 
 			if( (dirs && isdir) || (files && !isdir) )
 			{
-				fulpath = dirp + CHILDDIR + wfd.cFileName;
-				fndpaths.push_back(names  ? wfd.cFileName : fulpath);
+				fulpath = dirp + PATHSEP + wfd.cFileName;
+				fndpaths.push_back(names ? wfd.cFileName : fulpath);
 
 				if( fndsubs )
 				{
@@ -1694,7 +1715,7 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR exts[], int nexts, bool fndsubs, t
 	tstring         fulpath;
 	tchar           ext[_MAX_EXT];
 	tstring         dirp  = dirpath;
-	tstring         mask  = dirp + _T("\\*.*");
+	tstring         mask  = dirp + PATHSEP + _T("*.*");
 	HANDLE          hFind = FindFirstFile(mask.c_str(), &wfd);
 	bool            okay  = hFind != INVALID_HANDLE_VALUE;
 
@@ -1706,7 +1727,7 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR exts[], int nexts, bool fndsubs, t
 		if( _tcscmp(wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
 #endif
 		{
-			fulpath = dirp + CHILDDIR + wfd.cFileName;
+			fulpath = dirp + PATHSEP + wfd.cFileName;
 
 			if( !exts || !nexts )
 			{
@@ -1807,10 +1828,10 @@ BYTE* main::ReadFile(ctstring& path, DWORD& size)
 // ----------------------------------------------------------------------------
 tstring main::QuickDir(bool predir, bool postdir)
 {
-//	tstring       ret = gProps.lastQwk.size() ? tstring(QWIKSDNM)+CHILDDIR+gProps.lastQwk : QUICKDNM;
+//	tstring       ret = gProps.lastQwk.size() ? tstring(QWIKSDNM)+PATHSEP+gProps.lastQwk : QUICKDNM;
 	tstring       ret = _T("Quickie");
-	if( predir  ) ret = CHILDDIR + ret;
-	if( postdir ) ret = ret + CHILDDIR;
+	if( predir  ) ret = PATHSEP + ret;
+	if( postdir ) ret = ret + PATHSEP;
 	return ret;
 }
 

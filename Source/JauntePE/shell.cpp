@@ -25,13 +25,15 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool shell::FileOps(SHFILEOPSTRUCT& fo, bool showWait)
+bool shell::FileOps(SHFILEOPSTRUCT& fo, bool showWait, bool showUI)
 {
 	tchar curdir[MAX_PATH];
 
 	GetCurrentDirectory(SIZEOF(curdir), curdir);
 
-	fo.fFlags                = FOF_NOCONFIRMATION | FOF_NOCONFIRMMKDIR | FOF_NOERRORUI | FOF_SILENT;
+	fo.fFlags                = FOF_NOCONFIRMATION | FOF_NOCONFIRMMKDIR;
+//	fo.fFlags               |= showUI ? 0 : FOF_NOERRORUI | FOF_SILENT;
+	fo.fFlags               |= showUI ? FOF_SIMPLEPROGRESS : FOF_NOERRORUI | FOF_SILENT;
 	fo.fAnyOperationsAborted = FALSE;
 	fo.hNameMappings         = NULL;
 	fo.lpszProgressTitle     = NULL;
@@ -187,7 +189,7 @@ tstring shell::GetSpecialFolderPath(int s)
 	SHGetSpecialFolderPath(NULL, folder, s, FALSE);
 	return                       folder;
 }
-
+/*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 typedef HRESULT (WINAPI *COINITIALIZE)  (LPVOID pReserved);
@@ -236,15 +238,15 @@ void shell::StopLinks(bool internal)
 		started         = false;
 		byme            = false;
 	}
-}
+}*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void shell::GetLinkInfo(ctstring& pathLink, tstring* pathExe, tstring* pathWork, tstring* pathArgs, tstring* linkDesc, tstring* pathIco, int* icon)
 {
-	if( !pathLink.size() ) return;
+	if( pathLink.empty() ) return;
 
-	StartLinks(true);
+//	StartLinks(true);
 
 	HRESULT       res = S_FALSE;
 	IShellLink*   pSL;
@@ -310,5 +312,55 @@ void shell::GetLinkInfo(ctstring& pathLink, tstring* pathExe, tstring* pathWork,
 		pSL->Release();
 	}
 
-	StopLinks();
+//	StopLinks();
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+void shell::SetLinkInfo(ctstring& pathLink, tstring* pathExe, tstring* pathWork, tstring* pathArgs, tstring* linkDesc, tstring* pathIco, int* icon)
+{
+	if( pathLink.empty() ) return;
+
+//	StartLinks(true);
+
+	HRESULT       res = S_FALSE;
+	IShellLink*   pSL;
+	IPersistFile* pPF;
+
+	typedef HRESULT (WINAPI *COCREATEINSTANCE)(IN REFCLSID rclsid, IN LPUNKNOWN pUnkOuter, IN DWORD dwClsContext, IN REFIID riid, OUT LPVOID FAR* ppv);
+	COCREATEINSTANCE pCoCreateInstance = (COCREATEINSTANCE)GetProcAddress(GetModuleHandle(_T("ole32.dll")), "CoCreateInstance");
+
+	if( pCoCreateInstance )
+		res = pCoCreateInstance(CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER,
+								 IID_IShellLink, (LPVOID*)&pSL);
+
+	if( SUCCEEDED(res) )
+	{
+		res = pSL->QueryInterface(IID_IPersistFile, (LPVOID*)&pPF);
+
+		if( SUCCEEDED(res) )
+		{
+			WCHAR wpathLink[MAX_PATH];
+
+			#ifdef _UNICODE
+			_tcscpy(wpathLink, pathLink.c_str());
+			#else
+			MultiByteToWideChar(CP_ACP, 0, pathLink.c_str(), -1, wpathLink, MAX_PATH);
+			#endif
+
+			if( pathExe )          pSL->SetPath(pathExe->c_str());
+			if( pathWork )         pSL->SetWorkingDirectory(pathWork->c_str());
+			if( pathArgs )         pSL->SetArguments(pathArgs->c_str());
+			if( linkDesc )         pSL->SetDescription(linkDesc->c_str());
+			if( pathIco && icon )  pSL->SetIconLocation(pathIco->c_str(), *icon);
+
+			res = pPF->Save(wpathLink, TRUE);
+
+			pPF->Release();
+		}
+
+		pSL->Release();
+	}
+
+//	StopLinks();
 }

@@ -55,27 +55,36 @@ BOOL CALLBACK NewPkg4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 BOOL CALLBACK NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK NewPkg6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
+int  PageIDtoIndex(uint idd);
+
 typedef BOOL (CALLBACK *tdBasicDlgProc) (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 typedef int  (CALLBACK *tdPropSheetProc)(HWND hDlg, UINT uMsg, LPARAM lParam);
 typedef BOOL (CALLBACK *tdWizardDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
-HMODULE         ghModule        = NULL;
-HWND            ghDlg           = NULL;
-tdBasicDlgProc  gpBasicDlgProc  = NULL;
-tdPropSheetProc gpPropSheetProc = NULL;
-tdWizardDlgProc gpWizardDlgProc = NULL;
+HMODULE         ghModule         = NULL;
+HWND            ghDlg            = NULL;
+tdBasicDlgProc  gpBasicDlgProc   = NULL;
+tdPropSheetProc gpPropSheetProc  = NULL;
+tdWizardDlgProc gpWizardDlgProc  = NULL;
+HFONT           ghFont           = NULL;
+
+uint*           gidds            = NULL;  // points to the wizard pages IDDs array
+int             gnpgs            = 0;     // # of wizard pages and # of entries in the arrays
+
+bool            gSelAppLaunchers = false; // true if paths in list are for launchers, not in-package apps
 
 }; // namespace pkgMake
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void pkgMake::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc)
+void pkgMake::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, HFONT hFont)
 {
 	ghModule        =  hModule;
 	ghDlg           =  hDlg;
 	gpBasicDlgProc  = (tdBasicDlgProc) BasicDlgProc;
 	gpPropSheetProc = (tdPropSheetProc)PropSheetProc;
 	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
+	ghFont          =  hFont;
 }
 
 // ----------------------------------------------------------------------------
@@ -89,12 +98,7 @@ bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFnts&
 	pdata.name          = gRuntime.pkgname;
 	papp.type           = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
 
-//	DWORD   size  = sizeof(PROPSHEETPAGE);
-//	DWORD   flags = PSP_PREMATURE | PSP_USETITLE;
-//	tstring text  = main::LoadText(title);
-//	LPCTSTR ttls  = text.c_str();
-
-	switch( gRuntime.pkgtype )
+	switch( gRuntime.package.pkgtype )
 	{
 	case 0: pdata.appDataIsoCmd = IDC_NONE;     pdata.appDataIgnCmd = IDC_NONE;    break;
 	case 1: pdata.appDataIsoCmd = IDC_BASIC;    pdata.appDataIgnCmd = IDC_NONE;    break;
@@ -106,7 +110,7 @@ bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFnts&
 	case 7: pdata.appDataIsoCmd = IDC_CDRIVE;   pdata.appDataIgnCmd = IDC_NONE;    break;
 	}
 
-	switch( gRuntime.pkgdata )
+	switch( gRuntime.package.pkgdata )
 	{
 	case 0: pdata.usrDataIsoCmd = IDC_NONE;     pdata.usrDataIgnCmd = IDC_NONE;    break;
 	case 1: pdata.usrDataIsoCmd = IDC_BASIC;    pdata.usrDataIgnCmd = IDC_NONE;    break;
@@ -114,57 +118,6 @@ bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFnts&
 	case 3: pdata.usrDataIsoCmd = IDC_SANDBOX;  pdata.usrDataIgnCmd = IDC_NONE;    break;
 	case 4: pdata.usrDataIsoCmd = IDC_SANDBOX;  pdata.usrDataIgnCmd = IDC_SANDBOX; break;
 	}
-
-/*	PROPSHEETPAGE psp[] =
-	{
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG1), NULL,
-		ttls, NewPkg1DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG2), NULL,
-		ttls, NewPkg2DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-//		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG3), NULL,
-//		ttls, NewPkg3DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG5), NULL,
-		ttls, NewPkg5DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG6), NULL,
-		ttls, NewPkg6DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_NEW_PKG4), NULL,
-		ttls, NewPkg4DlgProc, (LPARAM)&pdata, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD),      NULL,
-		ttls, AddBeg1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-		ttls, AddApp1DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-		ttls, AddApp2DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP9), NULL,
-		ttls, AddApp9DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP7), NULL,
-		ttls, AddApp7DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP8), NULL,
-		ttls, AddApp8DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-		ttls, AddApp3DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-		ttls, AddApp4DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-		ttls, AddApp5DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-		ttls, AddApp6DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-		ttls, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
-		ttls, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
-		ttls, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-		ttls, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
-	};
-
-	PROPSHEETHEADER psh =
-	{
-		sizeof(PROPSHEETHEADER),
-		PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
-	};*/
 
 	static uint idds[] =
 	{
@@ -190,6 +143,14 @@ bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFnts&
 		(LPARAM)&papp,     (LPARAM)&papp,       (LPARAM)&papp,       (LPARAM)&papp,
 		(LPARAM)NULL,      (LPARAM)&pdocs,      (LPARAM)&pdocs,      (LPARAM)&pfont
 	};
+	LPCDLGTEMPLATE tmps[] =
+	{
+		 NULL,              NULL,              /*NULL,*/              NULL,
+		 NULL,              NULL,                NULL,                NULL,
+		 NULL,              NULL,                NULL,                NULL,
+		 NULL,              NULL,                NULL,                NULL,
+		 NULL,              NULL,                NULL,                NULL
+	};
 
 	tstring         text   = main::LoadText(title);
 	LPCTSTR         ttls   = text.c_str();
@@ -197,13 +158,24 @@ bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFnts&
 	PROPSHEETPAGE   psp[npgs];
 	PROPSHEETHEADER psh;
 
+	// make available for page navigation when using in-memory dialog templates
+	gidds = idds; gnpgs = npgs;
+
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,   sizeof(psp[0]));
 		psp[p].dwSize      = sizeof(psp[0]);
 		psp[p].dwFlags     = PSP_PREMATURE | PSP_USETITLE;
+		psp[p].dwFlags    |= tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   = ghModule;
-		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pszTitle    = ttls;
 		psp[p].pfnDlgProc  = prcs[p];
 		psp[p].lParam      = prms[p];
@@ -220,56 +192,21 @@ bool pkgMake::PopupNewAll(pkgData& pdata, pkgApp& papp, pkgDocs& pdocs, pkgFnts&
 	psh.pfnCallback = gpPropSheetProc;
 	psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 bool pkgMake::PopupAddAll(pkgApp& papp, pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR title)
 {
-	papp.type     = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
-/*	DWORD   size  = sizeof(PROPSHEETPAGE);
-	DWORD   flags = PSP_PREMATURE | PSP_USETITLE;
-	tstring text  = main::LoadText(title);
-	LPCTSTR ttls  = text.c_str();
-
-	PROPSHEETPAGE psp[] =
-	{
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD),      NULL,
-		ttls, AddBeg1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-		ttls, AddApp1DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-		ttls, AddApp2DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP9), NULL,
-		ttls, AddApp9DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP7), NULL,
-		ttls, AddApp7DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP8), NULL,
-		ttls, AddApp8DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-		ttls, AddApp3DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-		ttls, AddApp4DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-		ttls, AddApp5DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-		ttls, AddApp6DlgProc, (LPARAM)&papp,  NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-		ttls, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
-		ttls, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
-		ttls, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-		ttls, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
-	};
-
-	PROPSHEETHEADER psh =
-	{
-		sizeof(PROPSHEETHEADER),
-		PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
-	};*/
+	papp.type = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
 
 	static uint idds[] =
 	{
@@ -292,6 +229,13 @@ bool pkgMake::PopupAddAll(pkgApp& papp, pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR 
 		(LPARAM)&papp,     (LPARAM)&papp,     (LPARAM)NULL,      (LPARAM)&pdocs,
 		(LPARAM)&pdocs,    (LPARAM)&pfont
 	};
+	LPCDLGTEMPLATE tmps[] =
+	{
+		 NULL,              NULL,              NULL,              NULL,
+		 NULL,              NULL,              NULL,              NULL,
+		 NULL,              NULL,              NULL,              NULL,
+		 NULL,              NULL
+	};
 
 	tstring         text   = main::LoadText(title);
 	LPCTSTR         ttls   = text.c_str();
@@ -299,13 +243,24 @@ bool pkgMake::PopupAddAll(pkgApp& papp, pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR 
 	PROPSHEETPAGE   psp[npgs];
 	PROPSHEETHEADER psh;
 
+	// make available for page navigation when using in-memory dialog templates
+	gidds = idds; gnpgs = npgs;
+
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,   sizeof(psp[0]));
 		psp[p].dwSize      = sizeof(psp[0]);
 		psp[p].dwFlags     = PSP_PREMATURE | PSP_USETITLE;
+		psp[p].dwFlags    |= tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   = ghModule;
-		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pszTitle    = ttls;
 		psp[p].pfnDlgProc  = prcs[p];
 		psp[p].lParam      = prms[p];
@@ -322,46 +277,21 @@ bool pkgMake::PopupAddAll(pkgApp& papp, pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR 
 	psh.pfnCallback = gpPropSheetProc;
 	psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 bool pkgMake::PopupAddApp(pkgApp& papp, LPCTSTR title)
 {
-	papp.type     = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
-/*	DWORD   size  = sizeof(PROPSHEETPAGE);
-	DWORD   flags = PSP_PREMATURE | PSP_USETITLE;
-	tstring text  = main::LoadText(title);
-	LPCTSTR ttls  = text.c_str();
-
-	PROPSHEETPAGE psp[] =
-	{
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP1), NULL,
-		ttls, AddApp1DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP2), NULL,
-		ttls, AddApp2DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP9), NULL,
-		ttls, AddApp9DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP7), NULL,
-		ttls, AddApp7DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP8), NULL,
-		ttls, AddApp8DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3), NULL,
-		ttls, AddApp3DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP4), NULL,
-		ttls, AddApp4DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP5), NULL,
-		ttls, AddApp5DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP6), NULL,
-		ttls, AddApp6DlgProc, (LPARAM)&papp, NULL, NULL, NULL, NULL, NULL,
-	};
-
-	PROPSHEETHEADER psh =
-	{
-		sizeof(PROPSHEETHEADER),
-		PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
-	};*/
+	papp.type = gRuntime.appinst ? IDC_LAUNCHPKG : IDC_INSTALL;
 
 	static uint idds[] =
 	{
@@ -381,6 +311,12 @@ bool pkgMake::PopupAddApp(pkgApp& papp, LPCTSTR title)
 		(LPARAM)&papp,     (LPARAM)&papp,     (LPARAM)&papp,     (LPARAM)&papp,
 		(LPARAM)&papp
  	};
+	LPCDLGTEMPLATE tmps[] =
+	{
+		 NULL,              NULL,              NULL,              NULL,
+		 NULL,              NULL,              NULL,              NULL,
+		 NULL
+	};
 
 	tstring         text   = main::LoadText(title);
 	LPCTSTR         ttls   = text.c_str();
@@ -388,13 +324,24 @@ bool pkgMake::PopupAddApp(pkgApp& papp, LPCTSTR title)
 	PROPSHEETPAGE   psp[npgs];
 	PROPSHEETHEADER psh;
 
+	// make available for page navigation when using in-memory dialog templates
+	gidds = idds; gnpgs = npgs;
+
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,   sizeof(psp[0]));
 		psp[p].dwSize      = sizeof(psp[0]);
 		psp[p].dwFlags     = PSP_PREMATURE | PSP_USETITLE;
+		psp[p].dwFlags    |= tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   = ghModule;
-		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pszTitle    = ttls;
 		psp[p].pfnDlgProc  = prcs[p];
 		psp[p].lParam      = prms[p];
@@ -411,37 +358,24 @@ bool pkgMake::PopupAddApp(pkgApp& papp, LPCTSTR title)
 	psh.pfnCallback = gpPropSheetProc;
 	psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 bool pkgMake::PopupAddDoc(pkgDocs& pdocs, LPCTSTR title)
 {
-/*	DWORD   size  = sizeof(PROPSHEETPAGE);
-	DWORD   flags = PSP_PREMATURE | PSP_USETITLE;
-	tstring text  = main::LoadText(title);
-	LPCTSTR ttls  = text.c_str();
-
-	PROPSHEETPAGE psp[] =
-	{
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT1), NULL,
-		ttls, AddDat1DlgProc,  NULL,          NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT2), NULL,
-		ttls, AddDat2DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_DAT3), NULL,
-		ttls, AddDat3DlgProc, (LPARAM)&pdocs, NULL, NULL, NULL, NULL, NULL,
-	};
-
-	PROPSHEETHEADER psh =
-	{
-		sizeof(PROPSHEETHEADER),
-		PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
-	};*/
-
 	static uint    idds[] = { IDD_MAIN_ADD_DAT1, IDD_MAIN_ADD_DAT2, IDD_MAIN_ADD_DAT3 };
 	static DLGPROC prcs[] = { AddDat1DlgProc,    AddDat2DlgProc,    AddDat3DlgProc };
 	static LPARAM  prms[] =	{ (LPARAM)NULL,      (LPARAM)&pdocs,    (LPARAM)&pdocs };
+	LPCDLGTEMPLATE tmps[] = {  NULL,              NULL,              NULL };
 
 	tstring         text   = main::LoadText(title);
 	LPCTSTR         ttls   = text.c_str();
@@ -449,13 +383,24 @@ bool pkgMake::PopupAddDoc(pkgDocs& pdocs, LPCTSTR title)
 	PROPSHEETPAGE   psp[npgs];
 	PROPSHEETHEADER psh;
 
+	// make available for page navigation when using in-memory dialog templates
+	gidds = idds; gnpgs = npgs;
+
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,   sizeof(psp[0]));
 		psp[p].dwSize      = sizeof(psp[0]);
 		psp[p].dwFlags     = PSP_PREMATURE | PSP_USETITLE;
+		psp[p].dwFlags    |= tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   = ghModule;
-		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pszTitle    = ttls;
 		psp[p].pfnDlgProc  = prcs[p];
 		psp[p].lParam      = prms[p];
@@ -472,33 +417,24 @@ bool pkgMake::PopupAddDoc(pkgDocs& pdocs, LPCTSTR title)
 	psh.pfnCallback = gpPropSheetProc;
 	psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 bool pkgMake::PopupAddFont(pkgFnts& pfont, LPCTSTR title)
 {
-/*	DWORD   size  = sizeof(PROPSHEETPAGE);
-	DWORD   flags = PSP_PREMATURE | PSP_USETITLE;
-	tstring text  = main::LoadText(title);
-	LPCTSTR ttls  = text.c_str();
-
-	PROPSHEETPAGE psp[] =
-	{
-		size, flags, ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_FNT1), NULL,
-		ttls, AddFnt1DlgProc, (LPARAM)&pfont, NULL, NULL, NULL, NULL, NULL,
-	};
-
-	PROPSHEETHEADER psh =
-	{
-		sizeof(PROPSHEETHEADER),
-		PSH_PROPSHEETPAGE | PSH_USECALLBACK | PSH_WIZARD_LITE | PSH_WIZARDCONTEXTHELP | PSH_WIZARDHASFINISH,
-		ghDlg, ghModule, NULL, ttls, SIZEOF(psp), 0, psp, gpPropSheetProc, NULL, NULL
-	};*/
-
-	static uint    idds[] = { IDD_MAIN_ADD_FNT1 };
-	static DLGPROC prcs[] = { AddFnt1DlgProc };
+	static uint    idds[] = {  IDD_MAIN_ADD_FNT1 };
+	static DLGPROC prcs[] = {  AddFnt1DlgProc };
 	static LPARAM  prms[] = { (LPARAM)&pfont };
+	LPCDLGTEMPLATE tmps[] =	{  NULL };
 
 	tstring         text   = main::LoadText(title);
 	LPCTSTR         ttls   = text.c_str();
@@ -506,13 +442,24 @@ bool pkgMake::PopupAddFont(pkgFnts& pfont, LPCTSTR title)
 	PROPSHEETPAGE   psp[npgs];
 	PROPSHEETHEADER psh;
 
+	// make available for page navigation when using in-memory dialog templates
+	gidds = idds; gnpgs = npgs;
+
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,   sizeof(psp[0]));
 		psp[p].dwSize      = sizeof(psp[0]);
 		psp[p].dwFlags     = PSP_PREMATURE | PSP_USETITLE;
+		psp[p].dwFlags    |= tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   = ghModule;
-		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pszTitle    = ttls;
 		psp[p].pfnDlgProc  = prcs[p];
 		psp[p].lParam      = prms[p];
@@ -528,15 +475,24 @@ bool pkgMake::PopupAddFont(pkgFnts& pfont, LPCTSTR title)
 	psh.ppsp        = psp;
 	psh.pfnCallback = gpPropSheetProc;
 	psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
-	psh.pszbmHeader = MAKEINTRESOURCE(IDB_WIZHEAD);
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
-bool pkgMake::PopupSelApp(tstrings& exes)
+bool pkgMake::PopupSelApp(tstrings& exes, bool launchers)
 {
-	return DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3_1), ghDlg, AddAp31DlgProc, (LPARAM)&exes) == IDOK;
+	gSelAppLaunchers = launchers;
+//	return DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_MAIN_ADD_APP3_1), ghDlg, AddAp31DlgProc, (LPARAM)&exes) == IDOK;
+	return dlg::CreateModal(ghModule, ghDlg, IDD_MAIN_ADD_APP3_1, AddAp31DlgProc, (LPARAM)&exes, gRuntime.hFont) == IDOK;
 }
 
 // ----------------------------------------------------------------------------
@@ -549,6 +505,7 @@ BOOL CALLBACK pkgMake::NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 	{
 	case WM_INITDIALOG:
 		{
+			SetWindowLong(hDlg, GWL_ID, IDD_MAIN_NEW_PKG1);
 			pData  = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 			wParam =  IDI_NEW;
 
@@ -556,9 +513,7 @@ BOOL CALLBACK pkgMake::NewPkg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 			SendDlgItemMessage(hDlg, IDC_NAME, EM_SETLIMITTEXT, 32, 0);
 
 			if( pData )
-			{
 				dlg::SetCtlTxt(hDlg, IDC_NAME, pData->name);
-			}
 		}
 		break;
 
@@ -630,6 +585,7 @@ BOOL CALLBACK pkgMake::NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 	{
 	case WM_INITDIALOG:
 		{
+			SetWindowLong(hDlg, GWL_ID, IDD_MAIN_NEW_PKG2);
 			pData     = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 			wParam    =  IDI_NEW;
 
@@ -691,7 +647,8 @@ BOOL CALLBACK pkgMake::NewPkg2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						if( pData )
 							pData->prevPage = IDD_MAIN_NEW_PKG2;
 
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+//						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
 					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
@@ -715,6 +672,7 @@ BOOL CALLBACK pkgMake::NewPkg5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 	{
 	case WM_INITDIALOG:
 		{
+			SetWindowLong(hDlg, GWL_ID, IDD_MAIN_NEW_PKG5);
 			pData = (pkgData*)(((PROPSHEETPAGE*)lParam)->lParam);
 
 			SendDlgItemMessage(hDlg, IDC_LEVEL, TBM_SETRANGEMIN, FALSE, 0);
@@ -1085,7 +1043,8 @@ BOOL CALLBACK pkgMake::NewPkg4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				{
 					if( pData )
 					{
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, pData->prevPage);
+//						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, pData->prevPage);
+						PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(pData->prevPage));
 						SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 						return TRUE;
 					}
@@ -1157,7 +1116,10 @@ BOOL CALLBACK pkgMake::AddBeg1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						idd = IDD_MAIN_ADD_FNT1;
 
 					if( idd )
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+					{
+//						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
+					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
@@ -1218,7 +1180,8 @@ BOOL CALLBACK pkgMake::AddApp1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -1239,7 +1202,10 @@ BOOL CALLBACK pkgMake::AddApp1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						}
 
 						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						{
+//							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+							PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
+						}
 					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
@@ -1326,14 +1292,28 @@ BOOL CALLBACK pkgMake::AddApp2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						if( pData->path.size() && pData->path != _T("?") )
 						{
 							tstring ext   =  string::split(pData->path, false, false, false, true);
+							bool    ismsi = _tcsicmp(ext.c_str(), _T(".msi")) == 0;
 							bool    iszip = _tcsicmp(ext.c_str(), _T(".zip")) == 0;
 
-							if( iszip )
+							if( ismsi )
 							{
-								if( ExtractZip(pSHN->hdr.hwndFrom, pData->path) )
+								bool                                                      quit;
+								if( ExtractMSI(pSHN->hdr.hwndFrom, pData->path, quit) && !quit )
 								{
 									pData->path = _T("");
-									PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP6);
+//									PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP6);
+									PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP6));
+								}
+							}
+							else
+							if( iszip )
+							{
+								bool                                            quit;
+								if( ExtractZip(pSHN->hdr.hwndFrom, pData->path, quit) && !quit )
+								{
+									pData->path = _T("");
+//									PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP6);
+									PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP6));
 								}
 							}
 							else
@@ -1345,7 +1325,8 @@ BOOL CALLBACK pkgMake::AddApp2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 								{
 									pData->path = _T("");
 									SelApp(hMain, lpath);
-									PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+//									PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+									PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP5));
 								}
 							}
 						}
@@ -1413,7 +1394,8 @@ BOOL CALLBACK pkgMake::AddApp9DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					if( pData )
 						pData->type = IDC_IMPORT;
 
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP1));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -1432,7 +1414,10 @@ BOOL CALLBACK pkgMake::AddApp9DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						}
 
 						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						{
+//							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+							PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
+						}
 					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
@@ -1506,7 +1491,8 @@ BOOL CALLBACK pkgMake::AddApp7DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP9);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP9);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP9));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -1523,7 +1509,8 @@ BOOL CALLBACK pkgMake::AddApp7DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 							if( AddApp(hMain, IDC_IMPORT_APP, pData->path.c_str()) )
 							{
 								pData->path = _T("");
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+//								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+								PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP5));
 							}
 						}
 					}
@@ -1599,7 +1586,8 @@ BOOL CALLBACK pkgMake::AddApp8DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP9);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP9);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP9));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -1616,7 +1604,8 @@ BOOL CALLBACK pkgMake::AddApp8DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 							if( AddApp(hMain, IDC_IMPORT_DIR, pData->path.c_str()) )
 							{
 								pData->path = _T("");
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+//								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+								PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP5));
 							}
 						}
 					}
@@ -1692,7 +1681,8 @@ BOOL CALLBACK pkgMake::AddApp3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP1));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -1711,7 +1701,8 @@ BOOL CALLBACK pkgMake::AddApp3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 							{
 								pData->path = _T("");
 								SelApp(hMain, lpath);
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+//								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+								PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP5));
 							}
 						}
 					}
@@ -1737,15 +1728,18 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 	{
 	case WM_INITDIALOG:
 		{
+			static LPCTSTR cols[] = { _T("Name"), _T("Type"), _T("Root Folder"), _T("App Folder"), _T("Parameters") };
+			LVCOLUMN       lvc    = {  LVCF_TEXT | LVCF_WIDTH, 0, 100, 0, 0, 0, 0, 0 };
+
 			HWND     hList =   GetDlgItem(hDlg, IDC_LIST);
-			tstring  lvc1n =   main::LoadText(_T("Name"));
-			tstring  lvc2n =   main::LoadText(_T("Type"));
-			tstring  lvc3n =   main::LoadText(_T("Root Folder"));
-			tstring  lvc4n =   main::LoadText(_T("App Folder"));
-			LVCOLUMN lvc1  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc1n.c_str(), 0, 0, 0, 0 };
-			LVCOLUMN lvc2  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc2n.c_str(), 0, 0, 0, 0 };
-			LVCOLUMN lvc3  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc3n.c_str(), 0, 0, 0, 0 };
-			LVCOLUMN lvc4  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc4n.c_str(), 0, 0, 0, 0 };
+//			tstring  lvc1n =   main::LoadText(_T("Name"));
+//			tstring  lvc2n =   main::LoadText(_T("Type"));
+//			tstring  lvc3n =   main::LoadText(_T("Root Folder"));
+//			tstring  lvc4n =   main::LoadText(_T("App Folder"));
+//			LVCOLUMN lvc1  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc1n.c_str(), 0, 0, 0, 0 };
+//			LVCOLUMN lvc2  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc2n.c_str(), 0, 0, 0, 0 };
+//			LVCOLUMN lvc3  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc3n.c_str(), 0, 0, 0, 0 };
+//			LVCOLUMN lvc4  = { LVCF_TEXT | LVCF_WIDTH, 0, 100, (LPTSTR)lvc4n.c_str(), 0, 0, 0, 0 };
 
 			pExes = (tstrings*)lParam;
 
@@ -1758,22 +1752,41 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 				if(        hILo )  ImageList_Destroy(hILo);
 
 				ListView_SetExtendedListViewStyle(hList, LVS_EX_FULLROWSELECT);
-				ListView_InsertColumn(hList, 0, &lvc1);
-				ListView_InsertColumn(hList, 1, &lvc2);
-				ListView_InsertColumn(hList, 2, &lvc3);
-				ListView_InsertColumn(hList, 3, &lvc4);
 
-				shell::StartLinks();
+//				ListView_InsertColumn(hList, 0, &lvc1);
+//				ListView_InsertColumn(hList, 1, &lvc2);
+//				ListView_InsertColumn(hList, 2, &lvc3);
+//				ListView_InsertColumn(hList, 3, &lvc4);
+
+				for( size_t c = 0; c < SIZEOF(cols); c++ )
+				{
+					tstring label =  main::LoadText(cols[c]);
+					lvc.pszText   = (LPTSTR)label.c_str();
+
+					ListView_InsertColumn(hList, c, &lvc);
+				}
+
+//				shell::StartLinks();
 
 				int     ico;
 				HICON   hIcon;
-				tstring pth, dir, fnm, ext, exe, jpe;
+				tstring pth, dir, fnm, ext, exe, jpe, prm;
 
 				for( size_t e = 0; e < pExes->size(); e++ )
 				{
 					ico   = -1;
 					hIcon =  NULL;
 					pth   =  pExes->at(e);
+					prm   = _T("");
+
+					if( gSelAppLaunchers )
+					{
+						pkgLauncher         cfg;
+						GetLauncherCfg(pth, cfg);
+						pth = path::RelPathToAbs(gRuntime.wrkpath, cfg.apath);
+						prm = cfg.parms;
+					}
+
 //					dir   =  string::split(pth, true,  true,  false, false);
 					dir   =  string::split(pth, false, true,  false, false);
 					fnm   =  string::split(pth, false, false, true,  false);
@@ -1804,13 +1817,14 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 					else
 					if( _tcsicmp(ext.c_str(), _T(".lnk")) == 0 )
 					{
+						exe.clear();
 						shell::GetLinkInfo(pth, &exe);
 
 						int spn =   shell::GetSpecialFolder(exe, exe);
 						if( spn == -1 ) continue;
 
 						jpe = main::GetJPESpecialFolder(spn);
-						exe = gRuntime.wrkpath + _T("\\JPE\\") + jpe + exe;
+						exe = gRuntime.wrkpath + JPESHPTH2 + jpe + exe;
 
 						if( !path::IsApp(exe) ) continue;
 
@@ -1836,29 +1850,54 @@ BOOL CALLBACK pkgMake::AddAp31DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						hIcon   =   LoadIcon(NULL, IDI_APPLICATION);
 
 					ico         =   ImageList_AddIcon(hIL, hIcon);
-					tstring loc =   main::GetJPESpecialFolderSyst(pth);
 					LVITEM  lvi = { LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, e, 0, 0, 0, (LPTSTR)fnm.c_str(), 0, ico, e, 0, 0, 0, 0 };
 					int     idx =   ListView_InsertItem(hList, &lvi);
 
 					DestroyIcon(hIcon);
 
-					size_t sp, dl  =   dir.size() - 1;
-					if( dir.at(dl) == _T('\\') )
+					size_t sp, dl  =  dir.size() - 1;
+					if( dir.at(dl) == PATHSEPC )
 						dir.resize(dl);
-					if( (sp = dir.find_last_of(_T('\\'))) != tstring::npos && sp < dl-1 )
+					if( (sp = dir.find_last_of(PATHSEPC)) != tstring::npos && sp < dl-1 )
 						dir = dir.substr(sp+1);
+
+					tstring loc =  main::GetJPESpecialFolderSyst(pth);
+
+					if(     loc == pth )
+					{
+						size_t  sp;
+						tstring jpepth = gRuntime.wrkpath + JPESHPTH2;
+						if( loc.size() > jpepth.size() )
+						{
+							loc        = loc.substr(jpepth.size());
+							if( (sp = loc.find(PATHSEPC)) != tstring::npos )
+								loc = loc.substr(0, sp);
+						}
+					}
 
 					ListView_SetItemText(hList, idx, 1, (LPTSTR)ext.c_str());
 					ListView_SetItemText(hList, idx, 2, (LPTSTR)loc.c_str());
 					ListView_SetItemText(hList, idx, 3, (LPTSTR)dir.c_str());
+					ListView_SetItemText(hList, idx, 4, (LPTSTR)prm.c_str());
 				}
 
-				shell::StopLinks();
+//				shell::StopLinks();
 
-				ListView_SetColumnWidth(hList, 0, LVSCW_AUTOSIZE);
-				ListView_SetColumnWidth(hList, 1, LVSCW_AUTOSIZE);
-				ListView_SetColumnWidth(hList, 2, LVSCW_AUTOSIZE);
-				ListView_SetColumnWidth(hList, 3, LVSCW_AUTOSIZE_USEHEADER);
+//				ListView_SetColumnWidth(hList, 0, LVSCW_AUTOSIZE);
+//				ListView_SetColumnWidth(hList, 1, LVSCW_AUTOSIZE);
+//				ListView_SetColumnWidth(hList, 2, LVSCW_AUTOSIZE);
+//				ListView_SetColumnWidth(hList, 3, LVSCW_AUTOSIZE_USEHEADER);
+
+				for( size_t c = 0; c < SIZEOF(cols); c++ )
+					ListView_SetColumnWidth(hList, c, c != SIZEOF(cols)-1 ? LVSCW_AUTOSIZE : LVSCW_AUTOSIZE_USEHEADER);
+
+				if( ListView_GetItemCount(hList) == 0 )
+				{
+					HWND hPar = GetParent(hDlg);
+					DestroyWindow(hDlg);
+
+					ErrorMsg(hPar, _T("No in-package apps were found."), _T(""));
+				}
 			}
 			else
 			{
@@ -1975,7 +2014,8 @@ BOOL CALLBACK pkgMake::AddApp4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP1);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP1));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -1994,7 +2034,8 @@ BOOL CALLBACK pkgMake::AddApp4DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 							{
 								pData->path = _T("");
 								SelApp(hMain, lpath);
-								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+//								PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_APP5);
+								PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_APP5));
 							}
 						}
 					}
@@ -2072,7 +2113,10 @@ BOOL CALLBACK pkgMake::AddApp5DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						}
 
 						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						{
+//							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+							PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
+						}
 					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
@@ -2140,7 +2184,10 @@ BOOL CALLBACK pkgMake::AddApp6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						}
 
 						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						{
+//							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+							PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
+						}
 					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
@@ -2165,7 +2212,10 @@ BOOL CALLBACK pkgMake::AddApp6DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						}
 
 						if( idd )
-							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						{
+//							PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+							PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
+						}
 					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
@@ -2212,7 +2262,8 @@ BOOL CALLBACK pkgMake::AddDat1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -2229,7 +2280,10 @@ BOOL CALLBACK pkgMake::AddDat1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						idd = IDD_MAIN_ADD_DAT3;
 
 					if( idd )
-						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+					{
+//						PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, idd);
+						PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(idd));
+					}
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
@@ -2303,7 +2357,8 @@ BOOL CALLBACK pkgMake::AddDat2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_DAT1));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -2318,7 +2373,8 @@ BOOL CALLBACK pkgMake::AddDat2DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						pData->paths.clear();
 					}
 
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD));
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
@@ -2392,7 +2448,8 @@ BOOL CALLBACK pkgMake::AddDat3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD_DAT1);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD_DAT1));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -2407,7 +2464,8 @@ BOOL CALLBACK pkgMake::AddDat3DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						pData->paths.clear();
 					}
 
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD));
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
@@ -2482,7 +2540,8 @@ BOOL CALLBACK pkgMake::AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 
 			case PSN_WIZBACK:
 				{
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD));
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
 				}
@@ -2497,7 +2556,8 @@ BOOL CALLBACK pkgMake::AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 						pData->paths.clear();
 					}
 
-					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+//					PropSheet_SetCurSelByID(pSHN->hdr.hwndFrom, IDD_MAIN_ADD);
+					PropSheet_SetCurSel(pSHN->hdr.hwndFrom, 0, PageIDtoIndex(IDD_MAIN_ADD));
 
 					SetWindowLong(hDlg, DWL_MSGRESULT, -1);
 					return TRUE;
@@ -2509,4 +2569,25 @@ BOOL CALLBACK pkgMake::AddFnt1DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARA
 	}
 
 	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+int pkgMake::PageIDtoIndex(uint idd)
+{
+	int ret = -1; // default to not found
+
+	if( gidds && gnpgs )
+	{
+		for( int p = 0; p < gnpgs; p++ )
+		{
+			if( gidds[p] == idd )
+			{
+				ret = p;
+				break;
+			}
+		}
+	}
+
+	return ret;
 }

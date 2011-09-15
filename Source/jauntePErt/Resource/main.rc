@@ -50,7 +50,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "Registry and file system portablizer (def)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
@@ -103,7 +103,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110822-001\0"
+            VALUE "SpecialBuild", "20110901-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -136,7 +136,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "Registry and file system portablizer (lrg)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
@@ -189,7 +189,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110822-001\0"
+            VALUE "SpecialBuild", "20110901-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -222,7 +222,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "Registry and file system portablizer (reg)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
@@ -265,7 +265,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "Registry and file system portablizer (wfs)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
@@ -308,7 +308,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "Registry and file system portablizer (drv)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
@@ -351,7 +351,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "Registry and file system portablizer (shl)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"
@@ -394,7 +394,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A registry and file system portablizer utility\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "Registry and file system portablizer (nto)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "jauntePE\0"

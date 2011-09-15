@@ -2582,7 +2582,7 @@ struct sysFolder
 		int c =  s1.cmpLongPathW(s2);
 		#endif
 		if( c == 0 )
-			c =  s2.number - s1.number;
+			c = (int)s2.number - (int)s1.number;
 
 		return c < 0; // ascending sort
 	}
@@ -2597,7 +2597,7 @@ struct sysFolder
 		int c = _wcsicmp(s1.longPathW.c_str(), s2.longPathW.c_str());
 		#endif
 		if( c == 0 )
-			c =  s1.number - s2.number;
+			c = (int)s1.number - (int)s2.number;
 
 		return c > 0; // descending sort
 	}

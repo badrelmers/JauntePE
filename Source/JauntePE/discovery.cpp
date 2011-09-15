@@ -37,8 +37,8 @@ bool JobResults(ctstring& qwikdir, LPCTSTR appname, job& runs, bool getExtra)
 	run       arun;
 	tstrings  sects;
 	DWORD     sIni    = 0;
-	tstring   inidir  = gRuntime.dir + CHILDDIR + qwikdir +  JPESHPTH;
-	tstring   inipath = inidir       + CHILDDIR + appname + _T("_job.ini");
+	tstring   inidir  = gRuntime.dir + PATHSEP + qwikdir +  JPESHPTH;
+	tstring   inipath = inidir       + PATHSEP + appname + _T("_job.ini");
 	BYTE*     pIni    = main::ReadFile(inipath, sIni);
 	jpeKeyVal jkvs[]  =
 	{
@@ -291,7 +291,7 @@ bool CheckRegDiscv(LPCTSTR appname, ctstrings& excludes, const captures& _discvs
 			if( _tcsnicmp(pIt->path.c_str(), xIt->c_str(), xlen) == 0 )
 			{
 				if( (plen == xlen) ||
-					(plen >  xlen  && pIt->path[xlen] == _T('\\')) )
+					(plen >  xlen  && pIt->path[xlen] == PATHSEPC) )
 				{
 					xclude = true;
 					break;
@@ -320,7 +320,7 @@ bool CheckRegDiscv(LPCTSTR appname, ctstrings& excludes, const captures& _discvs
 bool CheckWFSMatch(LPCTSTR mpth, int mlen, LPCTSTR dpth, int dlen)
 {
 	return (_tcsnicmp(dpth, mpth, mlen) == 0) &&
-		((dlen == mlen) || (dlen > mlen && dpth[mlen] == _T('\\')));
+		((dlen == mlen) || (dlen > mlen && dpth[mlen] == PATHSEPC));
 }
 
 // ----------------------------------------------------------------------------

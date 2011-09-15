@@ -74,10 +74,10 @@ bool standAlone::Init(HINSTANCE hInstance)
 
 	GetModuleFileName(NULL, launcher, SIZEOF(launcher));
 
-#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
+/*#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
 	extern  tstring   gTestModPath;
 	_tcscpy(launcher, gTestModPath.c_str());
-#endif
+#endif*/
 
 	lstrcpy(lpath, launcher);
 	_tcslwr(lpath);

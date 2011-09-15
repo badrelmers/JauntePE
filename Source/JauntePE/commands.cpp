@@ -23,6 +23,7 @@
 #include "path.h"
 #include "about.h"
 #include "shell.h"
+#include "msgDlg.h"
 #include "string.h"
 #include "version.h"
 #include "pkgEdit.h"
@@ -49,7 +50,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_APP_ABOUT:
 //	case IDC_APP_ABOUT:
 		{
-			about::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc);
+//			about::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc);
+			about::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc, gRuntime.hFont);
 			about::Popup();
 		}
 		break;
@@ -74,7 +76,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgDocs pdocs;
 			pkgFnts pfont;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, gRuntime.hFont);
 
 			if( pkgMake::PopupNewAll(pdata, papp, pdocs, pfont, _T("New Portable Package Wizard")) )
 			{
@@ -95,14 +97,36 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case  ID_FILE_OPEN:
 	case IDC_FILE_OPEN:
+	case  ID_FILE_OPEN_DIRECT:
+	case  ID_FILE_OPEN_SYNCHD:
 		{
+			bool dsynchd =  ctrlID == ID_FILE_OPEN_SYNCHD;
+			bool inplace =  ctrlID == ID_FILE_OPEN_DIRECT;
+
+			if( dsynchd && !gProps.noshowFODS )
+			{
+				tstring msg = main::LoadText(_T("Opening a package for synchronized saving use is new functionality, has not been fully tested, and may be buggy.\n\nDo you wish to continue ?"));
+
+				if( msgDlg::Show(hDlg, msg, JPEAPPNM, MB_YESNO | MB_SETFOREGROUND | MB_ICONQUESTION, gRuntime.hFntMsgs, 0, &gProps.noshowFODS) != IDYES )
+					break;
+			}
+			else
+			if( inplace && !gProps.noshowFOIP )
+			{
+				tstring msg = main::LoadText(_T("Directly opening a package for in-place editing and use is new functionality, has not been fully tested, and may be buggy.\n\nDo you wish to continue ?"));
+
+				if( msgDlg::Show(hDlg, msg, JPEAPPNM, MB_YESNO | MB_SETFOREGROUND | MB_ICONQUESTION, gRuntime.hFntMsgs, 0, &gProps.noshowFOIP) != IDYES )
+					break;
+			}
+
 			tstring path;
-			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath + _T("\\..") : _T("");
+//			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath +  PATHSEP + _T("..") : _T("");
+			tstring init =  gRuntime.pkgpath.size() ? gRuntime.pkgpath : _T("");
 			tstring titl = _T("Browse to and select the ") JPEAPPNM _T(" 0.6.0 or newer package folder to open:");
 			bool    gotp =  main::BrowseToFolder(hDlg, titl.c_str(), init.c_str(), false, true, path);
 
 			if( gotp )
-				OpnPkg(hDlg, path);
+				OpnPkg(hDlg, path, dsynchd, inplace);
 		}
 		break;
 
@@ -111,7 +135,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			pkgApp papp;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, gRuntime.hFont);
 
 			if( pkgMake::PopupAddApp(papp, _T("Add App to Package Wizard")) )
 			{
@@ -128,7 +152,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case  ID_FILE_RUN_APP:
 	case IDC_FILE_RUN_APP:
 		{
-			int item  =  ListView_GetNextItem(GetDlgItem(hDlg, IDC_APPS), (WPARAM)-1, LVNI_SELECTED);
+			int item  =  ListView_GetNextItem(GetDlgItem(hDlg, IDC_APPS), (WPARAM)-1, LVNI_FOCUSED | LVNI_SELECTED);
 			if( item != -1 )
 			{
 				RunApp(hDlg, hDlg, item, _T(""));
@@ -165,7 +189,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgDocs pdocs;
 			pkgFnts pfont;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, gRuntime.hFont);
 
 			if( pkgMake::PopupAddAll(papp, pdocs, pfont, _T("Add to Package Wizard")) )
 			{
@@ -189,7 +213,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			pkgDocs pdocs;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, gRuntime.hFont);
 
 			if( pkgMake::PopupAddDoc(pdocs, _T("Add Documents to Package Wizard")) )
 			{
@@ -203,7 +227,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			pkgFnts pfont;
 
-			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
+			pkgMake::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, gRuntime.hFont);
 
 			if( pkgMake::PopupAddFont(pfont, _T("Add Fonts to Package Wizard")) )
 			{
@@ -234,7 +258,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 					if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
 					{
-						path = ContentsDirGet() + _T("\\") + text;
+						path = ContentsDirGet() + PATHSEP + text;
 
 						if( path::Exists(path) )
 						{
@@ -299,7 +323,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				HKEY      hcur   =   NULL;
 				tstring   delim  =  _T("\\\\");
 				tstring   curr   =   ContentsRegGet(hcur, hcursz);
-				tstring   jpereg =   gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+				tstring   jpereg =   gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.reg");
 				uint      pbytes =  (jpereg.size()+1)*sizeof(tchar);
 				LVITEM    lvi    = { LVIF_PARAM | LVIF_TEXT, -1, 0, 0, 0, text, SIZEOF(text), 0, -1, 0, 0, 0, 0 };
 
@@ -392,7 +416,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_CPY_LAUNCHER:
 		{
 			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
+			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_FOCUSED | LVNI_SELECTED);
 			if(  item == -1 ) break;
 
 			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0 };
@@ -415,7 +439,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				do
 				{
 					post = _T(" (") + string::totstr(++numb) + _T(")");
-					newp = gRuntime.wrkpath + _T("\\") + name + post + fext;
+					newp = gRuntime.wrkpath + PATHSEP + name + post + fext;
 				}
 				while( path::Exists(newp) );
 
@@ -433,21 +457,32 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case ID_EDIT_DEL_LAUNCHER:
 		{
-			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
-			if(  item == -1 ) break;
+			bool okay  = false;
+			HWND hApps = GetDlgItem(hDlg, IDC_APPS);
+			int  item  = ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
 
-			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0 };
-
-			if( !ListView_GetItem(hApps, &lvi) ) break;
-
-			size_t launcher  = lvi.lParam & ~LVFF_FANCY_MASK;
-			if(    launcher >= gRuntime.launchs.size() ) break;
-
-			if( path::Exists(gRuntime.launchs[launcher]) )
+			while( item != -1 )
 			{
-				gRuntime.deletes.push_back(gRuntime.launchs[launcher]);
+				LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0 };
 
+				if( ListView_GetItem(hApps, &lvi) )
+				{
+					size_t launcher = lvi.lParam & ~LVFF_FANCY_MASK;
+					if(    launcher < gRuntime.launchs.size() )
+					{
+						if( path::Exists(gRuntime.launchs[launcher]) )
+						{
+							gRuntime.deletes.push_back(gRuntime.launchs[launcher]);
+							okay = true;
+						}
+					}
+				}
+
+				item = ListView_GetNextItem(hApps, (WPARAM)item, LVNI_SELECTED);
+			}
+
+			if( okay )
+			{
 				SetAppsList(hDlg);
 				SetCfgsList(hDlg);
 				SetTitle   (hDlg, true, false);
@@ -458,11 +493,18 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_DELETE:
 		{
 			bool okay   = false;
+			HWND hFocus = GetFocus();
+			HWND hApps  = GetDlgItem(hDlg, IDC_APPS);
 			HWND hTabs  = GetDlgItem(hDlg, IDC_TABS);
 			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
 			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
 
-			if( TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
+			if( hFocus == hApps )
+			{
+				PostMessage(hDlg, WM_COMMAND, ID_EDIT_DEL_LAUNCHER, 0);
+			}
+			else
+			if( hFocus == hData && TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
 			{
 				tstring path;
 				tchar   text[1024];
@@ -475,13 +517,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 					if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
 					{
-						path = ContentsDirGet() + _T("\\") + text;
+						path = ContentsDirGet() + PATHSEP + text;
 
 						if( path::Exists(path) )
 						{
 							if( path::IsDir(path) )
 							{
-								if( main::CleanDir(path.c_str(), _T("*.*"), true) )
+								if( main::CleanDir(hDlg, path.c_str(), _T("*.*"), false, true) )
 								{
 									RemoveDirectory(path.c_str());
 									okay = true;
@@ -496,13 +538,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				}
 			}
 			else
-			if( TabCtrl_GetCurSel(hTabs) == TABREGISTRY )
+			if( hFocus == hRegr && TabCtrl_GetCurSel(hTabs) == TABREGISTRY )
 			{
 				jpeRegKey reg;
 				tstring   hcursz;
 				HKEY      hcur   = NULL;
 				tstring   curr   = ContentsRegGet(hcur,  hcursz);
-				tstring   jpereg = gRuntime.wrkpath  +  _T("\\JPE\\jauntePE.reg");
+				tstring   jpereg = gRuntime.wrkpath  +   JPESHPTH2 + _T("jauntePE.reg");
 				bool      root   = hcur == 0 && curr == _T("");
 
 				if(  root )                 break;
@@ -522,8 +564,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					{
 						iskey = lvi.lParam == 0;
 						path  = curr;
-						path += path.size() && iskey ? _T("\\") : _T("");
-						path += iskey                ?  text    : _T("");
+						path += path.size() && iskey ? PATHSEP : _T("");
+						path += iskey                ? text    : _T("");
 
 						if( iskey )
 						{
@@ -564,7 +606,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_LAUNCH_PREFS:
 		{
 			HWND hApps =  GetDlgItem(hDlg, IDC_APPS);
-			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
+			int  item  =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_FOCUSED | LVNI_SELECTED);
 			if(  item == -1 ) break;
 
 			LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0 };
@@ -577,16 +619,16 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			if( path::Exists(gRuntime.launchs[launcher]) )
 			{
 				launchEdit::prefs prefsold;
-				prefsold.lpath = gRuntime.launchs[launcher];
-				prefsold.ipath = prefsold.lpath;
-				prefsold.iindx = 0;
+				prefsold.lpath =  gRuntime.launchs[launcher];
+				prefsold.ipath =  prefsold.lpath;
+				prefsold.iindx =  0;
 
 				GetLauncherCfg(prefsold.lpath, prefsold.launcher);
 
 				launchEdit::prefs prefsnew = prefsold;
 
 //				launchEdit::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc);
-				launchEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
+				launchEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, gRuntime.hFont);
 
 				if( launchEdit::Popup(&prefsnew) )
 				{
@@ -594,15 +636,15 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					{
 //						bool lchg = prefsnew.launcher.lexe.size() && prefsnew.launcher.lexe != prefsold.launcher.lexe;
 						bool lchg = prefsnew.launcher != prefsold.launcher;
-						bool ichg = prefsnew.ipath != prefsold.ipath || prefsnew.iindx != prefsold.iindx;
+						bool ichg = prefsnew.ipath    != prefsold.ipath || prefsnew.iindx != prefsold.iindx;
 
 						if( lchg || ichg )
 						{
 							tstringi launcho = gRuntime.launchs[launcher];
-							tstringi launchn = gRuntime.wrkpath + _T("\\") + prefsnew.launcher.lexe;
+							tstringi launchn = gRuntime.wrkpath + PATHSEP + prefsnew.launcher.lexe;
 							launchn         += string::split(launcho, false, false, false, true);
-							bool     newf    = path::Exists(launcho) && !path::Exists(launchn);
-							bool     same    = launcho == launchn;
+							bool     newf    = path::Exists (launcho) && !path::Exists(launchn);
+							bool     same    = launcho ==    launchn;
 
 							if( newf || same )
 							{
@@ -681,12 +723,12 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tstring   hcursz, tfp, key;
 				HKEY      hcur  = NULL;
 				bool      redir = ctrlID == ID_EDIT_REDIRECT;
-				tstring   cfgp  = gRuntime.wrkpath  + _T("\\JPE\\JauntePE_jauntePE.ini");
-				tstring   curr  = data   ?  ContentsDirGet() : ContentsRegGet(hcur, hcursz);
-				tstring   path  = curr   + _T("\\") +  text;
-				tstring   sfp   = data   ?  main::GetJPESpecialFolderSystSubf(path) : path;
-				bool      erase = data   ? (redir ? !pkgEdit::IsPathIncluded(sfp) : !pkgEdit::IsPathMerged(sfp)) : (redir ? !IsKeyIncluded(path) : !IsKeyMerged(path));
-				tstrings& paths = data   ? (redir ? gRuntime.wfsincv : gRuntime.wfsignv) : (redir ? gRuntime.regincv : gRuntime.regignv);
+				tstring   cfgp  = gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
+				tstring   curr  = data   ?  ContentsDirGet()   :  ContentsRegGet(hcur, hcursz);
+				tstring   path  = curr   + PATHSEP +  text;
+				tstring   sfp   = data   ?  main::GetJPESpecialFolderSystSubf(path)                 : path;
+				bool      erase = data   ? (redir ? !pkgEdit::IsPathIncluded(sfp, gRuntime.package) : !pkgEdit::IsPathMerged(sfp, gRuntime.package)) : (redir ? !IsKeyIncluded(path)     : !IsKeyMerged(path));
+				tstrings& paths = data   ? (redir ? gRuntime.package.wfsincv                        : gRuntime.package.wfsignv)                      : (redir ? gRuntime.package.regincv : gRuntime.package.regignv);
 				tstring   sect  = redir  ? _T("Include") : _T("Ignore");
 
 				sect = prefx + sect;
@@ -712,15 +754,14 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				for( size_t i = 0; i < paths.size()+1; i++ )
 				{
 					key = string::totstr((int)(i+1));
-					WritePrivateProfileString(sect.c_str(), key.c_str(), NULL, cfgp.c_str());
+					WritePrivateProfile(sect.c_str(), key.c_str(), (LPCTSTR)NULL, cfgp);
 				}
 
 				for( size_t i = 0; i < paths.size(); i++ )
 				{
 					key = string::totstr((int)(i+1));
 					tfp = main::GetSpecialFolderPathTokenize(paths[i]);
-
-					WritePrivateProfileString(sect.c_str(), key.c_str(), tfp.c_str(), cfgp.c_str());
+					WritePrivateProfile(sect.c_str(), key.c_str(), tfp, cfgp);
 				}
 
 				SetCfgsList(hDlg);
@@ -731,10 +772,20 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case ID_EDIT_NEW_CDRV:
 		{
-			tstring dir = gRuntime.wrkpath + _T("\\JPE\\CDrive");
+			tstring dir = gRuntime.wrkpath + JPESHPTH2 + _T("CDrive");
 
 			CreateDirectory(dir.c_str(), NULL);
 
+			SetCfgsList(hDlg);
+			SetTitle(hDlg, true);
+		}
+		break;
+
+	case ID_EDIT_NEW_COMMON:
+		{
+			tstring dir = gRuntime.wrkpath + JPESHPTH2 + main::GetJPESpecialFolder(CSIDL_COMMON_STARTMENU);
+			dir         = dir.substr(0, dir.find_last_of(PATHSEP));
+			main::CreateDirHierarchy(dir.c_str());
 			SetCfgsList(hDlg);
 			SetTitle(hDlg, true);
 		}
@@ -810,7 +861,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_NEW_FOLDER:
 		{
 			tstring curr = ContentsDirGet();
-			bool    root = curr == (gRuntime.wrkpath + _T("\\JPE"));
+			bool    root = curr == (gRuntime.wrkpath + JPESHPTH);
 
 			if( root )
 			{
@@ -826,14 +877,17 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tstring newf  = main::LoadText(_T("New Folder"));
 				tstring name  = newf;
 				HWND    hData = GetDlgItem(hDlg, IDC_CONTENTS);
-				tstring base  = curr + _T("\\");
+				tstring base  = curr + PATHSEP;
 				tstring dir   = base + name;
 
-				while( !CreateDirectory(dir.c_str(), NULL) )
+//				while( !CreateDirectory(dir.c_str(), NULL) )
+				while( path::Exists(dir) )
 				{
 					name = newf + _T(" (") + string::totstr(nbr++) + _T(")");
 					dir  = base + name;
 				}
+
+				main::CreateDirHierarchy(dir.c_str()); // in case current is a virtual folder
 
 				SetCfgsList(hDlg);
 				SetTitle(hDlg, true);
@@ -888,7 +942,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				bool      okay   = false;
 				LPCTSTR   label  = type == 0 ? _T("New Key") : _T("New Value");
 				tstring   newobj = main::LoadText(label);
-				tstring   jpereg = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+				tstring   jpereg = gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.reg");
 
 				if( !path::Exists(jpereg) ) break;
 				if( !PkgRegInit() )         break;
@@ -917,7 +971,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					switch( type )
 					{
 					case REG_SZ:        data = (BYTE*) regsz; szdt = sizeof(tchar);   break;
-					case REG_BINARY:    data = (BYTE*)&regdw; szdt = 1;               break;
+					case REG_BINARY:    data = (BYTE*)&regdw; szdt = 0;               break;
 					case REG_DWORD:     data = (BYTE*)&regdw; szdt = sizeof(regdw);   break;
 					case REG_EXPAND_SZ: data = (BYTE*) regsz; szdt = sizeof(tchar);   break;
 					case REG_MULTI_SZ:  data = (BYTE*) regsz; szdt = sizeof(tchar)*2; break;
@@ -1090,8 +1144,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					else
 					if( frhKey && !frvalue )
 					{
-						frcurr = frcurr.size() ? frcurr + _T("\\") + frname : frname;
-						tocurr = curr.size()   ? curr   + _T("\\") + frname : frname;
+						frcurr = frcurr.size() ? frcurr + PATHSEP + frname : frname;
+						tocurr = curr.size()   ? curr   + PATHSEP + frname : frname;
 						okay   = okay && regfr.Open  (frhKey, frcurr.c_str()) == ERROR_SUCCESS;
 						okay   = okay && regto.Create(hcur,   tocurr.c_str()) == ERROR_SUCCESS;
 						okay   = okay && regfr.CopyTo(regto);
@@ -1127,7 +1181,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 	case ID_EDIT_PKG_PREFS:
 		{
-			tstring cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+			tstring cfgpath = gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 			int     curcfg  = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgpath.c_str());
 
 			if( curcfg != CURPACKAGVERS )
@@ -1142,13 +1196,31 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				break;
 			}
 
-			pkgEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, WM_APP_SHOWADV, gProps.useadvs);
-
-			if( pkgEdit::Popup() )
 			{
-				LoadCfgWFS();
-				SetCfgsList(hDlg);
-				SetTitle(hDlg, true);
+#ifdef _DEBUG
+				static bool noWarn =  false;
+				static LPCTSTR msg = _T("Package editing is undergoing a major overhaul, so it is not available except in DEBUG builds.\n\nEven in DEBUG builds, you should expect things to go wrong and for the package configuration (internal data and file) to be trashed.\n\nDo you wish to continue?");
+				if( !noWarn && msgDlg::Show(hDlg, msg, JPEAPPNM, MB_YESNO | MB_SETFOREGROUND | MB_ICONQUESTION, gRuntime.hFntMsgs, 0, &noWarn) != IDYES ) break;
+#else
+				static LPCTSTR msg = _T("Package editing is undergoing a major overhaul, so it is not available except in DEBUG builds.");
+				ErrorMsg(hDlg, msg,  _T(""));
+				break;
+#endif
+			}
+
+			pkgEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, WM_APP_SHOWADV, gProps.useadvs, gRuntime.hFont);
+
+			tstring pkgname = gRuntime.pkgname;
+			pkgcfg  package = gRuntime.package;
+
+			if( pkgEdit::Popup(pkgname, package) )
+			{
+				if( PkgCfgUpdate(pkgname, package) )
+				{
+					LoadCfgWFS();
+					SetCfgsList(hDlg);
+					SetTitle(hDlg, true);
+				}
 			}
 		}
 		break;
@@ -1196,13 +1268,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				if( lvi.lParam != -1 )
 				{
 					name = main::GetJPESpecialFolder(lvi.lParam);
-					pos  = name.rfind(_T("\\"));
+					pos  = name.rfind(PATHSEP);
 
 					if( pos != tstring::npos )
 						name = name.substr(pos+1);
 				}
 
-				path = ContentsDirGet() + _T("\\") + name;
+				path = ContentsDirGet() + PATHSEP + name;
 
 				if( name == GOBACKLABEL ) continue;
 				if( !path::Exists(path) ) continue;
@@ -1214,26 +1286,28 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 					tstring frdpath = path;
 					tstring subname = string::split(path, false, false, true, false);
-					tstring sfspath = _T("..\\")       +  subname;
-					tstring todpath = gRuntime.wrkpath + _T("\\") + subname;
-					tstring cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+					tstring sfspath = tstring(_T("..")) + PATHSEP   +  subname;
+					tstring todpath = gRuntime.wrkpath  + PATHSEP   +  subname;
+					tstring cfgpath = gRuntime.wrkpath  + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 
 					if( !path::Exists(todpath) )
 					{
 						if( MoveFile(frdpath.c_str(), todpath.c_str()) )
 						{
-							int sfn = (int)lvi.lParam;
+							int     sfn   = (int)lvi.lParam;
+							tstring sfnsz = string::totstr(sfn);
 
-							WritePrivateProfileString(_T("SpecialFolders"), string::totstr(sfn).c_str(), sfspath.c_str(), cfgpath.c_str());
+							WritePrivateProfile(_T("SpecialFolders"), sfnsz.c_str(), sfspath, cfgpath);
 
 							tstring    subpath;
 							array<int> subsfns;
-							tstrings   subdirs = main::GetJPESpecialFolderSubs(sfn, false, subsfns, 0, true);
+							tstrings   subdirs = main::GetJPESpecialFolderSubs(sfn, false, subsfns, 0, true, false, false);
 
 							for( size_t s = 0; s < subdirs.size(); s++ )
 							{
-								subpath = sfspath + _T("\\") + subdirs[s];
-								WritePrivateProfileString(_T("SpecialFolders"), string::totstr(subsfns[s]).c_str(), subpath.c_str(), cfgpath.c_str());
+								subpath = sfspath + PATHSEP + subdirs[s];
+								sfnsz   = string::totstr(subsfns[s]);
+								WritePrivateProfile(_T("SpecialFolders"), sfnsz.c_str(), subpath, cfgpath);
 							}
 						}
 						else
@@ -1250,7 +1324,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_REN_LAUNCHER:
 		{
 			HWND hApps  =  GetDlgItem(hDlg, IDC_APPS);
-			int  item   =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_SELECTED);
+			int  item   =  ListView_GetNextItem(hApps, (WPARAM)-1, LVNI_FOCUSED | LVNI_SELECTED);
 			if(  item  != -1 )
 				 ListView_EditLabel(hApps, item);
 		}
@@ -1259,31 +1333,33 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_RENAME:
 		{
 			HWND hFocus = GetFocus();
+			HWND hTabs  = GetDlgItem(hDlg, IDC_TABS);
 			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
 			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
 
-			if( hFocus == hData && TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABCONTENTS )
+			if( hFocus == hData && TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
 			{
-				if( ListView_GetSelectedCount(hData) == 1 )
-				{
-					int item =   ListView_GetNextItem(hData, (WPARAM)-1, LVNI_SELECTED);
-					if( item != -1 )
-					{
-						tchar                                text[1024] = _T("");
-						ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
+				if( ListView_GetSelectedCount(hData) != 1 ) break;
 
-						if( *text && _tcscmp(text, GOBACKLABEL) != 0 )
-						{
-							tstring path = ContentsDirGet() + _T("\\") + text;
+				int item =   ListView_GetNextItem(hData, (WPARAM)-1, LVNI_SELECTED);
+				if( item == -1 ) break;
 
-							if( path::Exists(path) )
-							   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
-						}
-					}
-				}
+				tchar  text[1024] =  _T("");
+				LVITEM lvi        = { LVIF_PARAM | LVIF_TEXT, item, 0, 0, 0, text, SIZEOF(text), -1, 0, 0, 0, 0, 0 };
+
+				if( !ListView_GetItem(hData, &lvi) )  break;
+				if( !text[0] )                        break;
+				if( _tcscmp(text, GOBACKLABEL) == 0 ) break;
+
+				tstring path = ContentsDirGet() + PATHSEP + text;
+
+				if( path::Exists(path) && lvi.lParam == -1 )
+				   PostMessage(hDlg, WM_APP_LVRENAME, item, (LPARAM)hData);
+				else
+					ErrorMsg  (hDlg, _T("Special folders cannot be renamed."), _T(""));
 			}
 			else
-			if( hFocus == hRegr && TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABREGISTRY )
+			if( hFocus == hRegr && TabCtrl_GetCurSel(hTabs) == TABREGISTRY )
 			{
 				if( ListView_GetSelectedCount(hRegr) != 1 ) break;
 
@@ -1303,9 +1379,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				bool      iskey  = lvi.lParam ==  0;
 				tstring   curr   = ContentsRegGet(hcur, hcursz);
 				tstring   path   = curr;
-				path            += path.size() && iskey ?  _T("\\") : _T("");
-				path            += iskey                ?   text    : _T("");
-				tstring   jpereg = gRuntime.wrkpath     +  _T("\\JPE\\jauntePE.reg");
+				path            += path.size() && iskey ?   PATHSEP   : _T("");
+				path            += iskey                ?   text      : _T("");
+				tstring   jpereg = gRuntime.wrkpath     +   JPESHPTH2 + _T("jauntePE.reg");
 				bool      root   = hcur == 0 && curr    == _T("");
 
 				if( root )                  break;
@@ -1330,7 +1406,52 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		}
 		break;
 
+	case ID_EDIT_SELECT_ALL:
+		{
+			HWND hFocus = GetFocus();
+			HWND hApps  = GetDlgItem(hDlg, IDC_APPS);
+			HWND hTabs  = GetDlgItem(hDlg, IDC_TABS);
+			HWND hData  = GetDlgItem(hDlg, IDC_CONTENTS);
+			HWND hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
+
+			if( hFocus == hApps )
+			{
+				ListView_SetItemState(hFocus, -1, LVIS_SELECTED, LVIS_SELECTED);
+				ListView_SetItemState(hFocus,  0, LVIS_FOCUSED,  LVIS_FOCUSED);
+			}
+			else
+			if( hFocus == hData && TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
+			{
+				tstring   curr = ContentsDirGet();
+				bool      root = curr == (gRuntime.wrkpath + JPESHPTH);
+
+				if( !root )
+				{
+					ListView_SetItemState(hFocus, -1, LVIS_SELECTED, LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  0, 0,             LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  1, LVIS_FOCUSED,  LVIS_FOCUSED);
+				}
+			}
+			else
+			if( hFocus == hRegr && TabCtrl_GetCurSel(hTabs) == TABREGISTRY )
+			{
+				tstring   hcursz;
+				HKEY      hcur = NULL;
+				tstring   curr = ContentsRegGet(hcur,  hcursz);
+				bool      root = hcur == 0 && curr == _T("");
+
+				if( !root )
+				{
+					ListView_SetItemState(hFocus, -1, LVIS_SELECTED, LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  0, 0,             LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  1, LVIS_FOCUSED,  LVIS_FOCUSED);
+				}
+			}
+		}
+		break;
+
 	case ID_EDIT_SET_DEF:
+	case ID_EDIT_SET_DEF2:
 		{
 			HWND hData =  GetDlgItem(hDlg, IDC_CONTENTS);
 			int  item  =  ListView_GetNextItem(hData, (WPARAM)-1, LVNI_SELECTED);
@@ -1340,22 +1461,43 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			ListView_GetItemText(hData, item, 0, text, SIZEOF(text));
 			if( !text[0] ) break;
 
-			tstring                path;
-			if( !GetAppInPkg(hDlg, path) ) break;
-//			tstring                   path;
-//			if( !GetAppLauncher(hDlg, path) ) break;
+			tstring path, exeregp;
+			bool    isapp = ctrlID == ID_EDIT_SET_DEF;
 
-			tstring sfp      =  main::GetJPESpecialFolderPath(path);
-			tstring jpesfp   =  gRuntime.wrkpath + _T("\\JPE\\") + sfp;
-			tstring pathend  =  path.substr(jpesfp.size());
-			int     sfpn     =  main::GetJPESpecialFolderName(sfp);
-			tstring exeregp  = _T("\"%JPE") + string::totstr(sfpn) + _T("L%") + pathend + _T("\" \"%1\"");
+			if(  isapp && !GetAppInPkg   (hDlg, path) ) break;
+			if( !isapp && !GetAppLauncher(hDlg, path) ) break;
+
+			if( !isapp )
+			{
+				pkgLauncher          cfg;
+				GetLauncherCfg(path, cfg);
+
+//				tstring ldir    = string::split(path, true, true);
+				tstring ldir    = gRuntime.wrkpath;
+				path            = path::RelPathToAbs(ldir, cfg.apath);
+			}
+
+//			if( isapp )
+//			{
+//				tstring sfp     = main::GetJPESpecialFolderPath(path);
+//				tstring jpesfp  = gRuntime.wrkpath + JPESHPTH2 + sfp;
+//				tstring pathend = path.substr(jpesfp.size());
+//				int     sfpn    = main::GetJPESpecialFolderName(sfp);
+				tstring subf;
+				int     sfn = main::GetJPESpecialFolder(path, subf);
+
+//				exeregp = _T("\"%JPE") + string::totstr(sfpn) + _T("L%") + pathend + _T("\" \"%1\"");
+				exeregp = _T("\"%JPE") + string::totstr(sfn) + _T("L%") + subf + _T("\" \"%1\"");
+//			}
+
+			if( exeregp.empty() ) break;
+
 			tstring docext   =  string::split(text, false, false, false, true);
 			docext           =  docext.size() > 1 ? docext.substr(1) : _T("");
 			tstring docfile  =  docext + _T("file");
 			tstring docdesc  =  docext + _T(" Document");
-			tstring jpereg   =  gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
-			tstring jpecfg   =  gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+			tstring jpereg   =  gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.reg");
+			tstring jpecfg   =  gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 
 			if( !IsRuntimeOkay(hDlg) ) break;
 
@@ -1390,11 +1532,11 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			{
 				jpeRegKey::Dump(false);
 
-				WritePrivateProfileString(_T("RegistryInclude"), _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
-				WritePrivateProfileString(_T("RegistryInclude"), _T("89"), hkcukey1.c_str(), jpecfg.c_str());
+				WritePrivateProfile(_T("RegistryInclude"), _T("88"), hkcrkey1, jpecfg);
+				WritePrivateProfile(_T("RegistryInclude"), _T("89"), hkcukey1, jpecfg);
 
-				WritePrivateProfileString(_T("RegistryIgnore"),  _T("88"), hkcrkey1.c_str(), jpecfg.c_str());
-				WritePrivateProfileString(_T("RegistryIgnore"),  _T("89"), hkcukey1.c_str(), jpecfg.c_str());
+				WritePrivateProfile(_T("RegistryIgnore"),  _T("88"), hkcrkey1, jpecfg);
+				WritePrivateProfile(_T("RegistryIgnore"),  _T("89"), hkcukey1, jpecfg);
 
 				if( GetPrivateProfileInt(_T("Registry"), _T("Use"), -1, jpecfg.c_str()) != 1 )
 				{
@@ -1420,7 +1562,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 		{
 			props p = gProps;
 
-			prefsEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc);
+			prefsEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, gRuntime.hFont);
 
 			if( prefsEdit::Popup() )
 			{
@@ -1448,10 +1590,10 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			pkgLauncher lcfg;
 			tstring     apth, fpth,  lpth;
 			tstring     curDir     = ContentsDirGet();
-			tstring     dlltype    = gRuntime.logtype ? _T("log") : _T("min");
-			tstring     jpeDir     = gRuntime.wrkpath + _T("\\JPE\\");
-			tstring     jplCurPath = gRuntime.dir     + _T("\\Toolbox\\JPEPortable.exe");
-			tstring     dllCurPath = gRuntime.dir     + _T("\\Runtime\\jauntePE\\") + dlltype + _T("\\jauntePE.dll");
+			tstring     dlltype    = gRuntime.package.logtype ? _T("log") : _T("min");
+			tstring     jpeDir     = gRuntime.wrkpath +  JPESHPTH2;
+			tstring     jplCurPath = gRuntime.dir     +  PATHSEP + _T("Toolbox") + PATHSEP + _T("JPEPortable.exe");
+			tstring     dllCurPath = gRuntime.dir     +  PATHSEP + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP + _T("jauntePE.dll");
 			tstring     cfgNewPath = jpeDir           + _T("JauntePE_jauntePE.ini");
 			tstring     dllNewPath = jpeDir           + _T("jauntePE.dll");
 			tstring     regCurPath = jpeDir           + _T("jauntePE.reg");
@@ -1483,20 +1625,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				if( curcfg != CURPACKAGVERS )
 				{
-					tstrings regexck = gRuntime.regexck;
-					tstrings regexcv = gRuntime.regexcv;
-					tstrings reginck = gRuntime.reginck;
-					tstrings regincv = gRuntime.regincv;
-					tstrings regignk = gRuntime.regignk;
-					tstrings regignv = gRuntime.regignv;
-					tstrings wfsexck = gRuntime.wfsexck;
-					tstrings wfsexcv = gRuntime.wfsexcv;
-					tstrings wfsinck = gRuntime.wfsinck;
-					tstrings wfsincv = gRuntime.wfsincv;
-					tstrings wfsignk = gRuntime.wfsignk;
-					tstrings wfsignv = gRuntime.wfsignv;
-					tstrings wfspclk = gRuntime.wfspclk;
-					tstrings wfspclv = gRuntime.wfspclv;
+					tstring path;
+					pkgcfg  package = gRuntime.package;
 
 					gContents.Lock();
 					NewWorkSetup(0, 0, 0, 0);
@@ -1504,42 +1634,36 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 					LoadCfgWFS();
 					gContents.Unlock();
 
-					for( size_t i = 0; i < regexck.size(); i++ )
-						WritePrivateProfileString(_T("RegistryExclude"), regexck[i].c_str(), regexcv[i].c_str(), cfgNewPath.c_str());
+					WritePrivateProfile(_T("RegistryExclude"), package.regexck, package.regexcv, cfgNewPath);
+					WritePrivateProfile(_T("RegistryInclude"), package.reginck, package.regincv, cfgNewPath);
+					WritePrivateProfile(_T("RegistryIgnore"),  package.regignk, package.regignv, cfgNewPath);
 
-					for( size_t i = 0; i < reginck.size(); i++ )
-						WritePrivateProfileString(_T("RegistryInclude"), reginck[i].c_str(), regincv[i].c_str(), cfgNewPath.c_str());
-
-					for( size_t i = 0; i < regignk.size(); i++ )
-						WritePrivateProfileString(_T("RegistryIgnore"),  regignk[i].c_str(), regignv[i].c_str(), cfgNewPath.c_str());
-
-					if( curcfg == 1 && wfsexcv.size() == 1 && wfsexcv[0] == _T("*") )
+					if( curcfg == 1 && package.wfsexcv.size() == 1 && package.wfsexcv[0] == _T("*") )
 					{
 						// skip excs and incs since they'll conflict with new method
 					}
 					else
 					{
-						for( size_t i = 0; i < wfsexck.size(); i++ )
+						for( size_t i = 0; i < package.wfsexck.size(); i++ )
 						{
-							tstring path = main::GetSpecialFolderPathTokenize(wfsexcv[i]);
-							WritePrivateProfileString(_T("FilesystemExclude"), wfsexck[i].c_str(), path.c_str(), cfgNewPath.c_str());
+							path = main::GetSpecialFolderPathTokenize(package.wfsexcv[i]);
+							WritePrivateProfile(_T("FilesystemExclude"), package.wfsexck[i].c_str(), path, cfgNewPath);
 						}
 
-						for( size_t i = 0; i < wfsinck.size(); i++ )
+						for( size_t i = 0; i < package.wfsinck.size(); i++ )
 						{
-							tstring path = main::GetSpecialFolderPathTokenize(wfsincv[i]);
-							WritePrivateProfileString(_T("FilesystemInclude"), wfsinck[i].c_str(), path.c_str(), cfgNewPath.c_str());
+							path = main::GetSpecialFolderPathTokenize(package.wfsincv[i]);
+							WritePrivateProfile(_T("FilesystemInclude"), package.wfsinck[i].c_str(), path, cfgNewPath);
 						}
 					}
 
-					for( size_t i = 0; i < wfsignk.size(); i++ )
+					for( size_t i = 0; i < package.wfsignk.size(); i++ )
 					{
-						tstring path = main::GetSpecialFolderPathTokenize(wfsignv[i]);
-						WritePrivateProfileString(_T("FilesystemIgnore"), wfsignk[i].c_str(), path.c_str(), cfgNewPath.c_str());
+						path = main::GetSpecialFolderPathTokenize(package.wfsignv[i]);
+						WritePrivateProfile(_T("FilesystemIgnore"), package.wfsignk[i].c_str(), path, cfgNewPath);
 					}
 
-					for( size_t i = 0; i < wfspclk.size(); i++ )
-						WritePrivateProfileString(_T("SpecialFolders"), wfspclk[i].c_str(), wfspclv[i].c_str(), cfgNewPath.c_str());
+					WritePrivateProfile(_T("SpecialFolders"), package.wfspclk, package.wfspclv, cfgNewPath);
 				}
 
 				version cver(jplCurPath);
@@ -1697,7 +1821,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tchar                                text[1024] = _T("");
 				ListView_GetItemText(hCtrl, item, 0, text, SIZEOF(text));
 
-				tstring path = ContentsDirGet() + _T("\\") + text;
+				tstring path = ContentsDirGet() + PATHSEP + text;
 
 				if( path::IsApp(path) )
 				{

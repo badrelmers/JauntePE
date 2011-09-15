@@ -23,6 +23,7 @@
 #define _pkgEdit_h_
 
 #include "frameWork.h"
+#include "main.h" // needed for pkgcfg, which needs to be moved elsewhere
 #include <shlobj.h>
 #include <shlwapi.h>
 #include "commctrlx.h"
@@ -44,13 +45,16 @@ enum regtype
 	rtReadonlyPlus =  6,
 };
 
-void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID, bool showAdvanced);
-bool Popup();
+void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID, bool showAdvanced, HFONT hFont);
+bool Popup(tstring& pkgname, pkgcfg& package);
 
 tstring GetJPESpecialFolder(int folder);
 LPARAM  GetUniqueKey(HWND hList);
-bool    IsPathIncluded(ctstring& path);
-bool    IsPathMerged(ctstring& path);
+
+bool    IsPathIncluded(ctstring& path, const pkgcfg& package);
+bool    IsPathMerged  (ctstring& path, const pkgcfg& package);
+
+int     SetRegType(const pkgcfg& package);
 
 };
 

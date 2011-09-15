@@ -95,15 +95,15 @@ END
 //
 
 IDD_MAIN_NEW DIALOGEX 0, 0, 421, 284
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | 
     WS_MINIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTROLPARENT
 CAPTION "Untitled - JauntePE"
 MENU IDR_MENU_NEW
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CONTROL         "List1",IDC_APPS,"SysListView32",LVS_REPORT | 
-                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
+                    LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | 
                     LVS_AUTOARRANGE | LVS_EDITLABELS | LVS_NOCOLUMNHEADER | 
                     LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,4,44,135,222,
                     WS_EX_ACCEPTFILES
@@ -116,16 +116,16 @@ BEGIN
     LTEXT           "Help text.",IDC_HELPTXT,150,229,260,32
 END
 
-IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 310, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+IDD_ABOUT_NEW DIALOGEX 0, 0, 310, 230
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CTEXT           "JauntePE 0.6.7 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright JauntePE on SourceForge © 2006 - 2011",
                     IDC_STATIC,7,19,296,8
-    CTEXT           "App 0.6.6 Build 20110822-001",IDC_STATIC,7,32,296,8
-    CTEXT           "Launcher 0.6.4 Build 20110822-001",IDC_STATIC,7,40,296,
+    CTEXT           "App 0.6.7 Build 20110822-001",IDC_STATIC,7,32,296,8
+    CTEXT           "Launcher 0.6.5 Build 20110822-001",IDC_STATIC,7,40,296,
                     8
     CTEXT           "Runtime 0.6.7 Build 20110822-001",IDC_STATIC,7,48,296,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
@@ -147,9 +147,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP1 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -178,9 +179,10 @@ BEGIN
 END
 
 IDD_MAIN_NEW_PKG2 DIALOGEX 0, 0, 284, 173
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -215,9 +217,10 @@ BEGIN
 END
 
 IDD_MAIN_NEW_PKG1 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -234,9 +237,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP2 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -256,9 +260,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP5 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -282,9 +287,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP3 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -304,9 +310,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP4 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -326,9 +333,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP6 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -347,9 +355,10 @@ BEGIN
 END
 
 IDD_MAIN_NEW_PKG4 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -359,7 +368,7 @@ BEGIN
                     IDC_HEAD_TXT2,17,17,226,8,0,WS_EX_TRANSPARENT
     ICON            "",IDC_INSTALL_ICON,250,7,20,20,0,WS_EX_TRANSPARENT
     CONTROL         "",IDC_WIZHEAD2,"Static",SS_ETCHEDHORZ,0,40,285,1
-    LTEXT           "A new portable package is about to be created in working storage with the following settings:",
+    LTEXT           "A new portable package is about to be created in the work folder with the following settings:",
                     IDC_STATIC,23,50,244,24
     LTEXT           "o Named ""?""",IDC_TEXT1,23,74,244,8
     LTEXT           "o Basic app isolation",IDC_TEXT2,23,82,244,8
@@ -373,9 +382,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -399,9 +409,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_FNT1 DIALOGEX 0, 0, 284, 166
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -423,9 +434,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_DAT1 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -451,9 +463,10 @@ IDD_MAIN_NEW_PKG3$(VER060X) DIALOGEX 0, 0, 284, 151
 #else
 IDD_MAIN_NEW_PKG3 DIALOGEX 0, 0, 284, 151
 #endif
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -485,9 +498,10 @@ END
 #endif
 
 IDD_MAIN_NEW_PKG5 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -510,9 +524,10 @@ BEGIN
 END
 
 IDD_MAIN_NEW_PKG6 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -535,10 +550,10 @@ BEGIN
 END
 
 IDD_PREFS_LOCALE DIALOGEX 0, 0, 260, 160
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Locale"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "&Locale language in use:",IDC_STATIC,7,7,130,8
     COMBOBOX        IDC_LOCALES,17,17,120,120,CBS_DROPDOWNLIST | WS_VSCROLL | 
@@ -554,10 +569,10 @@ BEGIN
                     IDC_TEXT1,17,97,225,24,NOT WS_VISIBLE
 END
 
-IDD_MAIN_ADD_APP3_1 DIALOG DISCARDABLE  0, 0, 260, 160
-STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU
+IDD_MAIN_ADD_APP3_1 DIALOGEX 0, 0, 260, 160
+STYLE DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "In-Package Apps List"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
                     LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
@@ -567,10 +582,10 @@ BEGIN
 END
 
 IDD_LAUNCH_PREFS DIALOGEX 0, 0, 284, 202
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "Launcher &name:",IDC_STATIC,7,7,270,8
     EDITTEXT        IDC_NAME,17,17,260,12,ES_AUTOHSCROLL
@@ -586,9 +601,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_DAT2 DIALOGEX 0, 0, 284, 166
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -610,9 +626,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_DAT3 DIALOGEX 0, 0, 284, 166
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -633,10 +650,10 @@ BEGIN
                     IDC_STATIC,33,142,226,16
 END
 
-IDD_MAIN_RUN_APP DIALOG DISCARDABLE  0, 0, 260, 78
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+IDD_MAIN_RUN_APP DIALOGEX 0, 0, 260, 78
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "JauntePE - App Running"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CTEXT           "Waiting for the running app to finish completely.",
                     IDC_STATIC,7,7,246,8
@@ -646,10 +663,10 @@ BEGIN
 END
 
 IDD_PKG_PREFS_GENERAL DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "Package &name:",IDC_STATIC,7,7,336,8
     EDITTEXT        IDC_NAME,17,17,326,12,ES_AUTOHSCROLL
@@ -660,9 +677,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP7 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -682,9 +700,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP8 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -705,9 +724,10 @@ BEGIN
 END
 
 IDD_MAIN_ADD_APP9 DIALOGEX 0, 0, 284, 151
-STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_CENTER | WS_CHILD | WS_VISIBLE
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | WS_CHILD | 
+    WS_VISIBLE
 EXSTYLE WS_EX_CONTEXTHELP | WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         206,IDC_WIZHEAD1,"Static",SS_BITMAP,0,0,288,39,
                     WS_EX_TRANSPARENT
@@ -728,10 +748,10 @@ BEGIN
 END
 
 IDD_PREFS_CREATE_LOCALE DIALOGEX 0, 0, 260, 176
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "JauntePE Settings - Create a Locale"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     GROUPBOX        "Follow these instructions",IDC_STATIC,7,7,246,114
     LTEXT           "• Start a web browser",IDC_STATIC,17,21,225,8
@@ -761,10 +781,10 @@ BEGIN
 END
 
 IDD_EDIT_STRING DIALOGEX 0, 0, 250, 98
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Edit String Value"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "Value &name:",IDC_STATIC,7,7,236,8
     EDITTEXT        IDC_NAME,7,20,236,12,ES_AUTOHSCROLL | WS_DISABLED
@@ -775,10 +795,10 @@ BEGIN
 END
 
 IDD_EDIT_DWORD DIALOGEX 0, 0, 250, 98
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Edit DWORD (32 bit) Value"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "Value &name:",IDC_STATIC,7,7,236,8
     EDITTEXT        IDC_NAME,7,20,236,12,ES_AUTOHSCROLL | WS_DISABLED
@@ -793,10 +813,10 @@ BEGIN
 END
 
 IDD_EDIT_MULTISZ DIALOGEX 0, 0, 250, 158
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Edit Multi-Strings Value"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "Value &name:",IDC_STATIC,7,7,236,8
     EDITTEXT        IDC_NAME,7,20,236,12,ES_AUTOHSCROLL | WS_DISABLED
@@ -812,7 +832,7 @@ STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER |
     WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Edit Binary Value"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "Value &name:",IDC_STATIC,7,7,236,8
     EDITTEXT        IDC_NAME,7,20,236,13,ES_AUTOHSCROLL | WS_DISABLED | 
@@ -824,10 +844,10 @@ BEGIN
 END
 
 IDD_PREFS_GENERAL DIALOGEX 0, 0, 260, 160
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         "Lists &one click activation",IDC_ONECLICK,"Button",
                     BS_AUTOCHECKBOX | BS_MULTILINE | WS_GROUP | WS_TABSTOP,7,
@@ -846,10 +866,10 @@ BEGIN
 END
 
 IDD_PKG_PREFS_SFS DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Special Folders"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "Special Folders &List",IDC_STATIC,7,0,336,8,NOT 
                     WS_VISIBLE | WS_TABSTOP
@@ -859,9 +879,9 @@ BEGIN
 END
 
 IDD_CONTENTS DIALOGEX 0, 0, 257, 192
-STYLE WS_CHILD
+STYLE DS_FIXEDSYS | WS_CHILD
 EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     COMBOBOX        IDC_DIRS,0,0,214,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
                     WS_TABSTOP
@@ -875,9 +895,9 @@ BEGIN
 END
 
 IDD_REGISTRY DIALOGEX 0, 0, 257, 192
-STYLE WS_CHILD
+STYLE DS_FIXEDSYS | WS_CHILD
 EXSTYLE WS_EX_CONTROLPARENT
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     COMBOBOX        IDC_KEYS,0,0,214,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
                     WS_TABSTOP
@@ -891,10 +911,10 @@ BEGIN
 END
 
 IDD_PKG_PREFS_REG_TYPE DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Registry Type"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         "&None",IDC_NONE,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
                     WS_TABSTOP,7,7,336,10
@@ -917,10 +937,10 @@ BEGIN
 END
 
 IDD_PKG_PREFS_PRC DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Child Apps"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         "&Portably run child apps",IDC_USE,"Button",
                     BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
@@ -941,10 +961,10 @@ BEGIN
 END
 
 IDD_PKG_PREFS_PFS DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "File System Usage"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         "&Portably redirect and store file system changes",
                     IDC_USE,"Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,
@@ -969,10 +989,10 @@ BEGIN
 END
 
 IDD_PKG_PREFS_REG DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Registry Usage"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         "&Portably redirect and store registry changes",IDC_USE,
                     "Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,
@@ -996,10 +1016,10 @@ BEGIN
 END
 
 IDD_PKG_PREFS_PRS DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
-CAPTION "Portable Registry Storage"
-FONT 8, "MS Shell Dlg"
+CAPTION "Registry Storage"
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CONTROL         "Portably store all registry changes &except those listed",
                     IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
@@ -1016,10 +1036,10 @@ BEGIN
     PUSHBUTTON      "&Remove",IDC_REMOVE,194,209,100,14
 END
 
-IDD_WAIT DIALOG DISCARDABLE  0, 0, 260, 101
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+IDD_WAIT DIALOGEX 0, 0, 260, 101
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "JauntePE - %s"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CTEXT           "Waiting for the %s to finish completely.",IDC_TEXT1,7,7,
                     246,8
@@ -1032,10 +1052,10 @@ BEGIN
 END
 
 IDD_LAUNCH_PREFS1 DIALOGEX 0, 0, 284, 202
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Startup"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "&Command line parameters:",IDC_STATIC,7,7,270,8
     EDITTEXT        IDC_PARAMS,17,17,260,12,ES_AUTOHSCROLL
@@ -1057,10 +1077,10 @@ BEGIN
 END
 
 IDD_LAUNCH_PREFS2 DIALOGEX 0, 0, 284, 202
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Pre/Post Actions"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     LTEXT           "P&re-launching executable:",IDC_STATIC,7,7,270,8
     LTEXT           "?",IDC_PATH1,17,17,260,8
@@ -1075,19 +1095,106 @@ BEGIN
     CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,133,270,1
     LTEXT           "NOTE: In most cases, you will probably want to set Run Monitoring ( see the Startup tab )  to ""Wait for All Apps"". This is not done automatically for you when using a pre and/or post action.",
                     IDC_STATIC,7,137,270,24
+    LTEXT           "NOTE: The pre and post launch processes are created with default hidden windows, since it is assumed the pre and post launch work to be done does not need user interaction.",
+                    IDC_STATIC,7,171,270,24
 END
 
 IDD_PKG_PREFS_LOG DIALOGEX 0, 0, 350, 230
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Basic Run Logging"
-FONT 8, "MS Shell Dlg"
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
 BEGIN
     CONTROL         "&Log basic runtime information",IDC_USE,"Button",
                     BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
     CONTROL         "",-1,"Static",SS_ETCHEDHORZ,7,20,336,1
     LTEXT           "Log &file path:",-1,7,26,336,8
     EDITTEXT        IDC_PATH,7,36,336,12,ES_AUTOHSCROLL
+END
+
+IDD_MSGBOX DIALOGEX 0, 0, 270, 124
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_MSGFRAME,12,40,21,20
+    ICON            IDI_MAIN,IDC_MSGICON,12,12,21,20,WS_GROUP
+    LTEXT           "?",IDC_MSGTXT,43,12,215,56
+    CONTROL         "&Don't show this message again",IDC_DONTSHOW,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,43,78,215,10
+    PUSHBUTTON      "",IDC_BUTTON1,43,103,50,14,NOT WS_VISIBLE | WS_DISABLED | 
+                    WS_GROUP
+    PUSHBUTTON      "",IDC_BUTTON2,98,103,50,14,NOT WS_VISIBLE | WS_DISABLED
+    PUSHBUTTON      "",IDC_BUTTON3,153,103,50,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
+    PUSHBUTTON      "",IDC_BUTTON4,208,103,50,14,NOT WS_VISIBLE | 
+                    WS_DISABLED
+END
+
+IDD_PKG_PREFS_REG1 DIALOGEX 0, 0, 350, 230
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Registry Usage+"
+FONT 8, "MS Shell Dlg 2"
+BEGIN
+    CONTROL         "Maintain a complete portable registry hierarchy",
+                    IDC_REGFILL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,7,
+                    336,10
+    CONTROL         "Allow the portable registry storage to be modified",
+                    IDC_REGMEM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,22,
+                    336,10
+    CONTROL         "Deleted portable entries prevent associated system entries from being used",
+                    IDC_REGIGNDEL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,37,
+                    336,10
+    CONTROL         "Present a merged registry to the app, with portables taking precedence over system if both exist",
+                    IDC_REGMERGE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,52,
+                    336,10
+    CONTROL         "Tokenize portable registry stored text-based file system paths so they're portable",
+                    IDC_REGTOKENS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,67,
+                    336,10
+    CONTROL         "Use a concurrently accessible portable registry ( runtime not finished - for testing only )",
+                    IDC_REGDBASE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,82,
+                    336,10
+END
+
+IDD_PKG_PREFS_RPT DIALOGEX 0, 0, 350, 230
+STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_CONTEXTHELP
+CAPTION "Registry Tokens"
+FONT 8, "MS Shell Dlg 2"
+BEGIN
+    CONTROL         "Tokenize all text-based portable registry stored paths &except those listed",
+                    IDC_EXCLUDES,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
+                    WS_TABSTOP,7,7,336,10
+    CONTROL         "&Only tokenize text-based portable registry stored paths for those listed",
+                    IDC_INCLUDES,"Button",BS_AUTORADIOBUTTON,7,19,336,10
+    LTEXT           "Tokenized Registry Keys &List",-1,7,29,336,8,NOT 
+                    WS_VISIBLE | WS_TABSTOP
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
+                    LVS_SHOWSELALWAYS | LVS_SORTASCENDING | LVS_AUTOARRANGE | 
+                    LVS_EDITLABELS | LVS_NOSORTHEADER | WS_BORDER | 
+                    WS_TABSTOP,7,36,336,165
+    PUSHBUTTON      "&Add",IDC_ADD,54,209,100,14,WS_GROUP
+    PUSHBUTTON      "&Remove",IDC_REMOVE,194,209,100,14
+END
+
+IDD_INSTALL_MSI DIALOG DISCARDABLE  0, 0, 300, 205
+STYLE DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Install MSI Package"
+FONT 8, "MS Shell Dlg 2"
+BEGIN
+    LTEXT           "Check the features you want installed then select Install to begin the installation.",
+                    IDC_STATIC,7,7,286,8
+    CONTROL         "Tree1",IDC_LIST,"SysTreeView32",TVS_HASBUTTONS | 
+                    TVS_HASLINES | TVS_LINESATROOT | TVS_DISABLEDRAGDROP | 
+                    WS_BORDER | WS_GROUP | WS_TABSTOP,7,19,140,128
+    GROUPBOX        "",IDC_STATIC,153,16,140,131
+    LTEXT           "?",IDC_DESC,160,23,126,117
+    LTEXT           "Install location:",IDC_STATIC,7,154,286,8
+    LTEXT           "?",IDC_PATH,13,163,280,8
+    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDHORZ,7,177,286,1
+    DEFPUSHBUTTON   "Install",IDOK,190,184,50,14,WS_GROUP
+    PUSHBUTTON      "Cancel",IDCANCEL,243,184,50,14
 END
 
 
@@ -1287,6 +1394,38 @@ BEGIN
         TOPMARGIN, 7
         BOTTOMMARGIN, 223
     END
+
+    IDD_MSGBOX, DIALOG
+    BEGIN
+        LEFTMARGIN, 12
+        RIGHTMARGIN, 258
+        TOPMARGIN, 12
+        BOTTOMMARGIN, 117
+    END
+
+    IDD_PKG_PREFS_REG1, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 343
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_PKG_PREFS_RPT, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 343
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 223
+    END
+
+    IDD_INSTALL_MSI, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 293
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 198
+    END
 END
 #endif    // APSTUDIO_INVOKED
 
@@ -1305,7 +1444,7 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,6,6,0
+ FILEVERSION 0,6,7,0
  PRODUCTVERSION 0,6,7,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -1324,7 +1463,7 @@ BEGIN
             VALUE "Comments", "Your portable app maker\0"
             VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE\0"
-            VALUE "FileVersion", "0.6.6\0"
+            VALUE "FileVersion", "0.6.7\0"
             VALUE "InternalName", "JauntePE\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
@@ -1363,9 +1502,11 @@ BEGIN
     BEGIN
         MENUITEM "&New\tCtrl+N",                ID_FILE_NEW
         MENUITEM "&Open...\tCtrl+O",            ID_FILE_OPEN
+        MENUITEM "Open &In Place...\tCtrl+I",   ID_FILE_OPEN_DIRECT
+        MENUITEM "Open Synchroni&zed...\tCtrl+Z", ID_FILE_OPEN_SYNCHD
         MENUITEM SEPARATOR
         MENUITEM "&Save\tCtrl+S",               ID_FILE_SAVE
-        MENUITEM "Save As...",                  ID_FILE_SAVE_AS
+        MENUITEM "Save &As...",                 ID_FILE_SAVE_AS
         MENUITEM SEPARATOR
         POPUP "Recent &Packages"
         BEGIN
@@ -1376,7 +1517,7 @@ BEGIN
     END
     POPUP "&Edit"
     BEGIN
-        MENUITEM "Add &App...\tCtrl+A",         ID_FILE_ADD_APP
+        MENUITEM "Add &App...",                 ID_FILE_ADD_APP
         MENUITEM "&Run an App\tCtrl+R",         ID_FILE_RUN_APP
         MENUITEM SEPARATOR
         MENUITEM "Install &Fonts...\tCtrl+F",   ID_EDIT_ADDFONT
@@ -1385,12 +1526,12 @@ BEGIN
         MENUITEM "&Copy Launcher",              ID_EDIT_CPY_LAUNCHER
         MENUITEM "&Delete Launcher\tDel",       ID_EDIT_DEL_LAUNCHER
         MENUITEM "Re&name Launcher",            ID_EDIT_REN_LAUNCHER
-        MENUITEM "&Launcher Settings...\tCtrl+L", ID_EDIT_LAUNCH_PREFS
+        MENUITEM "&Launcher Settings\tCtrl+L",  ID_EDIT_LAUNCH_PREFS
         MENUITEM SEPARATOR
         MENUITEM "&Upgrade Package\tCtrl+U",    ID_EDIT_UPGRADERT
-        MENUITEM "&Package Settings...\tCtrl+P", ID_EDIT_PKG_PREFS
+        MENUITEM "&Package Settings\tCtrl+P",   ID_EDIT_PKG_PREFS
         MENUITEM SEPARATOR
-        MENUITEM "JauntePE &Settings...",       ID_EDIT_SETTINGS
+        MENUITEM "JauntePE &Settings\tCtrl+J",  ID_EDIT_SETTINGS
     END
     POPUP "&Help"
     BEGIN
@@ -1449,11 +1590,12 @@ BEGIN
         MENUITEM "&Run",                        ID_FILE_RUN_APP
         MENUITEM "Run &Pasted",                 ID_EDIT_PASTE
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Copy",                       ID_EDIT_CPY_LAUNCHER
         MENUITEM "&Delete",                     ID_EDIT_DEL_LAUNCHER
         MENUITEM "Re&name",                     ID_EDIT_REN_LAUNCHER
         MENUITEM SEPARATOR
-        MENUITEM "&Settings...",                ID_EDIT_LAUNCH_PREFS
+        MENUITEM "&Settings",                   ID_EDIT_LAUNCH_PREFS
     END
     POPUP "PFSRoot"
     BEGIN
@@ -1466,6 +1608,7 @@ BEGIN
             MENUITEM "&List",                       ID_VIEW_LVLIST
         END
         MENUITEM SEPARATOR
+        MENUITEM "Add Common Folder",           ID_EDIT_NEW_COMMON
         MENUITEM "Add Desktop Folder",          ID_EDIT_NEW_DTOP
         MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
         MENUITEM "Add Documents Folder",        ID_EDIT_NEW_MYDOCS
@@ -1478,6 +1621,7 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "&Refresh",                    ID_EDIT_REFRESH
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Paste\tCtrl+V",              ID_EDIT_PASTE
     END
     POPUP "PFSApp"
@@ -1485,6 +1629,7 @@ BEGIN
         MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
         MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
         MENUITEM "&Delete",                     ID_EDIT_DELETE
         MENUITEM "Rena&me",                     ID_EDIT_RENAME
@@ -1493,14 +1638,19 @@ BEGIN
     END
     POPUP "PFSDoc"
     BEGIN
+        POPUP "Choose Default"
+        BEGIN
+            MENUITEM "In-Package &App...",          ID_EDIT_SET_DEF
+            MENUITEM "In-Package App &Launcher...", ID_EDIT_SET_DEF2
+        END
+        MENUITEM SEPARATOR
         MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
         MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
         MENUITEM "&Delete",                     ID_EDIT_DELETE
         MENUITEM "Rena&me",                     ID_EDIT_RENAME
-        MENUITEM SEPARATOR
-        MENUITEM "Choose Default &App...",      ID_EDIT_SET_DEF
     END
     POPUP "PFSDir"
     BEGIN
@@ -1514,6 +1664,7 @@ BEGIN
         MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
         MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
         MENUITEM "&Delete",                     ID_EDIT_DELETE
         MENUITEM "Rena&me",                     ID_EDIT_RENAME
@@ -1547,6 +1698,7 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "&Refresh",                    ID_EDIT_REFRESH
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Paste\tCtrl+V",              ID_EDIT_PASTE
     END
     POPUP "RegKey"
@@ -1554,6 +1706,7 @@ BEGIN
         MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
         MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
         MENUITEM "&Delete",                     ID_EDIT_DELETE
         MENUITEM "Rena&me",                     ID_EDIT_RENAME
@@ -1563,12 +1716,14 @@ BEGIN
         MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
         MENUITEM "&Merged Contents",            ID_EDIT_MERGE
         MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
         MENUITEM "&Delete",                     ID_EDIT_DELETE
         MENUITEM "Rena&me",                     ID_EDIT_RENAME
     END
     POPUP "PFSNew"
     BEGIN
+        MENUITEM "Add Common Folder",           ID_EDIT_NEW_COMMON
         MENUITEM "Add Desktop Folder",          ID_EDIT_NEW_DTOP
         MENUITEM "Add Fonts Folder",            ID_EDIT_NEW_FONTS
         MENUITEM "Add Documents Folder",        ID_EDIT_NEW_MYDOCS
@@ -1589,6 +1744,23 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "Add &New Key",                ID_EDIT_NEW_KEY
     END
+    POPUP "PFSVDir"
+    BEGIN
+        POPUP "&Relocated To"
+        BEGIN
+            MENUITEM "In-Package &Base Folder",     ID_EDIT_RELTOROOT
+            MENUITEM "Out-of-Package &Relative Path", ID_EDIT_RELOUTREL
+            MENUITEM "Out-of-Package &Absolute Path", ID_EDIT_RELOUTABS
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
+        MENUITEM "&Merged Contents",            ID_EDIT_MERGE
+        MENUITEM SEPARATOR
+        MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
+        MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
+        MENUITEM "&Delete",                     ID_EDIT_DELETE
+        MENUITEM "Rena&me",                     ID_EDIT_RENAME
+    END
 END
 
 
@@ -1599,9 +1771,11 @@ END
 
 IDR_ACCEL ACCELERATORS DISCARDABLE 
 BEGIN
-    "A",            ID_FILE_ADD_APP,        VIRTKEY, CONTROL, NOINVERT
+    "A",            ID_EDIT_SELECT_ALL,     VIRTKEY, CONTROL, NOINVERT
     "D",            ID_EDIT_ADDDOC,         VIRTKEY, CONTROL, NOINVERT
     "F",            ID_EDIT_ADDFONT,        VIRTKEY, CONTROL, NOINVERT
+    "I",            ID_FILE_OPEN_DIRECT,    VIRTKEY, CONTROL, NOINVERT
+    "J",            ID_EDIT_SETTINGS,       VIRTKEY, CONTROL, NOINVERT
     "L",            ID_EDIT_LAUNCH_PREFS,   VIRTKEY, CONTROL, NOINVERT
     "N",            ID_FILE_NEW,            VIRTKEY, CONTROL, NOINVERT
     "O",            ID_FILE_OPEN,           VIRTKEY, CONTROL, NOINVERT
@@ -1610,7 +1784,8 @@ BEGIN
     "S",            ID_FILE_SAVE,           VIRTKEY, CONTROL, NOINVERT
     "U",            ID_EDIT_UPGRADERT,      VIRTKEY, CONTROL, NOINVERT
     "V",            ID_EDIT_PASTE,          VIRTKEY, CONTROL, NOINVERT
-    VK_DELETE,      ID_EDIT_DEL_LAUNCHER,   VIRTKEY, NOINVERT
+    VK_DELETE,      ID_EDIT_DELETE,         VIRTKEY, NOINVERT
+    "Z",            ID_FILE_OPEN_SYNCHD,    VIRTKEY, CONTROL, NOINVERT
 END
 
 #endif    // English (U.S.) resources

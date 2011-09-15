@@ -46,7 +46,7 @@ void PkgsList(HWND hPkgs, int numCols, packages& pkgs)
 	tstring         dir;
 	WIN32_FIND_DATA wfd;
 	LVITEM          lvi   = { LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-	tstring         mask  = gRuntime.dir + _T("\\Toolbox\\Quickies\\*");
+	tstring         mask  = gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + _T("Quickies") + PATHSEP + _T("*");
 	HANDLE          hFile = FindFirstFile(mask.c_str(), &wfd);
 	bool            okay  = hFile != INVALID_HANDLE_VALUE;
 
@@ -56,7 +56,7 @@ void PkgsList(HWND hPkgs, int numCols, packages& pkgs)
 			_tcscmp(wfd.cFileName, _T(".."))                   != 0 &&
 			(wfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ) == FILE_ATTRIBUTE_DIRECTORY )
 		{
-			dir = _T("Quickies\\") + tstring(wfd.cFileName);
+			dir = tstring(_T("Quickies")) + PATHSEP + wfd.cFileName;
 			PkgsList(hPkgs, dir, wfd.cFileName, pkgs);
 		}
 
@@ -91,8 +91,8 @@ void PkgsList(HWND hPrjs, ctstring& dir, LPCTSTR prj, packages& pkgs)
 	discovery::job  aruns;
 	tstring         arunss,   jrunss;
 	LVITEM          lvi   = { LVIF_TEXT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-	tstring         qdir  =  _T("Toolbox\\") + dir;
-	tstring         mask  =   gRuntime.dir + CHILDDIR + qdir + _T("\\*.exe");
+	tstring         qdir  =   tstring(_T("Toolbox")) + PATHSEP + dir;
+	tstring         mask  =   gRuntime.dir + PATHSEP + qdir    + PATHSEP + _T("*.exe");
 	HANDLE          hFile =   FindFirstFile(mask.c_str(), &wfd);
 	bool            okay  =   hFile != INVALID_HANDLE_VALUE;
 	bool            first =   true;
@@ -192,7 +192,7 @@ bool UpdateList(HWND hDlg)
 			prcs.clear();
 			runs.clear();
 
-			jdir = qdir == qcurr ? QUICKDNM : tstring(QWIKSDNM)+CHILDDIR+qdir;
+			jdir = qdir == qcurr ? QUICKDNM : tstring(QWIKSDNM)+PATHSEP+qdir;
 			discovery::JobResults(jdir.c_str(), qexe.c_str(), prcs, false);
 
 			for( crunIt pIt = prcs.begin(); pIt != prcs.end(); ++pIt )
@@ -379,6 +379,8 @@ bool UpdateList(HWND hDlg)
 // ----------------------------------------------------------------------------
 DWORD WINAPI DirChngProc(LPVOID pParam)
 {
+	CoInitialize(0);
+
 	HWND    hDlg    =  (HWND)pParam;
 	HANDLE  hChgs[] = { INVALID_HANDLE_VALUE,         INVALID_HANDLE_VALUE };
 	DWORD   filts[] = { FILE_NOTIFY_CHANGE_FILE_NAME, FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_ATTRIBUTES };
@@ -416,6 +418,7 @@ DWORD WINAPI DirChngProc(LPVOID pParam)
 			FindCloseChangeNotification(hChgs[c]);
 	}
 
+	CoUninitialize();
 	return 0;
 }
 
@@ -446,8 +449,8 @@ int GetSelected(HWND hDlg, tstring& selName, tstring& selApp)
 
 	if( selApp.size() )
 	{
-		tstring inip = newq  ?  gRuntime.dir + QUICKDIR +                   selApp + _T("_jauntePE.ini")
-							 :  gRuntime.dir + QWIKSDIR + name + CHILDDIR + selApp + _T("_jauntePE.ini");
+		tstring inip = newq  ?  gRuntime.dir + QUICKDIR +                  selApp + _T("_jauntePE.ini")
+							 :  gRuntime.dir + QWIKSDIR + name + PATHSEP + selApp + _T("_jauntePE.ini");
 		tstring inid = string::split(inip, true, true, false, false);
 
 		profile::SetIni(inip);

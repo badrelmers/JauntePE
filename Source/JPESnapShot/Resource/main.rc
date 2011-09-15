@@ -118,7 +118,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "Comments", "A JauntePE registry and special folders snapshot tool\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JPE SnapShot\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JPESnapShot\0"
@@ -181,7 +181,7 @@ BEGIN
     GROUPBOX        "Version",IDC_STATIC,7,7,211,40
     LTEXT           "JPE SnapShot Beta 0.6.0 (build 20101111-001)",
                     IDC_STATIC,41,19,171,8
-    LTEXT           "Copyright © 2006 - 2010 Redllar's Software",IDC_STATIC,
+    LTEXT           "Copyright © 2006 - 2010 JauntePE on SourceForge",IDC_STATIC,
                     41,28,171,8
     GROUPBOX        "Acknowledgements",IDC_STATIC,7,51,211,65
     CTEXT           "Main icon provided by and copyright © 2007 Lance Lueloff (aka Kundalini)",

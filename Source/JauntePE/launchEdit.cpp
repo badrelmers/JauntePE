@@ -48,19 +48,21 @@ HWND            ghDlg           = NULL;
 tdBasicDlgProc  gpBasicDlgProc  = NULL;
 tdPropSheetProc gpPropSheetProc = NULL;
 tdWizardDlgProc gpWizardDlgProc = NULL;
+HFONT           ghFont          = NULL;
 prefs*          gpPrefs         = NULL;
 
 }; // namespace launchEdit
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void launchEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc)
+void launchEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, HFONT hFont)
 {
 	ghModule        =  hModule;
 	ghDlg           =  hDlg;
 	gpBasicDlgProc  = (tdBasicDlgProc) BasicDlgProc;
 	gpPropSheetProc = (tdPropSheetProc)PropSheetProc;
 	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
+	ghFont          =  hFont;
 }
 
 // ----------------------------------------------------------------------------
@@ -68,6 +70,7 @@ bool launchEdit::Popup(prefs* newPrefs)
 {
 	static uint     idds[] = { IDD_LAUNCH_PREFS, IDD_LAUNCH_PREFS1, IDD_LAUNCH_PREFS2 };
 	static DLGPROC  prcs[] = { GeneralDlgProc,   StartupDlgProc,    PrePostDlgProc };
+	LPCDLGTEMPLATE  tmps[] = { NULL,             NULL,              NULL };
 
 	gpPrefs = newPrefs;
 
@@ -79,11 +82,19 @@ bool launchEdit::Popup(prefs* newPrefs)
 
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,   sizeof(psp[0]));
 		psp[p].dwSize      = sizeof(psp[0]);
 		psp[p].dwFlags     = PSP_PREMATURE | PSP_USECALLBACK;
+		psp[p].dwFlags    |= tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   = ghModule;
-		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pfnDlgProc  = prcs[p];
 	}
 
@@ -97,7 +108,15 @@ bool launchEdit::Popup(prefs* newPrefs)
 	psh.ppsp        = psp;
 	psh.pfnCallback = gpPropSheetProc;
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -305,7 +324,7 @@ BOOL CALLBACK launchEdit::PrePostDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LP
 				if( GetAppInPkg(hDlg, path) )
 				{
 					tstringi apth = gpPrefs->launcher.apath;
-					tstring  jped = gRuntime.wrkpath + _T("\\JPE");
+					tstring  jped = gRuntime.wrkpath + JPESHPTH;
 					path          = path::AbsToRelDir(jped, path);
 
 					if( path != apth )
@@ -319,7 +338,7 @@ BOOL CALLBACK launchEdit::PrePostDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LP
 				if( GetAppInPkg(hDlg, path) )
 				{
 					tstringi apth = gpPrefs->launcher.apath;
-					tstring  jped = gRuntime.wrkpath + _T("\\JPE");
+					tstring  jped = gRuntime.wrkpath + JPESHPTH;
 					path          = path::AbsToRelDir(jped, path);
 
 					if( path != apth )

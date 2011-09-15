@@ -71,7 +71,7 @@ HTREEITEM treeView::FindItem(HWND hWndTV, ctstring& fpath, HTREEITEM hRoot)
 		if( !TreeView_GetItem(hWndTV, &tvi) ) break;
 
 		bpath       =   tpath;
-		tpath      +=   tpath.size() ? _T("\\") : _T("");
+		tpath      +=   tpath.size() ? PATHSEP : _T("");
 		tpath      +=   text;
 		flag        =   TVGN_NEXT;
 

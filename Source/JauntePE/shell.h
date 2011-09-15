@@ -32,8 +32,9 @@ namespace shell
 void    StartLinks(bool internal=false);
 void    StopLinks(bool internal=false);
 
-bool    FileOps(SHFILEOPSTRUCT& fo, bool showWait);
+bool    FileOps(SHFILEOPSTRUCT& fo, bool showWait, bool showUI);
 void    GetLinkInfo(ctstring& pathLink, tstring* pathExe=NULL, tstring* pathWork=NULL, tstring* pathArgs=NULL, tstring* linkDesc=NULL, tstring* pathIco=NULL, int* icon=NULL);
+void    SetLinkInfo(ctstring& pathLink, tstring* pathExe=NULL, tstring* pathWork=NULL, tstring* pathArgs=NULL, tstring* linkDesc=NULL, tstring* pathIco=NULL, int* icon=NULL);
 
 tstring GetSpecialFolder(int s, bool abbrev);
 int     GetSpecialFolder(ctstring& path);

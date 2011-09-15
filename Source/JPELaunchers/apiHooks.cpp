@@ -382,6 +382,7 @@ tstring apiHooks::GetDriveDir(const tstrings& dllPaths)
 */
 	tstring drvdir = system::PathDir(dllPaths[0]);
 	return  drvdir + _T("\\");
+//	return  system::PathDir(dllPaths[0]);
 }
 
 // ----------------------------------------------------------------------------
@@ -518,7 +519,8 @@ int apiHooks::CreateProcessWithDLL(LPCTSTR appName, LPCTSTR cmdLine,
 			}
 		}
 
-		npath = GetDriveDir(dllPaths) + DELIM + npath;
+//		npath = GetDriveDir(dllPaths) + DELIM + npath;
+		npath = GetDriveDir(dllPaths) + npath;
 
 //		system::MsgBox(false, npath, _T("CreateProcessWithDLL - New PATH"));
 
@@ -526,13 +528,20 @@ int apiHooks::CreateProcessWithDLL(LPCTSTR appName, LPCTSTR cmdLine,
 
 		#ifdef _DEBUG
 		{
-			TCHAR*     msg = new TCHAR[npath.size()+1024];
-			_sntprintf(msg, SIZEOF(msg), _T("apiHooks::CreateProcessWithDLL: Path=\"%s\"\n"), npath.c_str());
-			OutputDebugString(msg);
-			delete []  msg;
+//			TCHAR*     msg = new TCHAR[npath.size()+1024];
+//			_sntprintf(msg, SIZEOF(msg), _T("apiHooks::CreateProcessWithDLL: Path=\"%s\"\n"), npath.c_str());
+//			OutputDebugString(msg);
+//			MessageBox(0, msg, _T("JPEPortable Path Var Contents"), MB_OK);
+//			delete []  msg;
+			system::MsgBox(false, npath, _T("CreateProcessWithDLL - New PATH"));
 		}
 		#endif
 	}
+
+#ifdef _DEBUG
+	if( currDir )
+		system::MsgBox(false, tstring(currDir), _T("CreateProcessWithDLL - currDir"));
+#endif
 
 	int   ret    = 0;
 	DWORD btype  = 0;

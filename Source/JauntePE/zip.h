@@ -27,13 +27,18 @@ public:
 	static bool UnZipToDirectory(HWND    hWnd, LPCTSTR zip, LPCTSTR dir, bool expDir=false, int numInFiles=0, LPCSTR* inFiles=NULL, int numExFiles=0, LPCSTR* exFiles=NULL);
 
 private:
-	static int  WINAPI DisplayBuf         (LPSTR buf, unsigned long size);
-	static int  WINAPI GetReplaceDlgRetVal(LPSTR filename);
-	static int  WINAPI Password           (LPSTR p, int n, LPCSTR m, LPCSTR name);
-	static void WINAPI ReceiveDllMessage  (unsigned long ucsize, unsigned long csiz, unsigned cfactor,
-										   unsigned mo, unsigned dy, unsigned yr, unsigned hh, unsigned mm,
-										   char c, LPSTR filename, LPSTR methbuf, unsigned long crc, char fCrypt);
-	static int  WINAPI ServiceCB          (LPCSTR filename, unsigned long osiz);
+	static BOOL CALLBACK ExtractDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+	static DWORD WINAPI  ExtractFunc(LPVOID pParam);
+	static bool          Extract(HWND hMain, HWND hMsg, LPCTSTR zip, LPCTSTR dir, bool expDir, int numInFiles, LPCSTR* inFiles, int numExFiles, LPCSTR* exFiles, const bool& quit);
+
+private:
+	static int  WINAPI DisplayBuf(LPSTR buf, unsigned long size);
+	static int  WINAPI ReplaceVal(LPSTR filename);
+	static int  WINAPI Password  (LPSTR p, int n, LPCSTR m, LPCSTR name);
+	static void WINAPI SendAppMsg(unsigned long ucsize, unsigned long csiz, unsigned cfactor,
+								  unsigned mo, unsigned dy, unsigned yr, unsigned hh, unsigned mm,
+								  char c, LPSTR filename, LPSTR methbuf, unsigned long crc, char fCrypt);
+	static int  WINAPI ServiceCB (LPCSTR filename, unsigned long osiz);
 };
 
 #endif

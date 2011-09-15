@@ -20,16 +20,13 @@
 #include "frameWork.h"
 
 // ----------------------------------------------------------------------------
-class msi
+namespace msi
 {
-public:
-	static bool IsValid           (LPCTSTR msi);
-	static bool InstallToDirectory(HWND    hWnd, LPCTSTR msi, LPCTSTR dir);
 
-private:
-	static BOOL CALLBACK ExtractDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
-	static DWORD WINAPI  ExtractFunc(LPVOID pParam);
-	static bool          Extract(HWND hMain, HWND hMsg, LPCTSTR msi, LPCTSTR dir, const bool& quit);
+bool IsValid(LPCTSTR msi);
+void Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc, HFONT hFont);
+bool InstallToDirectory(HWND hWnd, LPCTSTR msi, LPCTSTR dir, bool& quit);
+
 };
 
 #endif

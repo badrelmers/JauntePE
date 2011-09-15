@@ -147,7 +147,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A launcher for api-hooking plugins that are injected into the launched processes.\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE application (ANSI)\0"
             VALUE "FileVersion", "0.5.2.0\0"
             VALUE "InternalName", "JauntePE\0"
@@ -190,7 +190,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "An application-specific JauntePE portable launcher\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE portable launcher (ANSI)\0"
             VALUE "FileVersion", "0.5.2.0\0"
             VALUE "InternalName", "JauntePE Portable\0"
@@ -233,7 +233,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A command line launcher for api-hooking plugins that are injected into the launched processes.\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE application (ANSI)\0"
             VALUE "FileVersion", "0.5.2.0\0"
             VALUE "InternalName", "JauntePE CLI\0"
@@ -276,7 +276,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A launcher for api-hooking plugins that are injected into the launched processes.\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE application (Unicode)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JauntePE\0"
@@ -319,7 +319,7 @@ BEGIN
         BLOCK "000004b0"
         BEGIN
             VALUE "Comments", "A command line launcher for api-hooking plugins that are injected into the launched processes.\0"
-            VALUE "CompanyName", "Redllar's Software\0"
+            VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE application (Unicode)\0"
             VALUE "FileVersion", "0.6.0\0"
             VALUE "InternalName", "JauntePE CLI\0"
@@ -345,7 +345,7 @@ VS_VERSION_INFO$(MINB_UC) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,4,0
+ FILEVERSION 0,6,5,0
  PRODUCTVERSION 0,6,7,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -364,7 +364,7 @@ BEGIN
             VALUE "Comments", "An application-specific JauntePE portable launcher\0"
             VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE portable launcher (Unicode)                           .\0"
-            VALUE "FileVersion", "0.6.4\0"
+            VALUE "FileVersion", "0.6.5\0"
             VALUE "InternalName", "JauntePE Portable\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
@@ -455,7 +455,7 @@ BEGIN
     GROUPBOX        "Version",IDC_STATIC,7,7,261,44
     CTEXT           "JauntePE Beta 0.6.0 (build 20101111-001)",IDC_STATIC,13,
                     19,249,8
-    CTEXT           "Copyright © 2006 - 2010 Redllar's Software",IDC_STATIC,
+    CTEXT           "Copyright © 2006 - 2010 JauntePE on SourceForge",IDC_STATIC,
                     13,27,249,8
     CTEXT           "version",IDC_VERSION,13,35,249,8
     GROUPBOX        "Acknowledgements",IDC_STATIC,7,56,261,149

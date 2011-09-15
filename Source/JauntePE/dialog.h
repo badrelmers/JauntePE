@@ -31,6 +31,9 @@ namespace dlg
 
 void     Init(HMODULE hModule, ctstring& appname);
 
+int            CreateModal(HINSTANCE hMod, HWND hPar, uint dlgID, DLGPROC proc, LPARAM param, HFONT hFontToUse);
+LPCDLGTEMPLATE Load(HINSTANCE hMod, uint dlgID, HFONT hFontToUse);
+
 void     Init(HWND hDlg);
 void     Quit(HWND hDlg, int thread);
 

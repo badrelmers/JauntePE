@@ -2636,7 +2636,7 @@ int CheckPortable(ctstring& path, portData* pBuild, pipeData* pRunData)
 		tstring fdo        = fvi.GetFileDescription();
 		tstring ino        = fvi.GetInternalName();
 		bool    jpecm      = cmo   == cms[0] || cmo == cms[1] || cmo == cms[2];
-		bool    jpecn      = cno   == _T("Redllar's Software");
+		bool    jpecn      = cno   == _T("JauntePE on SourceForge");
 		bool    jpefd      = fdo   == fds[0] || fdo == fds[1] || fdo == fds[2];
 		bool    jpein      = ino   == ins[0] || ino == ins[1] || ino == ins[2];
 		bool    jpe        = jpecm && jpecn  && jpefd  && jpein;

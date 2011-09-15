@@ -54,7 +54,7 @@ echo ".png\" width='95%'></center>";
 	<ul>
 	<li><a href="tests.html">Testing</a></li>
 	<li><a href="http://sourceforge.net/apps/phpbb/jauntepe/index.php">Forums</a></li>
-	<li><a href="http://sourceforge.net/projects/jauntepe/files/">Downloads</a></li>
+	<li><a href="downloads.html">Downloads</a></li>
 	</ul>
 </li>
 </ul> 

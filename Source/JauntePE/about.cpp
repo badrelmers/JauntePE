@@ -36,22 +36,25 @@ typedef BOOL (CALLBACK *tdBasicDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPA
 HMODULE        ghModule       = NULL;
 HWND           ghDlg          = NULL;
 tdBasicDlgProc gpBasicDlgProc = NULL;
+HFONT          ghFont         = NULL;
 
 }; // namespace about
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void about::Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc)
+void about::Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc, HFONT hFont)
 {
 	ghModule       =  hModule;
 	ghDlg          =  hDlg;
 	gpBasicDlgProc = (tdBasicDlgProc)BasicDlgProc;
+	ghFont         =  hFont;
 }
 
 // ----------------------------------------------------------------------------
 bool about::Popup()
 {
-	DialogBox(ghModule, MAKEINTRESOURCE(IDD_ABOUT_NEW), ghDlg, AboutDlgProc);
+//	DialogBox(ghModule, MAKEINTRESOURCE(IDD_ABOUT_NEW), ghDlg, AboutDlgProc);
+	dlg::CreateModal(ghModule, ghDlg, IDD_ABOUT_NEW, AboutDlgProc, 0, ghFont);
 	return true;
 }
 

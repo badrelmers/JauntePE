@@ -30,7 +30,7 @@
 namespace regEdit
 {
 
-void Init(HMODULE hModule, HWND hDlg, ctstring& editStringTitle, ctstring& editExpandedStringTitle, void* BasicDlgProc);
+void Init(HMODULE hModule, HWND hDlg, ctstring& editStringTitle, ctstring& editExpandedStringTitle, void* BasicDlgProc, HFONT hFont);
 bool Popup(regKey& reg, HKEY hcur, ctstring& curr, ctstring& name, ctstring& label, DWORD type, bool& update);
 
 };

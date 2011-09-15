@@ -33,13 +33,13 @@
 namespace pkgMake
 {
 
-void Init(HMODULE hModule,  HWND   hDlg,    void*  PropSheetProc,  void*    WizardDlgProc, void* BasicDlgProc);
+void Init(HMODULE hModule,  HWND   hDlg,    void*  PropSheetProc,  void*    WizardDlgProc, void* BasicDlgProc, HFONT hFont);
 bool PopupNewAll (pkgData&  pdata, pkgApp&  papp,  pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR title);
 bool PopupAddAll (pkgApp&   papp,  pkgDocs& pdocs, pkgFnts& pfont, LPCTSTR  title);
 bool PopupAddApp (pkgApp&   papp,  LPCTSTR  title);
 bool PopupAddDoc (pkgDocs&  pdocs, LPCTSTR  title);
 bool PopupAddFont(pkgFnts&  pfont, LPCTSTR  title);
-bool PopupSelApp (tstrings& exes);
+bool PopupSelApp (tstrings& exes,  bool     launchers);
 
 };
 

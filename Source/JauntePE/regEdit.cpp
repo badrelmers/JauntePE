@@ -19,11 +19,11 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#include "resource.h"
 #include "regEdit.h"
 #include "hexEdit.h"
 #include "dialog.h"
 #include "string.h"
-#include "resource.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -71,6 +71,7 @@ HWND           ghDlg                     =  NULL;
 tstring        gEditStringTitle          = _T("Edit String Value");
 tstring        gEditExpandedStringTitle  = _T("Edit Expanded String Value");
 tdBasicDlgProc gpBasicDlgProc            =  NULL;
+HFONT          ghFont                    =  NULL;
 
 }; // namespace regEdit
 
@@ -94,13 +95,14 @@ tdBasicDlgProc gpBasicDlgProc            =  NULL;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void regEdit::Init(HMODULE hModule, HWND hDlg, ctstring& editStringTitle, ctstring& editExpandedStringTitle, void* BasicDlgProc)
+void regEdit::Init(HMODULE hModule, HWND hDlg, ctstring& editStringTitle, ctstring& editExpandedStringTitle, void* BasicDlgProc, HFONT hFont)
 {
 	ghModule                 =  hModule;
 	ghDlg                    =  hDlg;
 	gEditStringTitle         =  editStringTitle;
 	gEditExpandedStringTitle =  editExpandedStringTitle;
 	gpBasicDlgProc           = (tdBasicDlgProc)BasicDlgProc;
+	ghFont                   =  hFont;
 }
 
 // ----------------------------------------------------------------------------
@@ -125,7 +127,8 @@ bool regEdit::Popup(regKey& reg, HKEY hcur, ctstring& curr, ctstring& name, ctst
 		dat.name =  label;
 		dat.data = (LPCTSTR)data;
 
-		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_STRING), ghDlg, StringDlgProc, (LPARAM)&dat) == IDOK )
+//		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_STRING), ghDlg, StringDlgProc, (LPARAM)&dat) == IDOK )
+		if( dlg::CreateModal(ghModule, ghDlg, IDD_EDIT_STRING, StringDlgProc, (LPARAM)&dat, ghFont) == IDOK )
 		{
 			if( dat.data != (LPCTSTR)data )
 			{
@@ -141,7 +144,8 @@ bool regEdit::Popup(regKey& reg, HKEY hcur, ctstring& curr, ctstring& name, ctst
 		dat.name =  label;
 		dat.data = *((DWORD*)data);
 
-		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_DWORD), ghDlg, DWORDDlgProc, (LPARAM)&dat) == IDOK )
+//		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_DWORD), ghDlg, DWORDDlgProc, (LPARAM)&dat) == IDOK )
+		if( dlg::CreateModal(ghModule, ghDlg, IDD_EDIT_DWORD, DWORDDlgProc, (LPARAM)&dat, ghFont) == IDOK )
 		{
 			if( dat.data != *(DWORD*)data )
 			{
@@ -165,7 +169,8 @@ bool regEdit::Popup(regKey& reg, HKEY hcur, ctstring& curr, ctstring& name, ctst
 			cnt++;
 		}
 
-		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_MULTISZ), ghDlg, MultiSzDlgProc, (LPARAM)&dat) == IDOK )
+//		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_MULTISZ), ghDlg, MultiSzDlgProc, (LPARAM)&dat) == IDOK )
+		if( dlg::CreateModal(ghModule, ghDlg, IDD_EDIT_MULTISZ, MultiSzDlgProc, (LPARAM)&dat, ghFont) == IDOK )
 		{
 			bool chgd = dat.data.size() != cnt;
 
@@ -221,7 +226,8 @@ bool regEdit::Popup(regKey& reg, HKEY hcur, ctstring& curr, ctstring& name, ctst
 		for( size_t b = 0; b < szdt; b++ )
 			dat.data.push_back(data[b]);
 
-		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_BINARY), ghDlg, BinaryDlgProc, (LPARAM)&dat) == IDOK )
+//		if( DialogBoxParam(ghModule, MAKEINTRESOURCE(IDD_EDIT_BINARY), ghDlg, BinaryDlgProc, (LPARAM)&dat) == IDOK )
+		if( dlg::CreateModal(ghModule, ghDlg, IDD_EDIT_BINARY, BinaryDlgProc, (LPARAM)&dat, ghFont) == IDOK )
 		{
 			bool chgd = dat.data.size() != szdt;
 

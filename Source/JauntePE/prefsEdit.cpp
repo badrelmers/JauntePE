@@ -44,18 +44,20 @@ HWND            ghDlg           = NULL;
 tdBasicDlgProc  gpBasicDlgProc  = NULL;
 tdPropSheetProc gpPropSheetProc = NULL;
 tdWizardDlgProc gpWizardDlgProc = NULL;
+HFONT           ghFont          = NULL;
 
 }; // namespace prefsEdit
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void prefsEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc)
+void prefsEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, HFONT hFont)
 {
 	ghModule        =  hModule;
 	ghDlg           =  hDlg;
 	gpBasicDlgProc  = (tdBasicDlgProc) BasicDlgProc;
 	gpPropSheetProc = (tdPropSheetProc)PropSheetProc;
 	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
+	ghFont          =  hFont;
 }
 
 // ----------------------------------------------------------------------------
@@ -83,6 +85,7 @@ bool prefsEdit::Popup()
 	static uint    idds[] = { IDD_PREFS_GENERAL, IDD_PREFS_LOCALE };
 	static DLGPROC prcs[] = { GeneralDlgProc,    LocaleDlgProc };
 	static LPARAM  prms[] = { (LPARAM)NULL,      (LPARAM)NULL };
+	LPCDLGTEMPLATE tmps[] = { NULL,              NULL };
 
 	tstring         title  = JPEAPPNM _T(" Settings");
 	tstring         text   = main::LoadText(title);
@@ -93,11 +96,19 @@ bool prefsEdit::Popup()
 
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,   sizeof(psp[0]));
 		psp[p].dwSize      = sizeof(psp[0]);
 		psp[p].dwFlags     = PSP_PREMATURE;
+		psp[p].dwFlags    |= tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   = ghModule;
-		psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pfnDlgProc  = prcs[p];
 		psp[p].lParam      = prms[p];
 	}
@@ -112,7 +123,15 @@ bool prefsEdit::Popup()
 	psh.ppsp        = psp;
 	psh.pfnCallback = gpPropSheetProc;
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -182,8 +201,8 @@ BOOL CALLBACK prefsEdit::LocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			dlg::SetCtlTxt(hDlg, IDC_LANGUAGE, lang);
 			dlg::SetCtlTxt(hDlg, IDC_LOCALE,   locale);
 
-			tstring locdir     = gRuntime.dir + _T("\\Toolbox\\Locales");
-			tstring localePath = locdir + _T("\\") + locale + _T(".cfg");
+			tstring locdir     = gRuntime.dir + PATHSEP + _T("Toolbox") +  PATHSEP + _T("Locales");
+			tstring localePath = locdir       + PATHSEP +  locale       + _T(".cfg");
 
 			if( !path::Exists(localePath) )
 				ShowWindow(GetDlgItem(hDlg, IDC_TEXT1), SW_SHOW);
@@ -201,7 +220,7 @@ BOOL CALLBACK prefsEdit::LocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			HDC      hDC    =  GetDC(hCB);
 			tstring  locaUS = _T("en-US");
 			LANGID   langUS =  locale::GetLangID(locaUS.c_str());
-			tstring  locdir =  gRuntime.dir + _T("\\Toolbox\\Locales");
+			tstring  locdir =  gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + _T("Locales");
 			HFONT    hFont  = (HFONT)SendMessage(hCB, WM_GETFONT, 0, 0);
 			HGDIOBJ  hFontO =  SelectObject(hDC, hFont);
 
@@ -262,7 +281,7 @@ BOOL CALLBACK prefsEdit::LocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					{
 						tstrings paths;
 						size_t   p      =  langID - USRLANG1;
-						tstring  locdir =  gRuntime.dir + _T("\\Toolbox\\Locales");
+						tstring  locdir =  gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + _T("Locales");
 
 						main::FindFiles(locdir.c_str(), _T("*.cfg"), paths);
 						std::sort(paths.begin(), paths.end());
@@ -288,7 +307,8 @@ BOOL CALLBACK prefsEdit::LocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			{
 				tstring locale;
 
-				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS_CREATE_LOCALE), hDlg, MakeLocaleDlgProc, (LPARAM)&locale) == IDOK )
+//				if( DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_PREFS_CREATE_LOCALE), hDlg, MakeLocaleDlgProc, (LPARAM)&locale) == IDOK )
+				if( dlg::CreateModal(gRuntime.hModule, hDlg, IDD_PREFS_CREATE_LOCALE, MakeLocaleDlgProc, (LPARAM)&locale, gRuntime.hFont) == IDOK )
 				{
 					if( locale.size() )
 						SendMessage(hDlg, WM_APP, 0, (LPARAM)locale.c_str());
@@ -323,7 +343,7 @@ BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 			HDC      hDC     =  GetDC(hCB);
 			tstring  locaUS  = _T("en-US");
 			LANGID   langUS  =  locale::GetLangID(locaUS.c_str());
-			tstring  locdir  =  gRuntime.dir + _T("\\Toolbox\\Locales");
+			tstring  locdir  =  gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + _T("Locales");
 			HFONT    hFont   = (HFONT)SendMessage(hCB, WM_GETFONT, 0, 0);
 			HGDIOBJ  hFontO  =  SelectObject(hDC, hFont);
 			tstrings locales =  locale::GetLocaleStrings();
@@ -404,7 +424,7 @@ BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 #endif
 			if(    !hGlobal )  break;
 
-			tstring ldpath  =  gRuntime.dir    + _T("\\Toolbox\\Locales\\");
+			tstring ldpath  =  gRuntime.dir    +  PATHSEP + _T("Toolbox") + PATHSEP + _T("Locales") + PATHSEP;
 			tstring enpath  =  ldpath          + _T("en-US.cfg");
 			tstring nupath  =  ldpath + locale + _T(".cfg");
 			LPCTSTR pData   = (LPCTSTR)GlobalLock(hGlobal);
@@ -484,13 +504,13 @@ BOOL CALLBACK prefsEdit::MakeLocaleDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, 
 					break;
 				}
 
-				WritePrivateProfileString(ensect, NULL, NULL, nupath.c_str());
+				WritePrivateProfile(ensect, (LPCTSTR)NULL, (LPCTSTR)NULL, nupath);
 
 				for( size_t k = 0; k < enkeys.size(); k++ )
 				{
 					enkey = enkeys[k].c_str();
 					nuval = nuvals[k].size() ? nuvals[k].c_str() :  nukeys[k].c_str();
-					WritePrivateProfileString(ensect, enkey, nuval, nupath.c_str());
+					WritePrivateProfile(ensect, enkey, nuval, nupath);
 				}
 			}
 

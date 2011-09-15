@@ -223,6 +223,10 @@ SOURCE=..\..\..\Source\JauntePE\Resource\main.rc
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\msgDlg.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\msiX.cpp
 
 !IF  "$(CFG)" == "JauntePE - Win32 DebugA"
@@ -288,11 +292,19 @@ SOURCE=..\..\..\Source\JauntePE\support.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\syncDirs.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\treeView.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\version.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\waitDlg.cpp
 # End Source File
 # Begin Source File
 
@@ -364,6 +376,10 @@ SOURCE=..\..\..\Source\JauntePE\main.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\msgDlg.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\msiX.h
 # End Source File
 # Begin Source File
@@ -412,11 +428,19 @@ SOURCE=..\..\..\Source\JauntePE\support.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JauntePE\syncDirs.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JauntePE\treeView.h
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\Source\JauntePE\version.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\Source\JauntePE\waitDlg.h
 # End Source File
 # Begin Source File
 

@@ -17,12 +17,18 @@
 #include "msiX.h"
 #include "cabX.h"
 #include "main.h"
+#include "path.h"
+#include "shell.h"
 #include "dialog.h"
 #include "string.h"
+#include "waitDlg.h"
+#include "registry.h"
 #include "resource.h"
 
 #ifdef   _DEBUG
-#define  _DEBUGNFO
+//#define  _DEBUGNFO
+#define  _DEBUGCATCH
+#define  _DEBUGTESTUI
 //#define  _DEBUGRUN
 #endif
 
@@ -57,25 +63,38 @@
 // ----------------------------------------------------------------------------
 namespace msiX
 {
+
+// ----------------------------------------------------------------------------
 class   dbase;
 class   view;
 class   record;
+class   gui;
+class   dialog;
 struct  media;
 struct  folder;
 struct  file;
+struct  registry;
+struct  shortcut;
 struct  extractParms;
 
 // ----------------------------------------------------------------------------
 tstring defaultDir(dbase& db);
-bool    expandCAB(HWND hMsg, LPCTSTR dir, LPCTSTR file, LPCBYTE data, size_t dasz, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles, tstrings& files);
+bool    expandCAB(HWND hMsg, LPCTSTR dir, LPCTSTR file, LPCBYTE data, size_t dasz, const array<msiX::folder>& dbdirs, array<msiX::file>& dbfiles, tstrings& files);
 bool    cabCallback(bool open, ctstring& file, ctstring& path, size_t size, void* pv);
-tstring getDirFullPath(dbase& db, LPCTSTR dir);
+//tstring getDirFullPath(dbase& db, LPCTSTR dir);
+tstring getDirFullPath(ctstring& dir, const array<msiX::folder>& dbdirs);
 int     getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dirs);
-tstring getDirPropertyPath(ctstring& dir, ctstring& product, bool& stop);
+tstring getDirPropertyPath(ctstring& dir, bool& stop);
 tstring getFileComponent(dbase& db, tstring& file, int seq);
 bool    getFileDirectoryInfo(HWND hMsg, dbase& db, ctstring& product, array<msiX::folder>& dbdirs, array<msiX::file>& dbfiles);
-bool    getMediaCabinetInfo (HWND hMsg, dbase& db, array<msiX::media>& dbcabs, int& maxSeq);
+tstring getFileFullPath(ctstring& file, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles);
+bool    getMediaCabinetInfo(HWND hMsg, dbase& db, array<msiX::media>& dbcabs, int& maxSeq);
+tstring getJPETokenizedPath(ctstring& path);
 tstring getProperty(dbase& db, ctstring& name);
+bool    getRegistryInfo(dbase& db, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles, array<msiX::registry>& dbregs);
+bool    getShortcutInfo(dbase& db, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles, array<msiX::shortcut>& dblnks);
+tstring getUntokenized(dbase& db, ctstring& str);
+tstring getUntokenizedPath(ctstring& value, const array<msiX::folder>& dbdirs, bool jpeTokenize);
 tstring getValue(dbase& db, ctstring& gettbl, ctstring& getcol, ctstring& keycol, ctstring& keyval);
 
 // ----------------------------------------------------------------------------
@@ -103,10 +122,12 @@ public:
 	bool open (LPCTSTR   msi) { return MsiOpenDatabase(msi, MSIDBOPEN_READONLY, &hDBase) == ERROR_SUCCESS; }
 	void close()              { if( hDBase ) MsiCloseHandle(hDBase); hDBase = 0; }
 
+	MSIHANDLE handle() const  { return hDBase; }
+
 private:
+	friend class gui;
 	friend class view;
 
-	MSIHANDLE handle() const  { return hDBase; }
 	MSIHANDLE hDBase;
 };
 
@@ -117,8 +138,8 @@ public:
 	 view(dbase& db) { hDBase = db.handle(); hView = 0; }
 	~view()          { close(); }
 
-	bool open(tstring& sql) { return open(sql.c_str()); }
-	bool open(LPCTSTR  sql)
+	bool open(ctstring& sql) { return open(sql.c_str()); }
+	bool open(LPCTSTR   sql)
 	{
 		bool ret       = MsiDatabaseOpenView(hDBase, sql, &hView) == ERROR_SUCCESS;
 		if(  ret ) ret = MsiViewExecute(hView, 0) == ERROR_SUCCESS;
@@ -138,8 +159,9 @@ public:
 private:
 	friend class record;
 
-	MSIHANDLE hDBase, hView;
 	MSIHANDLE handle() const { return hView; }
+	MSIHANDLE hDBase;
+	MSIHANDLE hView;
 };
 
 // ----------------------------------------------------------------------------
@@ -231,7 +253,58 @@ public:
 	}
 
 private:
-	MSIHANDLE hView, hRecord;
+	MSIHANDLE hView;
+	MSIHANDLE hRecord;
+};
+
+// ----------------------------------------------------------------------------
+class gui
+{
+public:
+	 gui(dbase& db) { hDBase = db.handle(); hGUI = 0; }
+	~gui() { close(); }
+
+	bool open()
+	{
+		return MsiEnableUIPreview(hDBase, &hGUI) == ERROR_SUCCESS;
+	}
+
+	void close()
+	{
+		if( hGUI )
+		{
+			MsiCloseHandle(hGUI);
+			hGUI = 0;
+		}
+	}
+
+private:
+	friend class dialog;
+
+	MSIHANDLE handle() const { return hGUI; }
+	MSIHANDLE hDBase;
+	MSIHANDLE hGUI;
+};
+
+// ----------------------------------------------------------------------------
+class dialog
+{
+public:
+	 dialog(gui& ui) { hGUI = ui.handle(); }
+	~dialog() { close(); }
+
+	bool open(LPCTSTR name)
+	{
+		return MsiPreviewDialog(hGUI, name) == ERROR_SUCCESS;
+	}
+
+	void close()
+	{
+		MsiPreviewDialog(hGUI, 0);
+	}
+
+private:
+	MSIHANDLE hGUI;
 };
 
 // ----------------------------------------------------------------------------
@@ -259,11 +332,8 @@ struct media
 // ----------------------------------------------------------------------------
 struct folder
 {
-	bool operator<(const folder& p) const
-	{
-//		return _tcsicmp(key.c_str(), p.key.c_str()) < 0;
-		return key < p.key;
-	}
+	bool operator==(const folder& p) const { return key == p.key; }
+	bool operator< (const folder& p) const { return key <  p.key; }
 
 	tstring key;  // matched to by other tables
 	tstring path; // "target" relative path of default names
@@ -273,23 +343,110 @@ struct folder
 // ----------------------------------------------------------------------------
 struct file
 {
+	bool operator==(const file& p) const { return key == p.key; }
+	bool operator< (const file& p) const { return key <  p.key; }
+
+	tstring key;    // matched to by other tables (this is the file's cab file name)
 	tstring name;
 	int     size;
+	int     seq;
 	int     folder; // index into folder array - -1 if no match found
+};
+
+// ----------------------------------------------------------------------------
+struct registry
+{
+	void clear()
+	{
+		hKey    = 0;
+		valtype = vallen = 0;
+		key     = root   = keyname = valname = _T("");
+		addkey  = false;
+
+		value.clear();
+	}
+
+	HKEY        hKey;
+	DWORD       valtype;
+	DWORD       vallen;
+	tstring     key;
+	tstring     root;
+	tstring     keyname;
+	tstring     valname;
+	bool        addkey;
+	array<BYTE> value;
+};
+
+// ----------------------------------------------------------------------------
+struct shortcut
+{
+	void clear()
+	{
+		key = dir = name = target = args = desc = hotkey = icon = iconIndex = showCmd = wrkDir = _T("");
+	}
+
+	tstring key;
+	tstring dir;
+	tstring name;
+	tstring target;
+	tstring args;
+	tstring desc;
+	tstring hotkey;
+	tstring icon;
+	tstring iconIndex;
+	tstring showCmd;
+	tstring wrkDir;
 };
 
 // ----------------------------------------------------------------------------
 struct extractParms
 {
-	HWND    hMain;
-	HWND    hMsg;
-	tstring msi;
-	tstring dir;
-	bool    quit;
-	int     rc;
+	HWND     hMain;
+	HWND     hMsg;
+	tstring  msi;
+	tstring  dir;
+	tstrings comps; // components for user selected features to be installed
+	bool     quit;
+	int      rc;
 };
 
 }; // namespace msiX
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+namespace msi
+{
+
+struct feature
+{
+	bool operator==(const feature& p) const { return hItem == p.hItem; }
+
+	void clear() { hItem = 0; feat = title = desc = path = _T(""); display = -1; }
+
+	HTREEITEM hItem;
+	tstring   feat;
+	tstring   title;
+	tstring   desc;
+	tstring   path;
+	int       display;
+};
+
+BOOL CALLBACK  InstallDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK  ExtractDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+DWORD WINAPI   ExtractFunc(LPVOID pParam);
+bool           Extract(HWND hMain, HWND hMsg, LPCTSTR msi, LPCTSTR dir, const bool& quit);
+
+array<feature> AddFeatures(msiX::dbase& db, array<msiX::folder>& dbdirs, ctstring& product, ctstring& fpar, HWND hTree, HTREEITEM hPar);
+void           SetFeaturesState(HWND hTree, HTREEITEM hItem, bool checked);
+
+typedef BOOL (CALLBACK *tdBasicDlgProc)(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+HMODULE        ghModule       = NULL;
+HWND           ghDlg          = NULL;
+tdBasicDlgProc gpBasicDlgProc = NULL;
+HFONT          ghFont         = NULL;
+
+}; // namespace msi
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -303,7 +460,17 @@ bool msi::IsValid(LPCTSTR msi)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool msi::InstallToDirectory(HWND hWnd, LPCTSTR msi, LPCTSTR dir)
+void msi::Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc, HFONT hFont)
+{
+	ghModule       =  hModule;
+	ghDlg          =  hDlg;
+	gpBasicDlgProc = (tdBasicDlgProc)BasicDlgProc;
+	ghFont         =  hFont;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool msi::InstallToDirectory(HWND hWnd, LPCTSTR msi, LPCTSTR dir, bool& quit)
 {
 	msiX::extractParms parms;
 
@@ -314,7 +481,260 @@ bool msi::InstallToDirectory(HWND hWnd, LPCTSTR msi, LPCTSTR dir)
 	parms.quit  = false;
 	parms.rc    = 0;
 
-	return DialogBoxParam(gRuntime.hModule, MAKEINTRESOURCE(IDD_WAIT), hWnd, ExtractDlgProc, (LPARAM)&parms) == IDOK;
+	quit        = true;
+
+#ifdef _DEBUGTESTUI
+/*	// various attempts to get the .msi packages gui working so that we can get the
+	// various propertys populated via user interaction instead of via defaults
+	// no such luck so far
+
+	msiX::dbase db(msi);
+
+	if( db.open() )
+	{
+		// the following works, even when the msi service is not running and is disabled,
+		// but the user can't interact with the dialog box since it's shown in "preview" mode
+//		msiX::gui ui(db);
+//		ui.open();
+//		msiX::dialog dbox(ui);
+//		dbox.open(_T("WelcomeDlg"));
+//		Sleep(15000);
+
+		MSIHANDLE hProduct =  0;
+		tstring   pkg      = _T("#") + string::totstr(db.handle());
+
+		if( MsiOpenPackage(pkg.c_str(), &hProduct) == ERROR_SUCCESS )
+		{
+			// the DoAction call fails with ERROR_FUNCTION_NOT_CALLED even when the msi
+			// service is running and enabled - the docs say the error message indicates
+			// that "The action was not found." - but it exists in the InstallUISequence table
+			uint ec;
+			if( (ec = MsiDoAction(hProduct, _T("WelcomeDlg"))) == ERROR_SUCCESS )
+			// the following works but attempts to do a regular msi service based install
+//			if( (ec = MsiDoAction(hProduct, _T("INSTALL"))) == ERROR_SUCCESS )
+			// neither of the following works - maybe because TARGETDIR was not set?
+//			if( (ec = MsiDoAction(hProduct, _T("ADMIN"))) == ERROR_SUCCESS )
+//			if( (ec = MsiDoAction(hProduct, _T("InstallAdminPackage"))) == ERROR_SUCCESS )
+				MessageBox(hWnd, _T("Success"), _T("MsiDoAction"), MB_OK);
+			else
+				MessageBox(hWnd, _T("Failure"), _T("MsiDoAction"), MB_OK);
+
+			MsiCloseHandle(hProduct);
+		}
+	}
+
+	return false;*/
+
+//	if( DialogBoxParam(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_INSTALL_MSI), hWnd, InstallDlgProc, 0) != IDOK )
+	if( dlg::CreateModal(ghModule, ghDlg, IDD_INSTALL_MSI, InstallDlgProc, (LPARAM)&parms, ghFont) != IDOK )
+		return true;
+
+	if( parms.comps.empty() )
+		return true;
+
+#endif
+
+	bool   ret = waitDlg::Begin(hWnd, ExtractDlgProc, ExtractFunc, &parms);
+	quit       = parms.quit;
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+BOOL CALLBACK msi::InstallDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	static msiX::extractParms* pParms;
+	static array<feature>      gFeats;
+
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
+
+			if( pParms = (msiX::extractParms*)lParam )
+			{
+				gFeats.clear();
+
+				tstring             fpar;
+				array<msiX::folder> dbdirs;
+				array<feature>      subfs, newfs;
+				msiX::dbase         db(pParms->msi);
+
+				HWND           hTree   = GetDlgItem (hDlg, IDC_LIST);
+				SetWindowLong (hTree,  GWL_STYLE,  GetWindowLong(hTree, GWL_STYLE) | TVS_CHECKBOXES);
+				tstring        product = msiX::getProperty(db, _T("ProductName"));
+				int            ndirs   = msiX::getDirFullPaths(db, product, dbdirs);
+				array<feature> feats   = AddFeatures(db, dbdirs, product, fpar, hTree, TVI_ROOT);
+
+				while( feats.size() )
+				{
+					gFeats.insert(gFeats.end(), feats.begin(), feats.end());
+
+					for( size_t f = 0; f < feats.size(); f++ )
+					{
+						subfs = AddFeatures(db, dbdirs, product, feats[f].feat, hTree, feats[f].hItem);
+						newfs.insert(newfs.end(), subfs.begin(), subfs.end());
+					}
+
+					feats = newfs;
+					newfs.clear();
+				}
+			}
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK && pParms )
+			{
+				tstring     comp;
+				msiX::dbase db(pParms->msi);
+				HWND        hTree = GetDlgItem(hDlg, IDC_LIST);
+
+				for( size_t f = 0; f < gFeats.size(); f++ )
+				{
+					if( TreeView_GetCheckState(hTree, gFeats[f].hItem) )
+					{
+						msiX::view   fcv(db);
+						tstring      sql = _T("SELECT Component_ FROM FeatureComponents WHERE Feature_ = '") + tstring(gFeats[f].feat) + _T("'");
+
+						if( fcv.open(sql) )
+						{
+							msiX::record fcr(fcv);
+
+							while( fcr.fetch() )
+							{
+								if( fcr.get(1, comp) )
+								{
+									if( std::find(pParms->comps.begin(), pParms->comps.end(), comp) == pParms->comps.end() )
+										pParms->comps.push_back(comp);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == NM_CLICK )
+			{
+				DWORD         mpos    =   GetMessagePos();
+				POINTS        cpos    =   MAKEPOINTS(mpos);
+				TVHITTESTINFO hti     = { cpos.x, cpos.y, 0, 0 };
+				int           noff    =   MapWindowPoints(0, pNMH->hwndFrom, &hti.pt, 2);
+				HTREEITEM     hItem   =   TreeView_HitTest(pNMH->hwndFrom, &hti);
+				bool          checked =   hItem ? TreeView_GetCheckState(pNMH->hwndFrom, hItem) == TRUE : false;
+
+				if( hItem && (hti.flags & TVHT_ONITEMSTATEICON) == TVHT_ONITEMSTATEICON )
+					SetFeaturesState(pNMH->hwndFrom, hItem, !checked);
+			}
+			else
+			if( pNMH->code == TVN_SELCHANGED )
+			{
+				feature      feat;
+				LPNMTREEVIEW pNMTV = (LPNMTREEVIEW)pNMH;
+				feat.hItem         =  pNMTV->itemNew.hItem;
+
+				array<feature>::iterator it = std::find(gFeats.begin(), gFeats.end(), feat);
+
+				if( it != gFeats.end() )
+				{
+					SetDlgItemText(hDlg, IDC_DESC, it->desc.c_str());
+					SetDlgItemText(hDlg, IDC_PATH, it->path.c_str());
+				}
+			}
+		}
+		break;
+	}
+
+	return gpBasicDlgProc ? gpBasicDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+array<msi::feature> msi::AddFeatures(msiX::dbase& db, array<msiX::folder>& dbdirs, ctstring& product, ctstring& fpar, HWND hTree, HTREEITEM hPar)
+{
+	array<feature> ret;
+	feature        feat;
+	msiX::view     fv(db);
+	TVINSERTSTRUCT tvis  = { hPar, TVI_LAST, TVIF_TEXT | TVIF_STATE, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+	tstring        sql   =  _T("SELECT * FROM Feature WHERE Feature_Parent ");
+
+	sql +=  fpar.size() ? _T("= '") + fpar + _T("'") : _T("IS NULL");
+	sql += _T(" ORDER BY Display");
+
+	if( fv.open(sql) )
+	{
+		msiX::record fr(fv);
+
+		while( fr.fetch() )
+		{
+			feat.clear();
+
+			if( fr.get(1, feat.feat) && fr.get(3, feat.title) && fr.get(4, feat.desc) && fr.get(5, feat.display) && fr.get(7, feat.path) )
+			{
+				if( feat.path.size() )
+				{
+					tstring  path  =  msiX::getDirFullPath(feat.path, dbdirs);
+
+					if( feat.path ==  path )
+						feat.path  = _T("?");
+					else
+					{
+						feat.path     =  path;
+						tstring jpep  =  gRuntime.wrkpath + JPESHPTH2 + path;
+						int     sfn   =  main::  GetJPESpecialFolder(jpep, false);
+						tstring jpes  =  main::  GetJPESpecialFolder(sfn, true);
+						tstring sfp   =  shell:: GetSpecialFolder(sfn, false);
+						path          =  sfp +   path.substr(jpes.size());
+
+						if( sfn != -1 && jpes.size() && sfp.size() )
+							feat.path =  path;
+					}
+				}
+				else
+				if( fpar.empty() )
+				{
+					feat.path = _T("?");
+				}
+
+				if( feat.display > 0 )
+				{
+					feat.title          =  feat.title.empty() && fpar.empty() ? product : feat.title;
+					tvis.item.pszText   = (LPTSTR)feat.title.c_str();
+					tvis.item.state     =  feat.display % 2 ? TVIS_EXPANDED : 0;
+					tvis.item.stateMask =  0xFFFFFFFF;
+					feat.hItem          =  TreeView_InsertItem(hTree, &tvis);
+
+					if( feat.hItem )
+					{
+						TreeView_SetCheckState(hTree, feat.hItem, TRUE);
+						ret.push_back(feat);
+					}
+				}
+			}
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+void msi::SetFeaturesState(HWND hTree, HTREEITEM hItem, bool checked)
+{
+	HTREEITEM hChild = TreeView_GetChild(hTree, hItem);
+
+	while( hChild )
+	{
+		TreeView_SetCheckState(hTree, hChild, checked ? TRUE : FALSE);
+		SetFeaturesState(hTree, hChild, checked);
+
+		hChild = TreeView_GetNextSibling(hTree, hChild);
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -327,74 +747,35 @@ BOOL CALLBACK msi::ExtractDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 		{
 			msiX::extractParms* pParms = (msiX::extractParms*)lParam;
 
-			ShowWindow(hDlg, SW_HIDE);
-			SetWindowLong(hDlg, GWL_USERDATA, (LONG)pParms);
-			SetForegroundWindow(GetParent(hDlg));
-
 			if( pParms )
-			{
-				DWORD  tid, ec;
-				pParms->hMsg   = hDlg;
-				HANDLE hThread = CreateThread(0, 0, ExtractFunc, (LPVOID)lParam, 0, &tid);
-
-				SetThreadPriority(hThread, THREAD_PRIORITY_HIGHEST);
-
-				Sleep(1000); // don't display anything if done after one second
-
-				bool okay =  hThread &&  GetExitCodeThread(hThread, &ec);
-				bool actv =  okay    &&  ec   ==  STILL_ACTIVE;
-				bool done =  okay    &&  ec   ==  0;
-				bool stop = !okay    && !actv && !done;
-
-				CloseHandle(hThread);
-
-				if( stop )
-				{
-#ifdef _DEBUGRUN
-					DestroyWindow(hDlg);
-#else
-					EndDialog(hDlg, IDCANCEL);
-#endif
-				}
-				else
-				if( done )
-				{
-#ifdef _DEBUGRUN
-					DestroyWindow(hDlg);
-#else
-					EndDialog(hDlg, IDOK);
-#endif
-				}
-				else
-				{
-					dlg::Init(hDlg);
-
-					tchar   txt1[1024], txt2[1024], txt3[1024];
-
-					tstring fmt1 = main::GetWndText(hDlg);
-					tstring fmt2 = dlg ::GetCtlTxt (hDlg, IDC_TEXT1);
-					tstring fmt3 = dlg ::GetCtlTxt (hDlg, IDC_TEXT2);
-					tstring titl = main::LoadText(_T("MSI Install"));
-					tstring actn = main::LoadText(_T("MSI installation"));
-					tstring step = main::LoadText(_T("Opening database..."));
-
-					_sntprintf(txt1, SIZEOF(txt1), fmt1.c_str(), titl.c_str());
-					_sntprintf(txt2, SIZEOF(txt2), fmt2.c_str(), actn.c_str());
-					_sntprintf(txt3, SIZEOF(txt3), fmt3.c_str(), actn.c_str(), actn.c_str());
-
-					if( msiX::dbtitle.empty() )
-						msiX::dbtitle = txt1;
-
-					SetWindowText(hDlg, msiX::dbtitle.c_str());
-					dlg ::SetCtlTxt (hDlg, IDC_TEXT1, txt2);
-					dlg ::SetCtlTxt (hDlg, IDC_TEXT2, txt3);
-					dlg ::SetCtlTxt (hDlg, IDC_TEXT3, step);
-
-					ShowWindow(hDlg, SW_SHOW);
-				}
-			}
+				pParms->hMsg = hDlg;
 
 			return TRUE;
+		}
+		break;
+
+	case WM_WAITINIT:
+		{
+			tchar   txt1[1024], txt2[1024], txt3[1024];
+
+			tstring fmt1 = main::GetWndText(hDlg);
+			tstring fmt2 = dlg ::GetCtlTxt (hDlg, IDC_TEXT1);
+			tstring fmt3 = dlg ::GetCtlTxt (hDlg, IDC_TEXT2);
+			tstring titl = main::LoadText(_T("MSI Install"));
+			tstring actn = main::LoadText(_T("MSI installation"));
+			tstring step = main::LoadText(_T("Opening database..."));
+
+			_sntprintf(txt1, SIZEOF(txt1), fmt1.c_str(), titl.c_str());
+			_sntprintf(txt2, SIZEOF(txt2), fmt2.c_str(), actn.c_str());
+			_sntprintf(txt3, SIZEOF(txt3), fmt3.c_str(), actn.c_str(), actn.c_str());
+
+			if( msiX::dbtitle.empty() )
+				msiX::dbtitle = txt1;
+
+			SetWindowText  (hDlg, msiX::dbtitle.c_str());
+			dlg ::SetCtlTxt(hDlg, IDC_TEXT1, txt2);
+			dlg ::SetCtlTxt(hDlg, IDC_TEXT2, txt3);
+			dlg ::SetCtlTxt(hDlg, IDC_TEXT3, step);
 		}
 		break;
 
@@ -407,12 +788,7 @@ BOOL CALLBACK msi::ExtractDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 				case IDOK:
 				case IDCANCEL:
 					{
-#ifdef _DEBUGRUN
-						DestroyWindow(hDlg);
-#else
-						EndDialog(hDlg, LOWORD(wParam));
-#endif
-						msiX::extractParms* pParms = (msiX::extractParms*)GetWindowLong(hDlg, GWL_USERDATA);
+						msiX::extractParms* pParms = (msiX::extractParms*)waitDlg::GetInitParam(hDlg);
 
 						if( pParms )
 							pParms->quit = true;
@@ -431,6 +807,8 @@ BOOL CALLBACK msi::ExtractDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 // ----------------------------------------------------------------------------
 DWORD WINAPI msi::ExtractFunc(LPVOID pParam)
 {
+	CoInitialize(0);
+
 	DWORD               rc     =  pParam != NULL ? 0 : 1;
 	msiX::extractParms* pParms = (msiX::extractParms*)pParam;
 
@@ -462,6 +840,7 @@ DWORD WINAPI msi::ExtractFunc(LPVOID pParam)
 
 	dlg::Quit(pParms->hMain, 1);
 
+	CoUninitialize();
 	return rc;
 }
 
@@ -469,13 +848,15 @@ DWORD WINAPI msi::ExtractFunc(LPVOID pParam)
 // ----------------------------------------------------------------------------
 bool msi::Extract(HWND hDlg, HWND hMsg, LPCTSTR msi, LPCTSTR dir, const bool& quit)
 {
-	msiX::dbase         db(msi);
-	array<msiX::media>  dbcabs;
-	array<msiX::folder> dbdirs;
-	array<msiX::file>   dbfiles;
-	int                 maxSeq  = 1;
-	tstring             product = main::LoadText(_T("DirUnknown"));
-	bool                ret     = false;
+	msiX::dbase           db(msi);
+	array<msiX::media>    dbcabs;
+	array<msiX::folder>   dbdirs;
+	array<msiX::file>     dbfiles;
+	array<msiX::registry> dbregs;
+	array<msiX::shortcut> dblnks;
+	int                   maxSeq  = 1;
+	tstring               product = main::LoadText(_T("DirUnknown"));
+	bool                  ret     = false;
 
 	dbcabs.reserve(4);
 
@@ -557,7 +938,7 @@ bool msi::Extract(HWND hDlg, HWND hMsg, LPCTSTR msi, LPCTSTR dir, const bool& qu
 			if( dbfiles[f].folder == -1 )
 				msg += dbfiles[f].name + _T("\n");
 			else
-				msg += dbdirs[dbfiles[f].folder].path + _T("\\") + dbfiles[f].name + _T("\n");
+				msg += dbdirs[dbfiles[f].folder].path + PATHSEP + dbfiles[f].name + _T("\n");
 		}
 		MessageBox(hMsg, msg.c_str(), _T("DBase Files"), MB_OK);
 		bool breakit = true;
@@ -589,77 +970,6 @@ bool msi::Extract(HWND hDlg, HWND hMsg, LPCTSTR msi, LPCTSTR dir, const bool& qu
 #endif
 	}
 
-/*	if( ret && !quit )
-	{
-		tstring name,  comp, sql, sub, frf, tof;
-		tstring par  = tdir + _T("\\");
-//		tstring subd = string::split(msi, false, false, true, false);
-
-		tstrings                        files;
-		main::FindFiles(dir, _T("*.*"), files, false, true, false, false, true);
-
-		if( files.size() == xfs.size() && xfs.size() && !quit )
-		{
-			if( IsWindowVisible(hMsg) )
-			{
-				tstring             msg = main::LoadText(_T("Renaming and moving the extracted files..."));
-				dlg::SetCtlTxt    (hMsg,  IDC_TEXT3, msg.c_str());
-				SendDlgItemMessage(hMsg,  IDC_PBAR,  PBM_SETRANGE32, 0, xfs.size());
-			}
-
-			for( size_t x = 0; x < xfs.size(); x++ )
-			{
-				if( quit ) break;
-
-				if( IsWindowVisible(hMsg) )
-					SendDlgItemMessage(hMsg, IDC_PBAR, PBM_SETPOS, x+1, 0);
-
-				comp = msiX::getFileComponent(db, name, x+1);
-
-				if( name.size() && name != xfs[x] )
-				{
-					frf = dir + (_T("\\") + xfs[x]);
-					tof = dir + (_T("\\") + name);
-					MoveFile(frf.c_str(), tof.c_str());
-				}
-				else
-					name = xfs[x];
-
-				if( comp.size() )
-				{
-					msiX::view cv(db);
-					sql = _T("SELECT * FROM Component WHERE Component = '") + comp + _T("'");
-
-					if( cv.open(sql) )
-					{
-						msiX::record cr(cv);
-
-						if( cr.fetch() )
-						{
-							if( cr.get(3, sub) )
-							{
-								sub = msiX::getDirFullPath(db, sub.c_str());
-
-								if( sub.empty() )
-								{
-//									sub = subd;
-									sub = product;
-								}
-
-								sub = par + sub;
-								frf = dir + (_T("\\") + name);
-								tof = sub + (_T("\\") + name);
-
-								main::CreateDirHierarchy(sub.c_str());
-								MoveFile(frf.c_str(), tof.c_str());
-							}
-						}
-					}
-				}
-			}
-		}
-	}*/
-
 	if( ret && !quit )
 	{
 		tstrings                        files;
@@ -675,9 +985,9 @@ bool msi::Extract(HWND hDlg, HWND hMsg, LPCTSTR msi, LPCTSTR dir, const bool& qu
 			}
 
 			tstring frf,  tof;
-			tstring tod = tdir + _T("\\CDrive\\") + product;
+			tstring tod = tdir + PATHSEP + _T("CDrive") + PATHSEP + product;
 
-			CreateDirectory(tod.c_str(), 0);
+			main::CreateDirHierarchy(tod.c_str());
 
 			for( size_t f = 0; f < files.size(); f++ )
 			{
@@ -686,9 +996,138 @@ bool msi::Extract(HWND hDlg, HWND hMsg, LPCTSTR msi, LPCTSTR dir, const bool& qu
 				if( IsWindowVisible(hMsg) )
 					SendDlgItemMessage(hMsg, IDC_PBAR, PBM_SETPOS, f+1, 0);
 
-				frf = tdir + _T("\\") + files[f];
-				tof = tod  + _T("\\") + files[f];
+				frf = tdir + PATHSEP + files[f];
+				tof = tod  + PATHSEP + files[f];
 				MoveFile(frf.c_str(), tof.c_str());
+			}
+		}
+	}
+
+	if( ret && !quit )
+	{
+		tstrings paths, folders;
+		tstring  path,  jpep = gRuntime.wrkpath + JPESHPTH2;
+
+		main::FindFiles(dir, _T("*.*"), paths, true, false, false, false, true);
+
+		for( tstringIt it = paths.begin(); it != paths.end(); ++it )
+		{
+			path = jpep + *it;
+
+			if( main::GetJPESpecialFolder(path, true) == -1 )
+				folders.push_back(*it); // only move non-special folders to C Drive folder
+		}
+
+		if( folders.size() && !quit )
+		{
+			if( IsWindowVisible(hMsg) )
+			{
+				tstring             msg = main::LoadText(_T("Moving unprocessed folders to C:\\")) + product + _T("...");
+				dlg::SetCtlTxt    (hMsg,  IDC_TEXT3, msg.c_str());
+				SendDlgItemMessage(hMsg,  IDC_PBAR,  PBM_SETRANGE32, 0, folders.size());
+			}
+
+			tstring frf,  tof;
+			tstring tod = tdir + PATHSEP + _T("CDrive") + PATHSEP + product;
+
+			main::CreateDirHierarchy(tod.c_str());
+
+			for( size_t f = 0; f < folders.size(); f++ )
+			{
+				if( quit ) break;
+
+				if( IsWindowVisible(hMsg) )
+					SendDlgItemMessage(hMsg, IDC_PBAR, PBM_SETPOS, f+1, 0);
+
+				frf = tdir + PATHSEP + folders[f];
+				tof = tod  + PATHSEP + folders[f];
+				MoveFile(frf.c_str(), tof.c_str());
+			}
+		}
+	}
+
+	if( ret && !quit )
+	{
+		if( IsWindowVisible(hMsg) )
+		{
+			tstring msg = main::LoadText(_T("Creating registry content..."));
+			dlg::SetCtlTxt(hMsg, IDC_TEXT3, msg.c_str());
+		}
+
+		if( ret = msiX::getRegistryInfo(db, dbdirs, dbfiles, dbregs) )
+		{
+			if( PkgRegInit() )
+			{
+				array<msiX::registry> bads;
+				bool                  okay, okay1, okay2;
+
+				for( size_t r = 0; r < dbregs.size(); r++ )
+				{
+					jpeRegKey reg;
+
+					okay  = true;
+					okay  = okay &&  reg.Create(dbregs[r].hKey, dbregs[r].keyname.c_str()) == ERROR_SUCCESS;
+					okay1 = okay && !dbregs[r].addkey && reg.SetValueEx(dbregs[r].valname.c_str(), 0, dbregs[r].valtype, &dbregs[r].value.front(), dbregs[r].vallen) == ERROR_SUCCESS;
+					okay2 = okay &&  dbregs[r].addkey;
+					okay  = okay &&  reg.Close() == ERROR_SUCCESS;
+					okay  = okay && (okay1 || okay2);
+					if(    !okay )   bads.push_back(dbregs[r]);
+				}
+
+				PkgRegDeInit();
+
+				jpeRegKey::Dump(false);
+
+				if( bads.size() )
+				{
+					tstring msg;
+					for( size_t b = 0; b < bads.size(); b++ )
+						msg += _T("Key:\t") + bads[b].keyname + _T("\nValue:\t") + bads[b].valname + _T("\n\n");
+					ErrorMsg(hDlg, msg, _T(""));
+				}
+			}
+		}
+	}
+
+	if( ret && !quit )
+	{
+		if( IsWindowVisible(hMsg) )
+		{
+			tstring msg = main::LoadText(_T("Creating shortcuts..."));
+			dlg::SetCtlTxt(hMsg, IDC_TEXT3, msg.c_str());
+		}
+
+		if( ret = msiX::getShortcutInfo(db, dbdirs, dbfiles, dblnks) )
+		{
+			for( size_t l = 0; l < dblnks.size(); l++ )
+			{
+				tstring folder = tdir   + PATHSEP + dblnks[l].dir;
+				tstring path   = folder + PATHSEP + dblnks[l].name + _T(".lnk");
+				tstring jpetgt = gRuntime.wrkpath + JPESHPTH2      +  dblnks[l].target;
+				tstring jpewrk = gRuntime.wrkpath + JPESHPTH2      +  dblnks[l].wrkDir;
+				tstring jpeico = gRuntime.wrkpath + JPESHPTH2      +  dblnks[l].icon;
+				int     icondx = dblnks[l].iconIndex.size() > 0    ? _ttoi(dblnks[l].iconIndex.c_str()) : 0;
+
+				tstring target = main::GetJPESpecialFolderSystSubf(jpetgt, 0);
+				tstring wrkdir = main::GetJPESpecialFolderSystSubf(jpewrk, 0);
+				tstring icopth = main::GetJPESpecialFolderSystSubf(jpeico, 0);
+
+				if( dblnks[l].wrkDir.empty() )
+				{
+					wrkdir = string::split(target, true, true, false, false);
+					wrkdir = wrkdir.substr(0, wrkdir.size()-1);
+				}
+
+				if( dblnks[l].icon.empty() )
+				{
+					tstringi tgtext = string::split(jpetgt, false, false, false, false);
+					bool     canuse = tgtext == _T(".dll") || tgtext == _T(".exe") || tgtext == _T(".ico");
+					icopth = canuse ? target :  _T("");
+					icondx = 0;
+				}
+
+				main ::CreateDirHierarchy(folder.c_str());
+				shell::SetLinkInfo(path, &target, &wrkdir, &dblnks[l].args, &dblnks[l].desc, &icopth, &icondx);
 			}
 		}
 	}
@@ -718,10 +1157,10 @@ static       int                  cb_dbaskcnt;
 static       int                  cb_dbaskask;
 static const TCHAR*               cb_dbdir;
 static const array<msiX::folder>* cb_dbdirs;
-static const array<msiX::file>*   cb_dbfiles;
+static       array<msiX::file>*   cb_dbfiles;
 
 // ----------------------------------------------------------------------------
-bool msiX::expandCAB(HWND hMsg, LPCTSTR dir, LPCTSTR file, LPCBYTE data, size_t dasz, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles, tstrings& files)
+bool msiX::expandCAB(HWND hMsg, LPCTSTR dir, LPCTSTR file, LPCBYTE data, size_t dasz, const array<msiX::folder>& dbdirs, array<msiX::file>& dbfiles, tstrings& files)
 {
 	cb_dbask    =  true;
 	cb_dbaskcnt =  0;
@@ -773,13 +1212,30 @@ bool msiX::cabCallback(bool open, ctstring& file, ctstring& path, size_t size, v
 
 	if( !open && !quit )
 	{
-		int     dbd =  cb_dbfiles->at(dbcabfd-1).folder;
-		tstring frf =  file;
-		tstring frp =  path;
-		tstring tof =  cb_dbfiles->at(dbcabfd-1).name;
-		tstring top =  tstring(cb_dbdir) + _T("\\");
-		top        +=  dbd != -1 ? cb_dbdirs->at(dbd).path : _T("");
-		top        += _T("\\") + tof;
+		int     dbd = cb_dbfiles->at(dbcabfd-1).folder;
+		tstring frf = file;
+		tstring frp = path;
+		tstring tof = cb_dbfiles->at(dbcabfd-1).name;
+		tstring top = tstring(cb_dbdir) + PATHSEP;
+		top        += dbd != -1 ? cb_dbdirs->at(dbd).path : _T("");
+		top        += PATHSEP + tof;
+
+		cb_dbfiles->at(dbcabfd-1).key = frf;
+
+		if( top.find(_T(":"), 2) != tstring::npos )
+		{
+			size_t  colp = tstring::npos;
+			tstring tod  = tstring(cb_dbdir) + PATHSEP;
+			tod         += dbd != -1 ? cb_dbdirs->at(dbd).path : _T("");
+
+			if( (colp = tod.find(_T(":"), 2)) != tstring::npos )
+				tod   = tod.substr(0, colp);
+			if( (colp = tof.find(_T(":")))    != tstring::npos )
+				tof   = tof.substr(0, colp);
+
+			top = tod + PATHSEP + tof;
+		}
+
 #ifdef _DEBUGNFO
 		int     cmd;
 		LPCTSTR ttl = _T("CAB Extracted File Info");
@@ -795,7 +1251,34 @@ bool msiX::cabCallback(bool open, ctstring& file, ctstring& path, size_t size, v
 			tstring                  sub = string::split(top, true, true, false, false);
 			main::CreateDirHierarchy(sub.c_str());
 
-			quit = !MoveFile(frp.c_str(), top.c_str());
+			if( !path::Exists(top) )
+			{
+//				quit = !MoveFile(frp.c_str(), top.c_str());
+				quit = !MoveFileEx(frp.c_str(), top.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+			}
+			else
+			{
+				DeleteFile(frp.c_str());
+			}
+
+#ifdef _DEBUGCATCH
+		if( quit )
+		{
+			DWORD   le     = GetLastError();
+			LPCTSTR frpsz  = frp.c_str();
+			LPCTSTR topsz  = top.c_str();
+			LPVOID  msgBuf = 0;
+
+			FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+						  NULL, le, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&msgBuf, 0, 0);
+
+			tstring msg    = _T("From path:\t") + frp + _T("\n") + _T("To path:\t") + top + _T("\n\n") + (LPCTSTR)msgBuf;
+			LPCTSTR ttl    = _T("CAB Extracted File Rename and Move Error");
+
+			LocalFree (msgBuf);
+			MessageBox((HWND)pv, msg.c_str(), ttl, MB_OK | MB_ICONINFORMATION);
+		}
+#endif
 #ifdef _DEBUGNFO
 			if( cb_dbask )
 			{
@@ -846,7 +1329,7 @@ tstring msiX::getDirFullPath(dbase& db, LPCTSTR dir)
 		if( def != _T(".") )
 		{
 			if( ret.size() )
-				ret = def + _T("\\") + ret;
+				ret = def + PATHSEP + ret;
 			else
 				ret = def;
 		}
@@ -856,6 +1339,23 @@ tstring msiX::getDirFullPath(dbase& db, LPCTSTR dir)
 
 	return ret;
 }*/
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring msiX::getDirFullPath(ctstring& dir, const array<msiX::folder>& dbdirs)
+{
+	msiX::folder fnd;
+	tstring      ret = dir;
+
+	fnd.key =    dir;
+
+	array<msiX::folder>::const_iterator it = std::find(dbdirs.begin(), dbdirs.end(), fnd);
+
+	if( it != dbdirs.end() )
+		ret = it->path;
+
+	return ret;
+}
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -871,7 +1371,7 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 	msiX::folder  fold;
 	msiX::record  dr1(dv1);
 	tstring       spf, key1, key2, def2;
-	tstring       td = main::GetJPESpecialFolder(CSIDL_PROGRAM_FILES) + _T("\\") + product;
+	tstring       td = main::GetJPESpecialFolder(CSIDL_PROGRAM_FILES) + PATHSEP + product;
 
 	while( dr1.fetch() )
 	{
@@ -881,11 +1381,11 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 			if( fold.key == _T("Africa") )
 				bool breakit = true;
 #endif
-			if( (spf = getDirPropertyPath(fold.key, product, stop)).empty() && !stop )
+			if( (spf = getDirPropertyPath(fold.key, stop)).empty() && !stop )
 			{
 				key2 = key1;
 
-				while( key2.size() && (spf = getDirPropertyPath(key2, product, stop)).empty() && !stop )
+				while( key2.size() && (spf = getDirPropertyPath(key2, stop)).empty() && !stop )
 				{
 					msiX::view dv2(db);
 					tstring    sql = _T("SELECT * FROM Directory WHERE Directory = '") + key2 + _T("'");
@@ -899,7 +1399,7 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 							if( def2 != _T(".") )
 							{
 								if( fold.path.size() )
-									fold.path = def2 + _T("\\") + fold.path;
+									fold.path = def2 + PATHSEP + fold.path;
 								else
 									fold.path = def2;
 							}
@@ -913,7 +1413,7 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 			if( fold.key != TARGETDIR && fold.key != SOURCEDIR ) // this is only for "admin install" use
 			{
 				if( spf.size() )
-					fold.path  =  fold.path.size() ? spf + _T("\\") + fold.path : spf;
+					fold.path  =  fold.path.size() ? spf + PATHSEP + fold.path : spf;
 
 				if( fold.path == spf && (key1 == TARGETDIR || fold.key == SOURCEDIR) )
 				{
@@ -922,7 +1422,7 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 				else
 				if( fold.path.size() && fold.def.size() && fold.def != _T(".") )
 				{
-					fold.path += _T("\\") + fold.def;
+					fold.path += PATHSEP + fold.def;
 				}
 
 				if( fold.path.empty() )
@@ -951,10 +1451,10 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-tstring msiX::getDirPropertyPath(ctstring& dir, ctstring& product, bool& stop)
+tstring msiX::getDirPropertyPath(ctstring& dir, bool& stop)
 {
-	static LPCTSTR      spf[]   = {  SOURCEDIR, TARGETDIR, _T("AppDataFolder"), _T("CommonFilesFolder"),    _T("DesktopFolder"), _T("FavoritesFolder "), _T("NetHoodFolder"), _T("PersonalFolder"), _T("PrintHoodFolder"), _T("ProgramFilesFolder"), _T("ProgramFiles64Folder"), _T("ProgramMenuFolder"), _T("RecentFolder"), _T("SendToFolder"), _T("StartMenuFolder"), _T("StartupFolder"), _T("SystemFolder"), _T("WindowsFolder") };
-	static const int    spfID[] = { -1,        -1,          CSIDL_APPDATA,       CSIDL_PROGRAM_FILES_COMMON, CSIDL_DESKTOP,       CSIDL_FAVORITES,        CSIDL_NETHOOD,       CSIDL_PERSONAL,       CSIDL_PRINTHOOD,       CSIDL_PROGRAM_FILES,      CSIDL_PROGRAM_FILES,        CSIDL_PROGRAMS,          CSIDL_RECENT,       CSIDL_SENDTO,       CSIDL_STARTMENU,       CSIDL_STARTUP,       CSIDL_SYSTEM,       CSIDL_WINDOWS };
+	static LPCTSTR      spf[]   = {  SOURCEDIR, TARGETDIR, _T("AppDataFolder"), _T("CommonAppDataFolder"), _T("CommonFilesFolder"),    _T("DesktopFolder"), _T("FavoritesFolder "), _T("NetHoodFolder"), _T("PersonalFolder"), _T("PrintHoodFolder"), _T("ProgramFilesFolder"), _T("ProgramFiles64Folder"), _T("ProgramMenuFolder"), _T("RecentFolder"), _T("SendToFolder"), _T("StartMenuFolder"), _T("StartupFolder"), _T("SystemFolder"), _T("WindowsFolder") };
+	static const int    spfID[] = { -1,        -1,          CSIDL_APPDATA,       CSIDL_COMMON_APPDATA,      CSIDL_PROGRAM_FILES_COMMON, CSIDL_DESKTOP,       CSIDL_FAVORITES,        CSIDL_NETHOOD,       CSIDL_PERSONAL,       CSIDL_PRINTHOOD,       CSIDL_PROGRAM_FILES,      CSIDL_PROGRAM_FILES,        CSIDL_PROGRAMS,          CSIDL_RECENT,       CSIDL_SENDTO,       CSIDL_STARTMENU,       CSIDL_STARTUP,       CSIDL_SYSTEM,       CSIDL_WINDOWS };
 	static const size_t spfn    =    SIZEOF(spf);
 
 	tstring ret;
@@ -1005,14 +1505,14 @@ tstring msiX::getFileComponent(dbase& db, tstring& file, int seq)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-bool msiX::getFileDirectoryInfo(HWND hMsg, dbase& db, ctstring& product, array<msiX::folder>& dirs, array<msiX::file>& dbfiles)
+bool msiX::getFileDirectoryInfo(HWND hMsg, dbase& db, ctstring& product, array<msiX::folder>& dbdirs, array<msiX::file>& dbfiles)
 {
 	if( IsWindowVisible(hMsg) )
 		dlg::SetCtlTxt (hMsg, IDC_TEXT3, _T("Retrieving file and directory info..."));
 
 	tstring    cdir;
 	msiX::view sv(db);
-	LPCTSTR    sql = _T("SELECT FileName, FileSize, Directory_ FROM File, Component WHERE Component_ = Component ORDER BY Sequence");
+	LPCTSTR    sql = _T("SELECT FileName, FileSize, Directory_, Sequence FROM File, Component WHERE Component_ = Component ORDER BY Sequence");
 	bool       ret =  false;
 
 	if( sv.open(sql) )
@@ -1021,32 +1521,33 @@ bool msiX::getFileDirectoryInfo(HWND hMsg, dbase& db, ctstring& product, array<m
 		msiX::file   file;
 		msiX::record sr(sv);
 
-		int          df = dirs.size();
-		tstring      td = main::GetJPESpecialFolder(CSIDL_PROGRAM_FILES) + _T("\\") + product;
+		int          df = dbdirs.size();
+		tstring      td = main::GetJPESpecialFolder(CSIDL_PROGRAM_FILES) + PATHSEP + product;
 		defd.key  =  td;
 		defd.path =  td;
 		defd.def  =  td;
 
-		dirs.push_back(defd);
+		dbdirs.push_back(defd);
 
 		while( sr.fetch() )
 		{
-			if( sr.path(1, file.name) && sr.get(2, file.size) && sr.get(3, cdir) &&
+			if( sr.path(1, file.name) && sr.get(2, file.size) && sr.get(3, cdir) && sr.get(4, file.seq) &&
 				file.name.size()                              && cdir.size() )
 			{
-				 file.folder = -1;
+				file.key    =  file.name; // default to same name
+				file.folder = -1;
 
-				 for( size_t d = 0; d < dirs.size(); d++ )
+				 for( size_t d = 0; d < dbdirs.size(); d++ )
 				 {
-					if( cdir == dirs[d].key )
+					if( cdir == dbdirs[d].key )
 					{
 						file.folder = (int)d;
 						break;
 					}
 				 }
 
-				 if( file.folder == -1 )
-					 file.folder =   df;
+				if( file.folder == -1 )
+					file.folder =   df;
 
 				dbfiles.push_back(file);
 
@@ -1056,6 +1557,40 @@ bool msiX::getFileDirectoryInfo(HWND hMsg, dbase& db, ctstring& product, array<m
 			}
 		}
 	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring msiX::getFileFullPath(ctstring& file, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles)
+{
+	msiX::file fnd;
+	tstring    ret = file;
+
+	fnd.key =  file;
+
+	array<msiX::file>::const_iterator it = std::find(dbfiles.begin(), dbfiles.end(), fnd);
+
+	if( it !=  dbfiles.end() )
+	{
+		if( it->folder >= 0 && (size_t)it->folder < dbdirs.size() )
+			ret = dbdirs[it->folder].path + PATHSEP + it->name;
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring msiX::getJPETokenizedPath(ctstring& path)
+{
+	tstring subf;
+	tstring ret  =  path;
+	tstring jpep =  gRuntime.wrkpath + JPESHPTH2 +  ret;
+	int     sfn  =  main::GetJPESpecialFolder(jpep, subf);
+	if(     sfn != -1 )
+		    ret  = _T("%JPE") + string::totstr(sfn) + _T("L%") + subf;
 
 	return ret;
 }
@@ -1128,11 +1663,288 @@ tstring msiX::getProperty(dbase& db, ctstring& name)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+bool msiX::getRegistryInfo(dbase& db, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles, array<msiX::registry>& dbregs)
+{
+	tstring    val;
+	msiX::view rv(db);
+	tstring    sql = _T("SELECT * FROM Registry");
+	bool       ret =  true, keep;
+
+	if( rv.open(sql) )
+	{
+		msiX::registry dbreg;
+		msiX::record   rr(rv);
+
+		while( rr.fetch() )
+		{
+			dbreg.clear();
+
+			if( rr.get(1, dbreg.key)     && rr.get(2, dbreg.root) && rr.get(3, dbreg.keyname) &&
+				rr.get(4, dbreg.valname) && rr.get(5, val) )
+			{
+				switch( _ttoi(dbreg.root.c_str()) )
+				{
+				case 0: dbreg.hKey = HKEY_CLASSES_ROOT;  break;
+				case 1: dbreg.hKey = HKEY_CURRENT_USER;  break;
+				case 2: dbreg.hKey = HKEY_LOCAL_MACHINE; break;
+				case 3: dbreg.hKey = HKEY_USERS;         break;
+				}
+
+				if( val == _T("\"[#FID_PXCPrevHost]\"") )
+					bool breakit = true;
+
+				if( val.size() )
+					val = getUntokenized(db, val);
+
+				if( val.size() )
+					val = getUntokenizedPath(val, dbdirs, true);
+
+				if( val.size() )
+					val = getFileFullPath(val, dbdirs, dbfiles);
+
+				if( val.size() )
+					val = getDirFullPath(val, dbdirs);
+
+				if( val.size() )
+					val = getJPETokenizedPath(val);
+
+				keep          = true;
+				dbreg.valtype = REG_SZ;
+
+				if( val.empty() )
+				{
+					if( dbreg.valname.size() == 1 )
+					{
+						switch( dbreg.valname[0] )
+						{
+						case _T('*'):
+						case _T('+'): dbreg.addkey = true;  break;
+						case _T('-'): keep         = false; break;
+						}
+					}
+				}
+				else
+				{
+					if( val[0] == _T('#') )
+					{
+						if( val.size() > 2 )
+						{
+							int skip = 0;
+
+							switch( val[1] )
+							{
+							case _T('x'): dbreg.valtype = REG_BINARY;    skip = 2; break;
+							case _T('%'): dbreg.valtype = REG_EXPAND_SZ; skip = 2; break;
+							default:      dbreg.valtype = REG_DWORD;     skip = 1; break;
+							}
+
+							if( skip )
+								val = val.substr(skip);
+						}
+						else
+						{
+							val           = val.substr(1);
+							dbreg.valtype = REG_DWORD;
+						}
+					}
+				}
+
+				if( keep )
+				{
+					switch( dbreg.valtype )
+					{
+					case REG_SZ:
+					case REG_EXPAND_SZ: dbreg.vallen = (val.size()+1)*sizeof(tchar); break;
+					case REG_BINARY:    dbreg.vallen =  val.size();                  break;
+					case REG_DWORD:     dbreg.vallen =  sizeof(DWORD);               break;
+					}
+
+					dbreg.value.resize(dbreg.vallen);
+
+					switch( dbreg.valtype )
+					{
+					case REG_SZ:
+					case REG_EXPAND_SZ:
+						{
+							for( size_t b = 0; b < dbreg.vallen; b++ )
+								dbreg.value[b] = (*((LPBYTE)val.c_str() + b));
+						}
+						break;
+
+					case REG_BINARY:
+						{
+							for( size_t b = 0; b < dbreg.vallen; b++ )
+								dbreg.value[b] = 0;
+						}
+						break;
+
+					case REG_DWORD:
+						{
+							DWORD dword = _ttoi(val.c_str());
+							for( size_t b = 0; b < dbreg.vallen; b++ )
+								dbreg.value[b] = (*((LPBYTE)&dword + b));
+						}
+						break;
+					}
+
+					dbregs.push_back(dbreg);
+				}
+			}
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+bool msiX::getShortcutInfo(dbase& db, const array<msiX::folder>& dbdirs, const array<msiX::file>& dbfiles, array<msiX::shortcut>& dblnks)
+{
+	msiX::view sv(db);
+	tstring    sql = _T("SELECT * FROM Shortcut ORDER BY Shortcut");
+	bool       ret =  true;
+
+	if( sv.open(sql) )
+	{
+		tstring        sc;
+		msiX::shortcut dblnk;
+		msiX::record   sr(sv);
+
+		while( sr.fetch() )
+		{
+			dblnk.clear();
+
+			if( sr.get(1,  dblnk.key)       && sr.get(2,  dblnk.dir)     && sr.path(3,  dblnk.name)   &&
+				sr.get(4,  sc)              && sr.get(5,  dblnk.target)  && sr.get (6,  dblnk.args)   &&
+				sr.get(7,  dblnk.desc)      && sr.get(8,  dblnk.hotkey)  && sr.get (9,  dblnk.icon)   &&
+				sr.get(10, dblnk.iconIndex) && sr.get(11, dblnk.showCmd) && sr.get (12, dblnk.wrkDir) &&
+				dblnk.key.size() )
+			{
+				{	// process advertised shortcuts
+					msiX::view   fv(db);
+					tstring      sql = _T("SELECT Feature FROM Feature WHERE Feature = '") + dblnk.target + _T("'");
+					if( !fv.open(sql) )  continue; // bad query
+					{
+						msiX::record fr(fv);
+						if( fr.fetch() ) // it's an advertised shortcut if target is a feature
+						{
+							msiX::view   cv(db);
+							tstring      sql = _T("SELECT KeyPath FROM Component WHERE Component = '") + sc + _T("'");
+							if( !cv.open(sql) )      continue; // bad query
+							{
+								tstring        kp;
+								msiX::record   cr(cv);
+								if( !cr.fetch() )    continue; // not found
+								if( !cr.get(1, kp) ) continue; // error
+								dblnk.target = kp;             // shortcut target
+								dblnk.icon.clear();            // force to not be set for now
+							}
+						}
+					}
+				}
+
+				dblnk.target = getUntokenizedPath (dblnk.target, dbdirs, false);
+
+				if( dblnk.target.size() )
+					dblnk.target = getFileFullPath(dblnk.target, dbdirs, dbfiles);
+
+				if( dblnk.dir.size() )
+					dblnk.dir    = getDirFullPath (dblnk.dir,    dbdirs);
+
+				if( dblnk.wrkDir.size() )
+					dblnk.wrkDir = getDirFullPath (dblnk.wrkDir, dbdirs);
+
+				dblnks.push_back(dblnk);
+			}
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring msiX::getUntokenized(dbase& db, ctstring& str)
+{
+	size_t  pos = 0,   tokbeg, tokend, toklen;
+	tstring ret = str, prop;
+
+	while( ret.size() > 3 && pos < ret.size() )
+	{
+		tokbeg = ret.find(_T('['), pos);
+		tokend = ret.find(_T(']'), pos);
+
+		if( tokbeg == tstring::npos ) break;
+		if( tokend == tstring::npos ) break;
+		if( tokend <= tokbeg        ) break;
+
+		toklen = tokend - tokbeg;
+		prop   = ret.substr(tokbeg+1, toklen-1);
+		prop   = getProperty(db, prop);
+
+		if( prop.size() )
+			ret.replace(tokbeg, toklen+1, prop);
+		else
+			pos = tokend + 1;
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+tstring msiX::getUntokenizedPath(ctstring& value, const array<msiX::folder>& dbdirs, bool jpeTokenize)
+{
+	tstring ret   = value;
+	size_t  tgtsz = ret.size();
+
+	if( tgtsz > 3 )
+	{
+		size_t tokbeg = ret.find(_T('['));
+		size_t tokend = ret.find(_T(']'));
+
+		if( tokbeg == 0 && ret[1] == _T('#') && tokend == tgtsz-1 )
+		{
+			ret = ret.substr(2, tgtsz-3);
+		}
+		else
+		if( tokbeg != tstring::npos && tokend != tstring::npos )
+		{
+			bool    stop;
+			tstring prop = ret.substr(tokbeg+1, tokend-tokbeg-1);
+			tstring path = getDirPropertyPath(prop, stop);
+
+			if( path.empty() )
+				path     = getDirFullPath(prop, dbdirs);
+
+			if( path.size() )
+			{
+				if( jpeTokenize )
+					path = msiX::getJPETokenizedPath(path);
+
+				if( tokbeg == 0 )
+				{
+					tstring rest = ret.substr(tokend+1);
+					ret          = rest.empty() ? path : path + PATHSEP + rest;
+				}
+				else
+				{
+					// don't know what to do here with the property's path
+				}
+			}
+		}
+	}
+
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 tstring msiX::getValue(dbase& db, ctstring& gettbl, ctstring& getcol, ctstring& keycol, ctstring& keyval)
 {
 	view    pv(db);
 	tstring getval;
-	tstring sql = _T("SELECT ") + getcol + _T(" FROM ") + gettbl + _T(" WHERE ") + keycol + _T(" = '") + keyval + _T("'");;
+	tstring sql = _T("SELECT ") + getcol + _T(" FROM ") + gettbl + _T(" WHERE ") + keycol + _T(" = '") + keyval + _T("'");
 
 	if( pv.open(sql) )
 	{

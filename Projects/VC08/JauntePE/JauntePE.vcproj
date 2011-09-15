@@ -768,6 +768,10 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\msgDlg.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\msiX.cpp"
 				>
 			</File>
@@ -1000,6 +1004,10 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\syncDirs.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\treeView.cpp"
 				>
 			</File>
@@ -1042,6 +1050,10 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\waitDlg.cpp"
+				>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\zip.cpp"
@@ -1149,6 +1161,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\msgDlg.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\msiX.h"
 				>
 			</File>
@@ -1197,11 +1213,19 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\..\Source\JauntePE\syncDirs.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\..\Source\JauntePE\treeView.h"
 				>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\JauntePE\version.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\..\Source\JauntePE\waitDlg.h"
 				>
 			</File>
 			<File

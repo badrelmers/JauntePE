@@ -26,7 +26,7 @@
 #include "dialog.h"
 #include "string.h"
 #include "shell.h"
-#include "main.h"
+//#include "main.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -39,6 +39,8 @@ BOOL CALLBACK RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 BOOL CALLBACK ChildrenDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK FileSystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK Reg1PlusDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
+BOOL CALLBACK RegTokenDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK PortaRegDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 BOOL CALLBACK BasicLogDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -51,8 +53,9 @@ int  CALLBACK CompareNames   (LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
 int  CALLBACK ComparePortPath(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort);
 int  CALLBACK CompareSystPath(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort);
 
-void          SetRegTypeDesc (HWND hDlg,  int  type);
-void          ToggleSortCol  (HWND hList, uint col);
+void          SetKeyVal      (tstrings&   keys, tstrings& vals, ctstring& key, LPCTSTR val);
+void          SetRegTypeDesc (HWND hDlg,  int   type);
+void          ToggleSortCol  (HWND hList, uint  col);
 
 typedef BOOL (CALLBACK *tdBasicDlgProc) (HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 typedef int  (CALLBACK *tdPropSheetProc)(HWND hDlg, UINT uMsg, LPARAM lParam);
@@ -68,14 +71,18 @@ bool            gSortUp[]       = { false,        false,         false,         
 uint            gSortCol        =   SIZEOF(gCompares);
 uint            gShowAdvancedID =   0;
 bool            gShowAdvPages   =   false;
+HFONT           ghFont          =   NULL;
 
 const tchar     gInactive       =  _T('<');
+
+tstring         gPkgname;
+pkgcfg          gPackage;
 
 }; // namespace pkgEdit
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID, bool showAdvanced)
+void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, uint showAdvID, bool showAdvanced, HFONT hFont)
 {
 	ghModule        =  hModule;
 	ghDlg           =  hDlg;
@@ -84,14 +91,16 @@ void pkgEdit::Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* Wizard
 	gpWizardDlgProc = (tdWizardDlgProc)WizardDlgProc;
 	gShowAdvancedID =  showAdvID;
 	gShowAdvPages   =  showAdvanced;
+	ghFont          =  hFont;
 }
 
 // ----------------------------------------------------------------------------
-bool pkgEdit::Popup()
+bool pkgEdit::Popup(tstring& pkgname, pkgcfg& package)
 {
-	static uint     idds[] = { IDD_PKG_PREFS_GENERAL, IDD_PKG_PREFS_SFS, IDD_PKG_PREFS_REG_TYPE, IDD_PKG_PREFS_PRC, IDD_PKG_PREFS_PFS, IDD_PKG_PREFS_REG, IDD_PKG_PREFS_PRS, IDD_PKG_PREFS_LOG };
-	static DLGPROC  prcs[] = { GeneralsDlgProc,       SpecialsDlgProc,   RegrTypeDlgProc,        ChildrenDlgProc,   FileSystDlgProc,   RegistryDlgProc,   PortaRegDlgProc,   BasicLogDlgProc };
-	static uint     icos[] = { 0,                     0,                 0,                      0,                 IDI_PKGEDTADV,     IDI_PKGEDTADV,     IDI_PKGEDTADV,     IDI_PKGEDTADV };
+	static uint     idds[] = { IDD_PKG_PREFS_GENERAL, IDD_PKG_PREFS_SFS, IDD_PKG_PREFS_REG_TYPE, IDD_PKG_PREFS_PRC, IDD_PKG_PREFS_PFS, IDD_PKG_PREFS_REG, IDD_PKG_PREFS_REG1, IDD_PKG_PREFS_RPT, IDD_PKG_PREFS_PRS, IDD_PKG_PREFS_LOG };
+	static DLGPROC  prcs[] = { GeneralsDlgProc,       SpecialsDlgProc,   RegrTypeDlgProc,        ChildrenDlgProc,   FileSystDlgProc,   RegistryDlgProc,   Reg1PlusDlgProc,    RegTokenDlgProc,   PortaRegDlgProc,   BasicLogDlgProc };
+	static uint     icos[] = { 0,                     0,                 0,                      0,                 IDI_PKGEDTADV,     IDI_PKGEDTADV,     IDI_PKGEDTADV,      IDI_PKGEDTADV,     IDI_PKGEDTADV,     IDI_PKGEDTADV };
+	LPCDLGTEMPLATE  tmps[] = { NULL,                  NULL,              NULL,                   NULL,              NULL,              NULL,              NULL,               NULL,              NULL,              NULL };
 
 	tstring         title  =   main::LoadText(_T("Package Settings"));
 	LPCTSTR         ttls   =   title.c_str();
@@ -101,11 +110,19 @@ bool pkgEdit::Popup()
 
 	for( int p = 0; p < npgs; p++ )
 	{
+		tmps[p] = dlg::Load(ghModule, idds[p], ghFont);
+
 		memset(&psp[p], 0,    sizeof(psp[0]));
 		psp[p].dwSize      =  sizeof(psp[0]);
 		psp[p].dwFlags     =  PSP_PREMATURE | PSP_USECALLBACK;
+		psp[p].dwFlags    |=  tmps[p] ? PSP_DLGINDIRECT : 0;
 		psp[p].hInstance   =  ghModule;
-		psp[p].pszTemplate =  MAKEINTRESOURCE(idds[p]);
+
+		if( tmps[p] )
+			psp[p].pResource   = tmps[p];
+		else
+			psp[p].pszTemplate = MAKEINTRESOURCE(idds[p]);
+
 		psp[p].pfnDlgProc  =  prcs[p];
 		psp[p].pfnCallback =  PropSheetPageProc;
 
@@ -115,6 +132,9 @@ bool pkgEdit::Popup()
 			psp[p].pszIcon  = MAKEINTRESOURCE(icos[p]);
 		}
 	}
+
+	gPackage        = package;
+	gPkgname        = pkgname;
 
 	memset(&psh, 0,   sizeof(psh));
 	psh.dwSize      = sizeof(psh);
@@ -126,7 +146,21 @@ bool pkgEdit::Popup()
 	psh.ppsp        = psp;
 	psh.pfnCallback = gpPropSheetProc;
 
-	return PropertySheet(&psh) > 0;
+	bool ret = PropertySheet(&psh) > 0;
+
+	for( int p = 0; p < npgs; p++ )
+	{
+		if( tmps[p] )
+			GlobalFree((HGLOBAL)tmps[p]);
+	}
+
+	if( ret )
+	{
+		pkgname = gPkgname;
+		package = gPackage;
+	}
+
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
@@ -143,7 +177,7 @@ BOOL CALLBACK pkgEdit::GeneralsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 			tstring pkgpath = gRuntime.pkgpath.size() ? gRuntime.pkgpath : main::LoadText(_T("< not given >"));
 
-			dlg::SetCtlTxt(hDlg, IDC_NAME, gRuntime.pkgname);
+			dlg::SetCtlTxt(hDlg, IDC_NAME, gPkgname);
  			SetDlgItemPath(hDlg, IDC_PATH, pkgpath.c_str());
 		}
 		break;
@@ -171,7 +205,7 @@ BOOL CALLBACK pkgEdit::GeneralsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			else
 			if( HIWORD(wParam)  == BN_CLICKED && LOWORD(wParam) == IDOK )
 			{
-				gRuntime.pkgname = main::GetWndText(GetDlgItem(hDlg, IDC_NAME));
+				gPkgname = main::GetWndText(GetDlgItem(hDlg, IDC_NAME));
 			}
 		}
 		break;
@@ -244,8 +278,8 @@ BOOL CALLBACK pkgEdit::SpecialsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					lvi.lParam  =  s;
 					lvi.pszText = (LPTSTR)text1.c_str();
 					item        =  ListView_InsertItem(hList, &lvi);
-					redird      =  IsPathIncluded(spath);
-					merged      =  IsPathMerged  (spath);
+					redird      =  IsPathIncluded(spath, gPackage);
+					merged      =  IsPathMerged(spath, gPackage);
 					text2       =  merged ? yes : _T("");
 					text3       =  string::totstr(s);
 
@@ -274,7 +308,7 @@ BOOL CALLBACK pkgEdit::SpecialsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
 			{
-				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+//				tstring  cfgpath =   gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 				HWND     hList   =   GetDlgItem(hDlg, IDC_WFS_LIST);
 				int      n       =   ListView_GetItemCount(hList);
 				LVITEM   lvi     = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -288,9 +322,9 @@ BOOL CALLBACK pkgEdit::SpecialsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					ListView_GetItemText(hList, i, 1, szmerge, SIZEOF(szmerge));
 
 					tstring path       = shell::GetSpecialFolderPath(lvi.lParam);
-					bool    oldredird  = IsPathIncluded(path);
+					bool    oldredird  = IsPathIncluded(path, gPackage);
 					bool    newredird  = ListView_GetCheckState(hList, i) == TRUE;
-					bool    oldmerged  = IsPathMerged(path);
+					bool    oldmerged  = IsPathMerged(path, gPackage);
 					bool    newmerged  = szmerge[0] != _T('\0');
 
 					if( newredird != oldredird )
@@ -299,8 +333,10 @@ BOOL CALLBACK pkgEdit::SpecialsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 						LPCTSTR valexc = newredird ? NULL        : key.c_str();
 						LPCTSTR valinc = newredird ? key.c_str() : NULL;
 
-						WritePrivateProfileString(_T("FilesystemExclude"), key.c_str(), valexc, cfgpath.c_str());
-						WritePrivateProfileString(_T("FilesystemInclude"), key.c_str(), valinc, cfgpath.c_str());
+//						WritePrivateProfile(_T("FilesystemExclude"), key.c_str(), valexc, cfgpath);
+//						WritePrivateProfile(_T("FilesystemInclude"), key.c_str(), valinc, cfgpath);
+						SetKeyVal(gPackage.wfsexck, gPackage.wfsexcv, key, valexc);
+						SetKeyVal(gPackage.wfsinck, gPackage.wfsincv, key, valinc);
 					}
 
 					if( newmerged != oldmerged )
@@ -308,7 +344,8 @@ BOOL CALLBACK pkgEdit::SpecialsDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 						tstring key    = string::totstr((int)lvi.lParam);
 						LPCTSTR valign = newmerged ? NULL : key.c_str();
 
-						WritePrivateProfileString(_T("FilesystemIgnore"), key.c_str(), valign, cfgpath.c_str());
+//						WritePrivateProfile(_T("FilesystemIgnore"), key.c_str(), valign, cfgpath);
+						SetKeyVal(gPackage.wfsignk, gPackage.wfsignv, key, valign);
 					}
 				}
 			}
@@ -369,9 +406,9 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			dlg::Init(hDlg);
 
-			uint id      = IDC_BASIC;
+/*			uint id      = IDC_BASIC;
 
-			int regtype  = gRuntime.regtype + 1;
+			int regtype  = gPackage.regtype + 1;
 
 			if( regtype >= 0 && regtype < (int)SIZEOF(ids) )
 				id       = ids[regtype];
@@ -382,7 +419,7 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 				if( id == ids[i] )
 					SetRegTypeDesc(hDlg, i);
-			}
+			}*/
 		}
 		break;
 
@@ -398,13 +435,110 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 						break;
 					}
 				}
+
+				if( LOWORD(wParam) != IDC_CUSTOM )
+					CheckDlgButton(hDlg, IDC_CUSTOM, BST_UNCHECKED);
+
+				switch( LOWORD(wParam) )
+				{
+				case IDC_CUSTOM:
+					{
+						gPackage.regtype   = rtCustom;
+					}
+					break;
+
+				case IDC_NONE:
+					{
+						gPackage.regtype   = rtNone;
+						gPackage.regredi   = false;
+					}
+					break;
+
+				case IDC_BASIC:
+					{
+						gPackage.regtype   = rtBasic;
+						gPackage.regredi   = true;
+						gPackage.regfill   = true;
+						gPackage.regmem    = 3;
+						gPackage.regigndel = true;
+						gPackage.regmerge  = true;
+						gPackage.regtokens = true;
+						gPackage.regdbase  = false;
+					}
+					break;
+
+				case IDC_BASICPLUS:
+					{
+						gPackage.regtype   = rtBasicPlus;
+						gPackage.regredi   = true;
+						gPackage.regfill   = true;
+						gPackage.regmem    = 3;
+						gPackage.regigndel = true;
+						gPackage.regmerge  = true;
+						gPackage.regtokens = true;
+						gPackage.regdbase  = true;
+					}
+					break;
+
+				case IDC_RESTRICTED:
+					{
+						gPackage.regtype   = rtRestricted;
+						gPackage.regredi   = true;
+						gPackage.regfill   = true;
+						gPackage.regmem    = 3;
+						gPackage.regigndel = false;
+						gPackage.regmerge  = false;
+						gPackage.regtokens = true;
+						gPackage.regdbase  = false;
+					}
+					break;
+
+				case IDC_SANDBOX:
+					{
+						gPackage.regtype   = rtSandbox;
+						gPackage.regredi   = true;
+						gPackage.regfill   = true;
+						gPackage.regmem    = 3;
+						gPackage.regigndel = false;
+						gPackage.regmerge  = false;
+						gPackage.regtokens = true;
+						gPackage.regdbase  = true;
+					}
+					break;
+
+				case IDC_READONLY:
+					{
+						gPackage.regtype   = rtReadonly;
+						gPackage.regredi   = true;
+						gPackage.regfill   = true;
+						gPackage.regmem    = 5;
+						gPackage.regigndel = true;
+						gPackage.regmerge  = true;
+						gPackage.regtokens = true;
+						gPackage.regdbase  = false;
+					}
+					break;
+
+				case IDC_ROPLUS:
+					{
+						gPackage.regtype   = rtReadonlyPlus;
+						gPackage.regredi   = true;
+						gPackage.regfill   = true;
+						gPackage.regmem    = 5;
+						gPackage.regigndel = true;
+						gPackage.regmerge  = false;
+						gPackage.regtokens = true;
+						gPackage.regdbase  = true;
+					}
+					break;
+				}
 			}
 
-			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
+/*			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
 			{
 				if( IsDlgButtonChecked(hDlg, IDC_CUSTOM) == BST_CHECKED )
 				{
-					gRuntime.regtype = rtCustom;
+					gPackage.regtype = rtCustom;
 				}
 				else
 				{
@@ -413,13 +547,13 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 					if( IsDlgButtonChecked(hDlg, IDC_NONE) == BST_CHECKED )
 					{
-						gRuntime.regtype = rtNone;
-						reguse = no;
+						gPackage.regtype = rtNone;
+						reguse           = no;
 					}
 					else
 					if( IsDlgButtonChecked(hDlg, IDC_BASIC) == BST_CHECKED )
 					{
-						gRuntime.regtype = rtBasic;
+						gPackage.regtype = rtBasic;
 						reguse           = yes;
 						regfill          = yes;
 						regmem           = three;
@@ -431,7 +565,7 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					else
 					if( IsDlgButtonChecked(hDlg, IDC_BASICPLUS) == BST_CHECKED )
 					{
-						gRuntime.regtype = rtBasicPlus;
+						gPackage.regtype = rtBasicPlus;
 						reguse           = yes;
 						regfill          = yes;
 						regmem           = three;
@@ -443,7 +577,7 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					else
 					if( IsDlgButtonChecked(hDlg, IDC_RESTRICTED) == BST_CHECKED )
 					{
-						gRuntime.regtype = rtRestricted;
+						gPackage.regtype = rtRestricted;
 						reguse           = yes;
 						regfill          = yes;
 						regmem           = three;
@@ -455,7 +589,7 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					else
 					if( IsDlgButtonChecked(hDlg, IDC_SANDBOX) == BST_CHECKED )
 					{
-						gRuntime.regtype = rtSandbox;
+						gPackage.regtype = rtSandbox;
 						reguse           = yes;
 						regfill          = yes;
 						regmem           = three;
@@ -467,7 +601,7 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					else
 					if( IsDlgButtonChecked(hDlg, IDC_READONLY) == BST_CHECKED )
 					{
-						gRuntime.regtype = rtReadonly;
+						gPackage.regtype = rtReadonly;
 						reguse           = yes;
 						regfill          = yes;
 						regmem           = five;
@@ -479,7 +613,7 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					else
 					if( IsDlgButtonChecked(hDlg, IDC_ROPLUS) == BST_CHECKED )
 					{
-						gRuntime.regtype = rtReadonlyPlus;
+						gPackage.regtype = rtReadonlyPlus;
 						reguse           = yes;
 						regfill          = yes;
 						regmem           = five;
@@ -489,24 +623,24 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 						regdbase         = yes;
 					}
 
-					tstring cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+					tstring cfgpath = gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 
 					if( reguse.size() )
-						WritePrivateProfileString(_T("Registry"),    _T("Use"),          reguse.c_str(),    cfgpath.c_str());
+						WritePrivateProfile(_T("Registry"),    _T("Use"),          reguse,    cfgpath);
 					if( regfill.size() )
-						WritePrivateProfileString(_T("Redirection"), _T("FillRegistry"), regfill.c_str(),   cfgpath.c_str());
+						WritePrivateProfile(_T("Redirection"), _T("FillRegistry"), regfill,   cfgpath);
 					if( regmem.size() )
-						WritePrivateProfileString(_T("Redirection"), _T("MemRegistry"),  regmem.c_str(),    cfgpath.c_str());
+						WritePrivateProfile(_T("Redirection"), _T("MemRegistry"),  regmem,    cfgpath);
 					if( regigndel.size() )
-						WritePrivateProfileString(_T("Redirection"), _T("RegIgnDel"),    regigndel.c_str(), cfgpath.c_str());
+						WritePrivateProfile(_T("Redirection"), _T("RegIgnDel"),    regigndel, cfgpath);
 					if( regmerge.size() )
-						WritePrivateProfileString(_T("Redirection"), _T("RegMerge"),     regmerge.c_str(),  cfgpath.c_str());
+						WritePrivateProfile(_T("Redirection"), _T("RegMerge"),     regmerge,  cfgpath);
 					if( regtokens.size() )
-						WritePrivateProfileString(_T("Redirection"), _T("RegTokens"),    regtokens.c_str(), cfgpath.c_str());
+						WritePrivateProfile(_T("Redirection"), _T("RegTokens"),    regtokens, cfgpath);
 					if( regdbase.size() )
-						WritePrivateProfileString(_T("Redirection"), _T("RegDBase"),     regdbase.c_str(),  cfgpath.c_str());
+						WritePrivateProfile(_T("Redirection"), _T("RegDBase"),     regdbase,  cfgpath);
 				}
-			}
+			}*/
 		}
 		break;
 
@@ -516,6 +650,24 @@ BOOL CALLBACK pkgEdit::RegrTypeDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 			if( pNMH->code == (UINT)PSN_APPLY )
 				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+			else
+			if( pNMH->code == (UINT)PSN_SETACTIVE )
+			{
+				uint id      = IDC_BASIC;
+
+				int regtype  = gPackage.regtype + 1;
+
+				if( regtype >= 0 && regtype < (int)SIZEOF(ids) )
+					id       = ids[regtype];
+
+				for( int i   = 0; i < (int)SIZEOF(ids); i++ )
+				{
+					CheckDlgButton(hDlg, ids[i], id == ids[i] ? BST_CHECKED : BST_UNCHECKED);
+
+					if( id == ids[i] )
+						SetRegTypeDesc(hDlg, i);
+				}
+			}
 		}
 		break;
 	}
@@ -557,14 +709,14 @@ BOOL CALLBACK pkgEdit::ChildrenDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			int     item;
 			bool    used;
 			tstring name, type;
-			bool    includes = gRuntime.prcexcvo.size() == 1 && gRuntime.prcexcvo[0] == _T("*");
+			bool    includes = gPackage.prcexcvo.size() == 1 && gPackage.prcexcvo[0] == _T("*");
 
-			CheckDlgButton(hDlg, IDC_USE,       gRuntime.prcredi ? BST_CHECKED : BST_UNCHECKED);
+			CheckDlgButton(hDlg, IDC_USE,       gPackage.prcredi ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_EXCLUDES, !includes         ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_INCLUDES,  includes         ? BST_CHECKED : BST_UNCHECKED);
 
-			tstrings* pKeys = includes ? &gRuntime.prcinck  : &gRuntime.prcexck;
-			tstrings* pVals = includes ? &gRuntime.prcincvo : &gRuntime.prcexcvo;
+			tstrings* pKeys = includes ? &gPackage.prcinck  : &gPackage.prcexck;
+			tstrings* pVals = includes ? &gPackage.prcincvo : &gPackage.prcexcvo;
 
 			for( size_t i = 0; i < pVals->size(); i++ )
 			{
@@ -655,9 +807,9 @@ BOOL CALLBACK pkgEdit::ChildrenDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 				HWND     hList   =   GetDlgItem(hDlg, IDC_LIST);
 				size_t   nitems  =   ListView_GetItemCount(hList);
 				LVITEM   lvi     = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+//				tstring  cfgpath =   gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 				bool     exclude =   IsDlgButtonChecked(hDlg, IDC_EXCLUDES) == BST_CHECKED;
-				gRuntime.prcredi =   IsDlgButtonChecked(hDlg, IDC_USE)      == BST_CHECKED;
+				gPackage.prcredi =   IsDlgButtonChecked(hDlg, IDC_USE)      == BST_CHECKED;
 
 				for( size_t i = 0; i < nitems; i++ )
 				{
@@ -673,39 +825,39 @@ BOOL CALLBACK pkgEdit::ChildrenDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					itmv.push_back(name);
 				}
 
-				WritePrivateProfileString(_T("Redirection"), _T("RedirMisc"), gRuntime.prcredi ? _T("1") : _T("0"), cfgpath.c_str());
+/*				WritePrivateProfile(_T("Redirection"), _T("RedirMisc"), gPackage.prcredi, cfgpath);
 
-				for( size_t i = 0; i < gRuntime.prcexck.size(); i++ )
-					WritePrivateProfileString(_T("ChildExclude"), gRuntime.prcexck[i].c_str(), 0, cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.prcexck.size(); i++ )
+					WritePrivateProfile(_T("ChildExclude"), gPackage.prcexck[i].c_str(), (LPCTSTR)NULL, cfgpath);
 
-				for( size_t i = 0; i < gRuntime.prcinck.size(); i++ )
-					WritePrivateProfileString(_T("ChildInclude"), gRuntime.prcinck[i].c_str(), 0, cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.prcinck.size(); i++ )
+					WritePrivateProfile(_T("ChildInclude"), gPackage.prcinck[i].c_str(), (LPCTSTR)NULL, cfgpath);*/
 
-				gRuntime.prcexck.clear();
-				gRuntime.prcexcv.clear();
-				gRuntime.prcexcvo.clear();
-				gRuntime.prcinck.clear();
-				gRuntime.prcincv.clear();
-				gRuntime.prcincvo.clear();
+				gPackage.prcexck.clear();
+				gPackage.prcexcv.clear();
+				gPackage.prcexcvo.clear();
+				gPackage.prcinck.clear();
+				gPackage.prcincv.clear();
+				gPackage.prcincvo.clear();
 
 				if( exclude )
 				{
-					gRuntime.prcexck = itmk;
-					gRuntime.prcexcv = gRuntime.prcexcvo = itmv;
+					gPackage.prcexck = itmk;
+					gPackage.prcexcv = gPackage.prcexcvo = itmv;
 				}
 				else
 				{
-					WritePrivateProfileString(_T("ChildExclude"), _T("1"), _T("*"), cfgpath.c_str());
+//					WritePrivateProfile(_T("ChildExclude"), _T("1"), _T("*"), cfgpath);
 
-					gRuntime.prcinck = itmk;
-					gRuntime.prcincv = gRuntime.prcincvo = itmv;
+					gPackage.prcinck = itmk;
+					gPackage.prcincv = gPackage.prcincvo = itmv;
 				}
 
-				for( size_t i = 0; i < gRuntime.prcexck.size(); i++ )
-					WritePrivateProfileString(_T("ChildExclude"), gRuntime.prcexck[i].c_str(), gRuntime.prcexcvo[i].c_str(), cfgpath.c_str());
+/*				for( size_t i = 0; i < gPackage.prcexck.size(); i++ )
+					WritePrivateProfile(_T("ChildExclude"), gPackage.prcexck[i].c_str(), gPackage.prcexcvo[i], cfgpath);
 
-				for( size_t i = 0; i < gRuntime.prcinck.size(); i++ )
-					WritePrivateProfileString(_T("ChildInclude"), gRuntime.prcinck[i].c_str(), gRuntime.prcincvo[i].c_str(), cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.prcinck.size(); i++ )
+					WritePrivateProfile(_T("ChildInclude"), gPackage.prcinck[i].c_str(), gPackage.prcincvo[i], cfgpath);*/
 			}
 		}
 		break;
@@ -756,7 +908,7 @@ BOOL CALLBACK pkgEdit::FileSystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			int      fmtsi[]  = {  LVCFMT_LEFT,                  LVCFMT_LEFT,              LVCFMT_LEFT };
 			LPCTSTR  ttlsi[]  = { _T("PFS Relative Path Name"), _T("Config Path String"), _T("") };
 			HWND     hList    =    GetDlgItem(hDlg, IDC_LIST);
-			bool     includes =    gRuntime.wfsexcvo.size() == 1 && gRuntime.wfsexcv[0] == _T("*");
+			bool     includes =    gPackage.wfsexcvo.size() == 1 && gPackage.wfsexcv[0] == _T("*");
 			int      ncols    =    includes ? SIZEOF(ttlsi) : SIZEOF(ttlse);
 			LPCTSTR* ttls     =    includes ? ttlsi         : ttlse;
 			int*     fmts     =    includes ? fmtsi         : fmtse;
@@ -777,14 +929,14 @@ BOOL CALLBACK pkgEdit::FileSystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 			ListView_SetExtendedListViewStyle(hList, lvExStyle);
 
-			CheckDlgButton(hDlg, IDC_USE,       gRuntime.wfsredi ? BST_CHECKED : BST_UNCHECKED);
+			CheckDlgButton(hDlg, IDC_USE,       gPackage.wfsredi ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_EXCLUDES, !includes         ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_INCLUDES,  includes         ? BST_CHECKED : BST_UNCHECKED);
 
-			SetDlgItemText(hDlg, IDC_PATH,      gRuntime.wfspath.c_str());
+			SetDlgItemText(hDlg, IDC_PATH,      gPackage.wfspath.c_str());
 
-			tstrings* pKeys = includes ? &gRuntime.wfsinck  : &gRuntime.wfsexck;
-			tstrings* pVals = includes ? &gRuntime.wfsincvo : &gRuntime.wfsexcvo;
+			tstrings* pKeys = includes ? &gPackage.wfsinck  : &gPackage.wfsexck;
+			tstrings* pVals = includes ? &gPackage.wfsincvo : &gPackage.wfsexcvo;
 
 			for( size_t i = 0; i < pVals->size(); i++ )
 			{
@@ -800,13 +952,13 @@ BOOL CALLBACK pkgEdit::FileSystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 
 				if( !includes )
 				{
-					for( size_t inc = 0; inc < gRuntime.wfsincvo.size(); inc++ )
+					for( size_t inc = 0; inc < gPackage.wfsincvo.size(); inc++ )
 					{
-						if( gRuntime.wfsincvo[inc].size() >= cpth.size() )
+						if( gPackage.wfsincvo[inc].size() >= cpth.size() )
 						{
-							if( _tcsnicmp(gRuntime.wfsincvo[inc].c_str(), cpth.c_str(), cpth.size()) == 0 )
+							if( _tcsnicmp(gPackage.wfsincvo[inc].c_str(), cpth.c_str(), cpth.size()) == 0 )
 							{
-								if( gRuntime.wfsincvo[inc][cpth.size()] == _T('\\') )
+								if( gPackage.wfsincvo[inc][cpth.size()] == PATHSEPC )
 								{
 									subs = main::LoadText(_T("Yes"));
 									break;
@@ -898,10 +1050,10 @@ BOOL CALLBACK pkgEdit::FileSystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 				HWND     hList   =   GetDlgItem(hDlg, IDC_LIST);
 				size_t   nitems  =   ListView_GetItemCount(hList);
 				LVITEM   lvi     = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+//				tstring  cfgpath =   gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 				bool     exclude =   IsDlgButtonChecked(hDlg, IDC_EXCLUDES) == BST_CHECKED;
-				gRuntime.wfsredi =   IsDlgButtonChecked(hDlg, IDC_USE)      == BST_CHECKED;
-				gRuntime.wfspath =   dlg::GetCtlTxt(hDlg, IDC_PATH);
+				gPackage.wfsredi =   IsDlgButtonChecked(hDlg, IDC_USE)      == BST_CHECKED;
+				gPackage.wfspath =   dlg::GetCtlTxt(hDlg, IDC_PATH);
 
 				for( size_t i = 0; i < nitems; i++ )
 				{
@@ -917,42 +1069,42 @@ BOOL CALLBACK pkgEdit::FileSystDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					itmv.push_back(name);
 				}
 
-				WritePrivateProfileString(_T("Filesystem"), _T("Use"),  gRuntime.wfsredi ? _T("1") : _T("0"), cfgpath.c_str());
-				WritePrivateProfileString(_T("Filesystem"), _T("Data"), gRuntime.wfspath.c_str(),             cfgpath.c_str());
+/*				WritePrivateProfile(_T("Filesystem"), _T("Use"),  gPackage.wfsredi, cfgpath);
+				WritePrivateProfile(_T("Filesystem"), _T("Data"), gPackage.wfspath, cfgpath);
 
-				for( size_t i = 0; i < gRuntime.wfsexck.size(); i++ )
-					WritePrivateProfileString(_T("FilesystemExclude"), gRuntime.wfsexck[i].c_str(), 0, cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.wfsexck.size(); i++ )
+					WritePrivateProfile(_T("FilesystemExclude"), gPackage.wfsexck[i].c_str(), (LPCTSTR)NULL, cfgpath);
 
-				for( size_t i = 0; i < gRuntime.wfsinck.size(); i++ )
-					WritePrivateProfileString(_T("FilesystemInclude"), gRuntime.wfsinck[i].c_str(), 0, cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.wfsinck.size(); i++ )
+					WritePrivateProfile(_T("FilesystemInclude"), gPackage.wfsinck[i].c_str(), (LPCTSTR)NULL, cfgpath);*/
 
-				gRuntime.wfsexck.clear();
-				gRuntime.wfsexcv.clear();
-				gRuntime.wfsexcvo.clear();
-				gRuntime.wfsinck.clear();
-				gRuntime.wfsincv.clear();
-				gRuntime.wfsincvo.clear();
+				gPackage.wfsexck.clear();
+				gPackage.wfsexcv.clear();
+				gPackage.wfsexcvo.clear();
+				gPackage.wfsinck.clear();
+				gPackage.wfsincv.clear();
+				gPackage.wfsincvo.clear();
 
 				if( exclude )
 				{
-					gRuntime.wfsexck = itmk;
-					gRuntime.wfsexcv = gRuntime.wfsexcvo = itmv;
-					main::GetSpecialFolderPaths(gRuntime.wfsexcv);
+					gPackage.wfsexck = itmk;
+					gPackage.wfsexcv = gPackage.wfsexcvo = itmv;
+					main::GetSpecialFolderPaths(gPackage.wfsexcv);
 				}
 				else
 				{
-					WritePrivateProfileString(_T("FilesystemExclude"), _T("1"), _T("*"), cfgpath.c_str());
+//					WritePrivateProfile(_T("FilesystemExclude"), _T("1"), _T("*"), cfgpath);
 
-					gRuntime.wfsinck = itmk;
-					gRuntime.wfsincv = gRuntime.wfsincvo = itmv;
-					main::GetSpecialFolderPaths(gRuntime.wfsincv);
+					gPackage.wfsinck = itmk;
+					gPackage.wfsincv = gPackage.wfsincvo = itmv;
+					main::GetSpecialFolderPaths(gPackage.wfsincv);
 				}
 
-				for( size_t i = 0; i < gRuntime.wfsexck.size(); i++ )
-					WritePrivateProfileString(_T("FilesystemExclude"), gRuntime.wfsexck[i].c_str(), gRuntime.wfsexcvo[i].c_str(), cfgpath.c_str());
+/*				for( size_t i = 0; i < gPackage.wfsexck.size(); i++ )
+					WritePrivateProfile(_T("FilesystemExclude"), gPackage.wfsexck[i].c_str(), gPackage.wfsexcvo[i], cfgpath);
 
-				for( size_t i = 0; i < gRuntime.wfsinck.size(); i++ )
-					WritePrivateProfileString(_T("FilesystemInclude"), gRuntime.wfsinck[i].c_str(), gRuntime.wfsincvo[i].c_str(), cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.wfsinck.size(); i++ )
+					WritePrivateProfile(_T("FilesystemInclude"), gPackage.wfsinck[i].c_str(), gPackage.wfsincvo[i], cfgpath);*/
 			}
 		}
 		break;
@@ -995,6 +1147,325 @@ BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			dlg::Init(hDlg);
 
+//			LVITEM   lvi    = {  LVIF_TEXT |  LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+			int      fmts[] = {  LVCFMT_LEFT, LVCFMT_LEFT };
+			LPCTSTR  ttls[] = { _T("Name"),  _T("") };
+			HWND     hList  =    GetDlgItem(hDlg, IDC_LIST);
+
+			for( size_t c = 0; c < SIZEOF(ttls); c++ )
+			{
+				tstring  txt =   main::LoadText(ttls[c]);
+				LVCOLUMN lvc = { LVCF_FMT | LVCF_TEXT, fmts[c], 0, (LPTSTR)txt.c_str(), 0, 0, 0, 0 };
+
+				ListView_InsertColumn(hList, c, &lvc);
+			}
+
+			uint lvExStyle = LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT;
+#ifdef LVS_EX_DOUBLEBUFFER
+			lvExStyle     |= main::IsXPPlus()  ? LVS_EX_DOUBLEBUFFER : 0;
+#endif
+			lvExStyle     |= main::IsXPPlus()  ? LVS_EX_LABELTIP     : 0;
+
+			ListView_SetExtendedListViewStyle(hList, lvExStyle);
+
+/*			int     item;
+			bool    used;
+			tstring name, type;
+			bool    includes = gPackage.regexcvo.size() == 1 && gPackage.regexcvo[0] == _T("*");
+
+			CheckDlgButton(hDlg, IDC_USE,       gPackage.regredi ? BST_CHECKED : BST_UNCHECKED);
+			CheckDlgButton(hDlg, IDC_EXCLUDES, !includes         ? BST_CHECKED : BST_UNCHECKED);
+			CheckDlgButton(hDlg, IDC_INCLUDES,  includes         ? BST_CHECKED : BST_UNCHECKED);
+
+			SetDlgItemText(hDlg, IDC_PATH,      gPackage.regpath.c_str());
+
+			tstrings* pKeys = includes ? &gPackage.reginck  : &gPackage.regexck;
+			tstrings* pVals = includes ? &gPackage.regincvo : &gPackage.regexcvo;
+
+			for( size_t i = 0; i < pVals->size(); i++ )
+			{
+				name        =  pVals->at(i);
+				used        =  name.size() && name[0] != gInactive;
+				lvi.pszText = (LPTSTR)name.c_str();
+				lvi.lParam  = _ttoi(pKeys->at(i).c_str());
+
+				if( !used )
+					 lvi.pszText++;
+
+				item = ListView_InsertItem(hList, &lvi);
+
+				ListView_SetCheckState(hList, item, used ? TRUE : FALSE);
+			}
+
+			if( ListView_GetItemCount(hList) )
+			{
+				for( size_t c = 0; c < SIZEOF(ttls); c++ )
+					ListView_SetColumnWidth(hList, c, c == 0 ? LVSCW_AUTOSIZE: LVSCW_AUTOSIZE_USEHEADER);
+			}
+			else
+			{
+				for( size_t c = 0; c < SIZEOF(ttls); c++ )
+					ListView_SetColumnWidth(hList, c, LVSCW_AUTOSIZE_USEHEADER);
+			}*/
+		}
+		break;
+
+	case WM_APP:
+		{
+			HWND   hList = (HWND)lParam;
+			size_t nc    =  Header_GetItemCount(ListView_GetHeader(hList));
+
+			for( size_t c = 0; c < nc; c++ )
+				ListView_SetColumnWidth(hList, c, c == 0 ? LVSCW_AUTOSIZE: LVSCW_AUTOSIZE_USEHEADER);
+
+			ListView_Update(hList, wParam);
+			ListView_Arrange(hList, LVA_DEFAULT);
+			ListView_RedrawItems(hList, 0, ListView_GetItemCount(hList));
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_ADD )
+			{
+				LVITEM lvi   = {  LVIF_TEXT | LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+				HWND   hList =    GetDlgItem(hDlg, IDC_LIST);
+				lvi.pszText  =   _T("Registry Key");
+				lvi.lParam   =    GetUniqueKey(hList);
+				int    item  =    ListView_InsertItem(hList, &lvi);
+
+				SetFocus(hList);
+				ListView_SetItemState(hList, (WPARAM)-1, 0, LVIS_FOCUSED | LVIS_SELECTED);
+				ListView_SetCheckState(hList, item, TRUE);
+
+				HWND   hEdit =    ListView_EditLabel(hList, item);
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_REMOVE )
+			{
+				HWND   hList =    GetDlgItem(hDlg, IDC_LIST);
+
+				int     item;
+				while( (item = ListView_GetNextItem(hList, (WPARAM)-1, LVNI_SELECTED)) != -1 )
+				{
+					ListView_DeleteItem(hList, item);
+				}
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_USE )
+			{
+				gPackage.regredi = IsDlgButtonChecked(hDlg, IDC_USE) == BST_CHECKED;
+				gPackage.regtype = SetRegType(gPackage);
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
+			{
+				tstring  name;
+				tchar    val[1024];
+				tstrings itmk, itmv;
+
+				HWND     hList   =   GetDlgItem(hDlg, IDC_LIST);
+				size_t   nitems  =   ListView_GetItemCount(hList);
+				LVITEM   lvi     = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+//				tstring  cfgpath =   gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
+				bool     exclude =   IsDlgButtonChecked(hDlg, IDC_EXCLUDES) == BST_CHECKED;
+				gPackage.regredi =   IsDlgButtonChecked(hDlg, IDC_USE)      == BST_CHECKED;
+				gPackage.regpath =   dlg::GetCtlTxt(hDlg, IDC_PATH);
+
+				for( size_t i = 0; i < nitems; i++ )
+				{
+					lvi.iItem = i;
+					ListView_GetItemText(hList, i, 0, val, SIZEOF(val));
+					ListView_GetItem(hList, &lvi);
+
+					name = val;
+					if( !ListView_GetCheckState(hList, i) )
+						name = gInactive + name;
+
+					itmk.push_back(string::totstr(lvi.lParam));
+					itmv.push_back(name);
+				}
+
+//				WritePrivateProfile(_T("Registry"), _T("Use"),  gPackage.regredi, cfgpath);
+//				WritePrivateProfile(_T("Registry"), _T("Data"), gPackage.regpath, cfgpath);
+
+//				for( size_t i = 0; i < gPackage.regexck.size(); i++ )
+//					WritePrivateProfile(_T("RegistryExclude"), gPackage.regexck[i].c_str(), (LPCTSTR)NULL, cfgpath);
+
+//				for( size_t i = 0; i < gPackage.reginck.size(); i++ )
+//					WritePrivateProfile(_T("RegistryInclude"), gPackage.reginck[i].c_str(), (LPCTSTR)NULL, cfgpath);
+
+				gPackage.regexck.clear();
+				gPackage.regexcv.clear();
+				gPackage.regexcvo.clear();
+				gPackage.reginck.clear();
+				gPackage.regincv.clear();
+				gPackage.regincvo.clear();
+
+				if( exclude )
+				{
+					gPackage.regexck = itmk;
+					gPackage.regexcv = gPackage.regexcvo = itmv;
+				}
+				else
+				{
+//					WritePrivateProfile(_T("RegistryExclude"), _T("1"), _T("*"), cfgpath);
+					SetKeyVal(gPackage.regexck, gPackage.regexcv, _T("1"), _T("*"));
+
+					gPackage.reginck = itmk;
+					gPackage.regincv = gPackage.regincvo = itmv;
+				}
+
+/*				for( size_t i = 0; i < gPackage.regexck.size(); i++ )
+					WritePrivateProfile(_T("RegistryExclude"), gPackage.regexck[i].c_str(), gPackage.regexcvo[i], cfgpath);
+
+				for( size_t i = 0; i < gPackage.reginck.size(); i++ )
+					WritePrivateProfile(_T("RegistryInclude"), gPackage.reginck[i].c_str(), gPackage.regincvo[i], cfgpath);*/
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == (UINT)PSN_APPLY )
+			{
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+			}
+			else
+			if( pNMH->code == LVN_ENDLABELEDIT )
+			{
+				NMLVDISPINFO* pDI = (NMLVDISPINFO*)lParam;
+
+				if( pDI && pDI->item.pszText && *pDI->item.pszText )
+				{
+					PostMessage(hDlg, WM_APP, pDI->item.iItem, (LPARAM)pDI->hdr.hwndFrom);
+					SetWindowLong(hDlg, DWL_MSGRESULT, TRUE);
+					return TRUE;
+				}
+			}
+			else
+			if( pNMH->code == (UINT)PSN_SETACTIVE )
+			{
+				int     item;
+				bool    used;
+				tstring name, type;
+//				size_t  ncols    =    SIZEOF(ttls);
+				size_t  ncols    =    2;
+				HWND    hList    =    GetDlgItem(hDlg, IDC_LIST);
+				LVITEM  lvi      = {  LVIF_TEXT |  LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+				bool    includes =    gPackage.regexcvo.size() == 1 && gPackage.regexcvo[0] == _T("*");
+
+				CheckDlgButton(hDlg, IDC_USE,       gPackage.regredi ? BST_CHECKED : BST_UNCHECKED);
+				CheckDlgButton(hDlg, IDC_EXCLUDES, !includes         ? BST_CHECKED : BST_UNCHECKED);
+				CheckDlgButton(hDlg, IDC_INCLUDES,  includes         ? BST_CHECKED : BST_UNCHECKED);
+
+				SetDlgItemText(hDlg, IDC_PATH,      gPackage.regpath.c_str());
+
+				tstrings* pKeys = includes ? &gPackage.reginck  : &gPackage.regexck;
+				tstrings* pVals = includes ? &gPackage.regincvo : &gPackage.regexcvo;
+
+				ListView_DeleteAllItems(hList);
+
+				for( size_t i = 0; i < pVals->size(); i++ )
+				{
+					name        =  pVals->at(i);
+					used        =  name.size() && name[0] != gInactive;
+					lvi.pszText = (LPTSTR)name.c_str() + (used ? 0 : 1);
+					lvi.lParam  = _ttoi(pKeys->at(i).c_str());
+					item        =  ListView_InsertItem(hList, &lvi);
+
+					ListView_SetCheckState(hList, item, used ? TRUE : FALSE);
+				}
+
+				if( ListView_GetItemCount(hList) )
+				{
+					for( size_t c = 0; c < ncols; c++ )
+						ListView_SetColumnWidth(hList, c, c == 0 ? LVSCW_AUTOSIZE: LVSCW_AUTOSIZE_USEHEADER);
+				}
+				else
+				{
+					for( size_t c = 0; c < ncols; c++ )
+						ListView_SetColumnWidth(hList, c, LVSCW_AUTOSIZE_USEHEADER);
+				}
+			}
+		}
+		break;
+	}
+
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK pkgEdit::Reg1PlusDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
+		}
+		break;
+
+	case WM_COMMAND:
+		{
+			if( HIWORD(wParam) == BN_CLICKED )
+			{
+				uint ctrlID  = LOWORD(wParam);
+				bool checked = IsDlgButtonChecked(hDlg, ctrlID) == BST_CHECKED;
+
+				switch( LOWORD(wParam) )
+				{
+				case IDC_REGFILL:   gPackage.regfill   = checked;         break;
+				case IDC_REGMEM:    gPackage.regmem    = checked ? 3 : 5; break;
+				case IDC_REGIGNDEL: gPackage.regigndel = checked;         break;
+				case IDC_REGMERGE:  gPackage.regmerge  = checked;         break;
+				case IDC_REGTOKENS: gPackage.regtokens = checked;         break;
+				case IDC_REGDBASE:  gPackage.regdbase  = checked;         break;
+				}
+
+				gPackage.regtype = SetRegType(gPackage);
+			}
+		}
+		break;
+
+	case WM_NOTIFY:
+		{
+			LPNMHDR pNMH = (LPNMHDR)lParam;
+
+			if( pNMH->code == (UINT)PSN_APPLY )
+			{
+				SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+			}
+			else
+			if( pNMH->code == (UINT)PSN_SETACTIVE )
+			{
+				CheckDlgButton(hDlg, IDC_REGFILL,   gPackage.regfill     ? BST_CHECKED : BST_UNCHECKED);
+				CheckDlgButton(hDlg, IDC_REGMEM,    gPackage.regmem == 3 ? BST_CHECKED : BST_UNCHECKED);
+				CheckDlgButton(hDlg, IDC_REGIGNDEL, gPackage.regigndel   ? BST_CHECKED : BST_UNCHECKED);
+				CheckDlgButton(hDlg, IDC_REGMERGE,  gPackage.regmerge    ? BST_CHECKED : BST_UNCHECKED);
+				CheckDlgButton(hDlg, IDC_REGTOKENS, gPackage.regtokens   ? BST_CHECKED : BST_UNCHECKED);
+				CheckDlgButton(hDlg, IDC_REGDBASE,  gPackage.regdbase    ? BST_CHECKED : BST_UNCHECKED);
+			}
+		}
+		break;
+	}
+
+	return gpWizardDlgProc ? gpWizardDlgProc(hDlg, uMsg, wParam, lParam) : FALSE;
+}
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+BOOL CALLBACK pkgEdit::RegTokenDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	switch( uMsg )
+	{
+	case WM_INITDIALOG:
+		{
+			dlg::Init(hDlg);
+
 			LVITEM   lvi    = {  LVIF_TEXT |  LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 			int      fmts[] = {  LVCFMT_LEFT, LVCFMT_LEFT };
 			LPCTSTR  ttls[] = { _T("Name"),  _T("") };
@@ -1019,16 +1490,14 @@ BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			int     item;
 			bool    used;
 			tstring name, type;
-			bool    includes = gRuntime.regexcvo.size() == 1 && gRuntime.regexcvo[0] == _T("*");
+			bool    includes = gPackage.tokexcvo.size() == 1 && gPackage.tokexcvo[0] == _T("*");
 
-			CheckDlgButton(hDlg, IDC_USE,       gRuntime.regredi ? BST_CHECKED : BST_UNCHECKED);
+//			CheckDlgButton(hDlg, IDC_USE,       gPackage.regredi ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_EXCLUDES, !includes         ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_INCLUDES,  includes         ? BST_CHECKED : BST_UNCHECKED);
 
-			SetDlgItemText(hDlg, IDC_PATH,      gRuntime.regpath.c_str());
-
-			tstrings* pKeys = includes ? &gRuntime.reginck  : &gRuntime.regexck;
-			tstrings* pVals = includes ? &gRuntime.regincvo : &gRuntime.regexcvo;
+			tstrings* pKeys = includes ? &gPackage.tokinck  : &gPackage.tokexck;
+			tstrings* pVals = includes ? &gPackage.tokincvo : &gPackage.tokexcvo;
 
 			for( size_t i = 0; i < pVals->size(); i++ )
 			{
@@ -1109,10 +1578,8 @@ BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 				HWND     hList   =   GetDlgItem(hDlg, IDC_LIST);
 				size_t   nitems  =   ListView_GetItemCount(hList);
 				LVITEM   lvi     = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+//				tstring  cfgpath =   gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 				bool     exclude =   IsDlgButtonChecked(hDlg, IDC_EXCLUDES) == BST_CHECKED;
-				gRuntime.regredi =   IsDlgButtonChecked(hDlg, IDC_USE)      == BST_CHECKED;
-				gRuntime.regpath =   dlg::GetCtlTxt(hDlg, IDC_PATH);
 
 				for( size_t i = 0; i < nitems; i++ )
 				{
@@ -1128,40 +1595,37 @@ BOOL CALLBACK pkgEdit::RegistryDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					itmv.push_back(name);
 				}
 
-				WritePrivateProfileString(_T("Registry"), _T("Use"),  gRuntime.regredi ? _T("1") : _T("0"), cfgpath.c_str());
-				WritePrivateProfileString(_T("Registry"), _T("Data"), gRuntime.regpath.c_str(),             cfgpath.c_str());
+/*				for( size_t i = 0; i < gPackage.tokexck.size(); i++ )
+					WritePrivateProfile(_T("RegistryTokenExclude"), gPackage.tokexck[i].c_str(), (LPCTSTR)NULL, cfgpath);
 
-				for( size_t i = 0; i < gRuntime.regexck.size(); i++ )
-					WritePrivateProfileString(_T("RegistryExclude"), gRuntime.regexck[i].c_str(), 0, cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.tokinck.size(); i++ )
+					WritePrivateProfile(_T("RegistryTokenInclude"), gPackage.tokinck[i].c_str(), (LPCTSTR)NULL, cfgpath);*/
 
-				for( size_t i = 0; i < gRuntime.reginck.size(); i++ )
-					WritePrivateProfileString(_T("RegistryInclude"), gRuntime.reginck[i].c_str(), 0, cfgpath.c_str());
-
-				gRuntime.regexck.clear();
-				gRuntime.regexcv.clear();
-				gRuntime.regexcvo.clear();
-				gRuntime.reginck.clear();
-				gRuntime.regincv.clear();
-				gRuntime.regincvo.clear();
+				gPackage.tokexck.clear();
+				gPackage.tokexcv.clear();
+				gPackage.tokexcvo.clear();
+				gPackage.tokinck.clear();
+				gPackage.tokincv.clear();
+				gPackage.tokincvo.clear();
 
 				if( exclude )
 				{
-					gRuntime.regexck = itmk;
-					gRuntime.regexcv = gRuntime.regexcvo = itmv;
+					gPackage.tokexck = itmk;
+					gPackage.tokexcv = gPackage.tokexcvo = itmv;
 				}
 				else
 				{
-					WritePrivateProfileString(_T("RegistryExclude"), _T("1"), _T("*"), cfgpath.c_str());
+//					WritePrivateProfile(_T("RegistryTokenExclude"), _T("1"), _T("*"), cfgpath);
 
-					gRuntime.reginck = itmk;
-					gRuntime.regincv = gRuntime.regincvo = itmv;
+					gPackage.tokinck = itmk;
+					gPackage.tokincv = gPackage.tokincvo = itmv;
 				}
 
-				for( size_t i = 0; i < gRuntime.regexck.size(); i++ )
-					WritePrivateProfileString(_T("RegistryExclude"), gRuntime.regexck[i].c_str(), gRuntime.regexcvo[i].c_str(), cfgpath.c_str());
+/*				for( size_t i = 0; i < gPackage.tokexck.size(); i++ )
+					WritePrivateProfile(_T("RegistryTokenExclude"), gPackage.tokexck[i].c_str(), gPackage.tokexcvo[i], cfgpath);
 
-				for( size_t i = 0; i < gRuntime.reginck.size(); i++ )
-					WritePrivateProfileString(_T("RegistryInclude"), gRuntime.reginck[i].c_str(), gRuntime.regincvo[i].c_str(), cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.tokinck.size(); i++ )
+					WritePrivateProfile(_T("RegistryTokenInclude"), gPackage.tokinck[i].c_str(), gPackage.tokincvo[i], cfgpath);*/
 			}
 		}
 		break;
@@ -1227,14 +1691,14 @@ BOOL CALLBACK pkgEdit::PortaRegDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 			int     item;
 			bool    used;
 			tstring name, type;
-			bool    includes = gRuntime.prsexcvo.size() == 1 && gRuntime.prsexcvo[0] == _T("*");
+			bool    includes = gPackage.prsexcvo.size() == 1 && gPackage.prsexcvo[0] == _T("*");
 
-			CheckDlgButton(hDlg, IDC_USE,       gRuntime.regredi ? BST_CHECKED : BST_UNCHECKED);
+//			CheckDlgButton(hDlg, IDC_USE,       gPackage.regredi ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_EXCLUDES, !includes         ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_INCLUDES,  includes         ? BST_CHECKED : BST_UNCHECKED);
 
-			tstrings* pKeys = includes ? &gRuntime.prsinck  : &gRuntime.prsexck;
-			tstrings* pVals = includes ? &gRuntime.prsincvo : &gRuntime.prsexcvo;
+			tstrings* pKeys = includes ? &gPackage.prsinck  : &gPackage.prsexck;
+			tstrings* pVals = includes ? &gPackage.prsincvo : &gPackage.prsexcvo;
 
 			for( size_t i = 0; i < pVals->size(); i++ )
 			{
@@ -1315,7 +1779,7 @@ BOOL CALLBACK pkgEdit::PortaRegDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 				HWND     hList   =   GetDlgItem(hDlg, IDC_LIST);
 				size_t   nitems  =   ListView_GetItemCount(hList);
 				LVITEM   lvi     = { LVIF_PARAM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-				tstring  cfgpath =   gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+//				tstring  cfgpath =   gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 				bool     exclude =   IsDlgButtonChecked(hDlg, IDC_EXCLUDES) == BST_CHECKED;
 
 				for( size_t i = 0; i < nitems; i++ )
@@ -1332,37 +1796,37 @@ BOOL CALLBACK pkgEdit::PortaRegDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 					itmv.push_back(name);
 				}
 
-				for( size_t i = 0; i < gRuntime.prsexck.size(); i++ )
-					WritePrivateProfileString(_T("PortableRegExclude"), gRuntime.prsexck[i].c_str(), 0, cfgpath.c_str());
+/*				for( size_t i = 0; i < gPackage.prsexck.size(); i++ )
+					WritePrivateProfile(_T("PortableRegExclude"), gPackage.prsexck[i].c_str(), (LPCTSTR)NULL, cfgpath);
 
-				for( size_t i = 0; i < gRuntime.prsinck.size(); i++ )
-					WritePrivateProfileString(_T("PortableRegInclude"), gRuntime.prsinck[i].c_str(), 0, cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.prsinck.size(); i++ )
+					WritePrivateProfile(_T("PortableRegInclude"), gPackage.prsinck[i].c_str(), (LPCTSTR)NULL, cfgpath);*/
 
-				gRuntime.prsexck.clear();
-				gRuntime.prsexcv.clear();
-				gRuntime.prsexcvo.clear();
-				gRuntime.prsinck.clear();
-				gRuntime.prsincv.clear();
-				gRuntime.prsincvo.clear();
+				gPackage.prsexck.clear();
+				gPackage.prsexcv.clear();
+				gPackage.prsexcvo.clear();
+				gPackage.prsinck.clear();
+				gPackage.prsincv.clear();
+				gPackage.prsincvo.clear();
 
 				if( exclude )
 				{
-					gRuntime.prsexck = itmk;
-					gRuntime.prsexcv = gRuntime.prsexcvo = itmv;
+					gPackage.prsexck = itmk;
+					gPackage.prsexcv = gPackage.prsexcvo = itmv;
 				}
 				else
 				{
-					WritePrivateProfileString(_T("PortableRegExclude"), _T("1"), _T("*"), cfgpath.c_str());
+//					WritePrivateProfile(_T("PortableRegExclude"), _T("1"), _T("*"), cfgpath);
 
-					gRuntime.prsinck = itmk;
-					gRuntime.prsincv = gRuntime.prsincvo = itmv;
+					gPackage.prsinck = itmk;
+					gPackage.prsincv = gPackage.prsincvo = itmv;
 				}
 
-				for( size_t i = 0; i < gRuntime.prsexck.size(); i++ )
-					WritePrivateProfileString(_T("PortableRegExclude"), gRuntime.prsexck[i].c_str(), gRuntime.prsexcvo[i].c_str(), cfgpath.c_str());
+/*				for( size_t i = 0; i < gPackage.prsexck.size(); i++ )
+					WritePrivateProfile(_T("PortableRegExclude"), gPackage.prsexck[i].c_str(), gPackage.prsexcvo[i], cfgpath);
 
-				for( size_t i = 0; i < gRuntime.prsinck.size(); i++ )
-					WritePrivateProfileString(_T("PortableRegInclude"), gRuntime.prsinck[i].c_str(), gRuntime.prsincvo[i].c_str(), cfgpath.c_str());
+				for( size_t i = 0; i < gPackage.prsinck.size(); i++ )
+					WritePrivateProfile(_T("PortableRegInclude"), gPackage.prsinck[i].c_str(), gPackage.prsincvo[i], cfgpath);*/
 			}
 		}
 		break;
@@ -1404,8 +1868,8 @@ BOOL CALLBACK pkgEdit::BasicLogDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			dlg::Init(hDlg);
 
-			CheckDlgButton(hDlg, IDC_USE,  gRuntime.logtype > 0 ? BST_CHECKED : BST_UNCHECKED);
-			SetDlgItemText(hDlg, IDC_PATH, gRuntime.logpath.c_str());
+			CheckDlgButton(hDlg, IDC_USE,  gPackage.logtype > 0 ? BST_CHECKED : BST_UNCHECKED);
+			SetDlgItemText(hDlg, IDC_PATH, gPackage.logpath.c_str());
 		}
 		break;
 
@@ -1413,27 +1877,27 @@ BOOL CALLBACK pkgEdit::BasicLogDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
 		{
 			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDOK )
 			{
-				tstring cfgpath = gRuntime.wrkpath + _T("\\JPE\\JauntePE_jauntePE.ini");
+//				tstring cfgpath = gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 				int     logtype = IsDlgButtonChecked(hDlg, IDC_USE) == BST_CHECKED ? 1 : 0;
 				tstring logpath = dlg::GetCtlTxt(hDlg, IDC_PATH);
 
-				if( logtype != gRuntime.logtype || logpath != gRuntime.logpath )
+				if( logtype != gPackage.logtype || logpath != gPackage.logpath )
 				{
-					if( logtype != gRuntime.logtype )
+					if( logtype != gPackage.logtype )
 					{
 						LPCTSTR jpedir = logtype ? _T("log") : _T("min");
-						tstring jpefrp = gRuntime.dir     + _T("\\Runtime\\jauntePE\\") + jpedir + _T("\\jauntePE.dll");
-						tstring jpetop = gRuntime.wrkpath + _T("\\JPE\\jauntePE.dll");
+						tstring jpefrp = gRuntime.dir        +  PATHSEP   + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + jpedir + PATHSEP + _T("jauntePE.dll");
+						tstring jpetop = gRuntime.wrkpath    +  JPESHPTH2 + _T("jauntePE.dll");
 
 						CopyFile(jpefrp.c_str(), jpetop.c_str(), FALSE);
 					}
 
-					gRuntime.logtype = logtype;
-					gRuntime.logpath = logpath;
+					gPackage.logtype = logtype;
+					gPackage.logpath = logpath;
 					tstring  logtyps = string::totstr(logtype);
 
-					WritePrivateProfileString(_T("Redirection"), _T("Logging"), logtyps.c_str(),          cfgpath.c_str());
-					WritePrivateProfileString(_T("Redirection"), _T("LogPath"), gRuntime.logpath.c_str(), cfgpath.c_str());
+//					WritePrivateProfile(_T("Redirection"), _T("Logging"), logtyps,          cfgpath);
+//					WritePrivateProfile(_T("Redirection"), _T("LogPath"), gPackage.logpath, cfgpath);
 				}
 			}
 		}
@@ -1515,10 +1979,10 @@ int CALLBACK pkgEdit::CompareSystPath(LPARAM lParam1, LPARAM lParam2, LPARAM lPa
 tstring pkgEdit::GetJPESpecialFolder(int folder)
 {
 	tstring   sfold = string::totstr(folder);
-	tstringIt kIt   = gRuntime.wfspclk.begin();
-	tstringIt vIt   = gRuntime.wfspclv.begin();
+	tstringIt kIt   = gPackage.wfspclk.begin();
+	tstringIt vIt   = gPackage.wfspclv.begin();
 
-	for( ; kIt != gRuntime.wfspclk.end(); ++kIt, ++vIt )
+	for( ; kIt != gPackage.wfspclk.end(); ++kIt, ++vIt )
 	{
 		if( _tcsicmp(kIt->c_str(), sfold.c_str()) == 0 )
 			return *vIt;
@@ -1565,22 +2029,22 @@ LPARAM pkgEdit::GetUniqueKey(HWND hList)
 }
 
 // ----------------------------------------------------------------------------
-bool pkgEdit::IsPathIncluded(ctstring& path)
+bool pkgEdit::IsPathIncluded(ctstring& path, const pkgcfg& package)
 {
-	if( !gRuntime.wfsredi ) return false;
+	if( !package.wfsredi ) return false;
 
 	size_t plen     =   path.size(), vlen;
-	bool   included = !(gRuntime.wfsexcv.size() == 1 && gRuntime.wfsexcv[0] == _T("*"));
+	bool   included = !(package.wfsexcv.size() == 1 && package.wfsexcv[0] == _T("*"));
 
 	if( included )
 	{
-		for( size_t v = 0; v < gRuntime.wfsexcv.size(); v++ )
+		for( size_t v = 0; v < package.wfsexcv.size(); v++ )
 		{
-			vlen = gRuntime.wfsexcv[v].size();
+			vlen = package.wfsexcv[v].size();
 
 			if( plen < vlen ) continue;
-			if( _tcsnicmp(gRuntime.wfsexcv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
-			if( plen > vlen && path[vlen] != _T('\\') ) continue;
+			if( _tcsnicmp(package.wfsexcv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( plen > vlen && path[vlen] != PATHSEPC ) continue;
 
 			included = false;
 			break;
@@ -1589,13 +2053,13 @@ bool pkgEdit::IsPathIncluded(ctstring& path)
 
 	if( !included )
 	{
-		for( size_t v = 0; v < gRuntime.wfsincv.size(); v++ )
+		for( size_t v = 0; v < package.wfsincv.size(); v++ )
 		{
-			vlen = gRuntime.wfsincv[v].size();
+			vlen = package.wfsincv[v].size();
 
 			if( plen < vlen ) continue;
-			if( _tcsnicmp(gRuntime.wfsincv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
-			if( plen > vlen && path[vlen] != _T('\\') ) continue;
+			if( _tcsnicmp(package.wfsincv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+			if( plen > vlen && path[vlen] != PATHSEPC ) continue;
 
 			included = true;
 			break;
@@ -1606,13 +2070,13 @@ bool pkgEdit::IsPathIncluded(ctstring& path)
 	{
 		included = false;
 
-		for( size_t v = 0; v < gRuntime.wfspclk.size(); v++ )
+		for( size_t v = 0; v < package.wfspclk.size(); v++ )
 		{
-			vlen = gRuntime.wfspclk[v].size();
+			vlen = package.wfspclk[v].size();
 
 			if( plen >= vlen )
 			{
-				if( _tcsnicmp(gRuntime.wfspclk[v].c_str(), path.c_str(), vlen) == 0 )
+				if( _tcsnicmp(package.wfspclk[v].c_str(), path.c_str(), vlen) == 0 )
 				{
 					included = true;
 					break;
@@ -1631,18 +2095,18 @@ bool pkgEdit::IsPathIncluded(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
-bool pkgEdit::IsPathMerged(ctstring& path)
+bool pkgEdit::IsPathMerged(ctstring& path, const pkgcfg& package)
 {
 	bool   merged = true;
 	size_t plen   = path.size(), vlen;
 
-	for( size_t v = 0; v < gRuntime.wfsignv.size(); v++ )
+	for( size_t v = 0; v < package.wfsignv.size(); v++ )
 	{
-		vlen = gRuntime.wfsignv[v].size();
+		vlen = package.wfsignv[v].size();
 
 		if( plen < vlen ) continue;
-		if( _tcsnicmp(gRuntime.wfsignv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
-		if( plen > vlen && path[vlen] != _T('\\') ) continue;
+		if( _tcsnicmp(package.wfsignv[v].c_str(), path.c_str(), vlen) != 0 ) continue;
+		if( plen > vlen && path[vlen] != PATHSEPC ) continue;
 
 		merged = false;
 		break;
@@ -1652,12 +2116,77 @@ bool pkgEdit::IsPathMerged(ctstring& path)
 }
 
 // ----------------------------------------------------------------------------
+void pkgEdit::SetKeyVal(tstrings& keys, tstrings& vals, ctstring& key, LPCTSTR val)
+{
+	bool   fnd = false;
+	size_t n   = keys.size();
+
+	for( size_t i = 0; i < n; i++ )
+	{
+		if( keys[i] == key )
+		{
+			if( val )
+				vals[i] = val;
+			else
+			{
+				for( size_t j = i+1; j < n; i++, j++ )
+				{
+					keys[i] = keys[j];
+					vals[i] = vals[j];
+				}
+
+				keys.resize(n-1);
+				vals.resize(n-1);
+			}
+
+			fnd = true;
+			break;
+		}
+	}
+
+	if( !fnd && val )
+	{
+		keys.push_back(key);
+		vals.push_back(val);
+	}
+}
+
+// ----------------------------------------------------------------------------
+int pkgEdit::SetRegType(const pkgcfg& package)
+{
+	int regtype =  package.regredi ? pkgEdit::rtCustom : pkgEdit::rtNone;
+
+	if( regtype == pkgEdit::rtCustom )
+	{
+	if( package.regfill && package.regmem == 3 &&  package.regigndel &&  package.regmerge && package.regtokens && !package.regdbase )
+		regtype =  pkgEdit::rtBasic;        // basic - standalone
+	else
+	if( package.regfill && package.regmem == 3 &&  package.regigndel &&  package.regmerge && package.regtokens &&  package.regdbase )
+		regtype =  pkgEdit::rtBasicPlus;    // basic plus - concurrent
+	else
+	if( package.regfill && package.regmem == 3 && !package.regigndel && !package.regmerge && package.regtokens && !package.regdbase )
+		regtype =  pkgEdit::rtRestricted;   // restricted - standalone isolated
+	else
+	if( package.regfill && package.regmem == 3 && !package.regigndel && !package.regmerge && package.regtokens &&  package.regdbase )
+		regtype =  pkgEdit::rtSandbox;      // sandbox - concurrent isolated
+	else
+	if( package.regfill && package.regmem == 5 &&  package.regigndel &&  package.regmerge && package.regtokens && !package.regdbase )
+		regtype =  pkgEdit::rtReadonly;     // read-only - standalone
+	else
+	if( package.regfill && package.regmem == 5 &&  package.regigndel && !package.regmerge && package.regtokens && !package.regdbase )
+		regtype =  pkgEdit::rtReadonlyPlus; // read-only restricted - standalone isolated
+	}
+
+	return regtype;
+}
+
+// ----------------------------------------------------------------------------
 void pkgEdit::SetRegTypeDesc(HWND hDlg, int type)
 {
 	static LPCTSTR text0[] =
 	{
-		_T("Custom setup that does not match any of the above types"),
-		_T(""),
+		_T("Custom setup that does not match any of the above types."),
+		_T("Refer to the Registry Usage+ tab for the individual settings."),
 		_T(""),
 		_T(""),
 	};
@@ -1710,6 +2239,7 @@ void pkgEdit::SetRegTypeDesc(HWND hDlg, int type)
 		_T("Apps see a full registry hierarchy that contains only the entries from the portable registry, or any temporary keys necessary to present a full hierarchy to the apps."),
 		_T("Each app keeps a copy of the portable registry that is isolated from other apps."),
 	};
+
 	static LPCTSTR* texts[] = { text0, text1, text2, text3, text4, text5, text6, text7 };
 
 	if( type >= 0 && type < SIZEOF(texts) )

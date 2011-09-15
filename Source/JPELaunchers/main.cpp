@@ -32,9 +32,9 @@ static     launchPad  gApp;
 
 static void TestTheory(); // for ?
 
-#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
+/*#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
 tstring gTestModPath;
-#endif
+#endif*/
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -52,7 +52,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 	DWORD begTime = app::TimeFuncTime();
 #endif
 
-#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
+/*#if defined(MINBUILD) && defined(_UNICODE) && defined(_DEBUG)
 	WIN32_FIND_DATA wfd;
 	tstring         dir   = _T("C:\\myProjects\\JauntePE\\Projects\\VC06\\JPETester\\ReleaseU");
 	tstring         wild  = dir + _T("\\*.*");
@@ -73,7 +73,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPTSTR cmdLine, i
 	}
 
 	FindClose(hFind);
-#endif
+#endif*/
 
 	if( gApp.Init(hInstance) )
 	{

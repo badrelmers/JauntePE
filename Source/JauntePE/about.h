@@ -29,7 +29,7 @@
 namespace about
 {
 
-void Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc);
+void Init(HMODULE hModule, HWND hDlg, void* BasicDlgProc, HFONT hFont);
 bool Popup();
 
 };

@@ -95,11 +95,12 @@ public:
 
 	void set(const BYTE* data, size_t size)
 	{
-		clear();
+//		clear();
+		val.resize(size);
 
 		if( data && size )
 		{
-			val.resize(size);
+//			val.resize(size);
 
 			for( size_t c = 0; c < size; c++ )
 				val[c] = data[c];
@@ -108,11 +109,12 @@ public:
 
 	void str(const char* astr, size_t size)
 	{
-		clear();
+//		clear();
+		val.resize(size*2);
 
 		if( astr && size )
 		{
-			val.resize(size*2);
+//			val.resize(size*2);
 
 			const BYTE* data = (const BYTE*)astr;
 
@@ -126,6 +128,9 @@ public:
 
 	void get(BYTE* data, size_t size, int mult) const
 	{
+		if( size > val.size() )
+			size = val.size();
+
 		for( size_t c = 0; c < size; c++ )
 			data[c] = val[c*mult];
 	}
@@ -1291,6 +1296,8 @@ void MemRegLoadKeys(const astringsA& lines)
 						HtoBA (c, data, (int)n);
 						mv.set(data, n);
 					}
+					else
+						mv.set(data, 0);
 
 					MemRegLoadTokens(mkIt, id, mv, n);
 					mkIt->second.vals.insert(memRegValVT(id, mv));
@@ -1898,7 +1905,7 @@ void MemRegUnloadBinaryWrite(HANDLE file, const BYTE& type, const wstring& wname
 		int         num = (int)((*regvalIt)->second.size());
 		const BYTE* val = &(*regvalIt)->second.get().front();
 
-		if( num )
+//		if( num )
 		{
 			WriteFile(file, &num, 4,   &writ, 0);
 			WriteFile(file, val,  num, &writ, 0);

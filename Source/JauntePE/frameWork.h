@@ -208,4 +208,7 @@ typedef  array<tstringi>::citerator ctstringiIt;
 #define  min(a, b)  (((a) < (b)) ? (a) : (b))
 #endif
 
+#define PATHSEP  _T("\\")
+#define PATHSEPC _T('\\')
+
 #endif

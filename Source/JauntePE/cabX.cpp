@@ -21,6 +21,7 @@
 
 #include <io.h>
 #include <fdi.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <share.h>
 #include <malloc.h>
@@ -126,7 +127,7 @@ bool cab::ExtractToDirectory(HWND hWnd, LPCTSTR cab, LPCTSTR dir, tstrings& file
 	ERF            erf;
 	HFDI           hFDI;
 	tstring        dirt =  tstring(dir);
-	tstring        path =  dirt + _T("\\") + cab;
+	tstring        path =  dirt + PATHSEP + cab;
 	bool           ret  =  cabX::isvalid(path.c_str(), hFDI, erf, ci);
 
 	if( ret )
@@ -135,8 +136,8 @@ bool cab::ExtractToDirectory(HWND hWnd, LPCTSTR cab, LPCTSTR dir, tstrings& file
 		astring dira      =  string::toastr(dir);
 
 		cabX::cabCallback =  cabCallback;
-		cabX::destDirA    =  dira +    "\\";
-		cabX::destDirT    =  dirt + _T("\\");
+		cabX::destDirA    =  dira + "\\";
+		cabX::destDirT    =  dirt + PATHSEP;
 		cabX::files       = &files;
 		ret               =  FDICopy(hFDI, (char*)caba.c_str(), (char*)cabX::destDirA.c_str(), 0, cabX::dnotify, 0, (void*)hWnd) == TRUE;
 
@@ -160,8 +161,8 @@ bool cab::ExtractToDirectory(HWND hWnd, LPCBYTE data, size_t dasz, LPCTSTR dir, 
 		astring dira      =  string::toastr(dir);
 
 		cabX::cabCallback =  cabCallback;
-		cabX::destDirA    =  dira +    "\\";
-		cabX::destDirT    =  dirt + _T("\\");
+		cabX::destDirA    =  dira + "\\";
+		cabX::destDirT    =  dirt + PATHSEP;
 		cabX::files       = &files;
 		ret               =  FDICopy(hFDI, "dummy.cab", (char*)cabX::destDirA.c_str(), 0, cabX::mnotify, 0, (void*)hWnd) == TRUE;
 
@@ -286,10 +287,12 @@ FNFDINOTIFY(cabX::dnotify)
 	{
 	case fdintCOPY_FILE:
 		{
+			size_t  colp        = tstring::npos;
 			tstring file        = string::totstr(pfdin->psz1);
-//			astring targetPathA = destDirA + pfdin->psz1;
 			tstring targetPathT = destDirT + file;
-//			tstring targetDir   = string::split(targetPathT, true, true, false, false);
+
+			if( (colp = file.find(_T(":"))) != tstring::npos )
+				targetPathT     = destDirT + file.substr(0, colp) + PATHSEP + file;
 
 			if( cabCallback && !cabCallback(true, file, targetPathT, pfdin->cb, pfdin->pv) )
 			{
@@ -312,8 +315,13 @@ FNFDINOTIFY(cabX::dnotify)
 		{
 			dclose(pfdin->hf);
 
+			size_t  colp        = tstring::npos;
 			tstring file        = string::totstr(pfdin->psz1);
 			tstring targetPathT = destDirT + file;
+
+			if( (colp = file.find(_T(":"))) != tstring::npos )
+				targetPathT     = destDirT + file.substr(0, colp) + PATHSEP + file;
+
 			HANDLE  hFile       = CreateFile(targetPathT.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 
 			if( hFile != INVALID_HANDLE_VALUE )

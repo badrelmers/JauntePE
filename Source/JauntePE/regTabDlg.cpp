@@ -104,7 +104,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				{
 					if( curr.size() )
 					{
-						size_t pos =  curr.find_last_of(_T("\\"));
+						size_t pos =  curr.find_last_of(PATHSEP);
 						curr = pos == tstring::npos ? _T("") : curr.substr(0, pos);
 					}
 					else
@@ -119,7 +119,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			if( !lvi.lParam ) // key selection
 			{
 				if( curr.size() )
-					curr += _T("\\");
+					curr += PATHSEP;
 				curr += name;
 
 				HWND      hTree = GetDlgItem(hDlg, IDC_CONTTREE);
@@ -159,7 +159,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				ctstring title1 = main::LoadText(_T("Edit String Value"));
 				ctstring title2 = main::LoadText(_T("Edit Expanded String Value"));
 
-				regEdit::Init(gRuntime.hModule, hDlg, title1, title2, (void*)BasicDlgProc);
+				regEdit::Init(gRuntime.hModule, hDlg, title1, title2, (void*)BasicDlgProc, gRuntime.hFont);
 
 				okay = regEdit::Popup(reg, hcur, curr, name, label, lvi.lParam-1, update);
 			}
@@ -216,14 +216,14 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 			bool      iskey   = lvi.lParam == 0;
 			tstring   regCurr = ContentsRegGet(hcur, hcursz);
 			tstring   newName = string::strip(pDI->item.pszText);
-			tstring   jpereg  = gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+			tstring   jpereg  = gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.reg");
 
 			if( !path::Exists(jpereg) ) break;
 			if( !PkgRegInit() )         break;
 
 			if( iskey )
 			{
-				tstring preKey = regCurr.size() ? regCurr + _T("\\") : _T("");
+				tstring preKey = regCurr.size() ? regCurr + PATHSEP : _T("");
 				tstring oldKey = preKey + oldName;
 				tstring newKey = preKey + newName;
 
@@ -329,7 +329,7 @@ BOOL MainNotifyRegistry(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 				if( name.size() && name != GOBACKLABEL )
 				{
-					tstring path = hcursz + _T("\\") + curr + _T("\\") + name;
+					tstring path = hcursz + PATHSEP + curr + PATHSEP + name;
 					redird       = IsKeyIncluded(path);
 					merged       = IsKeyMerged(path);
 
@@ -384,7 +384,7 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 {
 	tstring lvtext;
 	LVITEM  lvi    = { LVIF_TEXT | LVIF_PARAM, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-	tstring jpereg =   gRuntime.wrkpath + _T("\\JPE\\jauntePE.reg");
+	tstring jpereg =   gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.reg");
 
 	tchar curText[1024] = _T("");
 	int   curItem       =  ListView_GetNextItem(hRegr, (WPARAM)-1, LVNI_SELECTED);
@@ -465,6 +465,7 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 	tstring   badv = main::LoadText(_T("< value missing >"));
 	tstringi  defv = tstringi(main::LoadText(_T("<Default>")));
 	tstring   mpty = main::LoadText(_T("< value not set >"));
+	tstring   zlbv = main::LoadText(_T("< zero-length binary value >"));
 	DWORD     sznm = SIZEOF(name), szdt = 0, type;
 	size_t    k    = 0, v = 0;
 
@@ -481,7 +482,7 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 
 		for( k = 0; k < names.size(); k++ )
 		{
-			path        =  hcursz + _T("\\") + curr + _T("\\") + names[k];
+			path        =  hcursz + PATHSEP + curr + PATHSEP + names[k];
 			merged      =  IsKeyMerged  (path);
 			included    =  IsKeyIncluded(path);
 			ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
@@ -526,7 +527,7 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 	{
 		if( reg.QueryValueEx(names[v].c_str(), NULL, &type, NULL, &szdt) != ERROR_SUCCESS ) continue;
 
-		path        =  hcursz + _T("\\") + curr + _T("\\") + names[v];
+		path        =  hcursz + PATHSEP + curr + PATHSEP + names[v];
 		merged      =  IsKeyMerged  (path);
 		included    =  IsKeyIncluded(path);
 		ovi         =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
@@ -591,9 +592,16 @@ void SetCfgsListRegistry(HWND hDlg, HWND hRegr, bool updpaths, bool updonly)
 			delete [] data;
 		}
 		else
-		if( names[v].empty() )
 		{
-			dstr = mpty;
+			if( names[v].empty() )
+			{
+				dstr = mpty;
+			}
+			else
+			{
+				if( type == REG_BINARY )
+					dstr =  zlbv;
+			}
 		}
 
 		ListView_SetItemText(hRegr, idx, 1, (LPTSTR)tstr.c_str());

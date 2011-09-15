@@ -30,7 +30,7 @@
 namespace prefsEdit
 {
 
-void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc);
+void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, void* BasicDlgProc, HFONT hFont);
 bool Popup();
 
 };

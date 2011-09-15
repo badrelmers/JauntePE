@@ -31,6 +31,7 @@
 #define IDB_BUILDERALF                  125
 #define IDB_CMDLINERGB                  126
 #define IDB_CMDLINEALF                  127
+#define IDD_MSGBOX                      127
 #define IDB_CONFIGURERGB                128
 #define IDB_CONFIGUREALF                129
 #define IDB_DESKTOPRGB                  130
@@ -171,6 +172,9 @@
 #define IDD_LAUNCH_PREFS1               247
 #define IDD_LAUNCH_PREFS2               248
 #define IDD_PKG_PREFS_LOG               249
+#define IDD_PKG_PREFS_REG1              250
+#define IDD_PKG_PREFS_RPT               251
+#define IDD_INSTALL_MSI                 252
 #define IDC_TOOL1                       1001
 #define IDC_TOOL2                       1002
 #define IDC_TOOL3                       1003
@@ -201,13 +205,18 @@
 #define IDC_SNAPSHOT                    1022
 #define IDC_CHECK2                      1023
 #define IDC_CNTVIRT                     1023
+#define IDC_REGMEM                      1023
 #define IDC_CMDLINE                     1024
 #define IDC_CHECK3                      1025
 #define IDC_USEADVS                     1025
+#define IDC_REGIGNDEL                   1025
 #define IDC_LAUNCHER                    1026
 #define IDC_CHECK4                      1027
+#define IDC_REGMERGE                    1027
 #define IDC_CHECK5                      1028
+#define IDC_REGTOKENS                   1028
 #define IDC_CHECK6                      1029
+#define IDC_REGDBASE                    1029
 #define IDC_CHECK7                      1030
 #define IDC_CHECK8                      1031
 #define IDC_CHECK9                      1032
@@ -215,6 +224,7 @@
 #define IDC_ONECLICK                    1033
 #define IDC_USE                         1033
 #define IDC_EXEDIR                      1033
+#define IDC_REGFILL                     1033
 #define IDC_CHECK10                     1034
 #define IDC_CNTTREE                     1034
 #define IDC_LIST                        1035
@@ -283,11 +293,15 @@
 #define IDC_TEXT4                       1094
 #define IDC_LEVEL                       1095
 #define IDC_TYPE                        1096
+#define IDC_MSGICON                     1096
 #define IDC_LANGUAGE                    1097
+#define IDC_MSGTXT                      1097
 #define IDC_LOCALE                      1098
 #define IDC_LOCALES                     1099
 #define IDC_PARAMS                      1100
+#define IDC_BUTTON3                     1100
 #define IDC_RTPATH                      1101
+#define IDC_BUTTON4                     1101
 #define IDC_PRIORITY                    1102
 #define IDC_PATHS                       1103
 #define IDC_USERPROF                    1104
@@ -307,6 +321,8 @@
 #define IDC_PBAR                        1125
 #define IDC_LICON                       1126
 #define IDC_MONITOR                     1127
+#define IDC_MSGFRAME                    1129
+#define IDC_DESC                        1131
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -382,6 +398,10 @@
 #define ID_EDIT_RELTOROOT               40074
 #define ID_EDIT_RELOUTREL               40075
 #define ID_EDIT_RELOUTABS               40076
+#define ID_FILE_OPEN_DIRECT             40077
+#define ID_EDIT_NEW_COMMON              40078
+#define ID_EDIT_SET_DEF2                40079
+#define ID_FILE_OPEN_SYNCHD             40080
 #define IDC_PACKAGE_1                   50000
 
 // Next default values for new objects
@@ -389,8 +409,8 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        238
-#define _APS_NEXT_COMMAND_VALUE         40077
-#define _APS_NEXT_CONTROL_VALUE         1129
+#define _APS_NEXT_COMMAND_VALUE         40081
+#define _APS_NEXT_CONTROL_VALUE         1132
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif
