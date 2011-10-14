@@ -117,14 +117,13 @@ static int CALLBACK main::BrowseToFolderCB(HWND hWnd, UINT uMsg, LPARAM lParam, 
 			if( pBTFData && pBTFData->jpepkg )
 			{
 				tstrings     jpes;
-				tchar        path[MAX_PATH];
+				tchar        path[MAX_PATH] = _T("");
 				LPITEMIDLIST pIDL = (LPITEMIDLIST)lParam;
 
-				SHGetPathFromIDList(pIDL, path);
-
-				okay = _tcsicmp(path, gRuntime.wrkpath.c_str()) != 0;
-				okay =  okay && FindFiles(path, JPESHORT, jpes) && jpes.size() == 1 &&
-					   (GetFileAttributes(jpes.front().c_str()) & FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
+				okay = SHGetPathFromIDList(pIDL, path) == TRUE;
+				okay = okay && _tcsicmp (path, gRuntime.wrkpath.c_str()) != 0;
+				okay = okay && FindFiles(path, JPESHORT, jpes) && jpes.size() == 1 &&
+					  (GetFileAttributes(jpes.front().c_str()) &  FILE_ATTRIBUTE_DIRECTORY) == FILE_ATTRIBUTE_DIRECTORY;
 
 				if( okay )
 				{
@@ -729,72 +728,142 @@ tstring main::GetJPESpecialFolder(int folder, bool retvirt)
 	// default redirected special folder relative paths
 	// taken from jauntePE dll's portaWFS::SetWFSA function
 
+#define USENEWSFMAPPING
+#ifdef  USENEWSFMAPPING
 	static LPCTSTR relPaths[] =
 	{
-		_T("User\\Desktop"),							// 00  0
-		_T("Internet"),									// 01  1
-		_T("User\\StartMenu\\Programs"),				// 02  2
-		_T("Computer\\Controls"),						// 03  3
-		_T("Computer\\Printers"),						// 04  4
-		_T("User\\Documents"),							// 05  5
-		_T("User\\Favorites"),							// 06  6
-		_T("User\\StartMenu\\Programs\\Startup"),		// 07  7
-		_T("User\\Recent"),								// 08  8
-		_T("User\\SendTo"),								// 09  9
-		_T("Desktop\\RecycleBin"),						// 0a 10
-		_T("User\\StartMenu"),							// 0b 11
-		_T("User\\Documents"),							// 0c 12
-		_T("User\\Documents\\Music"),					// 0d 13
-		_T("User\\Documents\\Video"),					// 0e 14
-		_T("Unknown"),									// 0f 15
-		_T("User\\Desktop"),							// 10 16
-		_T("Drives"),									// 11 17
-		_T("Network"),									// 12 18
-		_T("User\\NetHood"),							// 13 19
-		_T("Windows\\Fonts"),							// 14 20
-		_T("User\\Templates"),							// 15 21
-		_T("Common\\StartMenu"),						// 16 22
-		_T("Common\\StartMenu\\Programs"),				// 17 23
-		_T("Common\\StartMenu\\Programs\\Startup"),		// 18 24
-		_T("Common\\Desktop"),							// 19 25
-		_T("User\\AppData"),							// 1a 26
-		_T("User\\PrintHood"),							// 1b 27
-		_T("User\\Local\\AppData"),						// 1c 28
-		_T("Alt\\Startup"),								// 1d 29
-		_T("Common\\Alt\\Startup"),						// 1e 30
-		_T("Common\\Favorites"),						// 1f 31
-		_T("User\\Local\\INetCache"),					// 20 32
-		_T("User\\Cookies"),							// 21 33
-		_T("User\\Local\\History"),						// 22 34
-		_T("Common\\AppData"),							// 23 35
-		_T("Windows"),									// 24 36
-		_T("Windows\\System"),							// 25 37
-		_T("ProgramFiles"),								// 26 38
-		_T("User\\Documents\\Pictures"),				// 27 39
-		_T("User"),										// 28 40
-		_T("Windows\\System"),							// 29 41
-		_T("ProgramFiles"),								// 2a 42
-		_T("ProgramFiles\\Common"),						// 2b 43
-		_T("ProgramFiles\\Common"),						// 2c 44
-		_T("Common\\Templates"),						// 2d 45
-		_T("Common\\Documents"),						// 2e 46
-		_T("Common\\StartMenu\\Programs\\AdminTools"),	// 2f 47
-		_T("User\\StartMenu\\Programs\\AdminTools"),	// 30 48
-		_T("Connections"),								// 31 49
-		_T("Unknown"),									// 32 50
-		_T("Unknown"),									// 33 51
-		_T("Unknown"),									// 34 52
-		_T("Common\\Documents\\Music"),					// 35 53
-		_T("Common\\Documents\\Pictures"),				// 36 54
-		_T("Common\\Documents\\Video"),					// 37 55
-		_T("Windows\\Resources"),						// 38 56
-		_T("User\\Local\\Resources"),					// 39 57
-		_T("Common\\OEM"),								// 3a 58
-		_T("User\\Local\\AppData\\CDBurnArea"),			// 3b 59
-		_T("Unknown"),									// 3c 60
-		_T("ComputersNearMe"),							// 3d 61
+		_T("CDrive\\Users\\User\\Desktop"),                           // 00  0
+		_T("Internet"),                                               // 01  1
+		_T("CDrive\\Users\\User\\StartMenu\\Programs"),               // 02  2
+		_T("Computer\\Controls"),                                     // 03  3
+		_T("Computer\\Printers"),                                     // 04  4
+		_T("CDrive\\Users\\User\\Documents"),                         // 05  5
+		_T("CDrive\\Users\\User\\Favorites"),                         // 06  6
+		_T("CDrive\\Users\\User\\StartMenu\\Programs\\Startup"),      // 07  7
+		_T("CDrive\\Users\\User\\Recent"),                            // 08  8
+		_T("CDrive\\Users\\User\\SendTo"),                            // 09  9
+		_T("CDrive\\Users\\User\\Desktop\\RecycleBin"),               // 0a 10
+		_T("CDrive\\Users\\User\\StartMenu"),                         // 0b 11
+		_T("CDrive\\Users\\User\\Documents"),                         // 0c 12
+		_T("CDrive\\Users\\User\\Documents\\Music"),                  // 0d 13
+		_T("CDrive\\Users\\User\\Documents\\Video"),                  // 0e 14
+		_T("Unknown"),                                                // 0f 15
+		_T("CDrive\\Users\\User\\Desktop"),                           // 10 16
+		_T("Drives"),                                                 // 11 17
+		_T("Network"),                                                // 12 18
+		_T("CDrive\\Users\\User\\NetHood"),                           // 13 19
+		_T("CDrive\\Windows\\Fonts"),                                 // 14 20
+		_T("CDrive\\Users\\User\\Templates"),                         // 15 21
+		_T("CDrive\\Users\\Common\\StartMenu"),                       // 16 22
+		_T("CDrive\\Users\\Common\\StartMenu\\Programs"),             // 17 23
+		_T("CDrive\\Users\\Common\\StartMenu\\Programs\\Startup"),    // 18 24
+		_T("CDrive\\Users\\Common\\Desktop"),                         // 19 25
+		_T("CDrive\\Users\\User\\AppData"),                           // 1a 26
+		_T("CDrive\\Users\\User\\PrintHood"),                         // 1b 27
+		_T("CDrive\\Users\\User\\Local\\AppData"),                    // 1c 28
+		_T("CDrive\\Users\\Alt\\Startup"),                            // 1d 29
+		_T("CDrive\\Users\\Common\\Alt\\Startup"),                    // 1e 30
+		_T("CDrive\\Users\\Common\\Favorites"),                       // 1f 31
+		_T("CDrive\\Users\\User\\Local\\INetCache"),                  // 20 32
+		_T("CDrive\\Users\\User\\Cookies"),                           // 21 33
+		_T("CDrive\\Users\\User\\Local\\History"),                    // 22 34
+		_T("CDrive\\Users\\Common\\AppData"),                         // 23 35
+		_T("CDrive\\Windows"),                                        // 24 36
+		_T("CDrive\\Windows\\System"),                                // 25 37
+		_T("CDrive\\ProgramFiles"),                                   // 26 38
+		_T("CDrive\\Users\\User\\Documents\\Pictures"),               // 27 39
+		_T("CDrive\\Users\\User"),                                    // 28 40
+		_T("CDrive\\Windows\\System"),                                // 29 41
+		_T("CDrive\\ProgramFiles"),                                   // 2a 42
+		_T("CDrive\\ProgramFiles\\Common"),                           // 2b 43
+		_T("CDrive\\ProgramFiles\\Common"),                           // 2c 44
+		_T("CDrive\\Users\\Common\\Templates"),                       // 2d 45
+		_T("CDrive\\Users\\Common\\Documents"),                       // 2e 46
+		_T("CDrive\\Users\\Common\\StartMenu\\Programs\\AdminTools"), // 2f 47
+		_T("CDrive\\Users\\User\\StartMenu\\Programs\\AdminTools"),   // 30 48
+		_T("Connections"),                                            // 31 49
+		_T("Unknown"),                                                // 32 50
+		_T("Unknown"),                                                // 33 51
+		_T("Unknown"),                                                // 34 52
+		_T("CDrive\\Users\\Common\\Documents\\Music"),                // 35 53
+		_T("CDrive\\Users\\Common\\Documents\\Pictures"),             // 36 54
+		_T("CDrive\\Users\\Common\\Documents\\Video"),                // 37 55
+		_T("CDrive\\Windows\\Resources"),                             // 38 56
+		_T("CDrive\\Users\\User\\Local\\Resources"),                  // 39 57
+		_T("CDrive\\Users\\Common\\OEM"),                             // 3a 58
+		_T("CDrive\\Users\\User\\Local\\AppData\\CDBurnArea"),        // 3b 59
+		_T("Unknown"),                                                // 3c 60
+		_T("ComputersNearMe"),                                        // 3d 61
+		_T("CDrive\\Users")                                           // 3e 62
+	};
+#else // USENEWSFMAPPING
+	static LPCTSTR relPaths[] =
+	{
+		_T("User\\Desktop"),                            // 00  0
+		_T("Internet"),                                 // 01  1
+		_T("User\\StartMenu\\Programs"),                // 02  2
+		_T("Computer\\Controls"),                       // 03  3
+		_T("Computer\\Printers"),                       // 04  4
+		_T("User\\Documents"),                          // 05  5
+		_T("User\\Favorites"),                          // 06  6
+		_T("User\\StartMenu\\Programs\\Startup"),       // 07  7
+		_T("User\\Recent"),                             // 08  8
+		_T("User\\SendTo"),                             // 09  9
+		_T("Desktop\\RecycleBin"),                      // 0a 10
+		_T("User\\StartMenu"),                          // 0b 11
+		_T("User\\Documents"),                          // 0c 12
+		_T("User\\Documents\\Music"),                   // 0d 13
+		_T("User\\Documents\\Video"),                   // 0e 14
+		_T("Unknown"),                                  // 0f 15
+		_T("User\\Desktop"),                            // 10 16
+		_T("Drives"),                                   // 11 17
+		_T("Network"),                                  // 12 18
+		_T("User\\NetHood"),                            // 13 19
+		_T("Windows\\Fonts"),                           // 14 20
+		_T("User\\Templates"),                          // 15 21
+		_T("Common\\StartMenu"),                        // 16 22
+		_T("Common\\StartMenu\\Programs"),              // 17 23
+		_T("Common\\StartMenu\\Programs\\Startup"),     // 18 24
+		_T("Common\\Desktop"),                          // 19 25
+		_T("User\\AppData"),                            // 1a 26
+		_T("User\\PrintHood"),                          // 1b 27
+		_T("User\\Local\\AppData"),                     // 1c 28
+		_T("Alt\\Startup"),                             // 1d 29
+		_T("Common\\Alt\\Startup"),                     // 1e 30
+		_T("Common\\Favorites"),                        // 1f 31
+		_T("User\\Local\\INetCache"),                   // 20 32
+		_T("User\\Cookies"),                            // 21 33
+		_T("User\\Local\\History"),                     // 22 34
+		_T("Common\\AppData"),                          // 23 35
+		_T("Windows"),                                  // 24 36
+		_T("Windows\\System"),                          // 25 37
+		_T("ProgramFiles"),                             // 26 38
+		_T("User\\Documents\\Pictures"),                // 27 39
+		_T("User"),                                     // 28 40
+		_T("Windows\\System"),                          // 29 41
+		_T("ProgramFiles"),                             // 2a 42
+		_T("ProgramFiles\\Common"),                     // 2b 43
+		_T("ProgramFiles\\Common"),                     // 2c 44
+		_T("Common\\Templates"),                        // 2d 45
+		_T("Common\\Documents"),                        // 2e 46
+		_T("Common\\StartMenu\\Programs\\AdminTools"),  // 2f 47
+		_T("User\\StartMenu\\Programs\\AdminTools"),    // 30 48
+		_T("Connections"),                              // 31 49
+		_T("Unknown"),                                  // 32 50
+		_T("Unknown"),                                  // 33 51
+		_T("Unknown"),                                  // 34 52
+		_T("Common\\Documents\\Music"),                 // 35 53
+		_T("Common\\Documents\\Pictures"),              // 36 54
+		_T("Common\\Documents\\Video"),                 // 37 55
+		_T("Windows\\Resources"),                       // 38 56
+		_T("User\\Local\\Resources"),                   // 39 57
+		_T("Common\\OEM"),                              // 3a 58
+		_T("User\\Local\\AppData\\CDBurnArea"),         // 3b 59
+		_T("Unknown"),                                  // 3c 60
+		_T("ComputersNearMe"),                          // 3d 61
 		_T("")                                          // 3e 62
 	};
+#endif // USENEWSFMAPPING
 //	static int virts[] = { 1, 3, 4, 10, 17, 18, 49, 61 };
 	static int virts[] = { 1, 3, 4, 10, 12, 15, 17, 18, 49, 50, 51, 52, 57, 58, 60, 61 };
 
@@ -806,7 +875,7 @@ tstring main::GetJPESpecialFolder(int folder, bool retvirt)
 
 		if( !retvirt )
 		{
-			for( int v = 0; v < SIZEOF(virts); v++ )
+			for( size_t v = 0; v < SIZEOF(virts); v++ )
 			{
 				if( virts[v] == folder )
 				{
@@ -860,6 +929,8 @@ int main::GetJPESpecialFolder(ctstring& path, bool exact)
 		}
 	}
 
+	ret = shell::GetSpecialFolderGood(ret);
+
 	return ret;
 }
 
@@ -890,6 +961,8 @@ int main::GetJPESpecialFolderName(ctstring& name)
 			break;
 		}
 	}
+
+	ret = shell::GetSpecialFolderGood(ret);
 
 	return ret;
 }
@@ -1090,11 +1163,16 @@ tstring main::GetJPESpecialFolderSystSubf(ctstring& path, tstring* tpath)
 // ----------------------------------------------------------------------------
 tstring main::GetSpecialFolderPathDetokenize(ctstring& path, bool syspath)
 {
-	tstring token;
-	tstring ret = path;
+	tstring ret = path, token;
 
 	if( path.size() )
 	{
+		tchar                                 exp[4096];
+		ExpandEnvironmentStrings(ret.c_str(), exp, SIZEOF(exp));
+		ret = exp;
+		if( ret != path )
+			bool breakit = true;
+
 		for( size_t s = 0; s < 256; s++ )
 		{
 			token = string::totstr((int)s);
@@ -1261,7 +1339,8 @@ tstring main::GetOpenFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 	if( ofn.lpstrInitialDir == NULL )
 	{
 		tchar                        dtopPath[MAX_PATH];
-		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOP, FALSE);
+//		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOP, FALSE);
+		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOPDIRECTORY, FALSE);
 
 		initialDir          = dtopPath;
 		ofn.lpstrInitialDir = initialDir.c_str();
@@ -1398,7 +1477,8 @@ tstring main::GetSaveFile(HWND hWnd, LPCTSTR* typs, LPCTSTR* exts, int numExt, L
 	if( ofn.lpstrInitialDir == NULL )
 	{
 		tchar                        dtopPath[MAX_PATH];
-		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOP, FALSE);
+//		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOP, FALSE);
+		SHGetSpecialFolderPath(NULL, dtopPath, CSIDL_DESKTOPDIRECTORY, FALSE);
 
 		initialDir          = dtopPath;
 		ofn.lpstrInitialDir = initialDir.c_str();
@@ -1677,7 +1757,8 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR filter, tstrings& fndpaths, bool d
 	while( okay )
 	{
 #ifdef _DEBUG
-		if( wfd.cFileName[0] != _T('.') )
+//		if( wfd.cFileName[0] != _T('.') )
+		if( _tcscmp (wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) && _tcscmp(wfd.cFileName, _T(".svn")) )
 #else
 		if( _tcscmp (wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
 #endif
@@ -1722,7 +1803,8 @@ bool main::FindFiles(LPCTSTR dirpath, LPCTSTR exts[], int nexts, bool fndsubs, t
 	while( okay )
 	{
 #ifdef _DEBUG
-		if( wfd.cFileName[0] != _T('.') )
+//		if( wfd.cFileName[0] != _T('.') )
+		if( _tcscmp(wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) && _tcscmp(wfd.cFileName, _T(".svn")) )
 #else
 		if( _tcscmp(wfd.cFileName, _T(".")) && _tcscmp(wfd.cFileName, _T("..")) )
 #endif

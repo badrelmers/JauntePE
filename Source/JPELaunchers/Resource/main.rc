@@ -98,18 +98,18 @@ IDI_MAINMIN             ICON    DISCARDABLE     "maincmd.ico"
 // TEXTINCLUDE
 //
 
-1 TEXTINCLUDE DISCARDABLE 
+1 TEXTINCLUDE DISCARDABLE
 BEGIN
     "resource.h\0"
 END
 
-2 TEXTINCLUDE DISCARDABLE 
+2 TEXTINCLUDE DISCARDABLE
 BEGIN
     "#include ""afxres.h""\r\n"
     "\0"
 END
 
-3 TEXTINCLUDE DISCARDABLE 
+3 TEXTINCLUDE DISCARDABLE
 BEGIN
     "\r\n"
     "\0"
@@ -345,7 +345,7 @@ VS_VERSION_INFO$(MINB_UC) VERSIONINFO
 #else
 VS_VERSION_INFO VERSIONINFO
 #endif
- FILEVERSION 0,6,5,0
+ FILEVERSION 0,6,6,0
  PRODUCTVERSION 0,6,7,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
@@ -364,7 +364,7 @@ BEGIN
             VALUE "Comments", "An application-specific JauntePE portable launcher\0"
             VALUE "CompanyName", "JauntePE on SourceForge\0"
             VALUE "FileDescription", "JauntePE portable launcher (Unicode)                           .\0"
-            VALUE "FileVersion", "0.6.5\0"
+            VALUE "FileVersion", "0.6.6\0"
             VALUE "InternalName", "JauntePE Portable\0"
             VALUE "LegalCopyright", "Copyright © 2006 - 2011\0"
             VALUE "LegalTrademarks", "\0"
@@ -372,7 +372,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "                                                               .\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110822-001\0"
+            VALUE "SpecialBuild", "20111007-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -390,7 +390,20 @@ END
 // 24
 //
 
+#if defined(APSTUDIO_INVOKED) || defined(_M_IX86)
+#if defined(APSTUDIO_INVOKED)
+$(_M_IX86)              24      DISCARDABLE     "manifest.bin"
+#else
 1                       24      DISCARDABLE     "manifest.bin"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(_M_AMD64)
+#if defined(APSTUDIO_INVOKED)
+$(_M_AMD64)             24      DISCARDABLE     "manifest64.bin"
+#else
+1                       24      DISCARDABLE     "manifest64.bin"
+#endif
+#endif
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -399,9 +412,9 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(LAUNCHPAD)
 #if defined(APSTUDIO_INVOKED)
-IDR_MENU$(LAUNCHPAD) MENU DISCARDABLE 
+IDR_MENU$(LAUNCHPAD) MENU DISCARDABLE
 #else
-IDR_MENU MENU DISCARDABLE 
+IDR_MENU MENU DISCARDABLE
 #endif
 BEGIN
     POPUP "Tray"
@@ -421,9 +434,9 @@ END
 
 #if defined(APSTUDIO_INVOKED) || defined(MINBUILD)
 #if defined(APSTUDIO_INVOKED)
-IDR_MENUMIN$(MINBUILD) MENU DISCARDABLE 
+IDR_MENUMIN$(MINBUILD) MENU DISCARDABLE
 #else
-IDR_MENUMIN MENU DISCARDABLE 
+IDR_MENUMIN MENU DISCARDABLE
 #endif
 BEGIN
     POPUP "Tray"
@@ -447,7 +460,7 @@ IDD_ABOUT$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 275, 212
 #else
 IDD_ABOUT DIALOG DISCARDABLE  0, 0, 275, 212
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | WS_POPUP | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | WS_POPUP |
     WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
 FONT 8, "MS Shell Dlg"
@@ -455,8 +468,8 @@ BEGIN
     GROUPBOX        "Version",IDC_STATIC,7,7,261,44
     CTEXT           "JauntePE Beta 0.6.0 (build 20101111-001)",IDC_STATIC,13,
                     19,249,8
-    CTEXT           "Copyright © 2006 - 2010 JauntePE on SourceForge",IDC_STATIC,
-                    13,27,249,8
+    CTEXT           "Copyright © 2006 - 2010 JauntePE on SourceForge",
+                    IDC_STATIC,13,27,249,8
     CTEXT           "version",IDC_VERSION,13,35,249,8
     GROUPBOX        "Acknowledgements",IDC_STATIC,7,56,261,149
     CTEXT           "Testing by redllar and TPFC (http://www.portablefreeware.com) users Andrew, Darkbee, Fluffy, nycjv321, portable-freak, elephantmaster, and Firewrath",
@@ -479,7 +492,7 @@ IDD_APPPROPS1$(OLDLAUNCHPAD) DIALOG DISCARDABLE  0, 0, 214, 185
 #else
 IDD_APPPROPS1 DIALOG DISCARDABLE  0, 0, 214, 185
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "JauntePE Application Launch Properties"
 FONT 8, "MS Shell Dlg"
@@ -495,11 +508,11 @@ BEGIN
     LTEXT           "serial number",IDC_SERIAL,39,54,107,8
     PUSHBUTTON      "&Browse...",IDC_BROWSE,151,47,50,14
     GROUPBOX        "Portable redirection",IDC_STATIC,7,72,200,56,WS_GROUP
-    CONTROL         "&Registry",IDC_REGISTRY,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Registry",IDC_REGISTRY,"Button",BS_AUTOCHECKBOX |
                     WS_GROUP | WS_TABSTOP,13,82,41,10
     CONTROL         "App-specific registry &storage",IDC_APPREGISTRY,"Button",
                     BS_AUTOCHECKBOX | WS_TABSTOP,85,82,104,10
-    CONTROL         "&File system",IDC_FILESYSTEM,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&File system",IDC_FILESYSTEM,"Button",BS_AUTOCHECKBOX |
                     WS_TABSTOP,13,93,50,10
     CONTROL         "App-specific file system &storage",IDC_APPFILESYSTEM,
                     "Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,85,
@@ -507,17 +520,17 @@ BEGIN
     CONTROL         "In-&memory registry",IDC_MEMREG,"Button",
                     BS_AUTOCHECKBOX | WS_TABSTOP,13,104,72,10
     CONTROL         "Configure for a registry &browser",IDC_FILLINREG,"Button",
-                    BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED | 
+                    BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED |
                     WS_TABSTOP,13,115,117,10
     CONTROL         "Use as default for &command line execution",
-                    IDC_USEASDEF,"Button",BS_AUTOCHECKBOX | WS_DISABLED | 
+                    IDC_USEASDEF,"Button",BS_AUTOCHECKBOX | WS_DISABLED |
                     WS_GROUP | WS_TABSTOP,13,131,149,10
     CONTROL         "Run with executable's directory as &current",IDC_EXEDIR,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,142,147,10
     CONTROL         "Run &screensaver instead of opening settings",
                     IDC_RUNSCR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,153,
                     156,10
-    PUSHBUTTON      "&Includes/Excludes...",IDC_INCEXCS,7,164,75,14,NOT 
+    PUSHBUTTON      "&Includes/Excludes...",IDC_INCEXCS,7,164,75,14,NOT
                     WS_VISIBLE | WS_DISABLED | WS_GROUP
     DEFPUSHBUTTON   "OK",IDOK,104,164,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,157,164,50,14
@@ -538,13 +551,13 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     GROUPBOX        "&Excludes (keys that are not redirected)",IDC_STATIC,7,
                     7,200,74,WS_GROUP
-    LISTBOX         IDC_EXCLUDES,13,17,187,56,LBS_SORT | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | 
+    LISTBOX         IDC_EXCLUDES,13,17,187,56,LBS_SORT |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_TABSTOP
     GROUPBOX        "&Includes (keys that are redirected - these override Excludes)",
                     IDC_STATIC,7,84,200,74,WS_GROUP
-    LISTBOX         IDC_INCLUDES,13,95,187,56,LBS_SORT | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | 
+    LISTBOX         IDC_INCLUDES,13,95,187,56,LBS_SORT |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_TABSTOP
     DEFPUSHBUTTON   "OK",IDOK,104,164,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,157,164,50,14
@@ -565,7 +578,7 @@ BEGIN
     LTEXT           "Defaults. Only new launch items are affected:",
                     IDC_LABEL,7,7,200,8
     GROUPBOX        "General",IDC_STATIC,7,19,211,60,WS_GROUP
-    CONTROL         "Use &portably",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "Use &portably",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX |
                     WS_GROUP | WS_TABSTOP,13,30,100,10
     CONTROL         "&Merge browsings",IDC_MERGEWSYS,"Button",
                     BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,13,41,100,8
@@ -573,32 +586,32 @@ BEGIN
                     BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,13,52,100,8
     CONTROL         "Prevent infinite &looping",IDC_IGNDELETED,"Button",
                     BS_AUTOCHECKBOX | WS_TABSTOP,13,63,100,10
-    CONTROL         "Keep in &memory",IDC_MEMREG,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "Keep in &memory",IDC_MEMREG,"Button",BS_AUTOCHECKBOX |
                     WS_GROUP | WS_TABSTOP,118,30,95,10
-    CONTROL         "&Partial",IDC_MEMREG1,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Partial",IDC_MEMREG1,"Button",BS_AUTORADIOBUTTON |
                     WS_DISABLED | WS_GROUP | WS_TABSTOP,130,41,83,10
-    CONTROL         "&Full",IDC_MEMREG2,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Full",IDC_MEMREG2,"Button",BS_AUTORADIOBUTTON |
                     WS_DISABLED,130,52,83,10
-    CONTROL         "&No write",IDC_MEMREG3,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&No write",IDC_MEMREG3,"Button",BS_AUTORADIOBUTTON |
                     WS_DISABLED,130,63,83,10
     GROUPBOX        "Storage",IDC_STATIC,7,83,211,48,WS_GROUP
     LTEXT           "Method",IDC_STATIC,13,93,100,10
-    CONTROL         "&Common storage",IDC_COMMON,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Common storage",IDC_COMMON,"Button",BS_AUTORADIOBUTTON |
                     WS_GROUP | WS_TABSTOP,13,104,100,10
     CONTROL         "&App-only storage",IDC_APPONLY,"Button",
                     BS_AUTORADIOBUTTON,13,115,100,10
     LTEXT           "Type",IDC_STATIC,118,93,95,8
     CONTROL         ".&Reg compatible",IDC_REGTYPE,"Button",
                     BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,118,104,95,10
-    CONTROL         "&Binary",IDC_BINTYPE,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Binary",IDC_BINTYPE,"Button",BS_AUTORADIOBUTTON |
                     WS_DISABLED,118,115,95,10
     GROUPBOX        "Storage location",IDC_STATIC,7,135,211,59,WS_GROUP
     LTEXT           "&Data path:",IDC_DIRLBL,13,145,200,8
-    EDITTEXT        IDC_PATH,13,156,200,12,ES_AUTOHSCROLL | ES_READONLY | 
+    EDITTEXT        IDC_PATH,13,156,200,12,ES_AUTOHSCROLL | ES_READONLY |
                     WS_GROUP
     PUSHBUTTON      "&Browse...",IDC_BROWSE,13,172,75,14,WS_DISABLED
     CONTROL         "Also &store app-only registrys here",IDC_STORE,"Button",
-                    BS_AUTOCHECKBOX | BS_MULTILINE | NOT WS_VISIBLE | 
+                    BS_AUTOCHECKBOX | BS_MULTILINE | NOT WS_VISIBLE |
                     WS_DISABLED | WS_TABSTOP,118,171,95,16
 END
 #endif
@@ -617,7 +630,7 @@ BEGIN
     LTEXT           "Restart JauntePE to have changes take affect:",
                     IDC_LABEL,7,7,218,8
     GROUPBOX        "General",IDC_STATIC,7,19,218,29,WS_GROUP
-    CONTROL         "Relative &paths",IDC_RELPATHS,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "Relative &paths",IDC_RELPATHS,"Button",BS_AUTOCHECKBOX |
                     WS_DISABLED | WS_GROUP | WS_TABSTOP,13,30,205,10
     GROUPBOX        "Home directory",IDC_STATIC,7,52,218,28,WS_GROUP
     CONTROL         "Current &work directory",IDC_WORKDIR,"Button",
@@ -629,7 +642,7 @@ BEGIN
                     BS_AUTOCHECKBOX | WS_TABSTOP,13,95,205,10
     CONTROL         "&Icon and text launchpad",IDC_ICONS,"Button",
                     BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,13,107,205,10
-    CONTROL         "&Skinnable launchpad",IDC_SKIN,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Skinnable launchpad",IDC_SKIN,"Button",BS_AUTOCHECKBOX |
                     WS_DISABLED | WS_GROUP | WS_TABSTOP,13,119,205,10
 END
 #endif
@@ -648,13 +661,13 @@ BEGIN
     LTEXT           "Defaults. Only new launch items are affected:",
                     IDC_LABEL,7,7,211,8
     GROUPBOX        "General",IDC_STATIC,7,19,211,60,WS_GROUP
-    CONTROL         "Use &portably",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "Use &portably",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX |
                     WS_GROUP | WS_TABSTOP,13,30,200,10
     CONTROL         "Auto-&exclude the application directory from redirection",
                     IDC_EXCAPPDIR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,
                     41,200,10
     GROUPBOX        "Storage method",IDC_STATIC,7,83,211,48,WS_GROUP
-    CONTROL         "&Common storage",IDC_COMMON,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Common storage",IDC_COMMON,"Button",BS_AUTORADIOBUTTON |
                     WS_GROUP | WS_TABSTOP,13,94,95,10
     CONTROL         "&App-only storage",IDC_APPONLY,"Button",
                     BS_AUTORADIOBUTTON,118,94,95,10
@@ -663,7 +676,7 @@ BEGIN
     EDITTEXT        IDC_PATH,13,156,200,12,ES_AUTOHSCROLL | ES_READONLY
     PUSHBUTTON      "&Browse...",IDC_BROWSE,13,172,75,14,WS_DISABLED
     CONTROL         "Also &store app-only file systems here",IDC_STORE,
-                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | NOT WS_VISIBLE | 
+                    "Button",BS_AUTOCHECKBOX | BS_MULTILINE | NOT WS_VISIBLE |
                     WS_DISABLED | WS_TABSTOP,118,171,95,16
 END
 #endif
@@ -683,13 +696,13 @@ BEGIN
                     IDC_LABEL,7,7,218,8
     GROUPBOX        "Window titlebar",IDC_STATIC,7,19,218,45,WS_GROUP
     CONTROL         "Draw &JauntePE icons (on top-level windows)",
-                    IDC_USEICON,"Button",BS_AUTOCHECKBOX | WS_GROUP | 
+                    IDC_USEICON,"Button",BS_AUTOCHECKBOX | WS_GROUP |
                     WS_TABSTOP,13,30,205,10
     LTEXT           "The icons are always positioned to the left of the left-most help, minimize, or close button.",
                     IDC_STATIC,13,42,205,16
     GROUPBOX        "Window frame",IDC_STATIC,7,68,218,61,WS_GROUP
     CONTROL         "Draw highlighting &border (on top-level windows)",
-                    IDC_MODFRAME,"Button",BS_AUTOCHECKBOX | WS_GROUP | 
+                    IDC_MODFRAME,"Button",BS_AUTOCHECKBOX | WS_GROUP |
                     WS_TABSTOP,13,79,205,10
     LTEXT           "&Inner color:",IDC_STATIC,13,94,88,8,NOT WS_GROUP
     PUSHBUTTON      "Change...",IDC_CHANGE1,144,91,75,14
@@ -699,9 +712,9 @@ BEGIN
     LTEXT           "",IDC_COLOR2,109,109,30,12,NOT WS_GROUP
     GROUPBOX        "Portable device disconnect",IDC_STATIC,7,133,218,83,
                     WS_GROUP
-    CONTROL         "&Flash window",IDC_FLASHDISC,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Flash window",IDC_FLASHDISC,"Button",BS_AUTOCHECKBOX |
                     WS_TABSTOP,13,144,205,10
-    CONTROL         "&Change USB icon",IDC_ICONDISC,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Change USB icon",IDC_ICONDISC,"Button",BS_AUTOCHECKBOX |
                     WS_TABSTOP,13,156,205,10
 END
 #endif
@@ -721,31 +734,31 @@ BEGIN
                     0,2,225,198
     LTEXT           "These are not redirected, children included (if any):",
                     IDC_EXCLBL,13,23,199,8
-    LISTBOX         IDC_EXCLUDES,7,36,210,138,LBS_SORT | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | 
+    LISTBOX         IDC_EXCLUDES,7,36,210,138,LBS_SORT |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_GROUP | WS_TABSTOP
     PUSHBUTTON      "&Add...",IDC_EXCADD,11,181,65,14
     PUSHBUTTON      "&Modify...",IDC_EXCMOD,80,181,65,14,WS_DISABLED
     PUSHBUTTON      "&Delete",IDC_EXCDEL,149,181,65,14,WS_DISABLED
     LTEXT           "These are redirected and override the Excludes:",
                     IDC_INCLBL,13,23,199,8,NOT WS_VISIBLE
-    LISTBOX         IDC_INCLUDES,7,36,210,138,LBS_SORT | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | NOT WS_VISIBLE | 
+    LISTBOX         IDC_INCLUDES,7,36,210,138,LBS_SORT |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | NOT WS_VISIBLE |
                     WS_VSCROLL | WS_HSCROLL | WS_GROUP | WS_TABSTOP
     PUSHBUTTON      "&Add...",IDC_INCADD,11,181,65,14,NOT WS_VISIBLE
-    PUSHBUTTON      "&Modify...",IDC_INCMOD,80,181,65,14,NOT WS_VISIBLE | 
+    PUSHBUTTON      "&Modify...",IDC_INCMOD,80,181,65,14,NOT WS_VISIBLE |
                     WS_DISABLED
-    PUSHBUTTON      "&Delete",IDC_INCDEL,149,181,65,14,NOT WS_VISIBLE | 
+    PUSHBUTTON      "&Delete",IDC_INCDEL,149,181,65,14,NOT WS_VISIBLE |
                     WS_DISABLED
     LTEXT           "These are ignored if they exist, children included (if any):",
                     IDC_IGNLBL,13,23,199,8,NOT WS_VISIBLE
-    LISTBOX         IDC_IGNORES,7,36,210,138,LBS_SORT | LBS_NOINTEGRALHEIGHT | 
-                    LBS_EXTENDEDSEL | NOT WS_VISIBLE | WS_VSCROLL | 
+    LISTBOX         IDC_IGNORES,7,36,210,138,LBS_SORT | LBS_NOINTEGRALHEIGHT |
+                    LBS_EXTENDEDSEL | NOT WS_VISIBLE | WS_VSCROLL |
                     WS_HSCROLL | WS_GROUP | WS_TABSTOP
     PUSHBUTTON      "&Add...",IDC_IGNADD,11,181,65,14,NOT WS_VISIBLE
-    PUSHBUTTON      "&Modify...",IDC_IGNMOD,80,181,65,14,NOT WS_VISIBLE | 
+    PUSHBUTTON      "&Modify...",IDC_IGNMOD,80,181,65,14,NOT WS_VISIBLE |
                     WS_DISABLED
-    PUSHBUTTON      "&Delete",IDC_IGNDEL,149,181,65,14,NOT WS_VISIBLE | 
+    PUSHBUTTON      "&Delete",IDC_IGNDEL,149,181,65,14,NOT WS_VISIBLE |
                     WS_DISABLED
 END
 #endif
@@ -770,16 +783,16 @@ BEGIN
                     IDC_RUNSCR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,42,
                     205,10
     CONTROL         "&No launch (only apply the plugins to any currently running processes of the launch item's executable)",
-                    IDC_INJECTONLY,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | 
+                    IDC_INJECTONLY,"Button",BS_AUTOCHECKBOX | BS_MULTILINE |
                     NOT WS_VISIBLE | WS_DISABLED | WS_TABSTOP,13,54,205,20
     CONTROL         "&Ignore any JPE runtime ini overriding settings",
-                    IDC_PIPEONLY,"Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE | 
+                    IDC_PIPEONLY,"Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE |
                     WS_DISABLED | WS_TABSTOP,13,78,205,10
     CONTROL         "&Log run information to file",IDC_LOGRUN,"Button",
-                    BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED | 
+                    BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED |
                     WS_TABSTOP,13,90,205,10
     CONTROL         "Use as default for &command line execution",
-                    IDC_USEASDEF,"Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE | 
+                    IDC_USEASDEF,"Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE |
                     WS_DISABLED | WS_GROUP | WS_TABSTOP,13,102,205,10
     GROUPBOX        "Extra DLL and OCX storage paths",IDC_STATIC,7,157,218,
                     59,WS_GROUP
@@ -802,17 +815,17 @@ FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     GROUPBOX        "Redirected &directory names",IDC_STATIC,7,7,200,83,
                     WS_GROUP
-    LISTBOX         IDC_FOLDERS,13,18,187,50,LBS_USETABSTOPS | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | 
+    LISTBOX         IDC_FOLDERS,13,18,187,50,LBS_USETABSTOPS |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_TABSTOP
     PUSHBUTTON      "&Rename...",IDC_CHANGE1,13,71,90,14,WS_DISABLED
     PUSHBUTTON      "Set to Default",IDC_REMOVE,110,71,90,14,WS_DISABLED
     GROUPBOX        "Computer/User &pairings (used during portablizing runs)",
                     IDC_STATIC,7,95,200,88,WS_GROUP
-    LISTBOX         IDC_COMPUSER,13,106,187,55,LBS_SORT | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | 
+    LISTBOX         IDC_COMPUSER,13,106,187,55,LBS_SORT |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_TABSTOP
-    PUSHBUTTON      "&Special Directories...",IDC_CHANGE2,13,164,187,14,NOT 
+    PUSHBUTTON      "&Special Directories...",IDC_CHANGE2,13,164,187,14,NOT
                     WS_VISIBLE | WS_DISABLED
 END
 #endif
@@ -823,7 +836,7 @@ IDD_BUILDWIZ1$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ1 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Target Application Selection"
 FONT 8, "MS Shell Dlg"
@@ -846,7 +859,7 @@ IDD_BUILDWIZ2$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ2 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Portable Location"
 FONT 8, "MS Shell Dlg"
@@ -861,10 +874,10 @@ BEGIN
     LTEXT           "Removable drive serial number:",IDC_STATIC,140,74,135,8
     LTEXT           "serial number",IDC_SERIAL,140,82,135,8
     CONTROL         "&Copy the application executable to this directory (if necessary)",
-                    IDC_COPYAPPEXE,"Button",BS_AUTOCHECKBOX | WS_GROUP | 
+                    IDC_COPYAPPEXE,"Button",BS_AUTOCHECKBOX | WS_GROUP |
                     WS_TABSTOP,0,95,275,10
     CONTROL         "&Rename the stored application executable so that you can't accidentally run it",
-                    IDC_RENAME,"Button",BS_AUTOCHECKBOX | WS_DISABLED | 
+                    IDC_RENAME,"Button",BS_AUTOCHECKBOX | WS_DISABLED |
                     WS_TABSTOP,0,105,275,10
 END
 #endif
@@ -875,7 +888,7 @@ IDD_BUILDWIZ3$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ3 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Runtime Location"
 FONT 8, "MS Shell Dlg"
@@ -890,7 +903,7 @@ BEGIN
     LTEXT           "Removable drive serial number:",IDC_STATIC,140,74,135,8
     LTEXT           "serial number",IDC_SERIAL,140,82,135,8
     CONTROL         "Use the currently &running JPE's runtime directory",
-                    IDC_USECURRENT,"Button",BS_AUTOCHECKBOX | WS_DISABLED | 
+                    IDC_USECURRENT,"Button",BS_AUTOCHECKBOX | WS_DISABLED |
                     WS_GROUP | WS_TABSTOP,0,95,275,10
     CONTROL         "&Copy JPE runtime to this directory (if necessary)",
                     IDC_COPYJPERT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,0,
@@ -904,7 +917,7 @@ IDD_BUILDWIZ4$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ4 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Portable Registry Usage"
 FONT 8, "MS Shell Dlg"
@@ -912,16 +925,16 @@ BEGIN
     LTEXT           "Select whether you want the application's registry modifications redirected into a portable registry:",
                     IDC_STATIC,0,0,275,24
     CONTROL         "Application registry modifications are &redirected into a portable registry",
-                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_GROUP | WS_TABSTOP,0,30,275,16
     CONTROL         "Application registry modifications are &allowed to occur",
                     IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | WS_TABSTOP,0,
                     48,275,16
     GROUPBOX        "In-memory portable registry",IDC_STATIC,0,69,275,52
-    CONTROL         "&Use",IDD_BUILDWIZ4_1,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Use",IDD_BUILDWIZ4_1,"Button",BS_AUTOCHECKBOX |
                     WS_GROUP | WS_TABSTOP,8,80,125,10
     CONTROL         "Store as &binary (otherwise as .reg compatible text)",
-                    IDC_BINTYPE,"Button",BS_AUTOCHECKBOX | BS_MULTILINE | 
+                    IDC_BINTYPE,"Button",BS_AUTOCHECKBOX | BS_MULTILINE |
                     WS_TABSTOP,8,91,125,24
     CONTROL         "Write updates &immediately",IDC_MEMREG1,"Button",
                     BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,143,80,125,10
@@ -938,7 +951,7 @@ IDD_BUILDWIZ5$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ5 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Portable File System Usage"
 FONT 8, "MS Shell Dlg"
@@ -946,10 +959,10 @@ BEGIN
     LTEXT           "Select whether you want the application's special directory file system modifications redirected into a portable file system:",
                     IDC_STATIC,0,0,275,24
     CONTROL         "Application special directory file system modifications are &redirected into a portable file system",
-                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_GROUP | WS_TABSTOP,0,35,275,16
     CONTROL         "Application special directory file system modifications are &allowed to occur",
-                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_TABSTOP,0,58,275,16
 END
 #endif
@@ -960,7 +973,7 @@ IDD_BUILDWIZ6$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ6 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Application Icon Usage"
 FONT 8, "MS Shell Dlg"
@@ -968,10 +981,10 @@ BEGIN
     LTEXT           "Select whether you want the application's icon to be applied to the portable executable's file:",
                     IDC_STATIC,0,0,275,24
     CONTROL         "Use the &application's executable's icon as the portable executable's icon",
-                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_GROUP | WS_TABSTOP,0,35,275,16
     CONTROL         "Use the &default portable executable icon (a usb device icon)",
-                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_TABSTOP,0,58,275,16
 END
 #endif
@@ -982,7 +995,7 @@ IDD_BUILDWIZ7$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ7 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Application Executable Storage"
 FONT 8, "MS Shell Dlg"
@@ -990,10 +1003,10 @@ BEGIN
     LTEXT           "Select whether you want the application's executable to be stuffed into the portable executable's file. If this is done, whenever the portable executable is run, it will check to see if the application executable exists, and unstuff it if it doesn't:",
                     IDC_STATIC,0,0,275,24
     CONTROL         "&Stuff the application's executable into the portable executable's file",
-                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_GROUP | WS_TABSTOP,0,35,275,16
     CONTROL         "Require the application's executable to always be &present in order for the portable executable to run properly",
-                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_TABSTOP,0,58,275,16
 END
 #endif
@@ -1004,7 +1017,7 @@ IDD_BUILDWIZ8$(LAUNCHPAD) DIALOG DISCARDABLE  0, 0, 276, 122
 #else
 IDD_BUILDWIZ8 DIALOG DISCARDABLE  0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Portable Registry & File System Storage"
 FONT 8, "MS Shell Dlg"
@@ -1012,10 +1025,10 @@ BEGIN
     LTEXT           "Select whether you want the portable registry and file system files to be stuffed into the portable executable's file. If this is done, whenever the portable executable is run, it will check to see if these files exist, and unstuff them if they don't:",
                     IDC_STATIC,0,0,275,24
     CONTROL         "&Stuff the portable registry and file system files into the portable executable's file",
-                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONYES,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_GROUP | WS_TABSTOP,0,35,275,16
     CONTROL         "Require the portable registry and file system files to always be &present in order for the portable executable to run properly",
-                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE | 
+                    IDC_OPTIONNO,"Button",BS_AUTORADIOBUTTON | BS_MULTILINE |
                     WS_TABSTOP,0,58,275,16
 END
 #endif
@@ -1026,7 +1039,7 @@ IDD_BUILDWIZ9$(LAUNCHPAD) DIALOGEX 0, 0, 276, 122
 #else
 IDD_BUILDWIZ9 DIALOGEX 0, 0, 276, 122
 #endif
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION | 
+STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | WS_POPUP | WS_CAPTION |
     WS_SYSMENU
 CAPTION "Build Portable - Portable Executable Build Summary"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
@@ -1039,8 +1052,8 @@ BEGIN
     LTEXT           "?",IDD_BUILDWIZ2,62,31,213,8
     LTEXT           "JPE Runtime Dir:",IDC_STATIC,0,40,61,8
     LTEXT           "?",IDD_BUILDWIZ3,62,40,213,8
-    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT | 
-                    LVS_SINGLESEL | LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER | 
+    CONTROL         "List1",IDC_LIST,"SysListView32",LVS_REPORT |
+                    LVS_SINGLESEL | LVS_NOCOLUMNHEADER | LVS_NOSORTHEADER |
                     WS_TABSTOP,0,56,275,65,WS_EX_STATICEDGE
 END
 #endif
@@ -1060,9 +1073,9 @@ BEGIN
     LTEXT           "&Filter:",IDC_STATIC,7,38,18,8
     EDITTEXT        IDC_FILTER,35,36,234,12,ES_AUTOHSCROLL
     LTEXT           "&Module:",IDC_STATIC,7,54,26,8
-    COMBOBOX        IDC_MODULE,35,52,130,100,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    COMBOBOX        IDC_MODULE,35,52,130,100,CBS_DROPDOWNLIST | WS_VSCROLL |
                     WS_TABSTOP
-    CONTROL         "&Everything",IDC_ALL,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Everything",IDC_ALL,"Button",BS_AUTORADIOBUTTON |
                     WS_GROUP | WS_TABSTOP,35,70,46,10
     CONTROL         "&Created",IDC_CREATED,"Button",BS_AUTORADIOBUTTON,85,70,
                     38,10
@@ -1072,8 +1085,8 @@ BEGIN
                     70,40,10
     CONTROL         "&Deleted",IDC_DELETED,"Button",BS_AUTORADIOBUTTON,214,
                     70,39,10
-    LISTBOX         IDC_LIST,7,85,262,95,LBS_SORT | LBS_NOINTEGRALHEIGHT | 
-                    LBS_EXTENDEDSEL | WS_VSCROLL | WS_HSCROLL | WS_GROUP | 
+    LISTBOX         IDC_LIST,7,85,262,95,LBS_SORT | LBS_NOINTEGRALHEIGHT |
+                    LBS_EXTENDEDSEL | WS_VSCROLL | WS_HSCROLL | WS_GROUP |
                     WS_TABSTOP
     PUSHBUTTON      "&Add Selected to the ""To-Be-Copied"" List",IDC_ADD,37,
                     184,200,14
@@ -1097,8 +1110,8 @@ FONT 8, "MS Shell Dlg"
 BEGIN
     LTEXT           "Here's the list of registry keys that you selected to be copied from the registry to the application's portable registry. Select OK to have them copied or Cancel to return:",
                     IDC_LABEL,7,7,262,16
-    LISTBOX         IDC_LIST,7,29,262,190,NOT LBS_NOTIFY | LBS_SORT | 
-                    LBS_NOINTEGRALHEIGHT | LBS_NOSEL | WS_VSCROLL | 
+    LISTBOX         IDC_LIST,7,29,262,190,NOT LBS_NOTIFY | LBS_SORT |
+                    LBS_NOINTEGRALHEIGHT | LBS_NOSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_TABSTOP
     DEFPUSHBUTTON   "OK",IDOK,114,225,75,14
     PUSHBUTTON      "Cancel",IDCANCEL,194,225,75,14
@@ -1144,7 +1157,7 @@ BEGIN
     CONTROL         "Make path &relative to JauntePE",IDC_RELPATHS,"Button",
                     BS_AUTOCHECKBOX | WS_TABSTOP,7,59,246,10
     LTEXT           "&Special file folder paths:",IDC_LABEL2,7,76,246,8
-    COMBOBOX        IDC_LIST,7,87,246,90,CBS_DROPDOWNLIST | CBS_AUTOHSCROLL | 
+    COMBOBOX        IDC_LIST,7,87,246,90,CBS_DROPDOWNLIST | CBS_AUTOHSCROLL |
                     CBS_SORT | WS_VSCROLL | WS_TABSTOP
     DEFPUSHBUTTON   "OK",IDOK,98,104,75,14
     PUSHBUTTON      "Cancel",IDCANCEL,178,104,75,14
@@ -1200,7 +1213,7 @@ EXSTYLE WS_EX_CONTROLPARENT
 CAPTION "Tabs"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    LTEXT           "",IDC_CHILD,3,18,225,201,NOT WS_VISIBLE | WS_BORDER | 
+    LTEXT           "",IDC_CHILD,3,18,225,201,NOT WS_VISIBLE | WS_BORDER |
                     NOT WS_GROUP
     CONTROL         "Tab1",IDC_TABS,"SysTabControl32",WS_GROUP | WS_TABSTOP,
                     0,3,231,219
@@ -1225,7 +1238,7 @@ BEGIN
     LTEXT           "&Icon:",IDC_STATIC,13,60,205,8,WS_DISABLED
     EDITTEXT        IDC_ICOPATH,13,70,205,12,ES_AUTOHSCROLL | WS_DISABLED
     PUSHBUTTON      "&Browse...",IDC_BROWSE,143,85,75,14,WS_DISABLED
-    CONTROL         "&Pin to panel",IDC_PANELPIN,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Pin to panel",IDC_PANELPIN,"Button",BS_AUTOCHECKBOX |
                     WS_DISABLED | WS_TABSTOP,13,102,195,10
 END
 #endif
@@ -1244,9 +1257,9 @@ BEGIN
     LTEXT           "Restart JauntePE to have changes take affect:",
                     IDC_LABEL,7,7,218,8
     GROUPBOX        "General",IDC_STATIC,7,19,218,73
-    CONTROL         "Only &one",IDC_ONEINSTANCE,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "Only &one",IDC_ONEINSTANCE,"Button",BS_AUTOCHECKBOX |
                     WS_GROUP | WS_TABSTOP,13,30,205,10
-    CONTROL         "Run from sys&tray",IDC_TRAY,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "Run from sys&tray",IDC_TRAY,"Button",BS_AUTOCHECKBOX |
                     WS_TABSTOP,13,42,205,10
     CONTROL         "&Show on startup (when run from systray, otherwise hide)",
                     IDC_TRAYPOP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,54,
@@ -1257,19 +1270,19 @@ BEGIN
     CONTROL         "Auto-&close (on application launch)",IDC_AUTOCLOSE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,78,205,10
     GROUPBOX        "Icons size",IDC_STATIC,7,96,218,24,WS_GROUP
-    CONTROL         "&Small",IDC_SMALLSIZE,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Small",IDC_SMALLSIZE,"Button",BS_AUTORADIOBUTTON |
                     WS_GROUP | WS_TABSTOP,13,105,100,10
     CONTROL         "&Large",IDC_LARGE,"Button",BS_AUTORADIOBUTTON,118,105,
                     100,10
     GROUPBOX        "Item identification",IDC_STATIC,7,124,218,38,WS_GROUP
-    CONTROL         "&Icons",IDC_ICONS,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Icons",IDC_ICONS,"Button",BS_AUTORADIOBUTTON |
                     WS_GROUP | WS_TABSTOP,13,135,100,10
     CONTROL         "&Text",IDC_TEXT,"Button",BS_AUTORADIOBUTTON,13,146,100,
                     10
     CONTROL         "&Both (icons && text)",IDC_BOTH,"Button",
                     BS_AUTORADIOBUTTON,118,135,100,10
     GROUPBOX        "View style",IDC_STATIC,7,166,218,50,WS_GROUP
-    CONTROL         "&Normal",IDC_COMPACT,"Button",BS_AUTORADIOBUTTON | 
+    CONTROL         "&Normal",IDC_COMPACT,"Button",BS_AUTORADIOBUTTON |
                     WS_GROUP | WS_TABSTOP,13,177,100,10
     CONTROL         "&List",IDC_LIST,"Button",BS_AUTORADIOBUTTON,13,188,100,
                     10
@@ -1277,12 +1290,12 @@ BEGIN
                     118,177,100,10
     CONTROL         "&Details",IDC_REPORT,"Button",BS_AUTORADIOBUTTON,118,
                     188,100,10
-    CONTROL         "&Menu",IDC_MENU,"Button",BS_AUTORADIOBUTTON | NOT 
+    CONTROL         "&Menu",IDC_MENU,"Button",BS_AUTORADIOBUTTON | NOT
                     WS_VISIBLE | WS_DISABLED,13,201,34,10
-    CONTROL         "&Panel",IDC_PANEL,"Button",BS_AUTORADIOBUTTON | NOT 
+    CONTROL         "&Panel",IDC_PANEL,"Button",BS_AUTORADIOBUTTON | NOT
                     WS_VISIBLE | WS_DISABLED,51,201,34,10
     CONTROL         "Show scroll &bar (menu style only)",IDC_SCROLL,"Button",
-                    BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED | 
+                    BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED |
                     WS_GROUP | WS_TABSTOP,88,201,118,10
 END
 #endif
@@ -1299,8 +1312,8 @@ CAPTION "Special Folders"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     GROUPBOX        "Redirected &directory names",-1,7,7,211,187,WS_GROUP
-    LISTBOX         IDC_FOLDERS,13,18,199,150,LBS_USETABSTOPS | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | 
+    LISTBOX         IDC_FOLDERS,13,18,199,150,LBS_USETABSTOPS |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_TABSTOP
     PUSHBUTTON      "&Rename...",IDC_CHANGE1,13,175,90,14,WS_DISABLED
     PUSHBUTTON      "Set to Default",IDC_REMOVE,121,175,90,14,WS_DISABLED
@@ -1320,8 +1333,8 @@ FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     GROUPBOX        "Computer/User &pairings (used during portablizing runs)",
                     -1,7,7,211,187,WS_GROUP
-    LISTBOX         IDC_COMPUSER,13,18,199,150,LBS_USETABSTOPS | 
-                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL | 
+    LISTBOX         IDC_COMPUSER,13,18,199,150,LBS_USETABSTOPS |
+                    LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | WS_VSCROLL |
                     WS_HSCROLL | WS_TABSTOP
     PUSHBUTTON      "&Special Directories...",IDC_CHANGE2,13,175,199,14,
                     WS_DISABLED
@@ -1378,8 +1391,8 @@ BEGIN
     CONTROL         "&Stop MSI installer installs",IDC_STOPMSI,"Button",
                     BS_AUTOCHECKBOX | WS_TABSTOP,13,54,205,10
     GROUPBOX        "&Plugins",IDC_STATIC,7,75,218,140
-    CONTROL         "List2",IDC_LIST,"SysListView32",LVS_REPORT | 
-                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING | 
+    CONTROL         "List2",IDC_LIST,"SysListView32",LVS_REPORT |
+                    LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_SORTASCENDING |
                     WS_DISABLED | WS_BORDER | WS_TABSTOP,13,87,206,121
 END
 #endif
@@ -1395,23 +1408,23 @@ EXSTYLE WS_EX_CONTROLPARENT
 CAPTION "Fake Drives"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    CONTROL         "&Use",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Use",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX |
                     WS_TABSTOP,7,7,218,10
     GROUPBOX        "Storage location",IDC_STATIC,7,22,218,60
     LTEXT           "&Base path:",IDC_STATIC,13,32,196,8
     EDITTEXT        IDC_BASE,13,43,205,12,ES_AUTOHSCROLL
     PUSHBUTTON      "&Browse...",IDC_BROWSE,13,59,75,14,WS_DISABLED
     GROUPBOX        "&Drives",IDC_STATIC,7,87,218,128
-    LISTBOX         IDC_LIST,13,99,36,32,LBS_SORT | LBS_NOINTEGRALHEIGHT | 
+    LISTBOX         IDC_LIST,13,99,36,32,LBS_SORT | LBS_NOINTEGRALHEIGHT |
                     WS_VSCROLL | WS_TABSTOP
     PUSHBUTTON      "&Add",IDC_ADD,54,99,75,14,WS_DISABLED
     PUSHBUTTON      "&Change",IDC_CHANGE,54,117,75,14,WS_DISABLED
     PUSHBUTTON      "&Delete",IDC_DELETE,144,99,75,14,WS_DISABLED
     LTEXT           "&Type:",IDC_STATIC,13,136,100,8
-    COMBOBOX        IDC_TYPE,13,146,100,61,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    COMBOBOX        IDC_TYPE,13,146,100,61,CBS_DROPDOWNLIST | WS_VSCROLL |
                     WS_TABSTOP
     LTEXT           "&Encryption:",IDC_STATIC,13,161,100,8
-    COMBOBOX        IDC_CRYPTO,13,171,100,60,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    COMBOBOX        IDC_CRYPTO,13,171,100,60,CBS_DROPDOWNLIST | WS_VSCROLL |
                     WS_TABSTOP
     LTEXT           "&Path:",IDC_STATIC,13,186,100,8
     EDITTEXT        IDC_PATH,13,196,100,12,ES_AUTOHSCROLL | ES_NUMBER
@@ -1440,16 +1453,16 @@ BEGIN
     GROUPBOX        "",IDC_STATIC,7,19,218,197
     LTEXT           "Para&meters:",IDC_PARMSLABEL,13,30,205,8
     EDITTEXT        IDC_PARMS,13,41,205,12,ES_AUTOHSCROLL
-    CONTROL         "Prompt for &input",IDC_PROMPT,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "Prompt for &input",IDC_PROMPT,"Button",BS_AUTOCHECKBOX |
                     WS_TABSTOP,13,56,65,10
     LTEXT           "&Start-in path:",IDC_STARTLABEL,13,74,205,8
     EDITTEXT        IDC_START,13,85,205,12,ES_AUTOHSCROLL
     PUSHBUTTON      "&Browse...",IDC_STARTBROWSE,143,100,75,14
     LTEXT           "Run &type:",IDC_STARTLABEL2,13,118,205,8
-    COMBOBOX        IDC_RUNTYPE,13,129,100,60,CBS_DROPDOWNLIST | WS_VSCROLL | 
+    COMBOBOX        IDC_RUNTYPE,13,129,100,60,CBS_DROPDOWNLIST | WS_VSCROLL |
                     WS_TABSTOP
     LTEXT           "Run &priority:",IDC_STATIC,13,162,205,8
-    COMBOBOX        IDC_RUNPRIORITY,13,173,100,60,CBS_DROPDOWNLIST | 
+    COMBOBOX        IDC_RUNPRIORITY,13,173,100,60,CBS_DROPDOWNLIST |
                     WS_VSCROLL | WS_TABSTOP
 END
 #endif
@@ -1466,7 +1479,7 @@ CAPTION "Shell Usage"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     GROUPBOX        "General",IDC_STATIC,7,7,218,208
-    CONTROL         "&Use",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX | 
+    CONTROL         "&Use",IDC_REDIRECT,"Button",BS_AUTOCHECKBOX |
                     WS_TABSTOP,13,18,205,10
     CONTROL         "&Prevent Explorer ""Most Recently Used"" additions",
                     IDC_PREVENTMRU,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,
@@ -1486,7 +1499,7 @@ CAPTION "Hooked API Function Name"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     LTEXT           "&Name:",IDC_STATIC,7,9,246,8
-    COMBOBOX        IDC_PATH,7,19,246,100,CBS_DROPDOWN | CBS_SORT | 
+    COMBOBOX        IDC_PATH,7,19,246,100,CBS_DROPDOWN | CBS_SORT |
                     WS_VSCROLL | WS_TABSTOP
     LTEXT           "You may use an asterisk (*) to indicate exclusion of all hooked api functions.",
                     IDC_LABEL,7,35,246,16
@@ -1530,7 +1543,7 @@ BEGIN
     LTEXT           "First, choose the type of discovery mode you wish to run with:",
                     IDC_STATIC,7,31,262,8
     CONTROL         "No registry and file system redirection (WARNING: system changes may occur)",
-                    IDC_RADIO1,"Button",BS_AUTORADIOBUTTON | WS_GROUP | 
+                    IDC_RADIO1,"Button",BS_AUTORADIOBUTTON | WS_GROUP |
                     WS_TABSTOP,7,41,262,10
     CONTROL         "Use default registry and file system redirection settings",
                     IDC_RADIO2,"Button",BS_AUTORADIOBUTTON,7,51,262,10
@@ -1560,7 +1573,7 @@ END
 //
 
 #ifdef APSTUDIO_INVOKED
-GUIDELINES DESIGNINFO DISCARDABLE 
+GUIDELINES DESIGNINFO DISCARDABLE
 BEGIN
     "IDD_ABOUT$(LAUNCHPAD)", DIALOG
     BEGIN

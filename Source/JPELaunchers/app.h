@@ -35,7 +35,13 @@
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #define  APPNAME   _T("JauntePE")
+#if   defined(_WIN64)
+#define  DLLNAME   _T("jauntePE64")
+#elif defined(_WIN32)
+#define  DLLNAME   _T("jauntePE32")
+#else
 #define  DLLNAME   _T("jauntePE")
+#endif
 #define  NOPLUGINS _T("<none>")
 #define  APPFILE    APPNAME _T(".exe")
 #define  DLLFILE    DLLNAME _T(".dll")

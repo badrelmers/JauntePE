@@ -214,7 +214,13 @@ void app::ErrorMsg(int ret, HWND hWnd)
 
 	errMsg msgs[] =
 	{
+#if   defined(_WIN64)
+		1,  true,  false, _T("The file is not a valid 32-bit or 64-bit Windows executable."),
+#elif defined(_WIN32)
 		1,  true,  false, _T("The file is not a valid 32-bit Windows executable."),
+#else
+		1,  true,  false, _T("The file is not a valid executable."),
+#endif
 		2,  true,  false, _T("Unable to locate a required plugin dll."),
 		3,  true,  false, _T("Failed to start the application."),
 		4,  true,  false, _T("Failed to read the executable."),

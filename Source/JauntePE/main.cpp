@@ -73,6 +73,10 @@ HFONT    GetGUIFont();
 HFONT    GetMsgBoxFont();
 void     SetTextModeText(ctstring& textMode, ctstring& locale, bool apply);
 
+HDWP     BegWindowPos(int   nw);
+bool     EndWindowPos(HDWP& hDWP);
+HDWP     SetWindowPos(HDWP& hDWP, HWND hWnd, HWND hAft, int x, int y, int w, int h, UINT flags);
+
 BOOL     CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
 DWORD    WINAPI   PFSDirChngsFunc(LPVOID pParam);
 DWORD    WINAPI   PorRegChngsFunc(LPVOID pParam);
@@ -351,7 +355,13 @@ void StorProps(props& _props)
 	WritePrivateProfile(_T("StopShowing"),     _T("FileOpenInPlace"), _props.noshowFOIP, gRuntime.profile);
 	WritePrivateProfile(_T("StopShowing"),     _T("InstallMSI"),      _props.noshowIMSI, gRuntime.profile);
 
-	WritePrivateProfile(_T("Recents"),         (LPCTSTR)NULL,         (LPCTSTR)NULL,     gRuntime.profile); // clear the list first
+//	WritePrivateProfile(_T("Recents"),         (LPCTSTR)NULL,         (LPCTSTR)NULL,     gRuntime.profile); // clear the list first
+	{
+		tstrings                                                               keys, vals;
+		main::GetIniSectVals(_T("Recents"), NULL, 0, gRuntime.profile.c_str(), keys, vals);
+		for( int r = (int)keys.size()-1; r >= 0; r-- )
+			WritePrivateProfile(_T("Recents"), keys[r].c_str(), (LPCTSTR)NULL, gRuntime.profile);
+	}
 
 	for( size_t r = 0; r < _props.recents.size(); r++ )
 	{
@@ -722,6 +732,77 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		}
 		break;
 
+	case WM_SIZE:
+		{
+			static bool first  =   true;
+			static uint ids[]  = { IDC_APPS, IDC_HELPFRAME, IDC_HELPTXT, IDC_TABS, IDC_SETTINGS, IDC_CONTTREE, IDC_CONTLIST, IDC_CONTBTNS, IDC_CONTENTS, IDC_REGISTRY, IDC_LOGCONTS };
+			static bool cls[]  = { false,    false,         false,       false,    false,        false,        false,        true,         false,        false,        false };
+			static bool cts[]  = { false,    true,          true,        false,    false,        false,        false,        false,        false,        false,        false };
+			static bool cws[]  = { false,    true,          true,        true,     true,         false,        true,         false,        true,         true,         true  };
+			static bool chs[]  = { true,     false,         false,       true,     true,         true,         false,        false,        true,         true,         true  };
+			static bool hws[]  = { false,    true,          false,       false,    false,        false,        false,        false,        false,        false,        false };
+			const  int  nctrls =   SIZEOF(ids);
+
+			static RECT rmain, crs[nctrls];
+			static HWND hCtrls[nctrls];
+
+			if( wParam == SIZE_MINIMIZED ) break;
+
+			if( first )
+			{
+				first  =  false;
+				GetClientRect(hDlg, &rmain);
+
+				for( int c = 0; c < nctrls; c++ )
+				{
+					hCtrls[c]      = GetDlgItem(hDlg, ids[c]);
+					GetWindowRect(hCtrls[c],         &crs[c]);
+					MapWindowPoints(0, hDlg, (POINT*)&crs[c], 2);
+					crs[c].right  -= crs[c].left; // width
+					crs[c].bottom -= crs[c].top;  // height
+				}
+				break;
+			}
+
+			RECT cr;
+			HWND hSBar =  GetDlgItem(hDlg, IDC_STATUSBAR);
+			int  nw    = (int)LOWORD(lParam);
+			int  nh    = (int)HIWORD(lParam);
+			int  dw    =  nw - rmain.right;
+			int  dh    =  nh - rmain.bottom;
+
+			SendMessage(hSBar, uMsg, wParam,  lParam);
+
+			for( int c = 0; c < nctrls; c++ )
+			{
+				if( hws[c] )
+					ShowWindow(hCtrls[c], SW_HIDE);
+			}
+
+			HDWP hDWP = BegWindowPos(nctrls);
+
+			for( int c = 0; c < nctrls; c++ )
+			{
+				cr = crs[c];
+				if(  cls[c] ) cr.left   += dw;
+				if(  cts[c] ) cr.top    += dh;
+				if(  cws[c] ) cr.right  += dw;
+				if(  chs[c] ) cr.bottom += dh;
+
+				hDWP = SetWindowPos(hDWP, hCtrls[c], 0, cr.left, cr.top, cr.right, cr.bottom, SWP_NOZORDER);
+			}
+
+			EndWindowPos(hDWP);
+
+			for( int c = 0; c < nctrls; c++ )
+			{
+				if( hws[c] )
+					ShowWindow(hCtrls[c], SW_SHOW);
+			}
+
+		}
+		break;
+
 	case WM_TIMER:
 		{
 			KillTimer(hDlg, 0);
@@ -804,7 +885,6 @@ BOOL CALLBACK MainNewDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			ClearWork(hDlg, false, false);
 			SetCfgsList(hDlg, TABPACKAGE);
-//			SetCfgsListContents(hDlg, GetDlgItem(hDlg, IDC_CONTENTS), true);
 			LoadCfgWFS();
 		}
 		break;
@@ -954,7 +1034,7 @@ void MainInit(HWND hDlg)
 	HWND       hCReg   =  CreateWindowEx  (0,       WC_LISTVIEW,      NULL, LVS_AUTOARRANGE    | LVS_EDITLABELS    | LVS_NOSORTHEADER | LVS_REPORT        | WS_BORDER | WS_CHILD   | WS_TABSTOP,              0, 0, 0,   0,  hDlg, (HMENU)IDC_REGISTRY,  gRuntime.hModule, NULL);
 	HWND       hLogC   =  CreateWindowEx  (0,       WC_LISTVIEW,      NULL, LVS_NOCOLUMNHEADER | LVS_SINGLESEL     | LVS_NOSORTHEADER | LVS_REPORT        | WS_CHILD,                                         0, 0, 0,   0,  hDlg, (HMENU)IDC_LOGCONTS,  gRuntime.hModule, NULL);
 	HWND       hTBar   =  CreateWindowEx  (0,       TOOLBARCLASSNAME, NULL, CCS_NODIVIDER      | CCS_NOPARENTALIGN | CCS_NORESIZE     | TBSTYLE_FLAT      | WS_CHILD  | WS_TABSTOP | WS_VISIBLE,              4, 4, 208, 62, hDlg, (HMENU)IDC_TOOLBAR,   gRuntime.hModule, NULL);
-	HWND       hSBar   =  CreateWindowEx  (0,       STATUSCLASSNAME,  NULL, WS_CHILD           | WS_VISIBLE,                                                                                                  0, 0, 0,   0,  hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
+	HWND       hSBar   =  CreateWindowEx  (0,       STATUSCLASSNAME,  NULL, SBARS_SIZEGRIP     | WS_CHILD          | WS_VISIBLE,                                                                              0, 0, 0,   0,  hDlg, (HMENU)IDC_STATUSBAR, gRuntime.hModule, NULL);
 
 	main::LoadText(hMenu);
 
@@ -1273,7 +1353,7 @@ void MainInit(HWND hDlg)
 	if( !main::IsAppThemed() )
 		ListView_SetBkColor(hCfgs, GetSysColor(COLOR_3DFACE));
 
-	for( int t = 0; t < SIZEOF(tabs); t++ )
+	for( size_t t = 0; t < SIZEOF(tabs); t++ )
 	{
 		tstring txt =  main::LoadText(tabs[t]);
 		tci.pszText = (LPTSTR)txt.c_str();
@@ -2395,21 +2475,31 @@ bool AddLauncher(HWND hDlg, ctstring& path, bool installer, bool packaged, bool 
 {
 	tstring boxDir = gRuntime.dir + PATHSEP + _T("Toolbox");
 	tstring cfgDir = boxDir       + PATHSEP + _T("Configs");
+	tstring jrtDir = gRuntime.dir + PATHSEP + _T("Runtime") + PATHSEP + _T("jauntePE");
 	tstring qwkDir = boxDir       + main::QuickDir(true, false);
+	tstring jpeDir = qwkDir       + JPESHPTH;
 
 	if( !path::IsApp (path)   ) return false;
 	if( !path::Exists(boxDir) ) return false;
 	if( !path::Exists(cfgDir) ) return false;
 	if( !path::Exists(qwkDir) ) return false;
+	if( !path::Exists(jpeDir) ) return false;
 
+	int     logtype    = gRuntime.package.logtype;
+	tstring dlltype    = logtype == 2 ? _T("dbg") : (logtype == 1 ? _T("log") : _T("min"));
+	bool    app64      = path::BinaryType(path.c_str()) == SCS_64BIT_BINARY;
 	tstring name       = string::split(path, false, false, true, false);
-	tstring jplCurPath = boxDir + PATHSEP + _T("JPEPortable.exe");
-	tstring jplNewPath = qwkDir + PATHSEP +  name + _T(".exe");
+
+	tstring jplCurPath = boxDir + PATHSEP + (app64 ? JPERUNNM64 : JPERUNNM32);
+	tstring jplNewPath = qwkDir + PATHSEP +  name    + _T(".exe");
 	tstring cfgCurPath = cfgDir + PATHSEP + _T("_AppLaunch_jauntePE.ini");
-	tstring cfgNewPath = qwkDir + PATHSEP +  name + _T("_jauntePE.ini");
+	tstring cfgNewPath = qwkDir + PATHSEP +  name    + _T("_jauntePE.ini");
+	tstring dllCurPath = jrtDir + PATHSEP +  dlltype + PATHSEP  + (app64 ? JPEDLLNM64 : JPEDLLNM32);
+	tstring dllNewPath = jpeDir + PATHSEP + (app64 ? JPEDLLNM64 : JPEDLLNM32);
 
 	CopyFile(jplCurPath.c_str(), jplNewPath.c_str(), FALSE);
 	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
+	CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE);
 
 	ChgLauncher(jplCurPath, jplNewPath, path, name, installer, nooverride);
 
@@ -2877,7 +2967,7 @@ bool ExtractMSI(HWND hDlg, ctstring& path, bool& quit)
 		CreateDirectory(msidir.c_str(),  NULL);
 		main::CleanDir (hDlg, msidir.c_str(), _T("*.*"), false, true);
 
-		msi::Init(gRuntime.hModule, hDlg, BasicDlgProc, gRuntime.hFont);
+		msi::Init(gRuntime.hModule, hDlg, (void*)BasicDlgProc, gRuntime.hFont);
 
 		if( (ret = msi::InstallToDirectory(hDlg, path.c_str(), msidir.c_str(), quit)) && !quit )
 		{
@@ -3434,15 +3524,25 @@ bool IsKeyStored(ctstring& path)
 // ----------------------------------------------------------------------------
 bool IsRuntimeOkay(HWND hDlg)
 {
-	tstring path = gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.dll");
-	version ver(path);
-	wstring bld  = ver.GetSpecialBuild();
-	bool    ret  = bld >= L"20110404-001";
+	tstring path   = gRuntime.wrkpath + JPESHPTH2;
+	tstring path32 = path + JPEDLLNM32;
+	tstring path64 = path + JPEDLLNM64;
+	bool    bits32 = path::Exists(path32);
+	bool    bits64 = path::Exists(path64);
+	bool    ret    = true;
 
-	if( !ret &&  hDlg )
+	if( bits32 || bits64 )
 	{
-		ErrorMsg(hDlg, _T("The package must first be upgraded to use this feature.\n")
-					   _T("Please see the readme.txt for the reason(s) why."), _T(""));
+		version ver(bits64 ? path64 : path32);
+
+		wstring bld    = ver.GetSpecialBuild();
+		bool    ret    = bld >= L"20110404-001";
+
+		if( !ret &&  hDlg )
+		{
+			ErrorMsg(hDlg, _T("The package must first be upgraded to use this feature.\n")
+						   _T("Please see the readme.txt for the reason(s) why."), _T(""));
+		}
 	}
 
 	return  ret;
@@ -3591,11 +3691,13 @@ void LoadCfgWFS()
 		else
 		if( regfill && regmem == 5 &&  regigndel && !regmerge && regtokens && !regdbase )
 			gRuntime.package.regtype  =  pkgEdit::rtReadonlyPlus; // read-only restricted - standalone isolated*/
-		gRuntime.package.regtype = pkgEdit::SetRegType(gRuntime.package);
+		gRuntime.package.regtype = pkgEdit::GetRegType(gRuntime.package);
 	}
 	else
 	if( gRuntime.package.regtype > 1 || gRuntime.package.regtype < 0 )
+	{
 		gRuntime.package.regtype = pkgEdit::rtCustom;
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -3689,11 +3791,12 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 	CreateDirectory(qwkDir.c_str(), NULL);
 	CreateDirectory(jpeDir.c_str(), NULL);
 
-	tstring  dlltype    = gRuntime.package.logtype ? _T("log") : _T("min");
-	tstring  dllCurPath = gRuntime.dir             +  PATHSEP  + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP + _T("jauntePE.dll");
-	tstring  dllNewPath = jpeDir                   +  PATHSEP  + _T("jauntePE.dll");
+//	int      logtype    = gRuntime.package.logtype;
+//	tstring  dlltype    = logtype == 2 ? _T("dbg") : (logtype == 1 ? _T("log") : _T("min"));
+//	tstring  dllCurPath = gRuntime.dir +  PATHSEP  + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP + JPEDLLNM32;
+//	tstring  dllNewPath = jpeDir       +  PATHSEP  +  JPEDLLNM32;
 
-	CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE);
+//	CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE);
 
 	if( appDataIsoCmd <= 0 )
 	{
@@ -3811,6 +3914,20 @@ bool NewWorkSetup(int appDataIsoCmd, int appDataIgnCmd, int usrDataIsoCmd, int u
 // ----------------------------------------------------------------------------
 bool OpnPkg(HWND hDlg, ctstring& path, bool dsynchd, bool inplace)
 {
+	#if CURPACKAGVERS >=  5
+	{
+		tstring jpecfg =  path  + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
+		int     vers   = (int)GetPrivateProfileInt(_T("Package"), _T("Vers"), -2, jpecfg.c_str());
+		bool    okay   =  vers >= 5;
+
+		if( !okay )
+		{
+			ErrorMsg(hDlg, _T("Due to a change in the portable file system layout, this version of ") JPEAPPNM _T(" only supports package folders created by version 0.6.7 or newer."), path);
+			return false;
+		}
+	}
+	#endif
+
 	if( !ClearWork(hDlg, true, false) ) return false;
 
 	bool okay = gRuntime.inplace = inplace;
@@ -3862,7 +3979,9 @@ bool OpnPkg(HWND hDlg, ctstring& path, bool dsynchd, bool inplace)
 // ----------------------------------------------------------------------------
 bool PkgCfgUpdate(ctstring& pkgname, const pkgcfg& package)
 {
-	return false;
+//#ifndef _DEBUG
+//	return false;
+//#endif
 
 	tstring cfgpath = gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 
@@ -3933,6 +4052,32 @@ bool PkgCfgUpdate(ctstring& pkgname, const pkgcfg& package)
 	if( package.prcinck   != gRuntime.package.prcinck ||
 		package.prcincvo  != gRuntime.package.prcincvo )
 		WritePrivateProfile(_T("ChildInclude"),         package.prcinck,    package.prcincvo,  cfgpath);
+
+	if( package.logtype   != gRuntime.package.logtype )
+	{
+		LPCTSTR  jrtdir = NULL;
+		switch(  package.logtype )
+		{
+		case 1:  jrtdir = _T("log"); break;
+		case 2:  jrtdir = _T("dbg"); break;
+		default: jrtdir = _T("min"); break;
+		}
+
+		tstring  jrtfrp   = gRuntime.dir     + PATHSEP + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + jrtdir + PATHSEP;
+		tstring  jrtfrp32 = jrtfrp           + JPEDLLNM32;
+		tstring  jrtfrp64 = jrtfrp           + JPEDLLNM64;
+		tstring  jrttop   = gRuntime.wrkpath + JPESHPTH2;
+		tstring  jrttop32 = jrttop           + JPEDLLNM32;
+		tstring  jrttop64 = jrttop           + JPEDLLNM64;
+		bool     jrthas32 = path::Exists(jrttop32);
+		bool     jrthas64 = path::Exists(jrttop64);
+
+		if( jrthas32 )
+			CopyFile(jrtfrp32.c_str(), jrttop32.c_str(), FALSE);
+
+		if( jrthas64 )
+			CopyFile(jrtfrp64.c_str(), jrttop64.c_str(), FALSE);
+	}
 
 	if( package.logtype   != gRuntime.package.logtype )
 		WritePrivateProfile(_T("Redirection"),         _T("Logging"),       package.logtype,   cfgpath);
@@ -4066,6 +4211,10 @@ void RunApp(HWND hDlg, HWND hFocus, int item, ctstring& parms)
 
 			if( gRuntime.package.regtype == pkgEdit::rtBasicPlus || gRuntime.package.regtype == pkgEdit::rtSandbox )
 				WritePrivateProfile(_T("Redirection"), _T("RegDBase"), (int)1, jpecfg);
+
+			WritePrivateProfile(_T("Redirection"), _T("RegTokens"), gRuntime.package.regtokens, jpecfg);
+			WritePrivateProfile(_T("Redirection"), _T("Logging"),   gRuntime.package.logtype,   jpecfg);
+			WritePrivateProfile(_T("Redirection"), _T("LogPath"),   gRuntime.package.logpath,   jpecfg);
 		}
 
 		if( !RunAppWatch(rad) )
@@ -4191,7 +4340,17 @@ DWORD WINAPI RunAppWatchFunc(LPVOID pParam)
 				EndDialog(pRAD->hMsg, IDOK);
 
 			if( pRAD->rc == 1 )
-				ErrorMsg (pRAD->hMain, _T("The app launcher failed to start."), _T(""));
+			{
+				LPVOID  buf = NULL;
+				FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+							  NULL, pRAD->le, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&buf, 0, NULL);
+				tstring msg = tstring(_T("The app launcher failed to start.\n\n")) + (LPCTSTR)buf;
+				size_t  pos = msg.find(_T("%1"));
+				if( pos != tstring::npos )
+					msg.replace(pos, 2, main::LoadText(_T("this program")));
+				ErrorMsg (pRAD->hMain, msg, _T(""), MB_OK | MB_ICONWARNING);
+				LocalFree(buf);
+			}
 
 			rc = pRAD->rc;
 		}
@@ -4254,7 +4413,8 @@ bool RunAppWatchJob(HWND hMain, HWND hMsg, ctstring& launch, ctstring& parms, bo
 				{
 					if( AssignProcessToJobObject(hJob, pi.hProcess) )
 					{
-						DWORD       nbt = 0, ck = 0;
+						DWORD       nbt = 0;
+						ULONG_PTR   ck  = 0;
 						OVERLAPPED* pO  = NULL;
 
 						ResumeThread(pi.hThread);
@@ -4791,7 +4951,7 @@ void SetAppsList(HWND hDlg, LPCTSTR path, LPCTSTR name)
 		}
 	}
 
-	tstring lcur   = gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + _T("JPEPortable.exe");
+	tstring lcur   = gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + JPERUNNM32;
 	version ver(lcur);
 	tstring cbld   = string::totstr(ver.GetSpecialBuild());
 
@@ -4896,52 +5056,60 @@ void SetCfgsListPackage(HWND hDlg, HWND hCfgs)
 	tstring lvtext;
 	tchar   txtbuff[1024];
 
-	tstring lvtab   = _T("  ");
-	LVITEM  lvi     = { LVIF_TEXT | LVIF_PARAM, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-	int     curcfg  = -1;
-	bool    curdll  =  false;
-	int     rtptype =  gRuntime.package.pkgtype;
-	int     rtpdata =  gRuntime.package.pkgdata;
-	tstring notcurr =  main::LoadText(_T("< not current >"));
-	tstring notgivn =  main::LoadText(_T("< not given >"));
-	tstring unknown =  main::LoadText(_T("< unknown >"));
-	tstring appmsg1 =  main::LoadText(_T("Almost all changes are stored portably."));
-	tstring applvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
-	tstring applvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
-	tstring applvl2 =  main::LoadText(_T("App Data, Program Files, and Windows changes are stored portably.")) + _T(" ");
-	tstring applvl3 =  appmsg1 + _T(" ");
-	tstring applvl5 =  appmsg1 + _T(" ");
-	tstring applvl6 =  appmsg1 + _T(" ");
-	tstring applvl7 =  appmsg1 + _T(" ");
-	tstring appiso0 =  main::LoadText(_T("All system folder's contents are visible."));
-	tstring appiso1 =  main::LoadText(_T("The Program Files system folder's contents are not visible."));
-	tstring usrlvl0 =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
-	tstring usrlvl1 =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
-	tstring usrlvl2 =  main::LoadText(_T("Documents changes are stored portably.")) + _T(" ");
-	tstring usrlvl3 =  appmsg1 + _T(" ");
-	tstring usrlvl5 =  appmsg1 + _T(" ");
-	tstring usrlvl6 =  appmsg1 + _T(" ");
-	tstring usrlvl7 =  appmsg1 + _T(" ");
-	tstring usriso0 =  main::LoadText(_T("All system folder's contents are visible."));
-	tstring usriso1 =  main::LoadText(_T("The Documents system folder's contents are not visible."));
-	tstring pkgdir  =  string::split(gRuntime.pkgpath, true, true);
-	tstring jpepath =  gRuntime.wrkpath + JPESHPTH;
-	tstring cfgpath =  gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
-	LPTSTR  pkgname = (LPTSTR)(gRuntime.pkgname.size() ? gRuntime.pkgname.c_str() : notgivn.c_str());
-	LPTSTR  pkgpath = (LPTSTR)(gRuntime.pkgpath.size() ? pkgdir.c_str() : notgivn.c_str());
-	tstring pkgtype =  unknown;
-	tstring pkgdata =  unknown;
-	tstring pkgsize =  string::tosize(gRuntime.pkgsz64);
-	tstring applevl =  unknown;
-	tstring appisol =  unknown;
-	tstring usrlevl =  unknown;
-	tstring usrisol =  unknown;
-	tstring isoreg  =  unknown;
-	tstring isowfs  =  unknown;
-	tstring isoprc  =  unknown;
-	tstring prttype =  unknown;
-	tstring prtpver =  unknown;
-	tstring prtsbld =  unknown;
+	tstring lvtab     = _T("  ");
+	LVITEM  lvi       = { LVIF_TEXT | LVIF_PARAM, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+	int     curcfg    = -1;
+	bool    curdll32  =  false;
+	bool    curdll64  =  false;
+	bool    fnddll32  =  false;
+	bool    fnddll64  =  false;
+	int     rtptype   =  gRuntime.package.pkgtype;
+	int     rtpdata   =  gRuntime.package.pkgdata;
+	tstring notcurr   =  main::LoadText(_T("< not current >"));
+	tstring notgivn   =  main::LoadText(_T("< not given >"));
+	tstring notused   =  main::LoadText(_T("< not in use >"));
+	tstring unknown   =  main::LoadText(_T("< unknown >"));
+	tstring appmsg1   =  main::LoadText(_T("Almost all changes are stored portably."));
+	tstring applvl0   =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
+	tstring applvl1   =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
+	tstring applvl2   =  main::LoadText(_T("App Data, Program Files, and Windows changes are stored portably.")) + _T(" ");
+	tstring applvl3   =  appmsg1 + _T(" ");
+	tstring applvl5   =  appmsg1 + _T(" ");
+	tstring applvl6   =  appmsg1 + _T(" ");
+	tstring applvl7   =  appmsg1 + _T(" ");
+	tstring appiso0   =  main::LoadText(_T("All system folder's contents are visible."));
+	tstring appiso1   =  main::LoadText(_T("The Program Files system folder's contents are not visible."));
+	tstring usrlvl0   =  main::LoadText(_T("Most changes are stored portably.")) + _T(" ");
+	tstring usrlvl1   =  main::LoadText(_T("No changes are stored portably.")) + _T(" ");
+	tstring usrlvl2   =  main::LoadText(_T("Documents changes are stored portably.")) + _T(" ");
+	tstring usrlvl3   =  appmsg1 + _T(" ");
+	tstring usrlvl5   =  appmsg1 + _T(" ");
+	tstring usrlvl6   =  appmsg1 + _T(" ");
+	tstring usrlvl7   =  appmsg1 + _T(" ");
+	tstring usriso0   =  main::LoadText(_T("All system folder's contents are visible."));
+	tstring usriso1   =  main::LoadText(_T("The Documents system folder's contents are not visible."));
+	tstring pkgdir    =  string::split(gRuntime.pkgpath, true, true);
+	tstring jpepath   =  gRuntime.wrkpath + JPESHPTH;
+	tstring cfgpath   =  gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
+	LPTSTR  pkgname   = (LPTSTR)(gRuntime.pkgname.size() ? gRuntime.pkgname.c_str() : notgivn.c_str());
+	LPTSTR  pkgpath   = (LPTSTR)(gRuntime.pkgpath.size() ? pkgdir.c_str() : notgivn.c_str());
+	tstring pkgtype   =  unknown;
+	tstring pkgdata   =  unknown;
+	tstring pkgvers   =  unknown;
+	tstring pkgsize   =  string::tosize(gRuntime.pkgsz64);
+	tstring applevl   =  unknown;
+	tstring appisol   =  unknown;
+	tstring usrlevl   =  unknown;
+	tstring usrisol   =  unknown;
+	tstring isoreg    =  unknown;
+	tstring isowfs    =  unknown;
+	tstring isoprc    =  unknown;
+	tstring prttype32 =  unknown;
+	tstring prtpver32 =  unknown;
+	tstring prtsbld32 =  unknown;
+	tstring prttype64 =  unknown;
+	tstring prtpver64 =  unknown;
+	tstring prtsbld64 =  unknown;
 
 	switch( rtptype )
 	{
@@ -4972,6 +5140,7 @@ void SetCfgsListPackage(HWND hDlg, HWND hCfgs)
 	pkgtype = main::LoadText(pkgtype);
 	pkgdata = main::LoadText(pkgdata);
 	curcfg  = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgpath.c_str());
+	pkgvers = string::totstr(curcfg);
 
 	if( curcfg  == -1 )
 	{
@@ -5052,29 +5221,64 @@ void SetCfgsListPackage(HWND hDlg, HWND hCfgs)
 		GetPrivateProfileSection(_T("ChildInclude"), txtbuff, SIZEOF(txtbuff), cfgpath.c_str()) )
 		isoprc += _T(" (") + main::LoadText(_T("with exceptions")) + _T(")");
 
+	tstring dllpath32 = gRuntime.wrkpath + JPESHPTH2 + JPEDLLNM32;
+	tstring dllpath64 = gRuntime.wrkpath + JPESHPTH2 + JPEDLLNM64;
+
+	if( fnddll32 = path::Exists(dllpath32) )
 	{
-		tstring     dllpath = gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.dll");
-		version ver(dllpath);
+		version ver(dllpath32);
 
 		wstring dlldesc = ver.GetFileDescription();
 //		wstring dllpver = ver.GetProductVersion();
 		wstring dllpver = ver.GetFileVersion();
 		wstring dllsbld = ver.GetSpecialBuild();
 #ifdef _UNICODE
-		prttype         = dlldesc;
-		prtpver         = dllpver;
-		prtsbld         = dllsbld;
+		prttype32       = dlldesc;
+		prtpver32       = dllpver;
+		prtsbld32       = dllsbld;
 #else
-		prttype         = string::totstr(dlldesc);
-		prtpver         = string::totstr(dllpver);
-		prtsbld         = string::totstr(dllsbld);
+		prttype32       = string::totstr(dlldesc);
+		prtpver32       = string::totstr(dllpver);
+		prtsbld32       = string::totstr(dllsbld);
 #endif
+		int     logtype     = gRuntime.package.logtype;
+		tstring dlltype     = logtype == 2 ? _T("dbg") : (logtype == 1 ? _T("log") : _T("min"));
+		tstring     curpath = gRuntime.dir +  PATHSEP  + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP + JPEDLLNM32;
+
+		if( path::Exists(curpath) )
 		{
-			tstring dlltype     = gRuntime.package.logtype ? _T("log") : _T("min");
-			tstring     curpath = gRuntime.dir             +  PATHSEP  + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP + _T("jauntePE.dll");
 			version ver(curpath);
 			wstring cursbld     = ver.GetSpecialBuild();
-			curdll              = dllsbld == cursbld;
+			curdll32            = dllsbld == cursbld;
+		}
+	}
+
+	if( fnddll64 = path::Exists(dllpath64) )
+	{
+		version ver(dllpath64);
+
+		wstring dlldesc = ver.GetFileDescription();
+//		wstring dllpver = ver.GetProductVersion();
+		wstring dllpver = ver.GetFileVersion();
+		wstring dllsbld = ver.GetSpecialBuild();
+#ifdef _UNICODE
+		prttype64       = dlldesc;
+		prtpver64       = dllpver;
+		prtsbld64       = dllsbld;
+#else
+		prttype64       = string::totstr(dlldesc);
+		prtpver64       = string::totstr(dllpver);
+		prtsbld64       = string::totstr(dllsbld);
+#endif
+		int     logtype     = gRuntime.package.logtype;
+		tstring dlltype     = logtype == 2 ? _T("dbg") : (logtype == 1 ? _T("log") : _T("min"));
+		tstring     curpath = gRuntime.dir +  PATHSEP  + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP + JPEDLLNM64;
+
+		if( path::Exists(curpath) )
+		{
+			version ver(curpath);
+			wstring cursbld     = ver.GetSpecialBuild();
+			curdll64            = dllsbld == cursbld;
 		}
 	}
 
@@ -5082,39 +5286,65 @@ void SetCfgsListPackage(HWND hDlg, HWND hCfgs)
 		static LPCTSTR typs[] = { _T("Debug"), _T("Default"), _T("Fake Drive"), _T("Logging"), _T("Large"), _T("Minimum"), _T("Registry"), _T("Shell"), _T("File System") };
 		static LPCTSTR fnds[] = { _T("(dbg)"), _T("(def)"),   _T("(drv)"),      _T("(log)"),   _T("(lrg)"), _T("(min)"),   _T("(reg)"),    _T("(shl)"), _T("(wfs)") };
 
-		bool fnd = false;
-		for( int t = 0; t < SIZEOF(typs); t++ )
+		bool fnd32 = false;
+		bool fnd64 = false;
+
+		for( size_t t = 0; t < SIZEOF(typs); t++ )
 		{
-			if( prttype.find(fnds[t]) != tstring::npos )
+			if( !fnd32 && prttype32.find(fnds[t]) != tstring::npos )
 			{
-				prttype = typs[t];
-				fnd = true;
-				break;
+				prttype32 = typs[t];
+				fnd32 = true;
 			}
+
+			if( !fnd64 && prttype64.find(fnds[t]) != tstring::npos )
+			{
+				prttype64 = typs[t];
+				fnd64 = true;
+			}
+
+			if( fnd32 && fnd64 )
+				break;
 		}
 
-		if( !fnd )
-			prttype = unknown;
+		if( !fnd32 )
+			prttype32 = unknown;
+		if( !fnd64 )
+			prttype64 = unknown;
 	}
 
-	prttype = main::LoadText(prttype);
+	prttype32 = main::LoadText(prttype32);
+	prttype64 = main::LoadText(prttype64);
 
 	{
-		tstring dllp = gRuntime.wrkpath + JPESHPTH2 + _T("jauntePE.dll");
-		DWORD   type = path::BinaryType(dllp.c_str());
+		tstring dllp32 = gRuntime.wrkpath + JPESHPTH2 + JPEDLLNM32;
+		tstring dllp64 = gRuntime.wrkpath + JPESHPTH2 + JPEDLLNM64;
+		DWORD   type32 = path::BinaryType(dllp32.c_str());
+		DWORD   type64 = path::BinaryType(dllp64.c_str());
 
-		prttype += _T(" (");
+		prttype32 += _T(" (");
+		prttype64 += _T(" (");
 
-		switch( type )
+		switch( type32 )
 		{
 		case SCS_32BIT_BINARY:
-		case SCS_32BIT_BINARY_DLL: prttype += _T("32 bit"); break;
+		case SCS_32BIT_BINARY_DLL: prttype32 += _T("32 bit"); break;
 		case SCS_64BIT_BINARY:
-		case SCS_64BIT_BINARY_DLL: prttype += _T("64 bit"); break;
-		default:                   prttype +=  unknown;     break;
+		case SCS_64BIT_BINARY_DLL: prttype32 += _T("64 bit"); break;
+		default:                   prttype32 +=  unknown;     break;
 		}
 
-		prttype += _T(")");
+		switch( type64 )
+		{
+		case SCS_32BIT_BINARY:
+		case SCS_32BIT_BINARY_DLL: prttype64 += _T("32 bit"); break;
+		case SCS_64BIT_BINARY:
+		case SCS_64BIT_BINARY_DLL: prttype64 += _T("64 bit"); break;
+		default:                   prttype64 +=  unknown;     break;
+		}
+
+		prttype32 += _T(")");
+		prttype64 += _T(")");
 	}
 
 	RECT                              cr;
@@ -5124,30 +5354,31 @@ void SetCfgsListPackage(HWND hDlg, HWND hCfgs)
 
 	SetCfgsListLine(hCfgs, lvi, _T("General"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 
-	lvi.lParam  = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
+	lvi.lParam = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
 	SetCfgsListLine(hCfgs, lvi, _T("Type:"), pkgtype.c_str(), lvi.lParam, true, true);
 
-	lvi.lParam  = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
+	lvi.lParam = curcfg == CURPACKAGVERS ? 0 : LVFF_FANCY_ERROR;
 	SetCfgsListLine(hCfgs, lvi, _T("Data:"), pkgdata.c_str(), lvi.lParam, true, true);
+	SetCfgsListLine(hCfgs, lvi, _T("Cfg Ver:"), pkgvers.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T("Name:"), pkgname, 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T("Location:"), pkgpath, 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T("Size:"), pkgsize.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
 	SetCfgsListLine(hCfgs, lvi, _T("Isolation"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 
-	lvi.lParam  = curcfg == CURPACKAGVERS && applevl != unknown ? 0 : LVFF_FANCY_ERROR;
+	lvi.lParam = curcfg == CURPACKAGVERS && applevl != unknown ? 0 : LVFF_FANCY_ERROR;
 	SetCfgsListLine(hCfgs, lvi, _T("Application:"), applevl.c_str(), lvi.lParam, true, true);
 
 	if( applevl != unknown || appisol != unknown )
 		SetCfgsListLine(hCfgs, lvi, _T(""), appisol.c_str(), lvi.lParam, false, false);
 
-	lvi.lParam  = curcfg == CURPACKAGVERS && usrlevl != unknown ? 0 : LVFF_FANCY_ERROR;
+	lvi.lParam = curcfg == CURPACKAGVERS && usrlevl != unknown ? 0 : LVFF_FANCY_ERROR;
 	SetCfgsListLine(hCfgs, lvi, _T("User Data:"), usrlevl.c_str(), lvi.lParam, true, true);
 
 	if( usrlevl != unknown || usrisol != unknown )
 	{
 		lvi.lParam = usrisol != unknown ? 0 : LVFF_FANCY_ERROR;
-		SetCfgsListLine(hCfgs, lvi, _T(""), usrisol.c_str(), lvi.lParam, false, false);
+		SetCfgsListLine(hCfgs,  lvi, _T(""), usrisol.c_str(), lvi.lParam, false, false);
 	}
 
 	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
@@ -5157,22 +5388,70 @@ void SetCfgsListPackage(HWND hDlg, HWND hCfgs)
 	SetCfgsListLine(hCfgs, lvi, _T("Child apps:"), isoprc.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
 
-	lvtext     = main::LoadText(_T("Runtime"));
-	lvtext    += curdll ? _T("") : _T(" ")  + notcurr;
-	lvi.lParam = curdll ? LVFF_FANCY_HEADER | LVFF_FANCY_BOLD : LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_ERROR;
+	lvtext     = main::LoadText(_T("32 Bit Runtime"));
+	lvi.lParam = LVFF_FANCY_HEADER | LVFF_FANCY_BOLD;
+
+	if( fnddll32 )
+	{
+		lvtext     +=  curdll32 ? _T("") : _T(" ")  + notcurr;
+		lvi.lParam |=  curdll32 ? 0 : LVFF_FANCY_ERROR;
+	}
+	else
+	{
+		lvtext     += _T(" ") + notused;
+	}
+
 	SetCfgsListLine(hCfgs, lvi, lvtext.c_str(), NULL, lvi.lParam, false, false);
-	SetCfgsListLine(hCfgs, lvi, _T("Type:"), prttype.c_str(), 0, true, true);
-	SetCfgsListLine(hCfgs, lvi, _T("Version:"), prtpver.c_str(), 0, true, true);
-	SetCfgsListLine(hCfgs, lvi, _T("Build date:"), prtsbld.c_str(), 0, true, true);
+
+	if( fnddll32 )
+	{
+		SetCfgsListLine(hCfgs, lvi, _T("Type:"), prttype32.c_str(), 0, true, true);
+		SetCfgsListLine(hCfgs, lvi, _T("Version:"), prtpver32.c_str(), 0, true, true);
+		SetCfgsListLine(hCfgs, lvi, _T("Build date:"), prtsbld32.c_str(), 0, true, true);
+	}
+
+	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
+
+	lvtext     = main::LoadText(_T("64 Bit Runtime"));
+	lvi.lParam = LVFF_FANCY_HEADER | LVFF_FANCY_BOLD;
+
+
+	if( fnddll64 )
+	{
+		lvtext     +=  curdll64 ? _T("") : _T(" ")  + notcurr;
+		lvi.lParam |=  curdll64 ? 0 : LVFF_FANCY_ERROR;
+	}
+	else
+	{
+		lvtext     += _T(" ") + notused;
+	}
+
+	SetCfgsListLine(hCfgs, lvi, lvtext.c_str(), NULL, lvi.lParam, false, false);
+
+	if( fnddll64 )
+	{
+		SetCfgsListLine(hCfgs, lvi, _T("Type:"), prttype64.c_str(), 0, true, true);
+		SetCfgsListLine(hCfgs, lvi, _T("Version:"), prtpver64.c_str(), 0, true, true);
+		SetCfgsListLine(hCfgs, lvi, _T("Build date:"), prtsbld64.c_str(), 0, true, true);
+	}
+
+	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
 
 	if( gProps.useadvs )
 	{
 		tchar   logpath[1024];
-		int     logging = GetPrivateProfileInt   (_T("Redirection"), _T("Logging"), -1,                               cfgpath.c_str());
-		int     pthsize = GetPrivateProfileString(_T("Redirection"), _T("LogPath"), _T(""), logpath, SIZEOF(logpath), cfgpath.c_str());
-		tstring logtype = logging ? _T("On") : _T("Off");
+		int     logging =  GetPrivateProfileInt   (_T("Redirection"), _T("Logging"), -1,                               cfgpath.c_str());
+		int     pthsize =  GetPrivateProfileString(_T("Redirection"), _T("LogPath"), _T(""), logpath, SIZEOF(logpath), cfgpath.c_str());
+		tstring logtype =  unknown;
 
-		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
+		switch( logging )
+		{
+		case 0: logtype = _T("Off");        break;
+		case 1: logtype = _T("On (Basic)"); break;
+		case 2: logtype = _T("On (Debug)"); break;
+		}
+
+//		SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
 		SetCfgsListLine(hCfgs, lvi, _T("Logging"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 		SetCfgsListLine(hCfgs, lvi, _T("Enabled:"), logtype.c_str(), 0, true, true);
 		SetCfgsListLine(hCfgs, lvi, _T("Path:"), logpath, 0, true, true);
@@ -5212,6 +5491,7 @@ void SetCfgsListLauncher(HWND hDlg, HWND hCfgs, HWND hApps)
 	LVITEM  lvi     = { LVIF_TEXT | LVIF_PARAM, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	tstring notcurr =   main::LoadText(_T("< not current >"));
 	tstring unknown =   main::LoadText(_T("< unknown >"));
+	tstring empty   =   main::LoadText(_T("< nothing specified >"));
 
 	RECT                              cr;
 	GetClientRect          (hCfgs,   &cr);
@@ -5269,6 +5549,10 @@ void SetCfgsListLauncher(HWND hDlg, HWND hCfgs, HWND hApps)
 	tstring lexe    =  string::split(lpth, false, false, true,  true);
 	bool    temp    =  ldir == gRuntime.wrkpath  +  PATHSEP;
 	tstring lloc    =  temp ?  _T("Work folder") : _T("Package folder");
+	tstring lparms  =  empty;
+	tstring lpaths  =  empty;
+	tstring lprep   =  empty;
+	tstring lpostp  =  empty;
 
 	pkgLauncher          lset;
 	GetLauncherCfg(lpth, lset);
@@ -5391,15 +5675,25 @@ void SetCfgsListLauncher(HWND hDlg, HWND hCfgs, HWND hApps)
 		lexsbld         = string::totstr(exesbld);
 #endif
 		{
-			tstring     curpath = gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + _T("JPEPortable.exe");
+			tstring     curpath = gRuntime.dir + PATHSEP + _T("Toolbox") + PATHSEP + JPERUNNM32;
 			version ver(curpath);
 			wstring cursbld     = ver.GetSpecialBuild();
 			curlex              = exesbld == cursbld;
 		}
 	}
 
+	lparms = lset.parms.empty()    ? lparms : lset.parms;
+	lpaths = lset.paths.empty()    ? lpaths : lset.paths;
+	lprep  = lset.prepath.empty()  ? lprep  : lset.prepath;
+	lpostp = lset.postpath.empty() ? lpostp : lset.postpath;
+
 	tstring adir = string::split(apth, true,  true,  false, false);
 	tstring aexe = string::split(apth, false, false, true,  true);
+
+	tstring ascp = gRuntime.wrkpath   +  JPESHPTH2 + string::split(apth, false, false, true,  false) + _T("_jauntePE.ini");
+	tstring acfg = path::Exists(ascp) ? _T("Will use an app specific configuration") : _T("Will use the package's configuration (generic)");
+	acfg         = main::LoadText(acfg);
+
 
 	lvtext     = main::LoadText(_T("Launcher"));
 	lvtext    += curcfg == CURLAUNCHVERS && curlex ? _T("") : _T(" ") + notcurr;
@@ -5423,13 +5717,21 @@ void SetCfgsListLauncher(HWND hDlg, HWND hCfgs, HWND hApps)
 	SetCfgsListLine(hCfgs, lvi, _T("Location:"), adir.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T("Type:"), abtyp.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
-	SetCfgsListLine(hCfgs, lvi, _T("Application Launch Settings"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
+//	SetCfgsListLine(hCfgs, lvi, _T("Application Launch Settings"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
+	SetCfgsListLine(hCfgs, lvi, _T("Application Launch Startup"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
 	SetCfgsListLine(hCfgs, lvi, _T("Run monitor:"), lmoni.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T("Run priority:"), lprio.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T("Run window:"), lwtyp.c_str(), 0, true, true);
 	SetCfgsListLine(hCfgs, lvi, _T("Run folder:"), ldir.c_str(), 0, true, true);
-	SetCfgsListLine(hCfgs, lvi, _T("Run params:"), lset.parms.c_str(), 0, true, true);
-	SetCfgsListLine(hCfgs, lvi, _T("PATH paths:"), lset.paths.c_str(), 0, true, true);
+	SetCfgsListLine(hCfgs, lvi, _T("Run params:"), lparms.c_str(), 0, true, true);
+	SetCfgsListLine(hCfgs, lvi, _T("PATH paths:"), lpaths.c_str(), 0, true, true);
+	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
+	SetCfgsListLine(hCfgs, lvi, _T("Application Launch Actions"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD | LVFF_FANCY_EDIT, false, false);
+	SetCfgsListLine(hCfgs, lvi, _T("Prior:"), lprep.c_str(), 0, true, true);
+	SetCfgsListLine(hCfgs, lvi, _T("Post:"), lpostp.c_str(), 0, true, true);
+	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
+	SetCfgsListLine(hCfgs, lvi, _T("Application JauntePE Runtime Configuration"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
+	SetCfgsListLine(hCfgs, lvi,  acfg.c_str(), _T(""), LVFF_FANCY_HEADER, true, false);
 	SetCfgsListLine(hCfgs, lvi, _T(""), NULL, 0, false, false);
 	SetCfgsListLine(hCfgs, lvi, _T("Application Version Information"), NULL, LVFF_FANCY_HEADER | LVFF_FANCY_BOLD, false, false);
 
@@ -5861,7 +6163,7 @@ void SetContentPaths(HWND hDlg, HWND hTree, HWND hPick, bool pfs)
 				tvi.itemex.lParam  =  sfp2;
 				tvi.itemex.pszText = (LPTSTR)tpath.c_str();
 				sfp                =  main::GetJPESpecialFolderSystSubf(dirs[d]);
-				merged             =  pkgEdit::IsPathMerged(sfp, gRuntime.package);
+				merged             =  pkgEdit::IsPathMerged  (sfp, gRuntime.package);
 				included           =  pkgEdit::IsPathIncluded(sfp, gRuntime.package);
 				ovi                =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
 				tvi.itemex.state   =  INDEXTOOVERLAYMASK(ovi);
@@ -6030,7 +6332,7 @@ void SetContentPathsPFS(HWND hTree, HWND hPick, HTREEITEM hRoot, ctstring& jpedi
 			tvi.itemex.lParam  =  sfp2;
 			tvi.itemex.pszText = (LPTSTR)tpath.c_str();
 			sfp                =  main::GetJPESpecialFolderSystSubf(pathf);
-			merged             =  pkgEdit::IsPathMerged(sfp, gRuntime.package);
+			merged             =  pkgEdit::IsPathMerged  (sfp, gRuntime.package);
 			included           =  pkgEdit::IsPathIncluded(sfp, gRuntime.package);
 			ovi                =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
 			tvi.itemex.state   =  INDEXTOOVERLAYMASK(ovi);
@@ -6774,7 +7076,7 @@ bool SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstr
 	if( !path::Exists(qwkDir) ) return false;
 
 	tstring name       = string::split(lpth, false, false, true, false);
-	tstring jplCurPath = boxDir + PATHSEP + _T("JPEPortable.exe");
+	tstring jplCurPath = boxDir + PATHSEP +  JPERUNNM32;
 	tstring jplNewPath = qwkDir + PATHSEP +  name + _T(".exe");
 	tstring cfgCurPath = cfgDir + PATHSEP + _T("_AppLaunch_jauntePE.ini");
 	tstring cfgNewPath = qwkDir + PATHSEP +  name + _T("_jauntePE.ini");
@@ -6850,6 +7152,7 @@ void SetListViewStyles(HWND hDlg)
 	HWND hCfgs    = GetDlgItem(hDlg, IDC_SETTINGS);
 	HWND hCPFS    = GetDlgItem(hDlg, IDC_CONTENTS);
 	HWND hCReg    = GetDlgItem(hDlg, IDC_REGISTRY);
+	HWND hLogC    = GetDlgItem(hDlg, IDC_LOGCONTS);
 
 	uint exStyle1 = LVS_EX_FULLROWSELECT | LVS_EX_TRACKSELECT;
 #ifdef LVS_EX_DOUBLEBUFFER
@@ -6869,6 +7172,7 @@ void SetListViewStyles(HWND hDlg)
 	ListView_SetExtendedListViewStyle(hApps, exStyle2);
 	ListView_SetExtendedListViewStyle(hCPFS, exStyle2);
 	ListView_SetExtendedListViewStyle(hCReg, exStyle2);
+	ListView_SetExtendedListViewStyle(hLogC, exStyle1);
 }
 
 // ----------------------------------------------------------------------------
@@ -6889,7 +7193,7 @@ void SetRecentsMenu(HMENU hPopup)
 		HMENU        hSubMenu;
 		tstring      rpath,   fold;
 		bool         dsynchd, inplace, dssep, ipsep;
-		MENUITEMINFO mii = {  sizeof(mii), MIIM_DATA, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+		MENUITEMINFO mii = {  sizeof(mii), MIIM_DATA, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 		if( gProps.recents.size() > 8 )
 		{
@@ -7016,7 +7320,33 @@ bool WritePrivateProfile(LPCTSTR sect, LPCTSTR name, ctstring& value, ctstring& 
 // ----------------------------------------------------------------------------
 bool WritePrivateProfile(LPCTSTR sect, ctstrings& names, ctstrings& values, ctstring& cfgpath)
 {
-	bool ret = true;
+	// get rid of the old strings, but leave the section header in place ( yes I'm anal. :) )
+
+	DWORD  size  =  512;
+	tchar* buff  =  new tchar[size+1];
+	DWORD  sizn  =  size-2;
+
+	while( sizn ==  size-2 )
+	{
+		delete  []  buff;
+		size    *=  2;
+		buff     =  new tchar[size+1];
+		sizn     =  GetPrivateProfileString(sect, NULL, _T(""), buff, size, cfgpath.c_str());
+	}
+
+	tchar* key   =  buff;
+
+	while( size && *key )
+	{
+		WritePrivateProfile(sect, key, (LPCTSTR)NULL, cfgpath.c_str());
+		key     += _tcslen(key) + 1;
+	}
+
+	delete [] buff;
+
+	// write the new strings
+
+	bool   ret   =  true;
 
 	for( size_t i = 0; i < values.size(); i++ )
 	{
@@ -7701,6 +8031,10 @@ int CALLBACK PropSheetProc(HWND hDlg, UINT uMsg, LPARAM lParam)
 }
 
 // ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+HDWP BegWindowPos(int   nw)   { return BeginDeferWindowPos(nw); }
+bool EndWindowPos(HDWP& hDWP) { return EndDeferWindowPos  (hDWP) == TRUE; }
+
 // ----------------------------------------------------------------------------
 HDWP SetWindowPos(HDWP& hDWP, HWND hWnd, HWND hAft, int x, int y, int w, int h, UINT flags)
 {

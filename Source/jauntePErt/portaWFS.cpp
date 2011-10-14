@@ -2625,6 +2625,68 @@ wstringsA  grelPathsLW, grelPathsSW;
 
 sysFolders gsysFolders;
 
+struct sysFolderMap
+{
+	int sysNumber;
+	int mapNumber;
+};
+
+class sysFoldersMap : public std::vector<sysFolderMap>
+{
+public:
+	int getMapFolder(int sysFolder)
+	{
+		for( iterator it = begin(); it != end(); ++it )
+		{
+			if( it->sysNumber == sysFolder )
+				return it->mapNumber;
+		}
+
+		return sysFolder;
+	}
+
+	int getSysFolder(int mapFolder)
+	{
+		for( iterator it = begin(); it != end(); ++it )
+		{
+			if( it->mapNumber == mapFolder )
+				return it->sysNumber;
+		}
+
+		return mapFolder;
+	}
+
+	void addMapping(astringsA& keys, astringsA& vals, const sysFolder& fold)
+	{
+#ifdef _LOGWFS
+		CHAR    nbr[64];
+		LOGWFS("sysFoldersMap::addMapping: Entry", fold.relaPath.c_str(), false);
+		LOGWFS("folder #", _itoa((int)fold.number, nbr, 10), true);
+#endif
+		for( size_t m = 0; m < keys.size(); m++ )
+		{
+#ifdef _JPEANSI
+			if( fold.relaPath == keys[m] )
+#else
+			if( fold.relaPath == CharToWChar(keys[m]) )
+#endif
+			{
+				LOGWFS("Match found key", keys[m].c_str(), true);
+				LOGWFS("Match found val", vals[m].c_str(), true);
+
+				sysFolderMap  map;
+				map.sysNumber = (int)fold.number;
+				map.mapNumber = atoi(vals[m].c_str());
+				push_back(map);
+			}
+		}
+
+		LOGWFS("sysFoldersMap::addMapping: Exit", (LPCSTR)NULL, false);
+	}
+};
+
+sysFoldersMap gsysFoldersMap;
+
 // The following maps a path to a bool that indicates the existence of the path.
 // This helps speed up the "does a path exist in the redirected file system" test
 // performed in the ValidatePath funcs. But it's not yet generically usable since
@@ -2888,9 +2950,9 @@ void MakeFolderPathRel(csysFolderIt& it, LPCSTR pathIn, LPSTR pathOut, bool long
 				(relFolder[0]  == '\\'  && relFolder[1] == '\\'));
 
 	if( longUse )
-	strcpy(pathOut, fullr ? "" : gportwfsA);
+		strcpy(pathOut, fullr ? "" : gportwfsA);
 	else
-	strcpy(pathOut, fullr ? "" : gshrtwfsA);
+		strcpy(pathOut, fullr ? "" : gshrtwfsA);
 
 	strcat(pathOut, relFolder);
 	strcat(pathOut, pathIn+length);
@@ -3257,7 +3319,7 @@ void RectifyFolderList(wstringsA& ielist)
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
+void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType, bool isIncludes)
 {
 	size_t       fnd;
 	astring      shrt,   rpath;
@@ -3317,14 +3379,15 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 			// the special folders list so that they can be matched on for redirection -
 			// the userprofile and profiles entries are added since those special folder
 			// entries are eventually removed from the list to avoid the redirection
-			// complications they introduce by redirecting "to much stuff" that
+			// complications they introduce by redirecting too many subfolders that
 			// shouldn't be redirected under normal conditions
 
-			if( !chngd && ielist == gWFSIncludesA )
+//			if( !chngd && ielist == gWFSIncludesA )
+			if( !chngd && isIncludes )
 			{
 				if( GetFullPathA(gwfsprf2A, lIt->c_str(), fpath) && *fpath )
 				{
-					int last = strlen(fpath) - 1;
+					size_t last = strlen(fpath) - 1;
 					if( fpath[last] == '\\' ) fpath[last] = '\0';
 					*lIt = fpath;
 					shrt = MakeShortPath(fpath);
@@ -3370,7 +3433,7 @@ void RectifyFolderList(astringsA& ielist, sysFolders& folders, LPCSTR listType)
 
 #ifdef USENEWSFSEARCH2
 // ----------------------------------------------------------------------------
-void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType)
+void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType, bool isIncludes)
 {
 	size_t       fnd;
 	sysFolderK   fk;
@@ -3434,14 +3497,15 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType)
 			// the special folders list so that they can be matched on for redirection -
 			// the userprofile and profiles entries are added since those special folder
 			// entries are eventually removed from the list to avoid the redirection
-			// complications they introduce by redirecting "to much stuff" that
+			// complications they introduce by redirecting too many subfolders that
 			// shouldn't be redirected under normal conditions
 
-			if( !chngd && ielist == gWFSIncludesW )
+//			if( !chngd && ielist == gWFSIncludesW )
+			if( !chngd && isIncludes )
 			{
 				if( GetFullPathW(gwfsprf2W, lIt->c_str(), fpath) && *fpath )
 				{
-					int last = wcslen(fpath) - 1;
+					size_t last = wcslen(fpath) - 1;
 					if( fpath[last] == L'\\' ) fpath[last] = L'\0';
 					*lIt = fpath;
 					shrt = MakeShortPath(fpath);
@@ -3492,7 +3556,7 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType)
 #else // USENEWSFSEARCH2
 
 // ----------------------------------------------------------------------------
-void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType)
+void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType, bool isIncludes)
 {
 	size_t       fnd;
 	wstring      shrt,   rpath;
@@ -3552,10 +3616,11 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType)
 			// the special folders list so that they can be matched on for redirection -
 			// the userprofile and profiles entries are added since those special folder
 			// entries are eventually removed from the list to avoid the redirection
-			// complications they introduce by redirecting "to much stuff" that
+			// complications they introduce by redirecting too many subfolders that
 			// shouldn't be redirected under normal conditions
 
-			if( !chngd && ielist == gWFSIncludesW )
+//			if( !chngd && ielist == gWFSIncludesW )
+			if( !chngd && isIncludes )
 			{
 				if( GetFullPathW(gwfsprf2W, lIt->c_str(), fpath) && *fpath )
 				{
@@ -3619,9 +3684,9 @@ void SetWFSA()
 
 	BuildSpecialsList(gsysFolders);
 
-	RectifyFolderList(gWFSExcludesW, gsysFolders, "excludes");
-	RectifyFolderList(gWFSIncludesW, gsysFolders, "includes");
-	RectifyFolderList(gWFSIgnoresW,  gsysFolders, "ignores ");
+	RectifyFolderList(gWFSExcludesW, gsysFolders, "excludes", false);
+	RectifyFolderList(gWFSIncludesW, gsysFolders, "includes", true);
+	RectifyFolderList(gWFSIgnoresW,  gsysFolders, "ignores ", false);
 
 	gsysFolders.sort();
 
@@ -3656,72 +3721,141 @@ void SetWFSA()
 	}
 	#endif
 
+#ifdef USENEWSFMAPPING
 	static LPCSTR relPaths[] =
 	{
-		"User\\Desktop",							// 00  0
-		"Internet",									// 01  1
-		"User\\StartMenu\\Programs",				// 02  2
-		"Computer\\Controls",						// 03  3
-		"Computer\\Printers",						// 04  4
-		"User\\Documents",							// 05  5
-		"User\\Favorites",							// 06  6
-		"User\\StartMenu\\Programs\\Startup",		// 07  7
-		"User\\Recent",								// 08  8
-		"User\\SendTo",								// 09  9
-		"Desktop\\RecycleBin",						// 0a 10
-		"User\\StartMenu",							// 0b 11
-		"User\\Documents",							// 0c 12
-		"User\\Documents\\Music",					// 0d 13
-		"User\\Documents\\Video",					// 0e 14
-		"Unknown",									// 0f 15
-		"User\\Desktop",							// 10 16
-		"Drives",									// 11 17
-		"Network",									// 12 18
-		"User\\NetHood",							// 13 19
-		"Windows\\Fonts",							// 14 20
-		"User\\Templates",							// 15 21
-		"Common\\StartMenu",						// 16 22
-		"Common\\StartMenu\\Programs",				// 17 23
-		"Common\\StartMenu\\Programs\\Startup",		// 18 24
-		"Common\\Desktop",							// 19 25
-		"User\\AppData",							// 1a 26
-		"User\\PrintHood",							// 1b 27
-		"User\\Local\\AppData",						// 1c 28
-		"Alt\\Startup",								// 1d 29
-		"Common\\Alt\\Startup",						// 1e 30
-		"Common\\Favorites",						// 1f 31
-		"User\\Local\\INetCache",					// 20 32
-		"User\\Cookies",							// 21 33
-		"User\\Local\\History",						// 22 34
-		"Common\\AppData",							// 23 35
-		"Windows",									// 24 36
-		"Windows\\System",							// 25 37
-		"ProgramFiles",								// 26 38
-		"User\\Documents\\Pictures",				// 27 39
-		"User",										// 28 40
-		"Windows\\System",							// 29 41
-		"ProgramFiles",								// 2a 42
-		"ProgramFiles\\Common",						// 2b 43
-		"ProgramFiles\\Common",						// 2c 44
-		"Common\\Templates",						// 2d 45
-		"Common\\Documents",						// 2e 46
-		"Common\\StartMenu\\Programs\\AdminTools",	// 2f 47
-		"User\\StartMenu\\Programs\\AdminTools",	// 30 48
-		"Connections",								// 31 49
-		"Unknown",									// 32 50
-		"Unknown",									// 33 51
-		"Unknown",									// 34 52
-		"Common\\Documents\\Music",					// 35 53
-		"Common\\Documents\\Pictures",				// 36 54
-		"Common\\Documents\\Video",					// 37 55
-		"Windows\\Resources",						// 38 56
-		"User\\Local\\Resources",					// 39 57
-		"Common\\OEM",								// 3a 58
-		"User\\Local\\AppData\\CDBurnArea",			// 3b 59
-		"Unknown",									// 3c 60
-		"ComputersNearMe",							// 3d 61
+		"CDrive\\Users\\User\\Desktop",                           // 00  0
+		"Internet",                                               // 01  1
+		"CDrive\\Users\\User\\StartMenu\\Programs",               // 02  2
+		"Computer\\Controls",                                     // 03  3
+		"Computer\\Printers",                                     // 04  4
+		"CDrive\\Users\\User\\Documents",                         // 05  5
+		"CDrive\\Users\\User\\Favorites",                         // 06  6
+		"CDrive\\Users\\User\\StartMenu\\Programs\\Startup",      // 07  7
+		"CDrive\\Users\\User\\Recent",                            // 08  8
+		"CDrive\\Users\\User\\SendTo",                            // 09  9
+		"CDrive\\Users\\User\\Desktop\\RecycleBin",               // 0a 10
+		"CDrive\\Users\\User\\StartMenu",                         // 0b 11
+		"CDrive\\Users\\User\\Documents",                         // 0c 12
+		"CDrive\\Users\\User\\Documents\\Music",                  // 0d 13
+		"CDrive\\Users\\User\\Documents\\Video",                  // 0e 14
+		"Unknown",                                                // 0f 15
+		"CDrive\\Users\\User\\Desktop",                           // 10 16
+		"Drives",                                                 // 11 17
+		"Network",                                                // 12 18
+		"CDrive\\Users\\User\\NetHood",                           // 13 19
+		"CDrive\\Windows\\Fonts",                                 // 14 20
+		"CDrive\\Users\\User\\Templates",                         // 15 21
+		"CDrive\\Users\\Common\\StartMenu",                       // 16 22
+		"CDrive\\Users\\Common\\StartMenu\\Programs",             // 17 23
+		"CDrive\\Users\\Common\\StartMenu\\Programs\\Startup",    // 18 24
+		"CDrive\\Users\\Common\\Desktop",                         // 19 25
+		"CDrive\\Users\\User\\AppData",                           // 1a 26
+		"CDrive\\Users\\User\\PrintHood",                         // 1b 27
+		"CDrive\\Users\\User\\Local\\AppData",                    // 1c 28
+		"CDrive\\Users\\Alt\\Startup",                            // 1d 29
+		"CDrive\\Users\\Common\\Alt\\Startup",                    // 1e 30
+		"CDrive\\Users\\Common\\Favorites",                       // 1f 31
+		"CDrive\\Users\\User\\Local\\INetCache",                  // 20 32
+		"CDrive\\Users\\User\\Cookies",                           // 21 33
+		"CDrive\\Users\\User\\Local\\History",                    // 22 34
+		"CDrive\\Users\\Common\\AppData",                         // 23 35
+		"CDrive\\Windows",                                        // 24 36
+		"CDrive\\Windows\\System",                                // 25 37
+		"CDrive\\ProgramFiles",                                   // 26 38
+		"CDrive\\Users\\User\\Documents\\Pictures",               // 27 39
+		"CDrive\\Users\\User",                                    // 28 40
+		"CDrive\\Windows\\System",                                // 29 41
+		"CDrive\\ProgramFiles",                                   // 2a 42
+		"CDrive\\ProgramFiles\\Common",                           // 2b 43
+		"CDrive\\ProgramFiles\\Common",                           // 2c 44
+		"CDrive\\Users\\Common\\Templates",                       // 2d 45
+		"CDrive\\Users\\Common\\Documents",                       // 2e 46
+		"CDrive\\Users\\Common\\StartMenu\\Programs\\AdminTools", // 2f 47
+		"CDrive\\Users\\User\\StartMenu\\Programs\\AdminTools",   // 30 48
+		"Connections",                                            // 31 49
+		"Unknown",                                                // 32 50
+		"Unknown",                                                // 33 51
+		"Unknown",                                                // 34 52
+		"CDrive\\Users\\Common\\Documents\\Music",                // 35 53
+		"CDrive\\Users\\Common\\Documents\\Pictures",             // 36 54
+		"CDrive\\Users\\Common\\Documents\\Video",                // 37 55
+		"CDrive\\Windows\\Resources",                             // 38 56
+		"CDrive\\Users\\User\\Local\\Resources",                  // 39 57
+		"CDrive\\Users\\Common\\OEM",                             // 3a 58
+		"CDrive\\Users\\User\\Local\\AppData\\CDBurnArea",        // 3b 59
+		"Unknown",                                                // 3c 60
+		"ComputersNearMe",                                        // 3d 61
+		"CDrive\\Users"                                           // 3e 62
+	};
+#else // USENEWSFMAPPING
+	static LPCSTR relPaths[] =
+	{
+		"User\\Desktop",                            // 00  0
+		"Internet",                                 // 01  1
+		"User\\StartMenu\\Programs",                // 02  2
+		"Computer\\Controls",                       // 03  3
+		"Computer\\Printers",                       // 04  4
+		"User\\Documents",                          // 05  5
+		"User\\Favorites",                          // 06  6
+		"User\\StartMenu\\Programs\\Startup",       // 07  7
+		"User\\Recent",                             // 08  8
+		"User\\SendTo",                             // 09  9
+		"Desktop\\RecycleBin",                      // 0a 10
+		"User\\StartMenu",                          // 0b 11
+		"User\\Documents",                          // 0c 12
+		"User\\Documents\\Music",                   // 0d 13
+		"User\\Documents\\Video",                   // 0e 14
+		"Unknown",                                  // 0f 15
+		"User\\Desktop",                            // 10 16
+		"Drives",                                   // 11 17
+		"Network",                                  // 12 18
+		"User\\NetHood",                            // 13 19
+		"Windows\\Fonts",                           // 14 20
+		"User\\Templates",                          // 15 21
+		"Common\\StartMenu",                        // 16 22
+		"Common\\StartMenu\\Programs",              // 17 23
+		"Common\\StartMenu\\Programs\\Startup",     // 18 24
+		"Common\\Desktop",                          // 19 25
+		"User\\AppData",                            // 1a 26
+		"User\\PrintHood",                          // 1b 27
+		"User\\Local\\AppData",                     // 1c 28
+		"Alt\\Startup",                             // 1d 29
+		"Common\\Alt\\Startup",                     // 1e 30
+		"Common\\Favorites",                        // 1f 31
+		"User\\Local\\INetCache",                   // 20 32
+		"User\\Cookies",                            // 21 33
+		"User\\Local\\History",                     // 22 34
+		"Common\\AppData",                          // 23 35
+		"Windows",                                  // 24 36
+		"Windows\\System",                          // 25 37
+		"ProgramFiles",                             // 26 38
+		"User\\Documents\\Pictures",                // 27 39
+		"User",                                     // 28 40
+		"Windows\\System",                          // 29 41
+		"ProgramFiles",                             // 2a 42
+		"ProgramFiles\\Common",                     // 2b 43
+		"ProgramFiles\\Common",                     // 2c 44
+		"Common\\Templates",                        // 2d 45
+		"Common\\Documents",                        // 2e 46
+		"Common\\StartMenu\\Programs\\AdminTools",  // 2f 47
+		"User\\StartMenu\\Programs\\AdminTools",    // 30 48
+		"Connections",                              // 31 49
+		"Unknown",                                  // 32 50
+		"Unknown",                                  // 33 51
+		"Unknown",                                  // 34 52
+		"Common\\Documents\\Music",                 // 35 53
+		"Common\\Documents\\Pictures",              // 36 54
+		"Common\\Documents\\Video",                 // 37 55
+		"Windows\\Resources",                       // 38 56
+		"User\\Local\\Resources",                   // 39 57
+		"Common\\OEM",                              // 3a 58
+		"User\\Local\\AppData\\CDBurnArea",         // 3b 59
+		"Unknown",                                  // 3c 60
+		"ComputersNearMe",                          // 3d 61
 		""                                          // 3e 62
 	};
+#endif // USENEWSFMAPPING
 
 	size_t p, nrp = SIZEOF(relPaths);
 
@@ -3734,11 +3868,14 @@ void SetWFSA()
 		grelPathsSW.push_back(MakeShortPath(CharToWChar(relPaths[p])));
 	}
 
-	astringsA keys, vals;
+//	astringsA keys, vals;
+	astringsA sfks, sfvs, smks, smvs;
 	CHAR      edrv[MAXPATH], edir[MAXPATH], efnm[MAXPATH], adir[MAXPATH];
 	astring::size_type npos = astring::npos;
 
-	GetIniSectVals("SpecialFolders", keys, vals);
+//	GetIniSectVals("SpecialFolders", keys, vals);
+	GetIniSectVals("SpecialFolders",    sfks, sfvs);
+	GetIniSectVals("SpecialFoldersMap", smks, smvs);
 
 	_splitpath(gaexePath, edrv, edir, efnm, NULL);
 	_snprintf(adir, SIZEOF(adir), "%s%s", edrv, edir);
@@ -3747,31 +3884,39 @@ void SetWFSA()
 	LOGWFS("* SetWFSA: Building portable special folders list", (LPCSTR)NULL, false);
 	LOGWFS("*************************************************", (LPCSTR)NULL, false);
 
-	for( p = 0; p < keys.size(); p++ )
+//	for( p = 0; p < keys.size(); p++ )
+	for( p = 0; p < sfks.size(); p++ )
 	{
-		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, keys[p]);
-		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, vals[p]);
+//		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, keys[p]);
+//		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, vals[p]);
+		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, sfks[p]);
+		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, sfvs[p]);
+		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, smks[p]);
 
-		size_t f = atoi(keys[p].c_str());
+//		size_t f = atoi(keys[p].c_str());
+		size_t f = atoi(sfks[p].c_str());
 
-		if( f < grelPathsLW.size() && wcsspn(CharToWChar(keys[p]).c_str(), L"0123456789") == (size_t)keys[p].size() )
+//		if( f < grelPathsLW.size() && wcsspn(CharToWChar(keys[p]).c_str(), L"0123456789") == (size_t)keys[p].size() )
+		if( f < grelPathsLW.size() && wcsspn(CharToWChar(sfks[p]).c_str(), L"0123456789") == (size_t)sfks[p].size() )
 		{
-			grelPathsLW[f] = CharToWChar(vals[p]);
-			grelPathsSW[f] = MakeShortPath(CharToWChar(vals[p]));
+//			grelPathsLW[f] = CharToWChar(vals[p]);
+//			grelPathsSW[f] = MakeShortPath(CharToWChar(vals[p]));
+			grelPathsLW[f] = CharToWChar(sfvs[p]);
+			grelPathsSW[f] = MakeShortPath(CharToWChar(sfvs[p]));
 
 			#ifdef _LOGWFS
 			{
 				#ifdef _JPEANSI
 				CHAR     msg[MAXPATH*2];
-				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  f, grelPathsLA[f].c_str());
+				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", f, grelPathsLA[f].c_str());
 				LOGWFS  (msg, (LPCSTR)NULL,  true);
-				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  f, grelPathsSA[f].c_str());
+				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", f, grelPathsSA[f].c_str());
 				LOGWFS  (msg, (LPCSTR)NULL,  true);
 				#else
 				WCHAR    msg[MAXPATH*2];
-				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  f, grelPathsLW[f].c_str());
+				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", f, grelPathsLW[f].c_str());
 				LOGWFS  (msg, (LPCWSTR)NULL, true);
-				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  f, grelPathsSW[f].c_str());
+				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", f, grelPathsSW[f].c_str());
 				LOGWFS  (msg, (LPCWSTR)NULL, true);
 				#endif
 			}
@@ -3785,28 +3930,31 @@ void SetWFSA()
 
 /*			for( sysFolderIt sit = gsysFolders.begin(); sit != gsysFolders.end(); ++sit )
 			{
-				if( _wcsicmp(sit->second.rpth.c_str(), CharToWChar(keys[p]).c_str()) == 0 )
+//				if( _wcsicmp(sit->second.rpth.c_str(), CharToWChar(keys[p]).c_str()) == 0 )
+				if( _wcsicmp(sit->second.rpth.c_str(), CharToWChar(sfks[p]).c_str()) == 0 )
 				{
-					int s            = grelPathsLW.size();
+					size_t s         = grelPathsLW.size();
 //					sit->second.fold = s;
 					sit->first.fold  = s;
-					grelPathsLW.push_back(CharToWChar(vals[p]));
-					grelPathsSW.push_back(MakeShortPath(CharToWChar(vals[p])));
+//					grelPathsLW.push_back(CharToWChar(vals[p]));
+//					grelPathsSW.push_back(MakeShortPath(CharToWChar(vals[p])));
+					grelPathsLW.push_back(CharToWChar(sfvs[p]));
+					grelPathsSW.push_back(MakeShortPath(CharToWChar(sfvs[p])));
 
 					#ifdef _LOGWFS
 					{
 						fnd          = true;
 						#ifdef _JPEANSI
 						CHAR     msg[MAXPATH*2];
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsLA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsLA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsSA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsSA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
 						#else
 						WCHAR    msg[MAXPATH*2];
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsLW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsLW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsSW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsSW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
 						#endif
 					}
@@ -3820,7 +3968,8 @@ void SetWFSA()
 			if( !fnd )
 			{
 				CHAR    msg[MAXPATH*2];
-				_snprintf(msg, SIZEOF(msg), "%5.5d: %s=%s", p, keys[p].c_str(), vals[p].c_str());
+//				_snprintf(msg, SIZEOF(msg), "%5.5d: %s=%s", p, keys[p].c_str(), vals[p].c_str());
+				_snprintf(msg, SIZEOF(msg), "%5.5d: %s=%s", p, sfks[p].c_str(), sfvs[p].c_str());
 				LOGWFS (msg, (LPCSTR)NULL, true);
 			}
 			#endif
@@ -3839,7 +3988,7 @@ void SetWFSA()
 				if( (sit->first.fold == UPRFCHANGE && fIt->first.fold == CSIDL_PROFILE) ||
 					(sit->first.fold == PROFCHANGE && fIt->first.fold == CSIDL_PROFILES) )
 				{
-					int     s        = grelPathsLW.size();
+					size_t  s        = grelPathsLW.size();
 					wstring tmp      = sit->second.rpth;
 //					sit->second.fold = s;
 					sit->first.fold  = s;
@@ -3855,15 +4004,15 @@ void SetWFSA()
 					{
 						#ifdef _JPEANSI
 						CHAR     msg[MAXPATH*2];
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsLA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsLA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsSA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsSA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
 						#else
 						WCHAR    msg[MAXPATH*2];
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsLW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsLW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsSW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsSW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
 						#endif
 					}
@@ -3945,13 +4094,13 @@ void SetWFSA()
 	BuildSpecialsList(gsysFolders);
 
 #ifdef _JPEANSI
-	RectifyFolderList(gWFSExcludesA, gsysFolders, "excludes");
-	RectifyFolderList(gWFSIncludesA, gsysFolders, "includes");
-	RectifyFolderList(gWFSIgnoresA,  gsysFolders, "ignores ");
+	RectifyFolderList(gWFSExcludesA, gsysFolders, "excludes", false);
+	RectifyFolderList(gWFSIncludesA, gsysFolders, "includes", true);
+	RectifyFolderList(gWFSIgnoresA,  gsysFolders, "ignores ", false);
 #else
-	RectifyFolderList(gWFSExcludesW, gsysFolders, "excludes");
-	RectifyFolderList(gWFSIncludesW, gsysFolders, "includes");
-	RectifyFolderList(gWFSIgnoresW,  gsysFolders, "ignores ");
+	RectifyFolderList(gWFSExcludesW, gsysFolders, "excludes", false);
+	RectifyFolderList(gWFSIncludesW, gsysFolders, "includes", true);
+	RectifyFolderList(gWFSIgnoresW,  gsysFolders, "ignores ", false);
 #endif
 
 	gsysFolders.sort();
@@ -3979,79 +4128,148 @@ void SetWFSA()
 	}
 	#endif
 
+#ifdef USENEWSFMAPPING
 	static LPCSTR relPaths[] =
 	{
-		"User\\Desktop",							// 00  0
-		"Internet",									// 01  1
-		"User\\StartMenu\\Programs",				// 02  2
-		"Computer\\Controls",						// 03  3
-		"Computer\\Printers",						// 04  4
-		"User\\Documents",							// 05  5
-		"User\\Favorites",							// 06  6
-		"User\\StartMenu\\Programs\\Startup",		// 07  7
-		"User\\Recent",								// 08  8
-		"User\\SendTo",								// 09  9
-		"Desktop\\RecycleBin",						// 0a 10
-		"User\\StartMenu",							// 0b 11
-		"User\\Documents",							// 0c 12
-		"User\\Documents\\Music",					// 0d 13
-		"User\\Documents\\Video",					// 0e 14
-		"Unknown",									// 0f 15
-		"User\\Desktop",							// 10 16
-		"Drives",									// 11 17
-		"Network",									// 12 18
-		"User\\NetHood",							// 13 19
-		"Windows\\Fonts",							// 14 20
-		"User\\Templates",							// 15 21
-		"Common\\StartMenu",						// 16 22
-		"Common\\StartMenu\\Programs",				// 17 23
-		"Common\\StartMenu\\Programs\\Startup",		// 18 24
-		"Common\\Desktop",							// 19 25
-		"User\\AppData",							// 1a 26
-		"User\\PrintHood",							// 1b 27
-		"User\\Local\\AppData",						// 1c 28
-		"Alt\\Startup",								// 1d 29
-		"Common\\Alt\\Startup",						// 1e 30
-		"Common\\Favorites",						// 1f 31
-		"User\\Local\\INetCache",					// 20 32
-		"User\\Cookies",							// 21 33
-		"User\\Local\\History",						// 22 34
-		"Common\\AppData",							// 23 35
-		"Windows",									// 24 36
-		"Windows\\System",							// 25 37
-		"ProgramFiles",								// 26 38
-		"User\\Documents\\Pictures",				// 27 39
-		"User",										// 28 40
-		"Windows\\System",							// 29 41
-		"ProgramFiles",								// 2a 42
-		"ProgramFiles\\Common",						// 2b 43
-		"ProgramFiles\\Common",						// 2c 44
-		"Common\\Templates",						// 2d 45
-		"Common\\Documents",						// 2e 46
-		"Common\\StartMenu\\Programs\\AdminTools",	// 2f 47
-		"User\\StartMenu\\Programs\\AdminTools",	// 30 48
-		"Connections",								// 31 49
-		"Unknown",									// 32 50
-		"Unknown",									// 33 51
-		"Unknown",									// 34 52
-		"Common\\Documents\\Music",					// 35 53
-		"Common\\Documents\\Pictures",				// 36 54
-		"Common\\Documents\\Video",					// 37 55
-		"Windows\\Resources",						// 38 56
-		"User\\Local\\Resources",					// 39 57
-		"Common\\OEM",								// 3a 58
-		"User\\Local\\AppData\\CDBurnArea",			// 3b 59
-		"Unknown",									// 3c 60
-		"ComputersNearMe",							// 3d 61
+		"CDrive\\Users\\User\\Desktop",                           // 00  0
+		"Internet",                                               // 01  1
+		"CDrive\\Users\\User\\StartMenu\\Programs",               // 02  2
+		"Computer\\Controls",                                     // 03  3
+		"Computer\\Printers",                                     // 04  4
+		"CDrive\\Users\\User\\Documents",                         // 05  5
+		"CDrive\\Users\\User\\Favorites",                         // 06  6
+		"CDrive\\Users\\User\\StartMenu\\Programs\\Startup",      // 07  7
+		"CDrive\\Users\\User\\Recent",                            // 08  8
+		"CDrive\\Users\\User\\SendTo",                            // 09  9
+		"CDrive\\Users\\User\\Desktop\\RecycleBin",               // 0a 10
+		"CDrive\\Users\\User\\StartMenu",                         // 0b 11
+		"CDrive\\Users\\User\\Documents",                         // 0c 12
+		"CDrive\\Users\\User\\Documents\\Music",                  // 0d 13
+		"CDrive\\Users\\User\\Documents\\Video",                  // 0e 14
+		"Unknown",                                                // 0f 15
+		"CDrive\\Users\\User\\Desktop",                           // 10 16
+		"Drives",                                                 // 11 17
+		"Network",                                                // 12 18
+		"CDrive\\Users\\User\\NetHood",                           // 13 19
+		"CDrive\\Windows\\Fonts",                                 // 14 20
+		"CDrive\\Users\\User\\Templates",                         // 15 21
+		"CDrive\\Users\\Common\\StartMenu",                       // 16 22
+		"CDrive\\Users\\Common\\StartMenu\\Programs",             // 17 23
+		"CDrive\\Users\\Common\\StartMenu\\Programs\\Startup",    // 18 24
+		"CDrive\\Users\\Common\\Desktop",                         // 19 25
+		"CDrive\\Users\\User\\AppData",                           // 1a 26
+		"CDrive\\Users\\User\\PrintHood",                         // 1b 27
+		"CDrive\\Users\\User\\Local\\AppData",                    // 1c 28
+		"CDrive\\Users\\Alt\\Startup",                            // 1d 29
+		"CDrive\\Users\\Common\\Alt\\Startup",                    // 1e 30
+		"CDrive\\Users\\Common\\Favorites",                       // 1f 31
+		"CDrive\\Users\\User\\Local\\INetCache",                  // 20 32
+		"CDrive\\Users\\User\\Cookies",                           // 21 33
+		"CDrive\\Users\\User\\Local\\History",                    // 22 34
+		"CDrive\\Users\\Common\\AppData",                         // 23 35
+		"CDrive\\Windows",                                        // 24 36
+		"CDrive\\Windows\\System",                                // 25 37
+		"CDrive\\ProgramFiles",                                   // 26 38
+		"CDrive\\Users\\User\\Documents\\Pictures",               // 27 39
+		"CDrive\\Users\\User",                                    // 28 40
+		"CDrive\\Windows\\System",                                // 29 41
+		"CDrive\\ProgramFiles",                                   // 2a 42
+		"CDrive\\ProgramFiles\\Common",                           // 2b 43
+		"CDrive\\ProgramFiles\\Common",                           // 2c 44
+		"CDrive\\Users\\Common\\Templates",                       // 2d 45
+		"CDrive\\Users\\Common\\Documents",                       // 2e 46
+		"CDrive\\Users\\Common\\StartMenu\\Programs\\AdminTools", // 2f 47
+		"CDrive\\Users\\User\\StartMenu\\Programs\\AdminTools",   // 30 48
+		"Connections",                                            // 31 49
+		"Unknown",                                                // 32 50
+		"Unknown",                                                // 33 51
+		"Unknown",                                                // 34 52
+		"CDrive\\Users\\Common\\Documents\\Music",                // 35 53
+		"CDrive\\Users\\Common\\Documents\\Pictures",             // 36 54
+		"CDrive\\Users\\Common\\Documents\\Video",                // 37 55
+		"CDrive\\Windows\\Resources",                             // 38 56
+		"CDrive\\Users\\User\\Local\\Resources",                  // 39 57
+		"CDrive\\Users\\Common\\OEM",                             // 3a 58
+		"CDrive\\Users\\User\\Local\\AppData\\CDBurnArea",        // 3b 59
+		"Unknown",                                                // 3c 60
+		"ComputersNearMe",                                        // 3d 61
+		"CDrive\\Users"                                           // 3e 62
+	};
+#else // USENEWSFMAPPING
+	static LPCSTR relPaths[] =
+	{
+		"User\\Desktop",                            // 00  0
+		"Internet",                                 // 01  1
+		"User\\StartMenu\\Programs",                // 02  2
+		"Computer\\Controls",                       // 03  3
+		"Computer\\Printers",                       // 04  4
+		"User\\Documents",                          // 05  5
+		"User\\Favorites",                          // 06  6
+		"User\\StartMenu\\Programs\\Startup",       // 07  7
+		"User\\Recent",                             // 08  8
+		"User\\SendTo",                             // 09  9
+		"Desktop\\RecycleBin",                      // 0a 10
+		"User\\StartMenu",                          // 0b 11
+		"User\\Documents",                          // 0c 12
+		"User\\Documents\\Music",                   // 0d 13
+		"User\\Documents\\Video",                   // 0e 14
+		"Unknown",                                  // 0f 15
+		"User\\Desktop",                            // 10 16
+		"Drives",                                   // 11 17
+		"Network",                                  // 12 18
+		"User\\NetHood",                            // 13 19
+		"Windows\\Fonts",                           // 14 20
+		"User\\Templates",                          // 15 21
+		"Common\\StartMenu",                        // 16 22
+		"Common\\StartMenu\\Programs",              // 17 23
+		"Common\\StartMenu\\Programs\\Startup",     // 18 24
+		"Common\\Desktop",                          // 19 25
+		"User\\AppData",                            // 1a 26
+		"User\\PrintHood",                          // 1b 27
+		"User\\Local\\AppData",                     // 1c 28
+		"Alt\\Startup",                             // 1d 29
+		"Common\\Alt\\Startup",                     // 1e 30
+		"Common\\Favorites",                        // 1f 31
+		"User\\Local\\INetCache",                   // 20 32
+		"User\\Cookies",                            // 21 33
+		"User\\Local\\History",                     // 22 34
+		"Common\\AppData",                          // 23 35
+		"Windows",                                  // 24 36
+		"Windows\\System",                          // 25 37
+		"ProgramFiles",                             // 26 38
+		"User\\Documents\\Pictures",                // 27 39
+		"User",                                     // 28 40
+		"Windows\\System",                          // 29 41
+		"ProgramFiles",                             // 2a 42
+		"ProgramFiles\\Common",                     // 2b 43
+		"ProgramFiles\\Common",                     // 2c 44
+		"Common\\Templates",                        // 2d 45
+		"Common\\Documents",                        // 2e 46
+		"Common\\StartMenu\\Programs\\AdminTools",  // 2f 47
+		"User\\StartMenu\\Programs\\AdminTools",    // 30 48
+		"Connections",                              // 31 49
+		"Unknown",                                  // 32 50
+		"Unknown",                                  // 33 51
+		"Unknown",                                  // 34 52
+		"Common\\Documents\\Music",                 // 35 53
+		"Common\\Documents\\Pictures",              // 36 54
+		"Common\\Documents\\Video",                 // 37 55
+		"Windows\\Resources",                       // 38 56
+		"User\\Local\\Resources",                   // 39 57
+		"Common\\OEM",                              // 3a 58
+		"User\\Local\\AppData\\CDBurnArea",         // 3b 59
+		"Unknown",                                  // 3c 60
+		"ComputersNearMe",                          // 3d 61
 		""                                          // 3e 62
 	};
+#endif // USENEWSFMAPPING
 
 	size_t p, nrp = SIZEOF(relPaths);
 
 	grelPathsLW.reserve(nrp);
 	grelPathsSW.reserve(nrp);
 
-	for( p = 0; p < SIZEOF(relPaths); p++ )
+	for( p = 0; p < nrp; p++ )
 	{
 #ifdef _JPEANSI
 		grelPathsLA.push_back(relPaths[p]);
@@ -4062,11 +4280,14 @@ void SetWFSA()
 #endif
 	}
 
-	astringsA keys, vals;
+//	astringsA keys, vals;
+	astringsA sfks, sfvs, smks, smvs;
 	CHAR      edrv[MAXPATH], edir[MAXPATH], efnm[MAXPATH], adir[MAXPATH];
 	astring::size_type npos = astring::npos;
 
-	GetIniSectVals("SpecialFolders", keys, vals);
+//	GetIniSectVals("SpecialFolders", keys, vals);
+	GetIniSectVals("SpecialFolders",    sfks, sfvs);
+	GetIniSectVals("SpecialFoldersMap", smks, smvs);
 
 	_splitpath(gaexePath, edrv, edir, efnm, NULL);
 	_snprintf(adir, SIZEOF(adir), "%s%s", edrv, edir);
@@ -4075,37 +4296,48 @@ void SetWFSA()
 	LOGWFS("* SetWFSA: Building portable special folders list", (LPCSTR)NULL, false);
 	LOGWFS("*************************************************", (LPCSTR)NULL, false);
 
-	for( p = 0; p < keys.size(); p++ )
+//	for( p = 0; p < keys.size(); p++ )
+	for( p = 0; p < sfks.size(); p++ )
 	{
-		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, keys[p]);
-		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, vals[p]);
+//		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, keys[p]);
+//		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, vals[p]);
+		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, sfks[p]);
+		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, sfvs[p]);
+		Detokenize(edrv, adir, efnm, NULL, NULL, NULL, smks[p]);
 
-		size_t f = atoi(keys[p].c_str());
+//		size_t f = atoi(keys[p].c_str());
+		size_t f = atoi(sfks[p].c_str());
 
 #ifdef _JPEANSI
-		if( f < grelPathsLA.size() && strspn(keys[p].c_str(), "0123456789") == (size_t)keys[p].size() )
+//		if( f < grelPathsLA.size() && strspn(keys[p].c_str(), "0123456789") == (size_t)keys[p].size() )
+		if( f < grelPathsLA.size() && strspn(sfks[p].c_str(), "0123456789") == (size_t)sfks[p].size() )
 		{
-			grelPathsLA[f] = vals[p];
-			grelPathsSA[f] = MakeShortPath(vals[p]);
+//			grelPathsLA[f] = vals[p];
+//			grelPathsSA[f] = MakeShortPath(vals[p]);
+			grelPathsLA[f] = sfvs[p];
+			grelPathsSA[f] = MakeShortPath(sfvs[p]);
 #else
-		if( f < grelPathsLW.size() && wcsspn(CharToWChar(keys[p]).c_str(), L"0123456789") == (size_t)keys[p].size() )
+//		if( f < grelPathsLW.size() && wcsspn(CharToWChar(keys[p]).c_str(), L"0123456789") == (size_t)keys[p].size() )
+		if( f < grelPathsLW.size() && wcsspn(CharToWChar(sfks[p]).c_str(), L"0123456789") == (size_t)sfks[p].size() )
 		{
-			grelPathsLW[f] = CharToWChar(vals[p]);
-			grelPathsSW[f] = MakeShortPath(CharToWChar(vals[p]));
+//			grelPathsLW[f] = CharToWChar(vals[p]);
+//			grelPathsSW[f] = MakeShortPath(CharToWChar(vals[p]));
+			grelPathsLW[f] = CharToWChar(sfvs[p]);
+			grelPathsSW[f] = MakeShortPath(CharToWChar(sfvs[p]));
 #endif
 			#ifdef _LOGWFS
 			{
 				#ifdef _JPEANSI
 				CHAR     msg[MAXPATH*2];
-				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  f, grelPathsLA[f].c_str());
+				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", f, grelPathsLA[f].c_str());
 				LOGWFS  (msg, (LPCSTR)NULL,  true);
-				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  f, grelPathsSA[f].c_str());
+				_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", f, grelPathsSA[f].c_str());
 				LOGWFS  (msg, (LPCSTR)NULL,  true);
 				#else
 				WCHAR    msg[MAXPATH*2];
-				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  f, grelPathsLW[f].c_str());
+				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", f, grelPathsLW[f].c_str());
 				LOGWFS  (msg, (LPCWSTR)NULL, true);
-				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  f, grelPathsSW[f].c_str());
+				_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", f, grelPathsSW[f].c_str());
 				LOGWFS  (msg, (LPCWSTR)NULL, true);
 				#endif
 			}
@@ -4120,34 +4352,42 @@ void SetWFSA()
 			for( sysFolderIt sit = gsysFolders.begin(); sit != gsysFolders.end(); ++sit )
 			{
 #ifdef _JPEANSI
-				if( _stricmp(sit->relaPath.c_str(), keys[p].c_str()) == 0 )
+//				if( _stricmp(sit->relaPath.c_str(), keys[p].c_str()) == 0 )
+				if( _stricmp(sit->relaPath.c_str(), sfks[p].c_str()) == 0 )
 				{
-					int s        = grelPathsLA.size();
+					size_t s     = grelPathsLA.size();
 					sit->number  = s;
-					grelPathsLA.push_back(vals[p]);
-					grelPathsSA.push_back(MakeShortPath(vals[p]));
+//					grelPathsLA.push_back(vals[p]);
+//					grelPathsSA.push_back(MakeShortPath(vals[p]));
+					grelPathsLA.push_back(sfvs[p]);
+					grelPathsSA.push_back(MakeShortPath(sfvs[p]));
+					gsysFoldersMap.addMapping(smks, smvs, *sit);
 #else
-				if( _wcsicmp(sit->relaPath.c_str(), CharToWChar(keys[p]).c_str()) == 0 )
+//				if( _wcsicmp(sit->relaPath.c_str(), CharToWChar(keys[p]).c_str()) == 0 )
+				if( _wcsicmp(sit->relaPath.c_str(), CharToWChar(sfks[p]).c_str()) == 0 )
 				{
 					size_t s     = grelPathsLW.size();
 					sit->number  = s;
-					grelPathsLW.push_back(CharToWChar(vals[p]));
-					grelPathsSW.push_back(MakeShortPath(CharToWChar(vals[p])));
+//					grelPathsLW.push_back(CharToWChar(vals[p]));
+//					grelPathsSW.push_back(MakeShortPath(CharToWChar(vals[p])));
+					grelPathsLW.push_back(CharToWChar(sfvs[p]));
+					grelPathsSW.push_back(MakeShortPath(CharToWChar(sfvs[p])));
+					gsysFoldersMap.addMapping(smks, smvs, *sit);
 #endif
 					#ifdef _LOGWFS
 					{
 						fnd          = true;
 						#ifdef _JPEANSI
 						CHAR     msg[MAXPATH*2];
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsLA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsLA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsSA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsSA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
 						#else
 						WCHAR    msg[MAXPATH*2];
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsLW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsLW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsSW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsSW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
 						#endif
 					}
@@ -4161,7 +4401,8 @@ void SetWFSA()
 			if( !fnd )
 			{
 				CHAR    msg[MAXPATH*2];
-				_snprintf(msg, SIZEOF(msg), "%5.5d: %s=%s", p, keys[p].c_str(), vals[p].c_str());
+//				_snprintf(msg, SIZEOF(msg), "%5.5d: %s=%s", p, keys[p].c_str(), vals[p].c_str());
+				_snprintf(msg, SIZEOF(msg), "%5.5d: %s=%s", p, sfks[p].c_str(), sfvs[p].c_str());
 				LOGWFS (msg, (LPCSTR)NULL, true);
 			}
 			#endif
@@ -4178,16 +4419,16 @@ void SetWFSA()
 					(sit->number == PROFCHANGE && fIt->number == CSIDL_PROFILES) )
 				{
 #ifdef _JPEANSI
-					int     s      = grelPathsLA.size();
+					size_t  s      = grelPathsLA.size();
 					astring tmp    = sit->relaPath;
 					sit->number    = s;
-//					sit->relaPath  = grelPathsLA[fIt->number]+sit->relaPath.substr(fIt->longPathA.size());
 					sit->relaPath  = grelPathsLA[fIt->number];
 					if( tmp.size() > fIt->longPathA.size() )
 						sit->relaPath += tmp.substr(fIt->longPathA.size());
 
 					grelPathsLA.push_back(sit->relaPath);
 					grelPathsSA.push_back(MakeShortPath(sit->relaPath));
+					gsysFoldersMap.addMapping(smks, smvs, *sit);
 #else
 					size_t  s      = grelPathsLW.size();
 					wstring tmp    = sit->relaPath;
@@ -4198,20 +4439,21 @@ void SetWFSA()
 
 					grelPathsLW.push_back(sit->relaPath);
 					grelPathsSW.push_back(MakeShortPath(sit->relaPath));
+					gsysFoldersMap.addMapping(smks, smvs, *sit);
 #endif
 					#ifdef _LOGWFS
 					{
 						#ifdef _JPEANSI
 						CHAR     msg[MAXPATH*2];
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsLA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsLA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
-						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  s, grelPathsSA[s].c_str());
+						_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", s, grelPathsSA[s].c_str());
 						LOGWFS  (msg, (LPCSTR)NULL,  true);
 						#else
 						WCHAR    msg[MAXPATH*2];
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsLW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsLW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
-						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  s, grelPathsSW[s].c_str());
+						_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", s, grelPathsSW[s].c_str());
 						LOGWFS  (msg, (LPCWSTR)NULL, true);
 						#endif
 					}
@@ -4229,18 +4471,18 @@ void SetWFSA()
 	for( p = 0; p < grelPathsLA.size(); p++ )
 	{
 		CHAR     msg[MAXPATH*2];
-		_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  p, grelPathsLA[p].c_str());
+		_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", p, grelPathsLA[p].c_str());
 		LOGWFS  (msg, (LPCSTR)NULL,  true);
-		_snprintf(msg,  SIZEOF(msg), "%5.5d: %s",  p, grelPathsSA[p].c_str());
+		_snprintf(msg,  SIZEOF(msg), "%5.5d: %s", p, grelPathsSA[p].c_str());
 		LOGWFS  (msg, (LPCSTR)NULL,  true);
 	}
 	#else
 	for( p = 0; p < grelPathsLW.size(); p++ )
 	{
 		WCHAR    msg[MAXPATH*2];
-		_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  p, grelPathsLW[p].c_str());
+		_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", p, grelPathsLW[p].c_str());
 		LOGWFS  (msg, (LPCWSTR)NULL, true);
-		_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s",  p, grelPathsSW[p].c_str());
+		_snwprintf(msg, SIZEOF(msg), L"%5.5d: %s", p, grelPathsSW[p].c_str());
 		LOGWFS  (msg, (LPCWSTR)NULL, true);
 	}
 	#endif
@@ -4591,10 +4833,10 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 	bool   ret   = false;
 	LPCSTR rest1 = path + (useLong ? gportwfsl : gshrtwfsl);
 
-//	LOGWFS("UnChangePath",  path,                            true);
-//	LOGWFS("******** long", useLong ? "yes"     : "no",      true);
-//	LOGWFS("******** pwfs", useLong ? gportwfsA : gshrtwfsA, true);
-//	LOGWFS("******** rst1", rest1,                           true);
+	LOGWFS("UnChangePathTest", path,                            true);
+	LOGWFS("******** long",    useLong ? "yes"     : "no",      true);
+	LOGWFS("******** pwfs",    useLong ? gportwfsA : gshrtwfsA, true);
+	LOGWFS("******** rst1",    rest1,                           true);
 
 	size_t  rplen;
 	size_t  r     = (size_t)-1;
@@ -4625,7 +4867,9 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 		if( plen2 >= rplen && _strnicmp(rest1, arelPathr.c_str(), rplen) == 0 )
 #endif
 		{
-			if( rplen > rlen2 )
+//			if( rplen > rlen2 )
+//			if( rplen > rlen2 && rp != 40 ) // need to bypass user since not in sysfolders list
+			if( rplen > rlen2 && rp != 40 && rp != 62 ) // need to bypass user & users since not in sysfolders list
 			{
 				r     = rp;
 				rlen2 = rplen;
@@ -4638,13 +4882,13 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 		bool   equal = plen2 == rlen2;
 		LPCSTR rest2 = rest1 +  rlen2;
 
-//		#ifdef _LOGWFS
-//		CHAR   nbr[16];
-//		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
-//		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
-//		LOGWFS("******** rest", equal   ? ""                     : rest2,                  true);
-//		LOGWFS("******** r = ", itoa(r, nbr, 10), true);
-//		#endif
+		#ifdef _LOGWFS
+		CHAR   nbr[16];
+		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
+		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
+		LOGWFS("******** rest", equal   ? ""                     : rest2,                  true);
+		LOGWFS("******** r = ", itoa(r, nbr, 10), true);
+		#endif
 
 		for( csysFolderIt fIt = gsysFolders.begin(); fIt != gsysFolders.end(); ++fIt )
 		{
@@ -4656,14 +4900,14 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 				reqlen = fIt->second.plen;
 				if( !equal ) reqlen += strlen(rest2);
 
-//				LOGWFS("******** blen", itoa(buflen, nbr, 10), true);
-//				LOGWFS("******** rlen", itoa(reqlen, nbr, 10), true);
+				LOGWFS("******** blen", itoa(buflen, nbr, 10), true);
+				LOGWFS("******** rlen", itoa(reqlen, nbr, 10), true);
 
 				CHAR   temp[MAXPATH];
 				strcpy(temp, WCharToChar(fIt->second.path).c_str());
 				if( !equal ) strcat(temp, rest2);
 
-//				LOGWFS("******** temp", temp, true);
+				LOGWFS("******** temp", temp, true);
 
 				if( SkipWFSRedir(temp, strlen(temp)) )
 				{
@@ -4677,7 +4921,7 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 				}
 				else
 				{
-					if( gmfnFix ) reqlen = buflen;
+					if( gmfnFix ) reqlen = buflen; // GetModuleFileName bug workaround
 					if( buflen )
 					{
 						strncpy(path, temp, buflen-1);
@@ -4685,8 +4929,8 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 					}
 				}
 
-//				LOGWFS("******** shlp", useLong ? fIt->longPathA.c_str() : fIt->shrtPathA.c_str(), true);
-//				LOGWFS("******** newp", path, true);
+				LOGWFS("******** shlp", useLong ? fIt->longPathA.c_str() : fIt->shrtPathA.c_str(), true);
+				LOGWFS("******** newp", path, true);
 
 				ret = true;
 				break;
@@ -4703,10 +4947,10 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 	bool    ret   = false;
 	LPCWSTR rest1 = path + (useLong ? gportwfsl : gshrtwfsl);
 
-//	LOGWFS("UnChangePath",  path,                            true);
-//	LOGWFS("******** long", useLong ? "yes"     : "no",      true);
-//	LOGWFS("******** pwfs", useLong ? gportwfsA : gshrtwfsA, true);
-//	LOGWFS("******** rst1", rest1,                           true);
+	LOGWFS("UnChangePathTest", path,                            true);
+	LOGWFS("******** long",    useLong ? "yes"     : "no",      true);
+	LOGWFS("******** pwfs",    useLong ? gportwfsA : gshrtwfsA, true);
+	LOGWFS("******** rst1",    rest1,                           true);
 
 	size_t  rplen;
 	size_t  r     = (size_t)-1;
@@ -4737,7 +4981,9 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 		if( plen2 >= rplen && _wcsnicmp(rest1, str, rplen) == 0 )
 #endif
 		{
-			if( rplen > rlen2 )
+//			if( rplen > rlen2 )
+//			if( rplen > rlen2 && rp != 40 ) // need to bypass user since not in sysfolders list
+			if( rplen > rlen2 && rp != 40 && rp != 62 ) // need to bypass user & users since not in sysfolders list
 			{
 				r     = rp;
 				rlen2 = rplen;
@@ -4750,13 +4996,13 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 		bool    equal = plen2 == rlen2;
 		LPCWSTR rest2 = rest1 +  rlen2;
 
-//		#ifdef _LOGWFS
-//		WCHAR   nbr[16];
-//		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
-//		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
-//		LOGWFS("******** rest", equal   ? L""                    : rest2,                  true);
-//		LOGWFS("******** r = ", _itow(r, nbr, 10), true);
-//		#endif
+		#ifdef _LOGWFS
+		WCHAR   nbr[16];
+		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
+		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
+		LOGWFS("******** rest", equal   ? L""                    : rest2,                  true);
+		LOGWFS("******** r = ", _itow(r, nbr, 10), true);
+		#endif
 
 		for( csysFolderIt fIt = gsysFolders.begin(); fIt != gsysFolders.end(); ++fIt )
 		{
@@ -4768,14 +5014,14 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 				reqlen = fIt->second.plen;
 				if( !equal ) reqlen += wcslen(rest2);
 
-//				LOGWFS("******** blen", _itow(buflen, nbr, 10), true);
-//				LOGWFS("******** rlen", _itow(reqlen, nbr, 10), true);
+				LOGWFS("******** blen", _itow(buflen, nbr, 10), true);
+				LOGWFS("******** rlen", _itow(reqlen, nbr, 10), true);
 
 				WCHAR  temp[MAXPATH];
 				wcscpy(temp, fIt->second.path.c_str());
 				if( !equal ) wcscat(temp, rest2);
 
-//				LOGWFS("******** temp", temp, true);
+				LOGWFS("******** temp", temp, true);
 
 				if( SkipWFSRedir(temp, wcslen(temp)) )
 				{
@@ -4789,7 +5035,7 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 				}
 				else
 				{
-					if( gmfnFix ) reqlen = buflen;
+					if( gmfnFix ) reqlen = buflen; // GetModuleFileName bug workaround
 					if( buflen )
 					{
 						wcsncpy(path, temp, buflen-1);
@@ -4797,8 +5043,8 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 					}
 				}
 
-//				LOGWFS("******** shlp", useLong ? fIt->longPathW.c_str() : fIt->shrtPathW.c_str(), true);
-//				LOGWFS("******** newp", path, true);
+				LOGWFS("******** shlp", useLong ? fIt->longPathW.c_str() : fIt->shrtPathW.c_str(), true);
+				LOGWFS("******** newp", path, true);
 
 				ret = true;
 				break;
@@ -4818,10 +5064,10 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 	bool   ret   = false;
 	LPCSTR rest1 = path + (useLong ? gportwfsl : gshrtwfsl);
 
-//	LOGWFS("UnChangePath",  path,                            true);
-//	LOGWFS("******** long", useLong ? "yes"     : "no",      true);
-//	LOGWFS("******** pwfs", useLong ? gportwfsA : gshrtwfsA, true);
-//	LOGWFS("******** rst1", rest1,                           true);
+	LOGWFS("UnChangePathTest", path,                            true);
+	LOGWFS("******** long",    useLong ? "yes"     : "no",      true);
+	LOGWFS("******** pwfs",    useLong ? gportwfsA : gshrtwfsA, true);
+	LOGWFS("******** rst1",    rest1,                           true);
 
 	size_t  rplen;
 	size_t  r     = (size_t)-1;
@@ -4852,7 +5098,9 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 		if( plen2 >= rplen && _strnicmp(rest1, arelPathr.c_str(), rplen) == 0 )
 #endif
 		{
-			if( rplen > rlen2 )
+//			if( rplen > rlen2 )
+//			if( rplen > rlen2 && rp != 40 ) // need to bypass user since not in sysfolders list
+			if( rplen > rlen2 && rp != 40 && rp != 62 ) // need to bypass user & users since not in sysfolders list
 			{
 				r     = rp;
 				rlen2 = rplen;
@@ -4865,13 +5113,17 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 		bool   equal = plen2 == rlen2;
 		LPCSTR rest2 = rest1 +  rlen2;
 
-//		#ifdef _LOGWFS
-//		CHAR   nbr[16];
-//		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
-//		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
-//		LOGWFS("******** rest", equal   ? ""                     : rest2,                  true);
-//		LOGWFS("******** r = ", itoa(r, nbr, 10), true);
-//		#endif
+		#ifdef _LOGWFS
+		CHAR   nbr[16];
+#ifdef _JPEANSI
+		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
+#else
+		LOGWFS("******** relp", useLong ? grelPathsLW[r].c_str() : grelPathsSW[r].c_str(), true);
+#endif
+		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
+		LOGWFS("******** rest", equal   ? ""                     : rest2,                  true);
+		LOGWFS("******** r = ", itoa(r, nbr, 10), true);
+		#endif
 
 		for( csysFolderIt fIt = gsysFolders.begin(); fIt != gsysFolders.end(); ++fIt )
 		{
@@ -4880,14 +5132,14 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 				reqlen = (DWORD)(useLong ? fIt->longLen : fIt->shrtLen);
 				if( !equal ) reqlen += (DWORD)strlen(rest2);
 
-//				LOGWFS("******** blen", itoa(buflen, nbr, 10), true);
-//				LOGWFS("******** rlen", itoa(reqlen, nbr, 10), true);
+				LOGWFS("******** blen", itoa(buflen, nbr, 10), true);
+				LOGWFS("******** rlen", itoa(reqlen, nbr, 10), true);
 
 				CHAR   temp[MAXPATH];
 				strcpy(temp, useLong ? fIt->longPathA.c_str() : fIt->shrtPathA.c_str());
 				if( !equal ) strcat(temp, rest2);
 
-//				LOGWFS("******** temp", temp, true);
+				LOGWFS("******** temp", temp, true);
 
 				if( SkipWFSRedir(temp, strlen(temp)) )
 				{
@@ -4901,7 +5153,7 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 				}
 				else
 				{
-					if( gmfnFix ) reqlen = buflen;
+					if( gmfnFix ) reqlen = buflen; // GetModuleFileName bug workaround
 					if( buflen )
 					{
 						strncpy(path, temp, buflen-1);
@@ -4909,8 +5161,8 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 					}
 				}
 
-//				LOGWFS("******** shlp", useLong ? fIt->longPathA.c_str() : fIt->shrtPathA.c_str(), true);
-//				LOGWFS("******** newp", path, true);
+				LOGWFS("******** shlp", useLong ? fIt->longPathA.c_str() : fIt->shrtPathA.c_str(), true);
+				LOGWFS("******** newp", path, true);
 
 				ret = true;
 				break;
@@ -4927,10 +5179,10 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 	bool    ret   = false;
 	LPCWSTR rest1 = path + (useLong ? gportwfsl : gshrtwfsl);
 
-//	LOGWFS("UnChangePath",  path,                            true);
-//	LOGWFS("******** long", useLong ? "yes"     : "no",      true);
-//	LOGWFS("******** pwfs", useLong ? gportwfsA : gshrtwfsA, true);
-//	LOGWFS("******** rst1", rest1,                           true);
+	LOGWFS("UnChangePathTest", path,                            true);
+	LOGWFS("******** long",    useLong ? "yes"     : "no",      true);
+	LOGWFS("******** pwfs",    useLong ? gportwfsA : gshrtwfsA, true);
+	LOGWFS("******** rst1",    rest1,                           true);
 
 	size_t  rplen;
 	size_t  r     = (size_t)-1;
@@ -4961,7 +5213,9 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 		if( plen2 >= rplen && _wcsnicmp(rest1, str, rplen) == 0 )
 #endif
 		{
-			if( rplen > rlen2 )
+//			if( rplen > rlen2 )
+//			if( rplen > rlen2 && rp != 40 ) // need to bypass user since not in sysfolders list
+			if( rplen > rlen2 && rp != 40 && rp != 62 ) // need to bypass user & users since not in sysfolders list
 			{
 				r     = rp;
 				rlen2 = rplen;
@@ -4974,13 +5228,17 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 		bool    equal = plen2 == rlen2;
 		LPCWSTR rest2 = rest1 +  rlen2;
 
-//		#ifdef _LOGWFS
-//		WCHAR   nbr[16];
-//		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
-//		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
-//		LOGWFS("******** rest", equal   ? L""                    : rest2,                  true);
-//		LOGWFS("******** r = ", _itow(r, nbr, 10), true);
-//		#endif
+		#ifdef _LOGWFS
+		WCHAR   nbr[16];
+#ifdef _JPEANSI
+		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
+#else
+		LOGWFS("******** relp", useLong ? grelPathsLW[r].c_str() : grelPathsSW[r].c_str(), true);
+#endif
+		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
+		LOGWFS("******** rest", equal   ? L""                    : rest2,                  true);
+		LOGWFS("******** r = ", _itow(r, nbr, 10), true);
+		#endif
 
 		for( csysFolderIt fIt = gsysFolders.begin(); fIt != gsysFolders.end(); ++fIt )
 		{
@@ -4989,14 +5247,14 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 				reqlen = (DWORD)(useLong ? fIt->longLen : fIt->shrtLen);
 				if( !equal ) reqlen += (DWORD)wcslen(rest2);
 
-//				LOGWFS("******** blen", _itow(buflen, nbr, 10), true);
-//				LOGWFS("******** rlen", _itow(reqlen, nbr, 10), true);
+				LOGWFS("******** blen", _itow(buflen, nbr, 10), true);
+				LOGWFS("******** rlen", _itow(reqlen, nbr, 10), true);
 
 				WCHAR  temp[MAXPATH];
 				wcscpy(temp, useLong ? fIt->longPathW.c_str() : fIt->shrtPathW.c_str());
 				if( !equal ) wcscat(temp, rest2);
 
-//				LOGWFS("******** temp", temp, true);
+				LOGWFS("******** temp", temp, true);
 
 				if( SkipWFSRedir(temp, wcslen(temp)) )
 				{
@@ -5010,7 +5268,7 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 				}
 				else
 				{
-					if( gmfnFix ) reqlen = buflen;
+					if( gmfnFix ) reqlen = buflen; // GetModuleFileName bug workaround
 					if( buflen )
 					{
 						wcsncpy(path, temp, buflen-1);
@@ -5018,8 +5276,8 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 					}
 				}
 
-//				LOGWFS("******** shlp", useLong ? fIt->longPathW.c_str() : fIt->shrtPathW.c_str(), true);
-//				LOGWFS("******** newp", path, true);
+				LOGWFS("******** shlp", useLong ? fIt->longPathW.c_str() : fIt->shrtPathW.c_str(), true);
+				LOGWFS("******** newp", path, true);
 
 				ret = true;
 				break;
@@ -5033,18 +5291,28 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 #endif // USENEWSFSEARCH2
 
 // ----------------------------------------------------------------------------
-bool UnChangePath(LPSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
+//bool UnChangePath(LPSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
+bool UnChangePath(LPSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 {
-	if( !path || (buflen < reqlen) )
-	{
-		// just fake it for now - otherwise we HAVE to have our own path buffer in order
-		// to get the resulting path from the api in order to see if it needs to be
-		// un-redirected in order to get the valid return length
+//	if( !path || (buflen < reqlen) )
+//	{
+//		// just fake it for now - otherwise we HAVE to have our own path buffer in order
+//		// to get the resulting path from the api in order to see if it needs to be
+//		// un-redirected in order to get the valid return length
+//
+//		reqlen = gmfnFix ? buflen : MAX_PATH;
+//		LOGWFS("UnChangePath - returning false due to nul path or buflen < reqlen", (LPCSTR)NULL, true);
+//		return false;
+//	}
 
-		reqlen = gmfnFix ? buflen : MAX_PATH;
-		LOGWFS("UnChangePath - returning false due to nul path or buflen < reqlen", (LPCSTR)NULL, true);
+	if( !rpath || !rpath[0] )
+	{
+		LOGWFS("UnChangePath - returning false due to nul path", (LPCSTR)NULL, true);
 		return false;
 	}
+
+	CHAR   path[4096];
+	strcpy(path, rpath);
 
 	BEGINTFS();
 
@@ -5052,6 +5320,13 @@ bool UnChangePath(LPSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 	size_t plen1  = strlen(path);
 	bool   redirl = gportwfsl && (plen1 > gportwfsl+1) && (_strnicmp(path, gportwfsA, gportwfsl) == 0);
 	bool   redirs = gshrtwfsl && (plen1 > gshrtwfsl+1) && (_strnicmp(path, gshrtwfsA, gshrtwfsl) == 0);
+//	bool   redirl = gportwfsl && (plen1 >= gportwfsl-1) && (_strnicmp(path, gportwfsA, gportwfsl-1) == 0);
+//	bool   redirs = gshrtwfsl && (plen1 >= gshrtwfsl-1) && (_strnicmp(path, gshrtwfsA, gshrtwfsl-1) == 0);
+
+	#ifdef _LOGWFS
+	if( redirl ) LOGWFS("UnChangePath - will be making a long path test",  (LPCSTR)NULL, true);
+	if( redirs ) LOGWFS("UnChangePath - will be making a short path test", (LPCSTR)NULL, true);
+	#endif
 
 	if( !ret && redirl ) ret = UnChangePathTest(path, gmfnFix, true,  buflen, reqlen);
 	if( !ret && redirs ) ret = UnChangePathTest(path, gmfnFix, false, buflen, reqlen);
@@ -5063,22 +5338,34 @@ bool UnChangePath(LPSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 
 	ENDINTFS("*UnChangePathA");
 
+	strncpy(rpath, path, buflen);
+
 	return ret;
 }
 
 // ----------------------------------------------------------------------------
-bool UnChangePath(LPWSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
+//bool UnChangePath(LPWSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
+bool UnChangePath(LPWSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 {
-	if( !path || (buflen < reqlen) )
-	{
-		// just fake it for now - otherwise we HAVE to have our own path buffer in order
-		// to get the resulting path from the api in order to see if it needs to be
-		// un-redirected in order to get the valid return length
+//	if( !path || (buflen < reqlen) )
+//	{
+//		// just fake it for now - otherwise we HAVE to have our own path buffer in order
+//		// to get the resulting path from the api in order to see if it needs to be
+//		// un-redirected in order to get the valid return length
+//
+//		reqlen = gmfnFix ? buflen : MAX_PATH;
+//		LOGWFS("UnChangePath - returning false due to nul path or buflen < reqlen", (LPCSTR)NULL, true);
+//		return false;
+//	}
 
-		reqlen = gmfnFix ? buflen : MAX_PATH;
-		LOGWFS("UnChangePath - returning false due to nul path or buflen < reqlen", (LPCSTR)NULL, true);
+	if( !rpath || !rpath[0] )
+	{
+		LOGWFS("UnChangePath - returning false due to nul path", (LPCSTR)NULL, true);
 		return false;
 	}
+
+	WCHAR  path[4096];
+	wcscpy(path, rpath);
 
 	BEGINTFS();
 
@@ -5086,6 +5373,13 @@ bool UnChangePath(LPWSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 	size_t plen1  = wcslen(path);
 	bool   redirl = gportwfsl && (plen1 > gportwfsl+1) && (_wcsnicmp(path, gportwfsW, gportwfsl) == 0);
 	bool   redirs = gshrtwfsl && (plen1 > gshrtwfsl+1) && (_wcsnicmp(path, gshrtwfsW, gshrtwfsl) == 0);
+//	bool   redirl = gportwfsl && (plen1 >= gportwfsl-1) && (_wcsnicmp(path, gportwfsW, gportwfsl-1) == 0);
+//	bool   redirs = gshrtwfsl && (plen1 >= gshrtwfsl-1) && (_wcsnicmp(path, gshrtwfsW, gshrtwfsl-1) == 0);
+
+	#ifdef _LOGWFS
+	if( redirl ) LOGWFS("UnChangePath - will be making a long path test",  (LPCSTR)NULL, true);
+	if( redirs ) LOGWFS("UnChangePath - will be making a short path test", (LPCSTR)NULL, true);
+	#endif
 
 	if( !ret && redirl ) ret = UnChangePathTest(path, gmfnFix, true,  buflen, reqlen);
 	if( !ret && redirs ) ret = UnChangePathTest(path, gmfnFix, false, buflen, reqlen);
@@ -5096,6 +5390,8 @@ bool UnChangePath(LPWSTR path, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 	#endif
 
 	ENDINTFS("*UnChangePathW");
+
+	wcsncpy(rpath, path, buflen);
 
 	return ret;
 }
@@ -5136,6 +5432,8 @@ bool SkipWFSRedir(LPCSTR fulpath, size_t pathlen)
 		for( castringAIt inIt = gWFSIncludesA.begin(); inIt != gWFSIncludesA.end(); ++inIt )
 		{
 			initlen = inIt->size();
+
+/* DON'T USE: IT'S CAUSING PROBLEMS FOR USER AND ALLUSERS REDIRECTION */
 
 			if( !gWFSExcludeAll )
 			{
@@ -5198,6 +5496,8 @@ bool SkipWFSRedir(LPCWSTR fulpath, size_t pathlen)
 		{
 			initlen = inIt->size();
 
+/* DON'T USE: IT'S CAUSING PROBLEMS FOR USER AND ALLUSERS REDIRECTION */
+
 			if( !gWFSExcludeAll )
 			{
 				if( initlen < exitlen ) continue;
@@ -5232,8 +5532,8 @@ bool SkipWFSRedir(LPCSTR fulpath, size_t pathlen)
 {
 	if( !gWFSCheckSkip ) return false;
 
-	int  itlen;
-	bool skip = gWFSExcludeAll;
+	size_t itlen;
+	bool   skip = gWFSExcludeAll;
 
 	if( !skip )
 	{
@@ -5287,8 +5587,8 @@ bool SkipWFSRedir(LPCWSTR fulpath, size_t pathlen)
 {
 	if( !gWFSCheckSkip ) return false;
 
-	int  itlen;
-	bool skip = gWFSExcludeAll;
+	size_t itlen;
+	bool   skip = gWFSExcludeAll;
 
 	if( !skip )
 	{
@@ -5613,7 +5913,10 @@ bool ValidatePath(LPCSTR pathIn, LPSTR pathOut, bool find, bool modify)
 		CHAR    fulpath[MAXPATH];
 		astring modpath = CorrectPathWFS(pathIn, uncpath);
 
-		if( uncpath || (modpath.size() > 2 && modpath[1] == ':' && modpath[2] == '\\') )
+//		if( uncpath || (modpath.size() > 2 && modpath[1] == ':' && modpath[2] == '\\') )
+		if( (modpath.size() <  2) ||
+			(modpath.size() == 2  && modpath[1] == ':') ||
+			(modpath.size() >  2  && modpath[1] == ':'  && modpath[2] == '\\') || uncpath )
 		{
 			strcpy(fulpath, modpath.c_str());
 		}
@@ -5740,7 +6043,10 @@ bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, bool find, bool modify)
 		WCHAR   fulpath[MAXPATH];
 		wstring modpath = CorrectPathWFS(pathIn, uncpath);
 
-		if( uncpath || (modpath.size() > 2 && modpath[1] == L':' && modpath[2] == L'\\') )
+//		if( uncpath || (modpath.size() > 2 && modpath[1] == L':' && modpath[2] == L'\\') )
+		if( (modpath.size() <  2) ||
+			(modpath.size() == 2  && modpath[1] == L':') ||
+			(modpath.size() >  2  && modpath[1] == L':'  && modpath[2] == L'\\') || uncpath )
 		{
 			wcscpy(fulpath, modpath.c_str());
 		}
@@ -5875,7 +6181,10 @@ bool ValidatePath(LPCSTR pathIn, LPSTR pathOut, LPSTR dirOut, bool find, bool mo
 		CHAR    fulpath[MAXPATH];
 		astring modpath = CorrectPathWFS(pathIn, uncpath);
 
-		if( uncpath || (modpath.size() > 2 && modpath[1] == ':' && modpath[2] == '\\') )
+//		if( uncpath || (modpath.size() > 2 && modpath[1] == ':' && modpath[2] == '\\') )
+		if( (modpath.size() <  2) ||
+			(modpath.size() == 2  && modpath[1] == ':') ||
+			(modpath.size() >  2  && modpath[1] == ':'  && modpath[2] == '\\') || uncpath )
 		{
 			strcpy(fulpath, modpath.c_str());
 		}
@@ -6016,7 +6325,10 @@ bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, LPWSTR dirOut, bool find, bool
 		WCHAR   fulpath[MAXPATH];
 		wstring modpath = CorrectPathWFS(pathIn, uncpath);
 
-		if( uncpath || (modpath.size() > 2 && modpath[1] == L':' && modpath[2] == L'\\') )
+//		if( uncpath || (modpath.size() > 2 && modpath[1] == L':' && modpath[2] == L'\\') )
+		if( (modpath.size() <  2) ||
+			(modpath.size() == 2  && modpath[1] == L':') ||
+			(modpath.size() >  2  && modpath[1] == L':'  && modpath[2] == L'\\') || uncpath )
 		{
 			wcscpy(fulpath, modpath.c_str());
 		}

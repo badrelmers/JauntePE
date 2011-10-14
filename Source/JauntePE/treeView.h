@@ -25,6 +25,16 @@
 #include "frameWork.h"
 #include <commctrl.h>
 
+#ifndef TreeView_GetCheckState
+#define TreeView_GetCheckState(hTV, hItem) \
+   ((((UINT)(SNDMSG((hTV), TVM_GETITEMSTATE, (WPARAM)(hItem), TVIS_STATEIMAGEMASK))) >> 12) -1)
+#endif
+
+#ifndef TreeView_SetCheckState
+#define TreeView_SetCheckState(hTV, hItem, check) \
+  TreeView_SetItemState(hTV, hItem, INDEXTOSTATEIMAGEMASK((check)?2:1), TVIS_STATEIMAGEMASK)
+#endif
+
 namespace treeView
 {
 

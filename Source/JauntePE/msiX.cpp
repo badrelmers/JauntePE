@@ -24,6 +24,7 @@
 #include "waitDlg.h"
 #include "registry.h"
 #include "resource.h"
+#include "treeView.h"
 
 #ifdef   _DEBUG
 //#define  _DEBUGNFO
@@ -119,8 +120,13 @@ public:
 
 	bool open () const        { return hDBase != 0; }
 	bool open (ctstring& msi) { return open(msi.c_str()); }
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+	bool open (LPCTSTR   msi) { return false; }
+	void close()              { hDBase = 0; }
+#else
 	bool open (LPCTSTR   msi) { return MsiOpenDatabase(msi, MSIDBOPEN_READONLY, &hDBase) == ERROR_SUCCESS; }
 	void close()              { if( hDBase ) MsiCloseHandle(hDBase); hDBase = 0; }
+#endif
 
 	MSIHANDLE handle() const  { return hDBase; }
 
@@ -141,8 +147,13 @@ public:
 	bool open(ctstring& sql) { return open(sql.c_str()); }
 	bool open(LPCTSTR   sql)
 	{
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+		bool ret       = false;
+		if(  ret ) ret = false;
+#else
 		bool ret       = MsiDatabaseOpenView(hDBase, sql, &hView) == ERROR_SUCCESS;
 		if(  ret ) ret = MsiViewExecute(hView, 0) == ERROR_SUCCESS;
+#endif
 		return     ret;
 	}
 
@@ -150,8 +161,10 @@ public:
 	{
 		if( hView )
 		{
+#ifndef __MINGW32__ // MSI library is not yet available for this project type
 			MsiViewClose(hView);
 			MsiCloseHandle(hView);
+#endif
 			hView = 0;
 		}
 	}
@@ -173,7 +186,11 @@ public:
 
 	bool fetch()
 	{
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+		return false;
+#else
 		return MsiViewFetch(hView, &hRecord) == ERROR_SUCCESS;
+#endif
 	}
 
 	bool get(int column, tstring& str) const
@@ -196,13 +213,21 @@ public:
 
 	bool get(int column, int& integer) const
 	{
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+		return  false;
+#else
 		integer = MsiRecordGetInteger(hRecord, column);
-		return integer != MSI_NULL_INTEGER;
+		return (size_t)integer != MSI_NULL_INTEGER;
+#endif
 	}
 
 	bool get(int column, LPTSTR data, DWORD& size) const
 	{
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+		return false;
+#else
 		return MsiRecordGetString(hRecord, column, data, &size) == ERROR_SUCCESS;
+#endif
 	}
 
 	bool path(int column, tstring& path) const
@@ -218,7 +243,11 @@ public:
 
 	bool read(int column, void* data, DWORD& size) const
 	{
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+		return false;
+#else
 		return MsiRecordReadStream(hRecord, column, (char*)data, &size) == ERROR_SUCCESS;
+#endif
 	}
 
 	bool stream(int column, LPBYTE& data, int& size) const
@@ -266,14 +295,20 @@ public:
 
 	bool open()
 	{
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+		return false;
+#else
 		return MsiEnableUIPreview(hDBase, &hGUI) == ERROR_SUCCESS;
+#endif
 	}
 
 	void close()
 	{
 		if( hGUI )
 		{
+#ifndef __MINGW32__ // MSI library is not yet available for this project type
 			MsiCloseHandle(hGUI);
+#endif
 			hGUI = 0;
 		}
 	}
@@ -295,12 +330,18 @@ public:
 
 	bool open(LPCTSTR name)
 	{
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+		return false;
+#else
 		return MsiPreviewDialog(hGUI, name) == ERROR_SUCCESS;
+#endif
 	}
 
 	void close()
 	{
+#ifndef __MINGW32__ // MSI library is not yet available for this project type
 		MsiPreviewDialog(hGUI, 0);
+#endif
 	}
 
 private:
@@ -452,10 +493,14 @@ HFONT          ghFont         = NULL;
 // ----------------------------------------------------------------------------
 bool msi::IsValid(LPCTSTR msi)
 {
+#ifdef __MINGW32__ // MSI library is not yet available for this project type
+	return false;
+#else
 	MSIHANDLE hDBase =  0;
 	bool      opened =  MsiOpenDatabase(msi, MSIDBOPEN_READONLY, &hDBase) == ERROR_SUCCESS;
 	bool      closed =  MsiCloseHandle(hDBase) == ERROR_SUCCESS;
 	return    opened && closed;
+#endif // __MINGW32__
 }
 
 // ----------------------------------------------------------------------------
@@ -621,7 +666,7 @@ BOOL CALLBACK msi::InstallDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lP
 		{
 			LPNMHDR pNMH = (LPNMHDR)lParam;
 
-			if( pNMH->code == NM_CLICK )
+			if( pNMH->code == (UINT)NM_CLICK )
 			{
 				DWORD         mpos    =   GetMessagePos();
 				POINTS        cpos    =   MAKEPOINTS(mpos);
@@ -1380,6 +1425,8 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 #ifdef _DEBUG
 			if( fold.key == _T("Africa") )
 				bool breakit = true;
+			if( fold.def.find(_T("system32")) != tstring::npos )
+				bool breakit = true;
 #endif
 			if( (spf = getDirPropertyPath(fold.key, stop)).empty() && !stop )
 			{
@@ -1398,6 +1445,10 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 						{
 							if( def2 != _T(".") )
 							{
+#ifdef _DEBUG
+								if( def2.find(_T("system32")) != tstring::npos )
+									bool breakit = true;
+#endif
 								if( fold.path.size() )
 									fold.path = def2 + PATHSEP + fold.path;
 								else
@@ -1422,7 +1473,10 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 				else
 				if( fold.path.size() && fold.def.size() && fold.def != _T(".") )
 				{
-					fold.path += PATHSEP + fold.def;
+					if( (spf = getDirPropertyPath(fold.def, stop)).size() )
+						fold.path  = spf; // guard against hardcoded defaults like system32
+					else
+						fold.path += PATHSEP + fold.def;
 				}
 
 				if( fold.path.empty() )
@@ -1453,9 +1507,16 @@ int msiX::getDirFullPaths(dbase& db, ctstring& product, array<msiX::folder>& dir
 // ----------------------------------------------------------------------------
 tstring msiX::getDirPropertyPath(ctstring& dir, bool& stop)
 {
-	static LPCTSTR      spf[]   = {  SOURCEDIR, TARGETDIR, _T("AppDataFolder"), _T("CommonAppDataFolder"), _T("CommonFilesFolder"),    _T("DesktopFolder"), _T("FavoritesFolder "), _T("NetHoodFolder"), _T("PersonalFolder"), _T("PrintHoodFolder"), _T("ProgramFilesFolder"), _T("ProgramFiles64Folder"), _T("ProgramMenuFolder"), _T("RecentFolder"), _T("SendToFolder"), _T("StartMenuFolder"), _T("StartupFolder"), _T("SystemFolder"), _T("WindowsFolder") };
-	static const int    spfID[] = { -1,        -1,          CSIDL_APPDATA,       CSIDL_COMMON_APPDATA,      CSIDL_PROGRAM_FILES_COMMON, CSIDL_DESKTOP,       CSIDL_FAVORITES,        CSIDL_NETHOOD,       CSIDL_PERSONAL,       CSIDL_PRINTHOOD,       CSIDL_PROGRAM_FILES,      CSIDL_PROGRAM_FILES,        CSIDL_PROGRAMS,          CSIDL_RECENT,       CSIDL_SENDTO,       CSIDL_STARTMENU,       CSIDL_STARTUP,       CSIDL_SYSTEM,       CSIDL_WINDOWS };
+//	static LPCTSTR      spf[]   = {  SOURCEDIR, TARGETDIR, _T("AppDataFolder"), _T("CommonAppDataFolder"), _T("CommonFilesFolder"),     _T("DesktopFolder"), _T("FavoritesFolder "), _T("NetHoodFolder"), _T("PersonalFolder"), _T("PrintHoodFolder"), _T("ProgramFilesFolder"), _T("ProgramFiles64Folder"), _T("ProgramMenuFolder"), _T("RecentFolder"), _T("SendToFolder"), _T("StartMenuFolder"), _T("StartupFolder"), _T("SystemFolder"), _T("System16Folder"), _T("System32"), _T("System"), _T("WindowsFolder") };
+//	static const int    spfID[] = { -1,        -1,          CSIDL_APPDATA,       CSIDL_COMMON_APPDATA,      CSIDL_PROGRAM_FILES_COMMON,  CSIDL_DESKTOP,       CSIDL_FAVORITES,        CSIDL_NETHOOD,       CSIDL_PERSONAL,       CSIDL_PRINTHOOD,       CSIDL_PROGRAM_FILES,      CSIDL_PROGRAM_FILES,        CSIDL_PROGRAMS,          CSIDL_RECENT,       CSIDL_SENDTO,       CSIDL_STARTMENU,       CSIDL_STARTUP,       CSIDL_SYSTEM,       CSIDL_SYSTEM,         CSIDL_SYSTEM,   CSIDL_SYSTEM, CSIDL_WINDOWS };
+	static LPCTSTR      spf[]   = {  SOURCEDIR, TARGETDIR, _T("AppDataFolder"), _T("CommonAppDataFolder"), _T("CommonFilesFolder"),     _T("DesktopFolder"),     _T("FavoritesFolder "), _T("NetHoodFolder"), _T("PersonalFolder"), _T("PrintHoodFolder"), _T("ProgramFilesFolder"), _T("ProgramFiles64Folder"), _T("ProgramMenuFolder"), _T("RecentFolder"), _T("SendToFolder"), _T("StartMenuFolder"), _T("StartupFolder"), _T("SystemFolder"), _T("System16Folder"), _T("System32"), _T("System"),  _T("WindowsFolder") };
+	static const int    spfID[] = { -1,        -1,          CSIDL_APPDATA,       CSIDL_COMMON_APPDATA,      CSIDL_PROGRAM_FILES_COMMON,  CSIDL_DESKTOPDIRECTORY,  CSIDL_FAVORITES,        CSIDL_NETHOOD,       CSIDL_PERSONAL,       CSIDL_PRINTHOOD,       CSIDL_PROGRAM_FILES,      CSIDL_PROGRAM_FILES,        CSIDL_PROGRAMS,          CSIDL_RECENT,       CSIDL_SENDTO,       CSIDL_STARTMENU,       CSIDL_STARTUP,       CSIDL_SYSTEM,       CSIDL_SYSTEM,         CSIDL_SYSTEM,   CSIDL_SYSTEM,  CSIDL_WINDOWS };
 	static const size_t spfn    =    SIZEOF(spf);
+
+#ifdef _DEBUG
+	if( dir.find(_T("system32")) != tstring::npos )
+		bool breakit = true;
+#endif
 
 	tstring ret;
 

@@ -30,6 +30,10 @@
 // ----------------------------------------------------------------------------
 #define JPESHORT         _T("JPE")
 #define JPEAPPNM         _T("JauntePE")
+#define JPEDLLNM32       _T("jauntePE32.dll")
+#define JPEDLLNM64       _T("jauntePE64.dll")
+#define JPERUNNM32       _T("JPEPortable32.exe")
+#define JPERUNNM64       _T("JPEPortable64.exe")
 #define JPESHPTH          PATHSEP  _T("JPE")
 #define JPESHPTH2         PATHSEP  _T("JPE") PATHSEP
 #define JPEWNDPROC        JPEAPPNM _T("WndProc")
@@ -49,8 +53,11 @@
 #define IDC_TOOLBAR       32766
 #define IDC_STATUSBAR     32767
 
-#define CURPACKAGVERS     4
-#define CURLAUNCHVERS     1
+//#define CURPACKAGVERS     4
+//#define CURLAUNCHVERS     1
+
+#define CURPACKAGVERS     5
+#define CURLAUNCHVERS     2
 
 #define GOBACKLABEL      _T(" ..")
 
@@ -76,7 +83,8 @@
 #define POPUPREGVAL       10
 #define POPUPPFSNEW       11
 #define POPUPREGNEW       12
-#define POPUPPFSVDIR      13
+#define POPUPPFSSDIR      13
+#define POPUPPFSVDIR      14
 
 #define TABPACKAGE        0
 #define TABLAUNCHER       1
@@ -90,7 +98,6 @@
 #define TAGINPLACE       _T("<IP>")
 #define PAGECTRLID       _T("PageCtrlID")
 #define SCROLLBTNPUSHED  _T("ScrollBtnPushed")
-
 
 #define JPE_USER_DATA     0x4A504531
 #define WM_APP_APPINIT   (WM_APP+1)
@@ -351,7 +358,8 @@ tstring ContentsDirGet();
 tstring ContentsRegGet(HKEY& hKey, tstring& hKeystr);
 bool    CopyDroppedFiles(HWND hList, HDROP hDrop);
 void    DataListInit(HWND hList);
-uint    ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add, uint type=MB_OK | MB_ICONINFORMATION);
+//uint    ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add, uint type=MB_OK | MB_ICONINFORMATION);
+uint    ErrorMsg(HWND hDlg, ctstring& txt, ctstring& add, uint type=MB_OK | MB_ICONWARNING);
 bool    ExtractMSI(HWND hDlg, ctstring& path, bool& quit);
 bool    ExtractZip(HWND hDlg, ctstring& path, bool& quit);
 bool    GetAppInPkg(HWND hDlg, tstring& path);

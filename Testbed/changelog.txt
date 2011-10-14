@@ -3,6 +3,57 @@ As JauntePE is still very much a work-in-progress, only major changes will be
 posted here at this time.
 
 --------------------------------------------------------------------------------
+Build 20111007-001 bumps the gui's file version and the runtime's file version
+to 0.6.7, which bumps the JauntePE's product build also. The launcher's file
+version was also bumped to 0.6.6.
+
+SPECIAL NOTE: Because of the significant changes made for this build, the gui,
+the runtime, and the launcher are only usable with 0.6.7 packages or newer. The
+gui will not open older packages for editing or upgrading. And the runtime and
+launcher will not work within older packages.
+
+The gui was modified to fix several bugs and add several new features, including
+runtime logging support, 2 new ways for opening and editing an existing package,
+support for the runtime's new default portable file system layout, support for
+the launcher's new capabilities, and further work on the advanced package
+configuration editing capabilities.
+
+The gui's various configurations were also changed to accomodate the runtime's
+new configuration section's settings for special folder number to number
+mapping, to adjust to the new portable file system layout, and to begin support
+for 64 bit apps.
+
+The runtime was modified to fix several bugs and to change the default portable
+file system layout to make its folder hierarchy more consistent with Windows. A
+new SpecialFoldersMap section was also added to address a cross platform and
+cross configuration portability issue for tokenized portable registry stored
+paths for non-special folders entered via the SpecialFolders section, such as
+C:\ and %UserProfile%. The runtime was also modified to begin support for 64
+bit apps.
+
+The launcher was modified to begin support for 64 bit apps.
+
+--------------------------------------------------------------------------------
+Build 20110915-001 bumps the gui's file version to 0.6.6 and the launcher's file
+version to 0.6.5. Use JauntePE's Edit->Upgrade Package feature to upgrade an
+existing JauntePE package to make use of this new launcher version.
+
+The gui was modified to fix a few bugs and to add some new features, including
+the beginnings of app installation via .msi file type, an optional display of
+virtual portable file system folder icons, and a hierarchical list of previously
+opened package folders. It was also modified to continue work on the advanced
+package configuration editing capabilities.
+
+The launcher was modified to add several new features, including icon selection,
+run monitoring, startup folder, and pre and post actions selection.
+
+--------------------------------------------------------------------------------
+Build 20110823-001 bumps the gui's file version to 0.6.5.
+
+The gui was modified to fix a few bugs and to continue work on the advanced
+package configuration editing capabilities.
+
+--------------------------------------------------------------------------------
 Build 20110604-001 bumps the gui's file version to 0.6.4 and the runtime's file
 version to 0.6.6, which bumps the JauntePE's product build also. Use JauntePE's
 Edit->Upgrade Package feature to upgrade an existing JauntePE package to make

@@ -218,6 +218,8 @@ LRESULT CALLBACK DataListWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 // ----------------------------------------------------------------------------
 BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR pNMH)
 {
+//	static  int  selItem = -1;
+
 	BOOL    ret  = FALSE;
 	tstring curr = ContentsDirGet();
 	bool    root = curr == (gRuntime.wrkpath + JPESHPTH);
@@ -230,21 +232,21 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 
 			LPNMITEMACTIVATE pNMIA = (LPNMITEMACTIVATE)pNMH;
 
-			int item  =  ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
-			if( item == -1 ) break;
-
-			if( pNMIA->ptAction.x && pNMIA->ptAction.y )
+/*			if( !gProps.oneclick )
 			{
-				LVHITTESTINFO hti  = { pNMIA->ptAction.x, pNMIA->ptAction.y, 0, -1, 0 };
+				bool          doit =   pNMIA->iItem == selItem && !pNMIA->iSubItem && pNMIA->ptAction.x && pNMIA->ptAction.y;
+				LVHITTESTINFO hti  = { pNMIA->ptAction.x,  pNMIA->ptAction.y, 0, -1, 0 };
 				int           item =   ListView_HitTest(hCtrl, &hti);
-				if(           item == -1 ) break;
 
-				if( (hti.flags & LVHT_ONITEMLABEL) == LVHT_ONITEMLABEL )
+				if( doit && item == selItem && (hti.flags & LVHT_ONITEMLABEL) == LVHT_ONITEMLABEL )
 				{
 					RenameLVItem(hDlg, hCtrl, item);
 					break;
 				}
-			}
+			}*/
+
+			int item  =  ListView_GetNextItem(hCtrl, (WPARAM)-1, LVNI_SELECTED);
+			if( item == -1 ) break;
 
 			tchar  text[1024] =  _T("");
 			LVITEM lvi        = { LVIF_TEXT | LVIF_PARAM, item, 0, 0, 0, text, SIZEOF(text), 0, -1, 0, 0, 0, 0 };
@@ -491,6 +493,16 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 		}
 		break;
 
+/*	case LVN_ITEMCHANGING:
+		{
+			LPNMLISTVIEW pNMLV = (LPNMLISTVIEW)pNMH;
+
+			bool nogo =  gProps.oneclick || pNMLV->iItem == -1;
+			bool seld = (pNMLV->uChanged & LVIF_STATE) == LVIF_STATE && (pNMLV->uNewState & LVIS_SELECTED) == LVIS_SELECTED;
+			selItem   =  nogo && !seld ? -1 : pNMLV->iItem;
+		}
+		break;*/
+
 	case LVN_BEGINLABELEDIT:
 		{
 			tchar         text[1024] = _T("");
@@ -612,7 +624,7 @@ BOOL MainNotifyContents(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl, LPNMHDR 
 				tstring sfp     =  main::GetJPESpecialFolderSystSubf(path);
 
 				redird = pkgEdit::IsPathIncluded(sfp, gRuntime.package);
-				merged = pkgEdit::IsPathMerged(sfp, gRuntime.package);
+				merged = pkgEdit::IsPathMerged  (sfp, gRuntime.package);
 
 				if( path::IsApp(path) )
 				{
@@ -1071,7 +1083,7 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 			}
 
 			sfp       =  main::GetJPESpecialFolderSystSubf(path);
-			merged    =  pkgEdit::IsPathMerged(sfp, gRuntime.package);
+			merged    =  pkgEdit::IsPathMerged  (sfp, gRuntime.package);
 			included  =  pkgEdit::IsPathIncluded(sfp, gRuntime.package);
 			ovi       =  merged ? (included ? OVLMERGEDINC : OVLMERGEDEXC) : (included ? OVLINCLUDED : OVLEXCLUDED);
 			lvi.state =  INDEXTOOVERLAYMASK(ovi);

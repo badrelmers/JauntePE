@@ -95,8 +95,9 @@ END
 //
 
 IDD_MAIN_NEW DIALOGEX 0, 0, 421, 284
-STYLE DS_MODALFRAME | DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | 
-    WS_MINIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+STYLE DS_SETFOREGROUND | DS_3DLOOK | DS_FIXEDSYS | DS_CENTER | 
+    WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | 
+    WS_THICKFRAME
 EXSTYLE WS_EX_CONTROLPARENT
 CAPTION "Untitled - JauntePE"
 MENU IDR_MENU_NEW
@@ -112,22 +113,22 @@ BEGIN
                     LVS_NOSORTHEADER,151,22,257,190
     CONTROL         "Tab1",IDC_TABS,"SysTabControl32",TCS_TOOLTIPS | 
                     WS_GROUP | WS_TABSTOP,143,4,274,216
-    CONTROL         "",IDC_STATIC,"Static",SS_ETCHEDFRAME,143,224,274,43
+    CONTROL         "",IDC_HELPFRAME,"Static",SS_ETCHEDFRAME,143,224,274,43
     LTEXT           "Help text.",IDC_HELPTXT,150,229,260,32
 END
 
-IDD_ABOUT_NEW DIALOGEX 0, 0, 310, 230
+IDD_ABOUT_NEW DIALOG DISCARDABLE  0, 0, 310, 230
 STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About JauntePE"
-FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CTEXT           "JauntePE 0.6.7 Beta",IDC_STATIC,7,7,296,8
     CTEXT           "Copyright JauntePE on SourceForge © 2006 - 2011",
                     IDC_STATIC,7,19,296,8
-    CTEXT           "App 0.6.7 Build 20110822-001",IDC_STATIC,7,32,296,8
-    CTEXT           "Launcher 0.6.5 Build 20110822-001",IDC_STATIC,7,40,296,
+    CTEXT           "App 0.6.7 Build 20111007-001",IDC_STATIC,7,32,296,8
+    CTEXT           "Launcher 0.6.6 Build 20111007-001",IDC_STATIC,7,40,296,
                     8
-    CTEXT           "Runtime 0.6.7 Build 20110822-001",IDC_STATIC,7,48,296,8
+    CTEXT           "Runtime 0.6.7 Build 20111007-001",IDC_STATIC,7,48,296,8
     CTEXT           "Visit JauntePE on SourceForge at http://jauntepe.sourceforge.net",
                     IDC_STATIC,7,64,296,8
     CTEXT           "User forums are at http://sourceforge.net/apps/phpbb/jauntepe",
@@ -585,7 +586,7 @@ IDD_LAUNCH_PREFS DIALOGEX 0, 0, 284, 202
 STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
-FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     LTEXT           "Launcher &name:",IDC_STATIC,7,7,270,8
     EDITTEXT        IDC_NAME,17,17,260,12,ES_AUTOHSCROLL
@@ -594,10 +595,14 @@ BEGIN
     LTEXT           "Launched app path:",IDC_STATIC,7,67,270,8
     LTEXT           "?",IDC_PATH,17,77,260,8
     LTEXT           "Launcher Icon:",IDC_STATIC,7,97,270,8
-    ICON            "",IDC_LICON,17,107,20,20
-    PUSHBUTTON      "Launcher &Icon...",IDC_BROWSE,69,110,100,14
-    LTEXT           "( this new functionality has not been fully tested and may be buggy )",
-                    IDC_STATIC,7,131,270,8
+    PUSHBUTTON      "Change Launcher &Icon...",IDC_BROWSE,17,110,125,14
+    ICON            "",IDC_LICON,152,110,21,20
+    CTEXT           "( this new functionality has not been fully tested and may be buggy )",
+                    IDC_STATIC,7,134,270,8
+    PUSHBUTTON      "App Specific &Runtime...",IDC_CONFIGURE,17,156,125,14
+    PUSHBUTTON      "Revert to &Generic",IDC_REMOVE,152,156,125,14
+    CTEXT           "( this new functionality has not been fully tested and may be buggy )",
+                    IDC_STATIC,6,174,270,8
 END
 
 IDD_MAIN_ADD_DAT2 DIALOGEX 0, 0, 284, 166
@@ -847,22 +852,23 @@ IDD_PREFS_GENERAL DIALOGEX 0, 0, 260, 160
 STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "General"
-FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CONTROL         "Lists &one click activation",IDC_ONECLICK,"Button",
-                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_GROUP | WS_TABSTOP,7,
-                    7,246,10
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_GROUP | WS_TABSTOP,
+                    22,7,231,10
     CONTROL         "Content tabs hierarchy &tree",IDC_CNTTREE,"Button",
-                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,7,20,246,10
+                    BS_AUTOCHECKBOX | BS_MULTILINE | WS_TABSTOP,22,20,231,10
     CONTROL         "Package Contents tab displays ""&virtual"" special folders",
-                    IDC_CNTVIRT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,33,
-                    246,10
+                    IDC_CNTVIRT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,22,33,
+                    231,10
     LTEXT           "( this new functionality is not finished and may be buggy )",
-                    IDC_STATIC,19,43,234,8
+                    IDC_STATIC,34,43,219,8
     CONTROL         "Display &advanced Package Settings tabs",IDC_USEADVS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,56,246,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,22,56,231,10
     LTEXT           "( this new functionality is not finished and may be buggy )",
-                    IDC_STATIC,19,66,234,8
+                    IDC_STATIC,34,66,219,8
+    ICON            "",IDC_AICON,7,56,21,20,SS_REALSIZEIMAGE
 END
 
 IDD_PKG_PREFS_SFS DIALOGEX 0, 0, 350, 230
@@ -940,7 +946,7 @@ IDD_PKG_PREFS_PRC DIALOGEX 0, 0, 350, 230
 STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Child Apps"
-FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CONTROL         "&Portably run child apps",IDC_USE,"Button",
                     BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
@@ -964,7 +970,7 @@ IDD_PKG_PREFS_PFS DIALOGEX 0, 0, 350, 230
 STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "File System Usage"
-FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CONTROL         "&Portably redirect and store file system changes",
                     IDC_USE,"Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,
@@ -992,7 +998,7 @@ IDD_PKG_PREFS_REG DIALOGEX 0, 0, 350, 230
 STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Registry Usage"
-FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CONTROL         "&Portably redirect and store registry changes",IDC_USE,
                     "Button",BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,
@@ -1103,13 +1109,15 @@ IDD_PKG_PREFS_LOG DIALOGEX 0, 0, 350, 230
 STYLE DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_CONTEXTHELP
 CAPTION "Basic Run Logging"
-FONT 8, "MS Shell Dlg 2", 0, 0, 0x1
+FONT 8, "MS Shell Dlg 2"
 BEGIN
     CONTROL         "&Log basic runtime information",IDC_USE,"Button",
                     BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,7,336,10
-    CONTROL         "",-1,"Static",SS_ETCHEDHORZ,7,20,336,1
-    LTEXT           "Log &file path:",-1,7,26,336,8
-    EDITTEXT        IDC_PATH,7,36,336,12,ES_AUTOHSCROLL
+    CONTROL         "",-1,"Static",SS_ETCHEDHORZ,7,33,336,1
+    LTEXT           "Log &file path:",-1,7,39,336,8
+    EDITTEXT        IDC_PATH,7,49,336,12,ES_AUTOHSCROLL
+    CONTROL         "&Log debug runtime information",IDC_DEBUG,"Button",
+                    BS_AUTOCHECKBOX | WS_GROUP | WS_TABSTOP,7,19,336,10
 END
 
 IDD_MSGBOX DIALOGEX 0, 0, 270, 124
@@ -1471,7 +1479,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110822-001\0"
+            VALUE "SpecialBuild", "20111007-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -1744,6 +1752,18 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "Add &New Key",                ID_EDIT_NEW_KEY
     END
+    POPUP "PFSSDir"
+    BEGIN
+        POPUP "&Relocated To"
+        BEGIN
+            MENUITEM "In-Package &Base Folder",     ID_EDIT_RELTOROOT
+            MENUITEM "Out-of-Package &Relative Path", ID_EDIT_RELOUTREL
+            MENUITEM "Out-of-Package &Absolute Path", ID_EDIT_RELOUTABS
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "&Portably Stored",            ID_EDIT_REDIRECT
+        MENUITEM "&Merged Contents",            ID_EDIT_MERGE
+    END
     POPUP "PFSVDir"
     BEGIN
         POPUP "&Relocated To"
@@ -1758,8 +1778,6 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "Select A&ll\tCtrl+A",         ID_EDIT_SELECT_ALL
         MENUITEM "&Copy\tCtrl+C",               ID_EDIT_COPY
-        MENUITEM "&Delete",                     ID_EDIT_DELETE
-        MENUITEM "Rena&me",                     ID_EDIT_RENAME
     END
 END
 

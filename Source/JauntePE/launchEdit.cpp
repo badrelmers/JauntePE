@@ -195,9 +195,71 @@ BOOL CALLBACK launchEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LP
 					}
 				}
 				else
-					MessageBox(hDlg, _T("This functionality is not yet available."), JPEAPPNM, MB_OK | MB_ICONINFORMATION);
+					ErrorMsg(hDlg, _T("This functionality is not yet available."), _T(""), MB_OK | MB_ICONINFORMATION);
 
 				FreeLibrary(hDLL);
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_CONFIGURE )
+			{
+				#ifdef _DEBUG
+				if( gpPrefs )
+				{
+					bool    okay = true;
+					tstring name = string::split(gpPrefs->launcher.apath, false, false, true, false);
+					tstring cfgp = gRuntime.wrkpath + JPESHPTH2 + name + _T("_jauntePE.ini");
+
+					if( !path::Exists(cfgp) )
+					{
+						tstring msg = _T("This will create an app specific JauntePE runtime configuration for any ") + name + _T(" app run within this package.\n\nContinue?");
+
+						if( ErrorMsg(hDlg, msg, _T(""), MB_YESNO | MB_ICONQUESTION) == IDYES )
+						{
+							tstring pkgp = gRuntime.wrkpath + JPESHPTH2 + JPEAPPNM + _T("_jauntePE.ini");
+							okay         = CopyFile(pkgp.c_str(), cfgp.c_str(), FALSE) == TRUE;
+						}
+						else
+							okay = false;
+					}
+
+					if( okay )
+					{
+						// TODO: use pkgEdit's functionality to edit this config
+						ErrorMsg(hDlg, _T("Editing of app specific JauntePE runtime configurations is not yet available."), _T(""), MB_OK | MB_ICONINFORMATION);
+					}
+				}
+				#else
+				ErrorMsg(hDlg, _T("This functionality is not yet available."), _T(""), MB_OK | MB_ICONINFORMATION);
+				#endif
+			}
+			else
+			if( HIWORD(wParam) == BN_CLICKED && LOWORD(wParam) == IDC_REMOVE )
+			{
+				#ifdef _DEBUG
+				if( gpPrefs )
+				{
+					tstring name =  string::split(gpPrefs->launcher.apath, false, false, true, false);
+					tstring cfgp =  gRuntime.wrkpath + JPESHPTH2 + name + _T("_jauntePE.ini");
+					bool    okay =  path::Exists(cfgp);
+					uint    mtyp =  MB_OK | MB_ICONINFORMATION;
+					LPCTSTR msg1 = _T("The JauntePE runtime configuration specific to this app has been removed.");
+					LPCTSTR msg2 = _T("There is no JauntePE runtime configuration specific to this app to be removed.");
+					tstring msg  =  okay ? msg1 : msg2;
+
+					if( okay )
+					{
+						if( !DeleteFile(cfgp.c_str()) )
+						{
+							msg  = _T("The JauntePE runtime configuration specific to this app could not be removed.");
+							mtyp =  MB_OK | MB_ICONWARNING;
+						}
+					}
+
+					ErrorMsg(hDlg, msg, _T(""), mtyp);
+				}
+				#else
+				ErrorMsg(hDlg, _T("This functionality is not yet available."), _T(""), MB_OK | MB_ICONINFORMATION);
+				#endif
 			}
 		}
 		break;

@@ -21,6 +21,7 @@
 // ----------------------------------------------------------------------------
 #include "prefsEdit.h"
 #include "resource.h"
+#include "graphics.h"
 #include "dialog.h"
 #include "locale.h"
 #include "string.h"
@@ -138,16 +139,32 @@ bool prefsEdit::Popup()
 // ----------------------------------------------------------------------------
 BOOL CALLBACK prefsEdit::GeneralDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+	static HICON hAIcon = 0;
+
 	switch(uMsg )
 	{
 	case WM_INITDIALOG:
 		{
 			dlg::Init(hDlg);
 
+			hAIcon = gfx::LoadIcon(gRuntime.hModule, IDI_PKGEDTADV, false, 16);
+
+			SendDlgItemMessage(hDlg, IDC_AICON, STM_SETICON, (WPARAM)hAIcon, 0);
+
 			CheckDlgButton(hDlg, IDC_ONECLICK, gProps.oneclick ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_CNTTREE,  gProps.cnttree  ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_CNTVIRT,  gProps.cntvirt  ? BST_CHECKED : BST_UNCHECKED);
 			CheckDlgButton(hDlg, IDC_USEADVS,  gProps.useadvs  ? BST_CHECKED : BST_UNCHECKED);
+		}
+		break;
+
+	case WM_DESTROY:
+		{
+			if( hAIcon )
+			{
+				DestroyIcon(hAIcon);
+				hAIcon = 0;
+			}
 		}
 		break;
 

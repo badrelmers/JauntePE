@@ -50,6 +50,11 @@ struct  LVGROUP
 
 #endif
 
+#ifndef ListView_SetCheckState
+#define ListView_SetCheckState(hLV, item, check) \
+  ListView_SetItemState(hLV, item, INDEXTOSTATEIMAGEMASK((check)?2:1), LVIS_STATEIMAGEMASK)
+#endif
+
 namespace listView
 {
 };

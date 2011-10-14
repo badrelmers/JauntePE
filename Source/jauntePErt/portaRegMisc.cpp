@@ -1085,6 +1085,30 @@ bool TmpDotRegKey(cwstring& sect)
 #ifdef WFSPLUGIN
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+namespace tokensMap // for cross OS version consistency
+{
+
+static int foldbads[] = {  0, 41, 42, 44 };
+static int foldokas[] = { 16, 37, 38, 43 };
+
+int get(int fold)
+{
+	for( int o = 0; o < SIZEOF(foldokas); o++ )
+	{
+		if( fold == foldbads[o] )
+		{
+			fold =  foldokas[o];
+			break;
+		}
+	}
+
+	return wfs::gsysFoldersMap.getMapFolder(fold);
+}
+
+}; // namespace tokensMap
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 bool TokensRegKey(castring& key, castring& val)
 {
 #ifdef _LOGREG
@@ -1210,6 +1234,7 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 {
 	if( !key.size() || !val.size() || !TokensRegKey(key, val) ) return NULL;
 
+	int               fold;
 	CHAR              pth[MAXPATH], tok[16];
 	astring           str = (LPCSTR)data, lwr;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
@@ -1224,10 +1249,14 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		strcpy(pth, WCharToChar(it->second.path).c_str());
+//		fold = it->second.fold;
+		fold = tokensMap::get(it->first.fold);
+
+		 strcpy(pth, WCharToChar(it->second.path).c_str());
 		_strlwr(pth);
 //		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
-		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
+//		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
+		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", fold, it->second.flgs & wfs::sysFolderD::LongForm ? 'L' : 'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != astring::npos )
@@ -1261,6 +1290,7 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 {
 	if( !key.size() || !val.size() || !TokensRegKey(key, val) ) return NULL;
 
+	int               fold;
 	WCHAR             pth[MAXPATH],  tok[16];
 	wstring           str = (LPCWSTR)data, lwr;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
@@ -1275,10 +1305,14 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		wcscpy(pth, it->second.path.c_str());
+//		fold = it->second.fold;
+		fold = tokensMap::get(it->first.fold);
+
+		 wcscpy(pth, it->second.path.c_str());
 		_wcslwr(pth);
 //		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->second.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
-		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
+//		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->first.fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
+		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", fold, it->second.flgs & wfs::sysFolderD::LongForm ? L'L' : L'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != wstring::npos )
@@ -1329,6 +1363,7 @@ astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, D
 
 		fld = atoi(&str[pos+4]);
 		lng = str[pos+6] == 'L';
+		fld = wfs::gsysFoldersMap.getSysFolder(fld);
 
 		for( it = bIt; it != eIt; ++it )
 		{
@@ -1384,7 +1419,8 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 		   (str[pos+6] != L'L' && str[pos+6] != L'S') || str[pos+7] != L'%' ) break;
 
 		fld = _wtoi(&str[pos+4]);
-		lng = str[pos+6] == L'L';
+		lng =  str[pos+6] == L'L';
+		fld =  wfs::gsysFoldersMap.getSysFolder(fld);
 
 		for( it = bIt; it != eIt; ++it )
 		{
@@ -1426,6 +1462,7 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 {
 	if( !key.size() || !val.size() || !TokensRegKey(key, val) ) return NULL;
 
+	int               fold;
 	CHAR              pth[MAXPATH], tok[16];
 	astring           str = (LPCSTR)data, lwr;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
@@ -1440,9 +1477,12 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		strcpy(pth, it->longPathA.c_str());
+		fold = (int)tokensMap::get((int)it->number);
+
+		 strcpy(pth, it->longPathA.c_str());
 		_strlwr(pth);
-		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->number, 'L');
+//		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->number, 'L');
+		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", fold, 'L');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != astring::npos )
@@ -1457,9 +1497,10 @@ BYTE* TokenizeRegVal(castring& key, castring& val, CONST BYTE* data, DWORD& size
 			chg = true;
 		}
 
-		strcpy(pth, it->shrtPathA.c_str());
+		 strcpy(pth, it->shrtPathA.c_str());
 		_strlwr(pth);
-		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->number, 'S');
+//		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", it->number, 'S');
+		_snprintf(tok, SIZEOF(tok), "%%JPE%02d%c%%", fold, 'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != astring::npos )
@@ -1493,6 +1534,7 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 {
 	if( !key.size() || !val.size() || !TokensRegKey(key, val) ) return NULL;
 
+	int               fold;
 	WCHAR             pth[MAXPATH],  tok[16];
 	wstring           str = (LPCWSTR)data, lwr;
 	wfs::csysFolderIt bIt = wfs::gsysFolders.begin(), eIt = wfs::gsysFolders.end(), it;
@@ -1507,9 +1549,12 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 
 	for( it = bIt; it != eIt; ++it )
 	{
-		wcscpy(pth, it->longPathW.c_str());
+		fold = (int)tokensMap::get((int)it->number);
+
+		 wcscpy(pth, it->longPathW.c_str());
 		_wcslwr(pth);
-		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->number, L'L');
+//		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->number, L'L');
+		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", fold, L'L');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != wstring::npos )
@@ -1524,9 +1569,10 @@ BYTE* TokenizeRegVal(cwstring& key, cwstring& val, CONST BYTE* data, DWORD& size
 			chg = true;
 		}
 
-		wcscpy(pth, it->shrtPathW.c_str());
+		 wcscpy(pth, it->shrtPathW.c_str());
 		_wcslwr(pth);
-		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->number, L'S');
+//		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", it->number, L'S');
+		_snwprintf(tok, SIZEOF(tok), L"%%JPE%02d%c%%", fold, L'S');
 
 		pos = 0;
 		while( (pos = lwr.find(pth, pos)) != wstring::npos )
@@ -1574,6 +1620,7 @@ astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, D
 		   (str[pos+6] != 'L' && str[pos+6] != 'S') || str[pos+7] != '%' ) break;
 
 		fld = atoi(&str[pos+4]);
+		fld = wfs::gsysFoldersMap.getSysFolder((int)fld);
 
 		for( it = bIt; it != eIt; ++it )
 		{
@@ -1587,8 +1634,8 @@ astring DeTokenizeRegVal(castring& key, castring& val, LPSTR data, DWORD bsiz, D
 			LOGREG("DeTokenizeRegVal: special folder number path", NULL, pth->c_str(), true);
 			#endif
 
-			str.replace(pos,  8, *pth);
-//			size = (DWORD)max(bsiz,  str.size());
+			str.replace(pos, 8, *pth);
+//			size = (DWORD)max(bsiz, str.size());
 			size = (DWORD)(str.size() + 1);
 			ret  = str;
 		}
@@ -1624,6 +1671,7 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 		   (str[pos+6] != L'L' && str[pos+6] != L'S') || str[pos+7] != L'%' ) break;
 
 		fld = _wtoi(&str[pos+4]);
+		fld = wfs::gsysFoldersMap.getSysFolder((int)fld);
 
 		for( it = bIt; it != eIt; ++it )
 		{
@@ -1637,8 +1685,8 @@ wstring DeTokenizeRegVal(cwstring& key, cwstring& val, LPWSTR data, DWORD bsiz, 
 			LOGREG("DeTokenizeRegVal: special folder number path", NULL, pth->c_str(), true);
 			#endif
 
-			str.replace(pos,   8, *pth);
-//			size = (DWORD)max(bsiz,   str.size());
+			str.replace(pos, 8, *pth);
+//			size = (DWORD)max(bsiz, str.size());
 			size = (DWORD)((str.size() + 1)*sizeof(WCHAR));
 			ret  = str;
 		}

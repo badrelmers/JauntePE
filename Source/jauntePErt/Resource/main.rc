@@ -103,7 +103,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110901-001\0"
+            VALUE "SpecialBuild", "20111007-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -189,7 +189,7 @@ BEGIN
             VALUE "PrivateBuild", "Beta\0"
             VALUE "ProductName", "JauntePE\0"
             VALUE "ProductVersion", "0.6.7\0"
-            VALUE "SpecialBuild", "20110901-001\0"
+            VALUE "SpecialBuild", "20111007-001\0"
         END
     END
     BLOCK "VarFileInfo"
@@ -586,7 +586,20 @@ END
 // 24
 //
 
+#if defined(APSTUDIO_INVOKED) || defined(_M_IX86)
+#if defined(APSTUDIO_INVOKED)
+$(_M_IX86)              24      DISCARDABLE     "manifest.bin"
+#else
 1                       24      DISCARDABLE     "manifest.bin"
+#endif
+#endif
+#if defined(APSTUDIO_INVOKED) || defined(_M_AMD64)
+#if defined(APSTUDIO_INVOKED)
+$(_M_AMD64)             24      DISCARDABLE     "manifest64.bin"
+#else
+1                       24      DISCARDABLE     "manifest64.bin"
+#endif
+#endif
 #endif    // English (U.S.) resources
 /////////////////////////////////////////////////////////////////////////////
 

@@ -296,6 +296,10 @@ SOURCE=..\..\..\Source\JPELaunchers\Resource\manifest.bin
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\JPELaunchers\Resource\manifest64.bin
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\JPELaunchers\Resource\settings.ico
 # End Source File
 # End Group

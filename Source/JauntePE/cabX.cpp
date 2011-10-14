@@ -78,6 +78,9 @@ int         mmaxh   =   SIZEOF(mhand);
 // ----------------------------------------------------------------------------
 bool cab::IsValid(LPCTSTR cab, size_t& size, size_t& folders, size_t& files)
 {
+#ifdef __MINGW32__
+	return false; // FDI library is not yet available for this project type
+#else
 	FDICABINETINFO ci;
 	ERF            erf;
 	HFDI           hFDI;
@@ -91,13 +94,17 @@ bool cab::IsValid(LPCTSTR cab, size_t& size, size_t& folders, size_t& files)
 	files   = ret ? ci.cFiles    : 0;
 
 	return ret;
+#endif // __MINGW32__
 }
 
 // ----------------------------------------------------------------------------
 bool cab::IsValid(LPCBYTE data, size_t dasz, size_t& size, size_t& folders, size_t& files)
 {
-	static char      magic[] = { 'M', 'S', 'C', 'F' };
-	static const int magsz   =   SIZEOF(magic);
+#ifdef __MINGW32__
+	return false; // FDI library is not yet available for this project type
+#else
+	static char         magic[] = { 'M', 'S', 'C', 'F' };
+	static const size_t magsz   =   SIZEOF(magic);
 
 	bool ret = dasz > magsz && memcmp(data, magic, magsz) == 0;
 
@@ -117,12 +124,16 @@ bool cab::IsValid(LPCBYTE data, size_t dasz, size_t& size, size_t& folders, size
 	}
 
 	return ret;
+#endif // __MINGW32__
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool cab::ExtractToDirectory(HWND hWnd, LPCTSTR cab, LPCTSTR dir, tstrings& files, cabX::tdcabCallback cabCallback)
 {
+#ifdef __MINGW32__
+	return false; // FDI library is not yet available for this project type
+#else
 	FDICABINETINFO ci;
 	ERF            erf;
 	HFDI           hFDI;
@@ -145,11 +156,15 @@ bool cab::ExtractToDirectory(HWND hWnd, LPCTSTR cab, LPCTSTR dir, tstrings& file
 	}
 
 	return ret;
+#endif // __MINGW32__
 }
 
 // ----------------------------------------------------------------------------
 bool cab::ExtractToDirectory(HWND hWnd, LPCBYTE data, size_t dasz, LPCTSTR dir, tstrings& files, cabX::tdcabCallback cabCallback)
 {
+#ifdef __MINGW32__
+	return false; // FDI library is not yet available for this project type
+#else
 	FDICABINETINFO ci;
 	ERF            erf;
 	HFDI           hFDI;
@@ -170,12 +185,16 @@ bool cab::ExtractToDirectory(HWND hWnd, LPCBYTE data, size_t dasz, LPCTSTR dir, 
 	}
 
 	return ret;
+#endif // __MINGW32__
 }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 bool cabX::isvalid(LPCTSTR cab, HFDI& hFDI, ERF& erf, FDICABINETINFO& ci)
 {
+#ifdef __MINGW32__
+	return false; // FDI library is not yet available for this project type
+#else
 	mmode    = false;
 	hFDI     = FDICreate(alloc, free, dopen, dread, dwrite, dclose, dseek, cpuUNKNOWN, &erf);
 	bool ret = hFDI != 0;
@@ -198,11 +217,15 @@ bool cabX::isvalid(LPCTSTR cab, HFDI& hFDI, ERF& erf, FDICABINETINFO& ci)
 	}
 
 	return ret;
+#endif // __MINGW32__
 }
 
 // ----------------------------------------------------------------------------
 bool cabX::isvalid(LPCBYTE data, size_t dasz, HFDI& hFDI, ERF& erf, FDICABINETINFO& ci)
 {
+#ifdef __MINGW32__
+	return false; // FDI library is not yet available for this project type
+#else
 	mmode    = true;
 	hFDI     = FDICreate(alloc, free, mopen, mread, mwrite, mclose, mseek, cpuUNKNOWN, &erf);
 	bool ret = hFDI != 0;
@@ -232,6 +255,7 @@ bool cabX::isvalid(LPCBYTE data, size_t dasz, HFDI& hFDI, ERF& erf, FDICABINETIN
 	}
 
 	return ret;
+#endif // __MINGW32__
 }
 
 // ----------------------------------------------------------------------------

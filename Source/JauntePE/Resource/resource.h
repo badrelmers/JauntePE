@@ -227,6 +227,7 @@
 #define IDC_REGFILL                     1033
 #define IDC_CHECK10                     1034
 #define IDC_CNTTREE                     1034
+#define IDC_DEBUG                       1034
 #define IDC_LIST                        1035
 #define IDC_UP                          1036
 #define IDC_DOWN                        1037
@@ -323,6 +324,8 @@
 #define IDC_MONITOR                     1127
 #define IDC_MSGFRAME                    1129
 #define IDC_DESC                        1131
+#define IDC_HELPFRAME                   1132
+#define IDC_AICON                       1133
 #define ID_TOOLS_REGGER                 40001
 #define ID_TOOLS_LOGGER                 40002
 #define ID_TOOLS_SETTINGS               40003
@@ -410,7 +413,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        238
 #define _APS_NEXT_COMMAND_VALUE         40081
-#define _APS_NEXT_CONTROL_VALUE         1132
+#define _APS_NEXT_CONTROL_VALUE         1134
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

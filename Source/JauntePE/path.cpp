@@ -86,10 +86,10 @@ bool path::IsApp(LPCTSTR path)
 {
 	DWORD  type;
 //	return GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
-/*#if   defined(_WIN32)
-	bool   ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
-#elif defined(_WIN64)
+/*#if defined(_WIN64)
 	bool   ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_64BIT_BINARY));
+#elif defined(_WIN32)
+	bool   ret = GetBinaryType(path, &type) && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
 #else
 	bool   ret = false;
 #endif*/
@@ -172,10 +172,10 @@ DWORD path::BinaryType(LPCTSTR path)
 				if( ok ) ok = buffer[0]          =='M' && buffer[1] =='Z';
 				if( ok ) ok = SetFilePointer(hFile, offsetPE,   0, FILE_BEGIN)       != badptr;
 				if( ok ) ok = ReadFile      (hFile, &addressPE, sizeofPE, &nread, 0) == TRUE;
-				if( ok ) ok = nread              == sizeofPE;
+				if( ok ) ok = nread              == (DWORD)sizeofPE;
 				if( ok ) ok = SetFilePointer(hFile, addressPE,  0, FILE_BEGIN)       != badptr;
 				if( ok ) ok = ReadFile      (hFile, &ntHeader,  sizeofNT, &nread, 0) == TRUE;
-				if( ok ) ok = nread              == sizeofNT;
+				if( ok ) ok = nread              == (DWORD)sizeofNT;
 				if( ok ) ok = ntHeader.Signature == IMAGE_NT_SIGNATURE;
 
 				CloseHandle(hFile);

@@ -15,6 +15,77 @@
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 
+// The following defines are for testing of the injector mods for 64 bit use
+// The injector works fine now via Win7 Home Premium 64 bit VBox VM testing
+// But the hooking api has big problems with stepping on too many bytes (14) and
+// with more op codes and address modes that require "reassembly" relative
+// addressing fixups to the stepped-on code once it's moved to its bridging location.
+
+// There's another api hooking library (MinHook) at Code Project (BSD license)
+// that looks promising though as its author indicates the existence of those
+// two problems and provides solutions for both. So it will next be added to the
+// apiHooks codebase for 32 bit testing and if everything looks good I'll try it
+// with 64 bit and hope it works as advertised.
+
+//#define _TESTINJECTOR   // no anything except logging of DllMain entries
+//#define _TESTINJECTOR2  // everything but hooking
+
+#ifdef _TESTINJECTOR
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#include <windows.h>
+#include <stdio.h>
+#include <string>
+
+#define astring   std::string
+#define SIZEOF(a) sizeof(a)/sizeof(a[0])
+
+void LogToIni(LPCSTR msg, bool indent)
+{
+	static size_t glogToIni = 0;
+
+	if( msg && *msg )
+	{
+		CHAR      key[128], *tab = "";
+		_snprintf(key, SIZEOF(key), "%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
+		if( indent ) tab = "    ";
+		astring      str = astring(key) + "=" + tab + msg + "\n";
+		OutputDebugStringA(str.c_str());
+	}
+}
+
+extern "C" BOOL APIENTRY DllMain(HINSTANCE hModule, DWORD reason, VOID* resv)
+{
+	LPCSTR  msg = "jauntePE64.dll::Unknown call\n";
+
+	switch( reason )
+	{
+	case DLL_PROCESS_ATTACH: msg = "jauntePE64.dll::Process Attach call"; break;
+	case DLL_PROCESS_DETACH: msg = "jauntePE64.dll::Process Detach call"; break;
+	case DLL_THREAD_ATTACH:  msg = "jauntePE64.dll::Thread  Attach call"; break;
+	case DLL_THREAD_DETACH:  msg = "jauntePE64.dll::Thread  Detach call"; break;
+	}
+
+	LogToIni(msg, false);
+	return TRUE;
+}
+
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
+{
+	return 0;
+}
+
+extern "C" __declspec(dllexport)
+int __stdcall WINAPI JPEUnject(HANDLE hProcess)
+{
+	return 0;
+}
+
+#else // _TESTINJECTOR
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // Code for the startup and shutdown of the dll
 //
 // This, main.def, and main.rc are the only source files to be included for
@@ -31,13 +102,29 @@
 //#define _JPEBUILD  0x00050201 // 0.5.* are the latest builds using the MadCodeHook library
   #define _JPEBUILD  0x00060000 // 0.6.* are the latest builds not using the MadCodeHook library
 
+//#if defined(_M_AMD64) && defined(_MINBUILD)
+//#undef  _MINBUILD
+//#define _FULBUILD
+//#define _LOGBUILD
+//#endif
+
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #define  APPNAMEA   "JauntePE"
 #define  APPNAMEW  L"JauntePE"
+#if   defined(_WIN64)
+#define  DLLNAMEA   "jauntePE64"
+#define  DLLNAMEW  L"jauntePE64"
+#define  JPEFILEA   "jauntepe64.dll" // must be in lowercase
+#elif defined(_WIN32)
+#define  DLLNAMEA   "jauntePE32"
+#define  DLLNAMEW  L"jauntePE32"
+#define  JPEFILEA   "jauntepe32.dll" // must be in lowercase
+#else
 #define  DLLNAMEA   "jauntePE"
 #define  DLLNAMEW  L"jauntePE"
-#define  JPEFILEA   "jauntepe.dll" // must be in lowercase
+#define  JPEFILEA   "jauntepe.dll"   // must be in lowercase
+#endif
 
 // Mutually exclusive api hooking methods (only USEMADCHOOK and USENTHOOKENGINE are up-to-date)
 
@@ -112,7 +199,8 @@
 #define _USENTHOOKENGINE            // open sourced "replacement" for MadCodeHook functionality
 #undef   USENEWSFSEARCH1            // new algo using binary search to find the best match special folder (not complete)
 #undef   USENEWSFSEARCH2            // new algo using std::map list to find the best match special folder (not complete)
-#define  USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
+#undef   USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
+#define  USENEWSFMAPPING            // new default special folder to portable folder mapping
 
 #elif   _JPEBUILD == 0x00050201
 #undef  _TGT9x                      // drop 9x support
@@ -145,7 +233,7 @@
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-//#if defined(_DEFBUILD) || defined(_LOGBUILD)
+//#if defined(_DEFBUILD) || defined(_LOGBUILD) // this is old - don't use
 //#define _USENTDLL
 //#define _USENTDLL2
 //#undef  _TGT9x
@@ -159,8 +247,21 @@
 
 // Build switches that define what log-build log output gets included/excluded
 
-#ifdef  _LOGBUILD
+#define _LOGDEBUG
 #if     _JPEBUILD == 0x00060000 // log is built as minbuild + basic logging (but not debug logging)
+#undef  _LOGDEBUG               // comment out this to get 0.6.x debug logging version (for now)
+#endif
+
+#ifdef  _LOGBUILD
+#ifdef  _LOGDEBUG
+#define _LOGREG
+#define _LOGRETS
+#define _LOGGETS
+#define _LOGWFS
+#define _LOGMISC
+#define _LOGIDENT
+#define _LOGHOOKS
+#else
 #undef   DISCOVER
 #undef   TIMEFUNCS
 #undef   TIMEINTFS
@@ -173,14 +274,6 @@
 #undef   DTMPLUGIN
 #undef   VERPLUGIN
 #undef   ADMPLUGIN
-#else
-#define _LOGREG
-#define _LOGRETS
-#define _LOGGETS
-#define _LOGWFS
-#define _LOGMISC
-#define _LOGIDENT
-#define _LOGHOOKS
 #endif
 #endif
 
@@ -201,6 +294,24 @@
 #undef   DTMPLUGIN
 #undef   VERPLUGIN
 #undef   ADMPLUGIN
+#endif
+
+#ifdef  _LOGBUILD
+#if     _JPEBUILD == 0x00060000
+//#undef   BASICLOG
+#undef   DISCOVER
+//#undef   TIMEFUNCS
+//#undef   TIMEINTFS
+//#undef  _MODBUILD
+#undef  _USESEH
+#undef   WIDPLUGIN
+#undef   SHLPLUGIN
+#undef   DRVPLUGIN
+#undef   NOAPLUGIN
+#undef   DTMPLUGIN
+#undef   VERPLUGIN
+#undef   ADMPLUGIN
+#endif
 #endif
 
 #ifdef  _LRGBUILD
@@ -420,10 +531,9 @@ ULONG      GetMTimeDif(const FILETIME& ftBeg, const FILETIME& ftEnd);
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-/*
-int       gKeysGet  = 0;
-int       gClassGet = 0;
-int       gValsGet  = 0;*/
+//int       gKeysGet  = 0;
+//int       gClassGet = 0;
+//int       gValsGet  = 0;
 
 HMODULE   ghInstance;
 CHAR      gadllPath[MAXPATH];
@@ -437,7 +547,11 @@ BYTE      gPipeMemReg  = gPipeData.memReg;
 bool      gMapdMemReg  = false;
 
 bool      gCallSyst    = true; // initially force all hook functions to only call their respective api functions
+#ifdef   _TESTINJECTOR2
+bool      gUseHooks    = false;
+#else
 bool      gUseHooks    = true;
+#endif
 bool      gSkipIni     = false;
 bool      gSkipMem     = false;
 bool      gIniting     = true;
@@ -479,75 +593,77 @@ FILETIME  gFuncsInit   = { 0xFFFFFFFF, 0x7FFFFFFF };
 
 #ifdef TLSBYPASS
 #ifdef TIMEFUNCS
-utl::ThreadLocalStorage<DWORD> gTimer;              //
+utl::ThreadLocalStorage<DWORD>     gTimer;              //
 #endif
 #ifdef _MODBUILD
-utl::ThreadLocalStorage<CHAR*> gsCaller(MAXPATH);   // holds the calling module's name
+utl::ThreadLocalStorage<CHAR*>     gsCaller(MAXPATH);   // holds the calling module's name
 #endif
 #ifdef _USESEH
-utl::ThreadLocalStorage<CHAR*> gsHooker(MAXPATH);   // holds the called hooked api's name
-utl::ThreadLocalStorage<DWORD> gpHookAddr;          // holds the called hooked api's entry point
+utl::ThreadLocalStorage<CHAR*>     gsHooker(MAXPATH);   // holds the called hooked api's name
+//utl::ThreadLocalStorage<DWORD>     gpHookAddr;          // holds the called hooked api's entry point
+utl::ThreadLocalStorage<ULONG_PTR> gpHookAddr;          // holds the called hooked api's entry point
 #endif
 #ifdef REDIRPRF
-utl::ThreadLocalStorage<BOOL>  gMyIniCall(0, TRUE); // bypass GetCaller calls for ini api functions
+utl::ThreadLocalStorage<BOOL>      gMyIniCall(0, TRUE); // bypass GetCaller calls for ini api functions
 #endif
 #ifdef REGPLUGIN
-utl::ThreadLocalStorage<int>   gByPassReg(0, 1);    // if on, bypass registry redirections
+utl::ThreadLocalStorage<int>       gByPassReg(0, 1);    // if on, bypass registry redirections
 #endif
 #ifdef WFSPLUGIN
-utl::ThreadLocalStorage<int>   gByPassWFS(0, 1);    // if on, bypass file system redirections
+utl::ThreadLocalStorage<int>       gByPassWFS(0, 1);    // if on, bypass file system redirections
 #endif
 #ifdef WIDPLUGIN
-utl::ThreadLocalStorage<int>   gByPassGDI(0, 1);    // if on, bypass gdi redirections
+utl::ThreadLocalStorage<int>       gByPassGDI(0, 1);    // if on, bypass gdi redirections
 #endif
 #ifdef PRCPLUGIN
-utl::ThreadLocalStorage<BOOL>  gByPassPrc(0, TRUE); // if on, bypass process creation redirections
+utl::ThreadLocalStorage<BOOL>      gByPassPrc(0, TRUE); // if on, bypass process creation redirections
 #endif
 #ifdef DRVPLUGIN
-utl::ThreadLocalStorage<int>   gByPassDrv(0, 1);    // if on, bypass fake drive redirections
+utl::ThreadLocalStorage<int>       gByPassDrv(0, 1);    // if on, bypass fake drive redirections
 #endif
 #ifdef DISCOVER
-utl::ThreadLocalStorage<BOOL>  gByPassDis(0, TRUE); // if on, bypass usage discovery logging
+utl::ThreadLocalStorage<BOOL>      gByPassDis(0, TRUE); // if on, bypass usage discovery logging
 #endif
 #ifdef _USENTDLL
-utl::ThreadLocalStorage<int>   gByPassNTD(0, 1);    // if on, bypass file system ntdll redirections
+utl::ThreadLocalStorage<int>       gByPassNTD(0, 1);    // if on, bypass file system ntdll redirections
 #endif
 
 #else  // TLSBYPASS
 
 #ifdef TIMEFUNCS
-DWRD   gTimer            = 0;
+DWRD      gTimer            = 0;
 #endif
 #ifdef _MODBUILD
-CHAR   gsCaller[MAXPATH] = "";
+CHAR      gsCaller[MAXPATH] = "";
 #endif
 #ifdef _USESEH
-CHAR   gsHooker[MAXPATH] = "";
-DWORD  gpHookAddr        = 0;
+CHAR      gsHooker[MAXPATH] = "";
+//DWORD     gpHookAddr        = 0;
+ULONG_PTR gpHookAddr        = 0;
 #endif
 #ifdef REDIRPRF
-BOOL   gMyIniCall        = FALSE;
+BOOL      gMyIniCall        = FALSE;
 #endif
 #ifdef REGPLUGIN
-int    gByPassReg        = 0;
+int       gByPassReg        = 0;
 #endif
 #ifdef WFSPLUGIN
-int    gByPassWFS        = 0;
+int       gByPassWFS        = 0;
 #endif
 #ifdef WIDPLUGIN
-BOOL   gByPassGDI        = 0;
+BOOL      gByPassGDI        = 0;
 #endif
 #ifdef PRCPLUGIN
-BOOL   gByPassPrc        = TRUE;
+BOOL      gByPassPrc        = TRUE;
 #endif
 #ifdef DRVPLUGIN
-int    gByPassDrv        = 0;
+int       gByPassDrv        = 0;
 #endif
 #ifdef DISCOVER
-BOOL   gByPassDis        = FALSE;
+BOOL      gByPassDis        = FALSE;
 #endif
 #ifdef _USENTDLL
-int    gByPassNTD        = 0;
+int       gByPassNTD        = 0;
 #endif
 
 #endif // TLSBYPASS
@@ -673,6 +789,8 @@ LPVOID MapViewOfFile(HANDLE hMap, DWORD access, DWORD offHigh, DWORD offLow, DWO
 // ----------------------------------------------------------------------------
 BOOL ProcessAttach(HMODULE hDLL)
 {
+	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - begin *************************", false);
+
 	ghInstance = hDLL;
 
 #ifdef DISCOVER
@@ -683,8 +801,6 @@ BOOL ProcessAttach(HMODULE hDLL)
 	gAttBegFTim = sys::GetFTime();
 	AppLog::Init(gLogRunInfo);
 #endif
-
-	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - begin *************************", false);
 
 	bool  exitProcess = false;
 	bool  winNT       = GetModuleHandleA("ntdll.dll") != NULL;
@@ -721,18 +837,18 @@ BOOL ProcessAttach(HMODULE hDLL)
 //		be used besides JauntePE
 
 //		if( VerifyParent(true) )
-/*		{
-			if( exitProcess == false )
-			{
-				LPCSTR msg = "Failed to retrieve the application's settings from the launcher process.";
-				ShowErrorMsg(msg, aexeName, false, exitProcess);
-			}
-		}*/
-/*		else
-		{
-			LPCSTR msg = "The " DLLNAMEA " dll is only usable with applications that\nare started with the same version of the " APPNAMEA " launcher.";
-			ShowErrorMsg(msg, aexeName, false, exitProcess);
-		}*/
+////		{
+////			if( exitProcess == false )
+////			{
+////				LPCSTR msg = "Failed to retrieve the application's settings from the launcher process.";
+////				ShowErrorMsg(msg, aexeName, false, exitProcess);
+////			}
+////		}
+////		else
+////		{
+////			LPCSTR msg = "The " DLLNAMEA " dll is only usable with applications that\nare started with the same version of the " APPNAMEA " launcher.";
+////			ShowErrorMsg(msg, aexeName, false, exitProcess);
+////		}
 
 		gUseHooks = false;
 		return TRUE;
@@ -789,11 +905,11 @@ BOOL ProcessAttach(HMODULE hDLL)
 #ifdef WFSPLUGIN
 	wfs::Init(gSkipIni, gPipeData);
 #endif
-/*
-#if !defined(REGPLUGIN) && !defined(WFSPLUGIN)
-	prt::Init(gSkipIni, gPipeData);
-#endif
-*/
+
+////#if !defined(REGPLUGIN) && !defined(WFSPLUGIN)
+////	prt::Init(gSkipIni, gPipeData);
+////#endif
+
 	dsc::Init();
 
 	gHookAll = gHokExcludesA.size() == 0 && gHokIncludesA.size() == 0 &&
@@ -906,13 +1022,25 @@ BOOL ProcessAttach(HMODULE hDLL)
 			if( userMR )
 				gPipeData.memReg = memReg;  // restore the user's setting
 
+////			if(	(memReg == 0 &&  binary) || // binary to text
+////				(memReg == 1 &&  binary) || // binary to text
+////				(memReg == 2 &&  binary) || // binary to text
+//////				(memReg == 3 && !binary) || // text   to binary
+//////				(memReg == 4 &&  binary) || // binary to text
+//////				(memReg == 5 && !binary) )  // text   to binary
+////				(memReg == 3 && !binary) )  // text   to binary
+#if     _JPEBUILD == 0x00060000
 			if(	(memReg == 0 &&  binary) || // binary to text
 				(memReg == 1 &&  binary) || // binary to text
 				(memReg == 2 &&  binary) || // binary to text
-//				(memReg == 3 && !binary) || // text   to binary
-//				(memReg == 4 &&  binary) || // binary to text
-//				(memReg == 5 && !binary) )  // text   to binary
+				(memReg == 3 && !binary) || // text   to binary
+				(memReg >= 0 &&  memReg  <= 2 && !binary) ) // force text to binary
+#else
+			if(	(memReg == 0 &&  binary) || // binary to text
+				(memReg == 1 &&  binary) || // binary to text
+				(memReg == 2 &&  binary) || // binary to text
 				(memReg == 3 && !binary) )  // text   to binary
+#endif
 			{
 				// type change - force a .reg file update if not memory mapped
 				reg::gMemKeysSave = !reg::gMemKeysMapd;
@@ -926,9 +1054,9 @@ BOOL ProcessAttach(HMODULE hDLL)
 	reg::KeyName::Init(); // prime the sys reg key lookup before the hooks are applied
 #endif
 
-/*	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - before api hooking         *************************", false);
-	SetHooksWithSEH(winNT);
-	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - after  api hooking         *************************", false);*/
+////	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - before api hooking         *************************", false);
+////	SetHooksWithSEH(winNT);
+////	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - after  api hooking         *************************", false);
 
 #if defined(REGPLUGIN) && defined(INMEMREG)
 	if( gPipeData.filReg )
@@ -976,19 +1104,19 @@ BOOL ProcessAttach(HMODULE hDLL)
 	LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - in-memory ini cleared",        false);
 #endif
 
-/*	{	// test for hooking a service
-		pipeData pd = gPipeData;
-
-		gPipeData.redirMisc = true;
-		gPipeData.redirMSI  = true;
-		gPipeData.redirReg  = false;
-		gPipeData.redirWFS  = false;
-		gPipeData.memReg    = 0;
-
-		ServiceHook("RpcSs");
-
-		gPipeData = pd;
-	}*/
+////	{	// test for hooking a service
+////		pipeData pd = gPipeData;
+////
+////		gPipeData.redirMisc = true;
+////		gPipeData.redirMSI  = true;
+////		gPipeData.redirReg  = false;
+////		gPipeData.redirWFS  = false;
+////		gPipeData.memReg    = 0;
+////
+////		ServiceHook("RpcSs");
+////
+////		gPipeData = pd;
+////	}
 
 #ifdef BASICLOG
 	if( gLogRunInfo )
@@ -1029,12 +1157,12 @@ BOOL ProcessAttach(HMODULE hDLL)
 
 	dsc::Exec();
 
-/*	if( winNT && gPipeData.launchApp )
-	{
-		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - about to reduce WS and heaps", false);
-		ReduceMemory();
-		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - WS and heaps reduced",         false);
-	}*/
+////	if( winNT && gPipeData.launchApp )
+////	{
+////		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - about to reduce WS and heaps", false);
+////		ReduceMemory();
+////		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - WS and heaps reduced",         false);
+////	}
 
 	if( gPipeData.suspended )
 		SuspendProcess();
@@ -1042,6 +1170,8 @@ BOOL ProcessAttach(HMODULE hDLL)
 #if defined(BASICLOG) || defined(PRCPLUGIN) || defined(REGPLUGIN) || defined(WFSPLUGIN)
 //	if( deferHooks )
 //	{
+	if( gUseHooks )
+	{
 		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - about to create deferred hooks thread", false);
 		DWORD  tid;
 		HANDLE hThread = CreateThread(NULL, 0, DeferredThreadProc, UlongToPtr(GetCurrentThreadId()), 0, &tid);
@@ -1053,6 +1183,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 		ext::CloseHandle(hThread);
 		gIniting = false;
 		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - deferred hooks thread created",         false);
+	}
 //	}
 #endif
 
@@ -1340,9 +1471,9 @@ BOOL ProcessDetach(HMODULE hDLL)
 
 		if( file = _wfopen(gLogRunPathW.c_str(), L"ab") )
 		{
-/*			fwprintf(file, L" %05d enum reg key calls\r\n", gKeysGet);
-			fwprintf(file, L" %05d enum reg key calls wanting class info\r\n", gClassGet);
-			fwprintf(file, L" %05d enum reg val calls\r\n", gValsGet);*/
+////			fwprintf(file, L" %05d enum reg key calls\r\n", gKeysGet);
+////			fwprintf(file, L" %05d enum reg key calls wanting class info\r\n", gClassGet);
+////			fwprintf(file, L" %05d enum reg val calls\r\n", gValsGet);
 
 			if( gFuncsInit.dwLowDateTime  == 0xFFFFFFFF &&
 				gFuncsInit.dwHighDateTime == 0x7FFFFFFF )
@@ -1733,15 +1864,15 @@ DWORD WINAPI DeferredThreadProc(LPVOID lParam)
 
 	HookLibHookEnd(true);
 	ByPassAllEnd();
-/*
-#ifdef BASICLOG
-	LogInfo(gAttBegFTim, gAttEndFTim, gHksBegFTim, gHksEndFTim, ghInstance, winNT, gSkipIni);
-#endif
 
-	LOGTOINI("*************************" DLLNAMEA "::DeferredThreadProc - about to close pipe", false);
-	PipeClose();
-	LOGTOINI("*************************" DLLNAMEA "::DeferredThreadProc - pipe closed", false);
-*/
+////#ifdef BASICLOG
+////	LogInfo(gAttBegFTim, gAttEndFTim, gHksBegFTim, gHksEndFTim, ghInstance, winNT, gSkipIni);
+////#endif
+////
+////	LOGTOINI("*************************" DLLNAMEA "::DeferredThreadProc - about to close pipe", false);
+////	PipeClose();
+////	LOGTOINI("*************************" DLLNAMEA "::DeferredThreadProc - pipe closed", false);
+
 	LOGTOINI("*************************" DLLNAMEA "::DeferredThreadProc - end   *************************", false);
 
 #ifdef WIDPLUGIN
@@ -2598,31 +2729,31 @@ INT  __stdcall teExceptionFilter(DWORD                code);
 // ----------------------------------------------------------------------------
 void SetHooksWithSEH(bool winNT)
 {
-/*#ifdef _USESEH
-	if( gUseSEH ) SetUEF();
-
-//	if( winNT )
-//	{
-		SetHooks(winNT);
-//	}
-//	else
-//	{
-//		SetUEF();
-
-//		__try
-//		{
-//			SetHooks(winNT);
-//		}
-//		__except( teExceptionFilter(GetExceptionCode()) )
-//		{
-//		}
-
-///		SetUnhandledExceptionFilter(prevFilter);
-//		SetErrorMode(prevErrMode);
-//	}
-#else
-	SetHooks(winNT);
-#endif*/
+////#ifdef _USESEH
+////	if( gUseSEH ) SetUEF();
+////
+//////	if( winNT )
+//////	{
+////		SetHooks(winNT);
+//////	}
+//////	else
+//////	{
+//////		SetUEF();
+////
+//////		__try
+//////		{
+//////			SetHooks(winNT);
+//////		}
+//////		__except( teExceptionFilter(GetExceptionCode()) )
+//////		{
+//////		}
+////
+///////		SetUnhandledExceptionFilter(prevFilter);
+//////		SetErrorMode(prevErrMode);
+//////	}
+////#else
+////	SetHooks(winNT);
+////#endif
 
 	SetHooks(winNT);
 
@@ -2834,14 +2965,14 @@ LONG __stdcall uhExceptionFilter(LPEXCEPTION_POINTERS pEP)
 	return gTLEF ? gTLEF(pEP) : EXCEPTION_CONTINUE_SEARCH;
 }
 #endif // _USESEH
-/*
+
 // ----------------------------------------------------------------------------
-INT __stdcall teExceptionFilter(DWORD code)
-{
-//	if( code != EXCEPTION_ACCESS_VIOLATION )
-//		return EXCEPTION_EXECUTE_HANDLER;
-	return EXCEPTION_CONTINUE_EXECUTION;
-}*/
+////INT __stdcall teExceptionFilter(DWORD code)
+////{
+//////	if( code != EXCEPTION_ACCESS_VIOLATION )
+//////		return EXCEPTION_EXECUTE_HANDLER;
+////	return EXCEPTION_CONTINUE_EXECUTION;
+////}
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -2916,7 +3047,8 @@ void SuspendProcess()
 		SetThreadPriority(hThread,  tprior);
 	}
 }
-/*
+
+#ifdef VERIFYPARENT
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 BOOL VerifyParent(bool verPar)
@@ -2975,7 +3107,8 @@ BOOL VerifyParent(bool verPar)
 		FreeLibrary(hVer);
 
 	return ret;
-}*/
+}
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -3052,3 +3185,5 @@ ULONG GetMTimeDif(const FILETIME& ftBeg, const FILETIME& ftEnd)
 }
 
 } // namespace sys
+
+#endif // _TESTINJECTOR

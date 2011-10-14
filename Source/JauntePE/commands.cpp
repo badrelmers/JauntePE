@@ -691,12 +691,13 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_MERGE:
 	case ID_EDIT_REDIRECT:
 		{
-			bool    data;
-			HWND    hFocus = GetFocus();
-			HWND    hData  = GetDlgItem(hDlg, IDC_CONTENTS);
-			HWND    hRegr  = GetDlgItem(hDlg, IDC_REGISTRY);
-			HWND    hList  = NULL;
-			LPCTSTR prefx  = NULL;
+			bool    data   =  true;
+			HWND    hFocus =  GetFocus();
+			HWND    hData  =  GetDlgItem(hDlg, IDC_CONTENTS);
+			HWND    hRegr  =  GetDlgItem(hDlg, IDC_REGISTRY);
+			HWND    hList  =  NULL;
+			LPCTSTR prefx  =  NULL;
+			int     sfn    = -1;
 
 			if( hFocus == hData && TabCtrl_GetCurSel(GetDlgItem(hDlg, IDC_TABS)) == TABCONTENTS )
 			{
@@ -720,18 +721,26 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				tchar                                text[1024] = _T("");
 				ListView_GetItemText(hList, item, 0, text, SIZEOF(text));
 
+				if( data )
+				{
+					LVITEM lvi = { LVIF_PARAM, item, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+					if( !ListView_GetItem(hList, &lvi) || lvi.lParam == -1 ) break;
+					sfn = lvi.lParam;
+				}
+
 				tstring   hcursz, tfp, key;
 				HKEY      hcur  = NULL;
 				bool      redir = ctrlID == ID_EDIT_REDIRECT;
-				tstring   cfgp  = gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
+//				tstring   cfgp  = gRuntime.wrkpath + JPESHPTH2 + _T("JauntePE_jauntePE.ini");
 				tstring   curr  = data   ?  ContentsDirGet()   :  ContentsRegGet(hcur, hcursz);
-				tstring   path  = curr   + PATHSEP +  text;
-				tstring   sfp   = data   ?  main::GetJPESpecialFolderSystSubf(path)                 : path;
+				tstring   path  = curr   +  PATHSEP + text;
+//				tstring   sfp   = data   ?  main::GetJPESpecialFolderSystSubf(path)                 : path;
+				tstring   sfp   = data   ?  shell::GetSpecialFolderPath(sfn)                        : path;
 				bool      erase = data   ? (redir ? !pkgEdit::IsPathIncluded(sfp, gRuntime.package) : !pkgEdit::IsPathMerged(sfp, gRuntime.package)) : (redir ? !IsKeyIncluded(path)     : !IsKeyMerged(path));
 				tstrings& paths = data   ? (redir ? gRuntime.package.wfsincv                        : gRuntime.package.wfsignv)                      : (redir ? gRuntime.package.regincv : gRuntime.package.regignv);
-				tstring   sect  = redir  ? _T("Include") : _T("Ignore");
+//				tstring   sect  = redir  ? _T("Include") : _T("Ignore");
 
-				sect = prefx + sect;
+/*				sect = prefx + sect;
 
 				if( erase )
 				{
@@ -754,14 +763,23 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				for( size_t i = 0; i < paths.size()+1; i++ )
 				{
 					key = string::totstr((int)(i+1));
-					WritePrivateProfile(sect.c_str(), key.c_str(), (LPCTSTR)NULL, cfgp);
+//					WritePrivateProfile(sect.c_str(), key.c_str(), (LPCTSTR)NULL, cfgp);
 				}
 
 				for( size_t i = 0; i < paths.size(); i++ )
 				{
 					key = string::totstr((int)(i+1));
 					tfp = main::GetSpecialFolderPathTokenize(paths[i]);
-					WritePrivateProfile(sect.c_str(), key.c_str(), tfp, cfgp);
+//					WritePrivateProfile(sect.c_str(), key.c_str(), tfp, cfgp);
+				}*/
+
+				if( data && redir && sfn != -1 )
+				{
+					pkgcfg  package = gRuntime.package;
+					tstring sfnstr  = string::totstr(sfn);
+
+					pkgEdit::SetSpecialsPortability(package, sfnstr, sfp, erase);
+					PkgCfgUpdate(gRuntime.pkgname,  package);
 				}
 
 				SetCfgsList(hDlg);
@@ -802,7 +820,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			switch( ctrlID )
 			{
-			case ID_EDIT_NEW_DTOP:     sfn = CSIDL_DESKTOP;       break;
+//			case ID_EDIT_NEW_DTOP:     sfn = CSIDL_DESKTOP;       break;
+			case ID_EDIT_NEW_DTOP:     sfn = CSIDL_DESKTOPDIRECTORY; break;
 			case ID_EDIT_NEW_FONTS:    sfn = CSIDL_FONTS;         break;
 			case ID_EDIT_NEW_MYDOCS:   sfn = CSIDL_PERSONAL;      break;
 			case ID_EDIT_NEW_PRGFILES: sfn = CSIDL_PROGRAM_FILES; break;
@@ -1197,7 +1216,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 			}
 
 			{
-#ifdef _DEBUG
+/*#ifdef _DEBUG
 				static bool noWarn =  false;
 				static LPCTSTR msg = _T("Package editing is undergoing a major overhaul, so it is not available except in DEBUG builds.\n\nEven in DEBUG builds, you should expect things to go wrong and for the package configuration (internal data and file) to be trashed.\n\nDo you wish to continue?");
 				if( !noWarn && msgDlg::Show(hDlg, msg, JPEAPPNM, MB_YESNO | MB_SETFOREGROUND | MB_ICONQUESTION, gRuntime.hFntMsgs, 0, &noWarn) != IDYES ) break;
@@ -1205,7 +1224,7 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 				static LPCTSTR msg = _T("Package editing is undergoing a major overhaul, so it is not available except in DEBUG builds.");
 				ErrorMsg(hDlg, msg,  _T(""));
 				break;
-#endif
+#endif*/
 			}
 
 			pkgEdit::Init(gRuntime.hModule, hDlg, (void*)PropSheetProc, (void*)WizardDlgProc, (void*)BasicDlgProc, WM_APP_SHOWADV, gProps.useadvs, gRuntime.hFont);
@@ -1416,8 +1435,8 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 			if( hFocus == hApps )
 			{
-				ListView_SetItemState(hFocus, -1, LVIS_SELECTED, LVIS_SELECTED);
-				ListView_SetItemState(hFocus,  0, LVIS_FOCUSED,  LVIS_FOCUSED);
+				ListView_SetItemState(hFocus, (WPARAM)-1, LVIS_SELECTED, LVIS_SELECTED);
+				ListView_SetItemState(hFocus,  0,         LVIS_FOCUSED,  LVIS_FOCUSED);
 			}
 			else
 			if( hFocus == hData && TabCtrl_GetCurSel(hTabs) == TABCONTENTS )
@@ -1427,9 +1446,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				if( !root )
 				{
-					ListView_SetItemState(hFocus, -1, LVIS_SELECTED, LVIS_SELECTED);
-					ListView_SetItemState(hFocus,  0, 0,             LVIS_SELECTED);
-					ListView_SetItemState(hFocus,  1, LVIS_FOCUSED,  LVIS_FOCUSED);
+					ListView_SetItemState(hFocus, (WPARAM)-1, LVIS_SELECTED, LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  0,         0,             LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  1,         LVIS_FOCUSED,  LVIS_FOCUSED);
 				}
 			}
 			else
@@ -1442,9 +1461,9 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 
 				if( !root )
 				{
-					ListView_SetItemState(hFocus, -1, LVIS_SELECTED, LVIS_SELECTED);
-					ListView_SetItemState(hFocus,  0, 0,             LVIS_SELECTED);
-					ListView_SetItemState(hFocus,  1, LVIS_FOCUSED,  LVIS_FOCUSED);
+					ListView_SetItemState(hFocus, (WPARAM)-1, LVIS_SELECTED, LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  0,         0,             LVIS_SELECTED);
+					ListView_SetItemState(hFocus,  1,         LVIS_FOCUSED,  LVIS_FOCUSED);
 				}
 			}
 		}
@@ -1588,27 +1607,36 @@ BOOL MainCommand(HWND hDlg, UINT cmdID, UINT ctrlID, HWND hCtrl)
 	case ID_EDIT_UPGRADERT:
 		{
 			pkgLauncher lcfg;
-			tstring     apth, fpth,  lpth;
-			tstring     curDir     = ContentsDirGet();
-			tstring     dlltype    = gRuntime.package.logtype ? _T("log") : _T("min");
-			tstring     jpeDir     = gRuntime.wrkpath +  JPESHPTH2;
-			tstring     jplCurPath = gRuntime.dir     +  PATHSEP + _T("Toolbox") + PATHSEP + _T("JPEPortable.exe");
-			tstring     dllCurPath = gRuntime.dir     +  PATHSEP + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP + _T("jauntePE.dll");
-			tstring     cfgNewPath = jpeDir           + _T("JauntePE_jauntePE.ini");
-			tstring     dllNewPath = jpeDir           + _T("jauntePE.dll");
-			tstring     regCurPath = jpeDir           + _T("jauntePE.reg");
-			int         curcfg     = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgNewPath.c_str());
-			LPCTSTR     jpthsz     = jpeDir.c_str();
-			size_t      jpthlen    = jpeDir.size();
-			bool        installer  = false;
-			bool        packaged   = false;
-			bool        changed    = false;
-			bool        regokay    = IsRuntimeOkay();
+			tstring     apth, fpth, lpth;
+			tstring     curDir       = ContentsDirGet();
+			int         logtype      = gRuntime.package.logtype;
+			tstring     dlltype      = logtype == 2 ? _T("dbg") : (logtype == 1 ? _T("log") : _T("min"));
+			tstring     jpeDir       = gRuntime.wrkpath +  JPESHPTH2;
+			tstring     jplCurPath   = gRuntime.dir     +  PATHSEP + _T("Toolbox") + PATHSEP +  JPERUNNM32;
+			tstring     dllCurDir    = gRuntime.dir     +  PATHSEP + _T("Runtime") + PATHSEP + _T("jauntePE") + PATHSEP + dlltype + PATHSEP;
+			tstring     dllCurPath32 = dllCurDir        +  JPEDLLNM32;
+			tstring     dllCurPath64 = dllCurDir        +  JPEDLLNM64;
+			tstring     cfgNewPath   = jpeDir           + _T("JauntePE_jauntePE.ini");
+			tstring     dllNewPath32 = jpeDir           +  JPEDLLNM32;
+			tstring     dllNewPath64 = jpeDir           +  JPEDLLNM64;
+			tstring     regCurPath   = jpeDir           + _T("jauntePE.reg");
+			int         curcfg       = GetPrivateProfileInt(_T("Package"), _T("Vers"), -1, cfgNewPath.c_str());
+			LPCTSTR     jpthsz       = jpeDir.c_str();
+			size_t      jpthlen      = jpeDir.size();
+			bool        installer    = false;
+			bool        packaged     = false;
+			bool        changed      = false;
+			bool        regokay      = IsRuntimeOkay();
+			bool        need32       = path::Exists(dllNewPath32);
+			bool        need64       = path::Exists(dllNewPath64);
 
 			main::SetCursor(true);
 			main::SetStatusText(hDlg, main::LoadText(_T("Upgrading...")));
 
-			if( CopyFile(dllCurPath.c_str(), dllNewPath.c_str(), FALSE) )
+			bool bits32ok = !need32 || (need32 && CopyFile(dllCurPath32.c_str(), dllNewPath32.c_str(), FALSE));
+			bool bits64ok = !need64 || (need64 && CopyFile(dllCurPath64.c_str(), dllNewPath64.c_str(), FALSE));
+
+			if( bits32ok && bits64ok )
 			{
 				changed = true;
 

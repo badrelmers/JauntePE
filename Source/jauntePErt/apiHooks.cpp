@@ -37,6 +37,7 @@ typedef BOOL (__stdcall *CPROCAUW)(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine
 #undef  _USEMCHPTRS // use the MadCodeHook function pointers set via LoadLibrary
 #undef  _USENTHOOKENGINE
 */
+
 struct HookToDo
 {
 	wstring    module;
@@ -54,6 +55,19 @@ int       gHookWant    = 0;
 int       gHookOkay    = 0;
 astringsA gHookFailList;
 HookToDos gHookToDoList;
+
+#ifdef _LOGHOOKS
+#define LOGHOOKS(m, i) LOGANY(m, i)
+#else
+#define LOGHOOKS(m, i)
+#endif
+
+#if defined(_USENTHOOKENGINE) && defined(_LOGHOOKS)
+namespace NtHookEngine
+{
+void LogDisasm(const BYTE* pCode, UINT codeLen);
+};
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -243,18 +257,18 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 #if   defined(_M_IX86)
 	BYTE asmLoadLibrary[] =
 	{
-		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF (replaced with current IP)
 		0x9c,                         // pushfd
 		0x60,                         // pushad
-		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF
-		0xb8, 0xef, 0xbe, 0xad, 0xde, // mov  eax, 0xDEADBEEF
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF (replaced with dllPath)
+		0xb8, 0xef, 0xbe, 0xad, 0xde, // mov  eax, 0xDEADBEEF (replaced with LoadLibraryW addr)
 		0xff, 0xd0,                   // call eax
 		0x61,                         // popad
 		0x9d,                         // popfd
 		0xc3                          // ret
 	};
 #elif defined(_M_AMD64)
-	BYTE asmLoadLibrary[] =
+/*	BYTE asmLoadLibrary[] =
 	{
 		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
 		0x48, 0x50,                                                 // push rax
@@ -265,6 +279,21 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 		0x48, 0xff, 0xd0,                                           // call rax
 		0x9d,                                                       // popfd
 		0xc3                                                        // ret
+	};*/
+	BYTE asmLoadLibrary[] =
+	{
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // 0  mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0x50,                                                 // 10 push rax
+		0x9c,                                                       // 12 pushfd
+		0x48, 0x51,                                                 // 13 push rcx
+		0x48, 0x83, 0xec, 0x20,                                     // 15 sub  rsp, 32
+		0x48, 0xb9, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // 15 mov  rcx, 0xDEADBEEFDEADBEEF
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // 25 mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0xff, 0xd0,                                           // 35 call rax
+		0x48, 0x83, 0xc4, 0x20,                                     // 38 add  rsp, 32
+		0x48, 0x59,                                                 // 38 pop  rcx
+		0x9d,                                                       // 40 popfd
+		0xc3                                                        // 41 ret
 	};
 #endif
 
@@ -285,26 +314,56 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 
 //	if( codeLength > 100 ) okay = false;
 
+	LOGHOOKS("InjectDLLIntoProcess2W entry", false);
+	LOGHOOKS(dllPath, true);
+
+#ifdef _LOGHOOKS
+	NtHookEngine::LogDisasm(asmLoadLibrary, codeLength);
+#endif
+
 	if( okay )
 	{
-		if( !(loadLibraryW = GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryW")) ) okay = false;
+		loadLibraryW = GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryW");
+		okay         = loadLibraryW != NULL;
+
+		#ifdef _LOGHOOKS
+		LPCSTR msg = okay ? "LoadLibraryW address fetch succeeded" : "LoadLibraryW address fetch failed";
+		LOGANY(msg,  true);
+		#endif
 	}
 
 	if( okay )
 	{
-		if( !(pLibraryString = VirtualAllocEx(hProcess, NULL, (size_t)(wcslen(dllPath)+1)*sizeof(wchar_t), MEM_COMMIT, PAGE_READWRITE)) ) okay = false;
+		pLibraryString = VirtualAllocEx(hProcess, NULL, (size_t)(wcslen(dllPath)+1)*sizeof(wchar_t), MEM_COMMIT, PAGE_READWRITE);
+		okay           = pLibraryString != NULL;
+
+		#ifdef _LOGHOOKS
+		LPCSTR msg = okay ? "VirtualAllocEx call for dll path succeeded" : "VirtualAllocEx call for dll path failed";
+		LOGANY(msg,  true);
+		#endif
 	}
 
 	if( okay )
 	{
-		if( !(pCodeCave = VirtualAllocEx(hProcess, NULL, (size_t)codeLength, MEM_COMMIT, PAGE_EXECUTE_READWRITE)) ) okay = false;
+		pCodeCave = VirtualAllocEx(hProcess, NULL, (size_t)codeLength, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+		okay      = pCodeCave != NULL;
+
+		#ifdef _LOGHOOKS
+		LPCSTR msg = okay ? "VirtualAllocEx call for code cave succeeded" : "VirtualAllocEx call for code cave failed";
+		LOGANY(msg,  true);
+		#endif
 	}
 
 	if( okay )
 	{
 		context.ContextFlags = CONTEXT_CONTROL;
 
-		if( !GetThreadContext(hThread, &context) ) okay = false;
+		okay = GetThreadContext(hThread, &context) == TRUE;
+
+		#ifdef _LOGHOOKS
+		LPCSTR msg = okay ? "GetThreadContext call succeeded" : "GetThreadContext call failed";
+		LOGANY(msg,  true);
+		#endif
 
 		if( okay )
 		{
@@ -333,8 +392,11 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 		memcpy((void*)(asmLoadLibrary + 13), &loadLibraryW,   4);
 #elif defined(_M_AMD64)
 		memcpy((void*)(asmLoadLibrary +  2), &currentRIP,     8);
-		memcpy((void*)(asmLoadLibrary + 15), &pLibraryString, 8);
-		memcpy((void*)(asmLoadLibrary + 27), &loadLibraryW,   8);
+		memcpy((void*)(asmLoadLibrary + 21), &pLibraryString, 8);
+		memcpy((void*)(asmLoadLibrary + 31), &loadLibraryW,   8);
+#endif
+#ifdef _LOGHOOKS
+		NtHookEngine::LogDisasm(asmLoadLibrary, codeLength);
 #endif
 	}
 
@@ -345,13 +407,23 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 
 	if( okay )
 	{
-		if( !WriteProcessMemory(hProcess, pLibraryString, (LPCVOID)dllPath, wcslen(dllPath)*sizeof(wchar_t), NULL) ) okay = false;
+		okay = WriteProcessMemory(hProcess, pLibraryString, (LPCVOID)dllPath, wcslen(dllPath)*sizeof(wchar_t), NULL) == TRUE;
+
+		#ifdef _LOGHOOKS
+		LPCSTR msg = okay ? "WriteProcessMemory call for dll path succeeded" : "WriteProcessMemory call for dll path failed";
+		LOGANY(msg,  true);
+		#endif
 	}
 
 	if( okay )
 	{
-//		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) ) okay = false;
-		if( !WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)asmLoadLibrary, (size_t)codeLength, NULL) ) okay = false;
+//		okay = WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) == TRUE;
+		okay = WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)asmLoadLibrary, (size_t)codeLength, NULL) == TRUE;
+
+		#ifdef _LOGHOOKS
+		LPCSTR msg = okay ? "WriteProcessMemory call for code cave succeeded" : "WriteProcessMemory call for code cave failed";
+		LOGANY(msg,  true);
+		#endif
 	}
 
 	if( okay )
@@ -362,8 +434,15 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 #elif defined(_M_AMD64)
 		context.Rip          = (DWORD64)pCodeCave;
 #endif
-		if( !SetThreadContext(hThread, &context) ) okay = false;
+		okay = SetThreadContext(hThread, &context) == TRUE;
+
+		#ifdef _LOGHOOKS
+		LPCSTR msg = okay ? "SetThreadContext call succeeded" : "SetThreadContext call failed";
+		LOGANY(msg,  true);
+		#endif
 	}
+
+	LOGHOOKS("InjectDLLIntoProcess2W exit", false);
 
 	return okay;
 }
@@ -390,6 +469,7 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 //   (is this just a flag to check in bridge code, or a lock or ...?)
 //   (does the final "JumpWrite" need to occur locked somehow?)
 // s ability to re-assemble instructions using relative addressing (or segment-based?, or ...?)
+// o ability to re-assemble instructions using 64 bit rip relative addressing
 // s ability to defer application of hooks for funcs in unloaded modules
 // s hooking of LoadLibrary... funcs to apply deferred hooks
 // o ability to identify the module calling into the hooked func
@@ -400,7 +480,7 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 // o hooking via EAT (this is an injector issue)?
 // o ?
 
-// FOLLOWING OPCODES NEED TO BE RE-ASSEMBLED
+// FOLLOWING OPCODES NEED TO BE RE-ASSEMBLED (for 64 bit, could also have a preceding REX byte)
 //   0F po so
 // o    70   // JO             rel08
 // o    71   // JNO            rel08
@@ -422,8 +502,8 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 // o    E1   // LOOPZ,  LOOPE  rel08
 // o    E2   // LOOP           rel08
 // o    E3   // JCXZ,   JECXZ  rel08
-// s    E8   // CALL           rel16/32 (currently only 32bit only handled)
-// s    E9   // JMP            rel16/32 (currently only 32bit only handled)
+// s    E8   // CALL           rel16/32 (32bit currently handled)
+// s    E9   // JMP            rel16/32 (32bit currently handled)
 // o    EB   // JMP            rel08
 // o 0F 80   // JO             rel16/32
 // o 0F 81   // JNO            rel16/32
@@ -441,6 +521,15 @@ static bool InjectDLLIntoProcess2(HANDLE hProcess, HANDLE hThread, LPCWSTR dllPa
 // o 0F 8D   // JNL, JGE       rel16/32
 // o 0F 8E   // JLE, JNG       rel16/32
 // o 0F 8F   // JNLE, JG       rel16/32
+
+// 64 BIT WIN7 KERNEL32.DLL ISSUES
+// o Many ...A API functions have 2 byte (EBxx) JMPS in the bytes to be overlayed.
+//   For instance, RegGetKeySecurity has JMP 8 as its first instruction. That's followed
+//   by 6 NOP alignment padding bytes and then the instruction JMPd to, which is a
+//   JMP QWORD [RIP+0x7288A] instruction. The JMP 8/NOPs sequence is not hookable with
+//   a 14 byte absolute 64 bit JMP, but adding in the JMP QWORD [RIP+0x7288A] instruction,
+//   it is, since it's 6 bytes in length. Is hooking this instruction sequence valid?
+// o Need to handle RIP based addressing.
 
 namespace NtHookEngine
 {
@@ -848,6 +937,51 @@ void UnhookFunction(ULONG_PTR* Next)
 	}
 }
 
+#if defined(_LOGHOOKS) && defined(GIVE_DECODE_STRS)
+// ----------------------------------------------------------------------------
+void LogDisasm(const BYTE* pCode, UINT codeLen)
+{
+	_DecodedInst daInsts[50];
+	unsigned int daInstsCount = 0;
+
+#if   defined(_M_IX86)
+	_DecodeType  dt           = Decode32Bits;
+	const int    psz          = 8;
+#elif defined(_M_AMD64)
+	_DecodeType  dt           = Decode64Bits;
+	const int    psz          = 16;
+#endif
+
+	_DecodeResult res = distorm_decode(0, pCode, codeLen, dt, daInsts, SIZEOF(daInsts), &daInstsCount);
+
+	if( res != DECRES_INPUTERR )
+	{
+		char      msg[1024],  hex[128];
+		_snprintf(msg, SIZEOF(msg), "***** code asm of %d instructions (%d bytes)", daInstsCount, codeLen);
+		LOGANY   (msg, true);
+
+		const BYTE* pCurInstr;
+		BYTE        instrSize;
+		UINT        codeSize = 0;
+
+		for( UINT di  = 0; di < daInstsCount; di++ )
+		{
+			pCurInstr = pCode + codeSize;
+			instrSize = daInsts[di].size;
+
+			_snprintf(msg, SIZEOF(msg), "    %0*.*p    %s    %s    ; hex=(%s)",
+					  psz, psz, pCurInstr, daInsts[di].mnemonic.p, daInsts[di].operands.p,
+					  str::toHex(hex, pCurInstr, instrSize));
+			LOGANY   (msg, true);
+
+			codeSize += instrSize;
+		}
+
+		LOGANY ("*****", true);
+	}
+}
+#endif
+
 } // NtHookEngine namespace
 
 // ----------------------------------------------------------------------------
@@ -1236,6 +1370,19 @@ int __stdcall WINAPI JPEInject(HANDLE hProcess, HANDLE hThread)
 extern "C" __declspec(dllexport)
 int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 {
+/*
+NOTE: Used this, along with my disasm app, to figure out what the injector's byte
+      code needed to be for 64 bit gcc builds.
+	  It looks like the path parm needs to be loaded into rcx and the LoadLibraryW
+	  api function address needs to be loaded into rax and then rax is called.
+
+#if defined(__MINGW32__) && defined(_M_AMD64)
+	typedef HINSTANCE (__stdcall *tdLoadLibraryW)(LPCWSTR path);
+	tdLoadLibraryW loadLibraryW  = (tdLoadLibraryW)GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryW");
+	LPCWSTR        libraryString = L"C:\\Users\\me\\Desktop\\JauntePE067Nightly\\Toolbox\\Quickie\\JPE\\jauntePE64.dll";
+	loadLibraryW  (libraryString);
+#endif
+*/
 	return 0;
 }
 

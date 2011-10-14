@@ -281,7 +281,7 @@
 					<Add option="-static" />
 					<Add option="--relax" />
 					<Add option="-O" />
-					<Add library="diStorm64" />
+					<Add library="diStormFull64" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>

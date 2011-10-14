@@ -49,12 +49,13 @@ void Init(HMODULE hModule, HWND hDlg, void* PropSheetProc, void* WizardDlgProc, 
 bool Popup(tstring& pkgname, pkgcfg& package);
 
 tstring GetJPESpecialFolder(int folder);
+int     GetRegType(const pkgcfg& package);
 LPARAM  GetUniqueKey(HWND hList);
 
 bool    IsPathIncluded(ctstring& path, const pkgcfg& package);
 bool    IsPathMerged  (ctstring& path, const pkgcfg& package);
 
-int     SetRegType(const pkgcfg& package);
+void    SetSpecialsPortability(pkgcfg& package, ctstring& sfn, ctstring& spath, bool newredird);
 
 };
 

@@ -39,6 +39,7 @@ void    SetLinkInfo(ctstring& pathLink, tstring* pathExe=NULL, tstring* pathWork
 tstring GetSpecialFolder(int s, bool abbrev);
 int     GetSpecialFolder(ctstring& path);
 int     GetSpecialFolder(ctstring& path, tstring& subfold);
+int     GetSpecialFolderGood(int ret);
 int     GetSpecialFolderName(ctstring& name);
 tstring GetSpecialFolderPath(int s);
 

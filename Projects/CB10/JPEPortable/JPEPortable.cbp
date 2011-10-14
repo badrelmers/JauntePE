@@ -136,13 +136,10 @@
 					<Add directory="..\..\..\Source\JPELaunchers\Resource" />
 				</ResourceCompiler>
 				<Linker>
-					<Add option="-static" />
-					<Add option="--relax" />
-					<Add option="-O" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
-					<Variable name="res_defines" value='&quot;-DWINDRES -DNDEBUG -DMINBUILD -DMINB_UC&quot;' />
+					<Variable name="res_defines" value='&quot;-D_M_AMD64 -DWINDRES -DNDEBUG -DMINBUILD -DMINB_UC&quot;' />
 				</Environment>
 			</Target>
 		</Build>
@@ -155,6 +152,9 @@
 		</Compiler>
 		<Linker>
 			<Add option="-s" />
+			<Add option="-static" />
+			<Add option="--relax" />
+			<Add option="-O" />
 			<Add library="shell32" />
 			<Add library="shlwapi" />
 			<Add library="version" />

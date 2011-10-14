@@ -392,7 +392,13 @@ tstring apiHooks::GetDriveDir(const tstrings& dllPaths)
 		tstring apiHooks::GetHookLib() { return _T("jpeMCH.dll");   }
 	#else
 		#ifdef _USEJPENJCT
+			#if   defined(_WIN64)
+			tstring apiHooks::GetHookLib() { return _T("jauntePE64.dll"); }
+			#elif defined(_WIN32)
+			tstring apiHooks::GetHookLib() { return _T("jauntePE32.dll"); }
+			#else
 			tstring apiHooks::GetHookLib() { return _T("jauntePE.dll"); }
+			#endif
 		#else
 			tstring apiHooks::GetHookLib() { return _T("madCHook.dll"); }
 		#endif
@@ -599,58 +605,58 @@ int apiHooks::InjectProcessWithDLL(LPCTSTR appName, DWORD pid, HANDLE hProcess, 
 	}
 #endif
 
-/*	if( type == SCS_WOW_BINARY )
-	{
-		TCHAR dir[MAX_PATH];
-		GetTempPath(SIZEOF(dir), dir);
-		hProc = OpenProcess(PROCESS_ALL_ACCESS, FALSE, dwProcessId);
-		if( hProc ) hProcess = hProc;
-	}*/
+//	if( type == SCS_WOW_BINARY )
+//	{
+//		TCHAR dir[MAX_PATH];
+//		GetTempPath(SIZEOF(dir), dir);
+//		hProc = OpenProcess(PROCESS_ALL_ACCESS, FALSE, dwProcessId);
+//		if( hProc ) hProcess = hProc;
+//	}
 
-/*	#ifdef _USEHOOKDLL
-		#ifdef _USEJPEMCH
-	if( 0 )
-		#else
-			#ifdef _USEMCHPTRS
-	if( 0 )
-			#else
-				#ifdef _USEJPENJCT
-	if( pInjectLib(hProcess) )
-				#else
-	if( pInjectLib((DWORD)hProcess, hookPath.c_str(), 0) == 0 )
-				#endif
-			#endif
-		#endif
-	{
-		ret = 5; // can't inject library into process
-	}
-	else
-	#endif
-	{
-		for( size_t d = 0; d < dllPaths.size(); d++ )
-		{
-			#ifdef _USEJPENJCT
-			#else
-				#ifdef _USEHOOKDLL
-					#ifdef _USEJPEMCH
-			if( pInjectLib(dllPaths[d].c_str(), hProcess, hThread, false) )
-					#else
-			if( pInjectLib((DWORD)hProcess, dllPaths[d].c_str(), 0) == 0 )
-					#endif
-				#else
-					#ifdef _USEOWNINJECT
-			if( !InjectMemoryLibrary(appName, hProcess, dllPaths[d].c_str()) )
-					#else
-			if( !InjectLibrary(hProcess, dllPaths[d].c_str(), 0) )
-					#endif
-				#endif
-			{
-				ret = 3; // can't inject library into process
-				break;
-			}
-			#endif
-		}
-	}*/
+//	#ifdef _USEHOOKDLL
+//		#ifdef _USEJPEMCH
+//	if( 0 )
+//		#else
+//			#ifdef _USEMCHPTRS
+//	if( 0 )
+//			#else
+//				#ifdef _USEJPENJCT
+//	if( pInjectLib(hProcess) )
+//				#else
+//	if( pInjectLib((DWORD)hProcess, hookPath.c_str(), 0) == 0 )
+//				#endif
+//			#endif
+//		#endif
+//	{
+//		ret = 5; // can't inject library into process
+//	}
+//	else
+//	#endif
+//	{
+//		for( size_t d = 0; d < dllPaths.size(); d++ )
+//		{
+//			#ifdef _USEJPENJCT
+//			#else
+//				#ifdef _USEHOOKDLL
+//					#ifdef _USEJPEMCH
+//			if( pInjectLib(dllPaths[d].c_str(), hProcess, hThread, false) )
+//					#else
+//			if( pInjectLib((DWORD)hProcess, dllPaths[d].c_str(), 0) == 0 )
+//					#endif
+//				#else
+//					#ifdef _USEOWNINJECT
+//			if( !InjectMemoryLibrary(appName, hProcess, dllPaths[d].c_str()) )
+//					#else
+//			if( !InjectLibrary(hProcess, dllPaths[d].c_str(), 0) )
+//					#endif
+//				#endif
+//			{
+//				ret = 3; // can't inject library into process
+//				break;
+//			}
+//			#endif
+//		}
+//	}
 
 	for( size_t d = 0; d < dllPaths.size(); d++ )
 	{
@@ -666,17 +672,17 @@ int apiHooks::InjectProcessWithDLL(LPCTSTR appName, DWORD pid, HANDLE hProcess, 
 			break;
 			#endif
 		}
-/*		else
-		if( injector == 1 )
-		{
-			#ifdef _USEOWNINJECT
-			if( !(ret = InjectMemoryLibrary(appName, pid, hProcess, hThread, dllPaths[d].c_str())) )
-			{
-//				ret = 3; // can't inject library into process
-				break;
-			}
-			#endif
-		}*/
+//		else
+//		if( injector == 1 )
+//		{
+//			#ifdef _USEOWNINJECT
+//			if( !(ret = InjectMemoryLibrary(appName, pid, hProcess, hThread, dllPaths[d].c_str())) )
+//			{
+////				ret = 3; // can't inject library into process
+//				break;
+//			}
+//			#endif
+//		}
 	}
 
 #ifdef _USEHOOKDLL
@@ -685,7 +691,203 @@ int apiHooks::InjectProcessWithDLL(LPCTSTR appName, DWORD pid, HANDLE hProcess, 
 
 	return ret;
 }
+/*
+// ----------------------------------------------------------------------------
+int apiHooks::InjectProcessWithDLL(LPCTSTR appName, DWORD pid, HANDLE hProcess, HANDLE hThread, const tstrings& dllPaths, BYTE injector)
+{
+	LPCTSTR dllPath = dllPaths.front().c_str();
 
+//	asmLoadLibrary_start();
+
+#if   defined(_M_IX86)
+	BYTE asmLoadLibrary[] =
+	{
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF (replaced with current IP)
+		0x9c,                         // pushfd
+		0x60,                         // pushad
+		0x68, 0xef, 0xbe, 0xad, 0xde, // push      0xDEADBEEF (replaced with dllPath)
+		0xb8, 0xef, 0xbe, 0xad, 0xde, // mov  eax, 0xDEADBEEF (replaced with LoadLibraryW addr)
+		0xff, 0xd0,                   // call eax
+		0x61,                         // popad
+		0x9d,                         // popfd
+		0xc3                          // ret
+	};
+#elif defined(_M_AMD64)
+//	BYTE asmLoadLibrary[] =
+//	{
+//		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+//		0x48, 0x50,                                                 // push rax
+//		0x9c,                                                       // pushfd
+//		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+//		0x48, 0x50,                                                 // push rax
+//		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+//		0x48, 0xff, 0xd0,                                           // call rax
+//		0x9d,                                                       // popfd
+//		0xc3                                                        // ret
+//	};
+	BYTE asmLoadLibrary[] =
+	{
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0x50,                                                 // push rax
+		0x9c,                                                       // pushfd
+		0x48, 0x51,                                                 // push rcx
+		0x48, 0x83, 0xec, 0x20,                                     // sub  rsp, 32
+		0x48, 0xb9, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rcx, 0xDEADBEEFDEADBEEF
+		0x48, 0xb8, 0xef, 0xbe, 0xad, 0xde, 0xef, 0xbe, 0xad, 0xde, // mov  rax, 0xDEADBEEFDEADBEEF
+		0x48, 0xff, 0xd0,                                           // call rax
+		0x48, 0x83, 0xc4, 0x20,                                     // add  rsp, 32
+		0x48, 0x59,                                                 // pop  rcx
+		0x9d,                                                       // popfd
+		0xc3                                                        // ret
+	};
+#endif
+
+	bool    okay = true;
+
+	CONTEXT context;
+//	DWORD   codeLength     = gasmEnd - gasmStart;
+	DWORD   codeLength     = SIZEOF(asmLoadLibrary);
+	FARPROC loadLibraryW   = 0;
+	PVOID   pLibraryString = NULL;
+	PVOID   pCodeCave      = NULL;
+#if   defined(_M_IX86)
+	DWORD   currentEIP     = 0;
+#elif defined(_M_AMD64)
+	DWORD64 currentRIP     = 0;
+#endif
+//	DWORD   oldProtect     = 0;
+
+//	if( codeLength > 100 ) okay = false;
+
+//	LOGHOOKS("InjectDLLIntoProcess2W entry", false);
+//	LOGHOOKS(dllPath, true);
+
+//	NtHookEngine::LogDisasm(asmLoadLibrary, codeLength);
+
+	if( okay )
+	{
+		loadLibraryW = GetProcAddress(GetModuleHandleA("kernel32.dll"), "LoadLibraryW");
+		okay         = loadLibraryW != NULL;
+
+//		#ifdef _LOGHOOKS
+//		LPCSTR msg = okay ? "LoadLibraryW address fetch succeeded" : "LoadLibraryW address fetch failed";
+//		LOGANY(msg,  true);
+//		#endif
+	}
+
+	if( okay )
+	{
+		pLibraryString = VirtualAllocEx(hProcess, NULL, (size_t)(wcslen(dllPath)+1)*sizeof(wchar_t), MEM_COMMIT, PAGE_READWRITE);
+		okay           = pLibraryString != NULL;
+
+//		#ifdef _LOGHOOKS
+//		LPCSTR msg = okay ? "VirtualAllocEx call for dll path succeeded" : "VirtualAllocEx call for dll path failed";
+//		LOGANY(msg,  true);
+//		#endif
+	}
+
+	if( okay )
+	{
+		pCodeCave = VirtualAllocEx(hProcess, NULL, (size_t)codeLength, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+		okay      = pCodeCave != NULL;
+
+//		#ifdef _LOGHOOKS
+//		LPCSTR msg = okay ? "VirtualAllocEx call for code cave succeeded" : "VirtualAllocEx call for code cave failed";
+//		LOGANY(msg,  true);
+//		#endif
+	}
+
+	if( okay )
+	{
+		context.ContextFlags = CONTEXT_CONTROL;
+
+		okay = GetThreadContext(hThread, &context) == TRUE;
+
+//		#ifdef _LOGHOOKS
+//		LPCSTR msg = okay ? "GetThreadContext call succeeded" : "GetThreadContext call failed";
+//		LOGANY(msg,  true);
+//		#endif
+
+		if( okay )
+		{
+#if   defined(_M_IX86)
+			currentEIP = context.Eip;
+#elif defined(_M_AMD64)
+			currentRIP = context.Rip;
+#endif
+//			oldProtect = 0;
+		}
+	}
+
+//	if( okay )
+//	{
+//		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, PAGE_EXECUTE_READWRITE, &oldProtect) ) okay = false;
+//	}
+
+	if( okay )
+	{
+//		memcpy((void*)(gasmStart +  1), &currentEIP,     4);
+//		memcpy((void*)(gasmStart +  8), &pLibraryString, 4);
+//		memcpy((void*)(gasmStart + 13), &loadLibraryW,   4);
+#if   defined(_M_IX86)
+		memcpy((void*)(asmLoadLibrary +  1), &currentEIP,     4);
+		memcpy((void*)(asmLoadLibrary +  8), &pLibraryString, 4);
+		memcpy((void*)(asmLoadLibrary + 13), &loadLibraryW,   4);
+#elif defined(_M_AMD64)
+		memcpy((void*)(asmLoadLibrary +  2), &currentRIP,     8);
+		memcpy((void*)(asmLoadLibrary + 21), &pLibraryString, 8);
+		memcpy((void*)(asmLoadLibrary + 31), &loadLibraryW,   8);
+#endif
+//		NtHookEngine::LogDisasm(asmLoadLibrary, codeLength);
+	}
+
+//	if( okay )
+//	{
+//		if( !VirtualProtect((LPVOID)gasmStart, (size_t)codeLength, oldProtect, &oldProtect) ) okay = false;
+//	}
+
+	if( okay )
+	{
+		okay = WriteProcessMemory(hProcess, pLibraryString, (LPCVOID)dllPath, wcslen(dllPath)*sizeof(wchar_t), NULL) == TRUE;
+
+//		#ifdef _LOGHOOKS
+//		LPCSTR msg = okay ? "WriteProcessMemory call for dll path succeeded" : "WriteProcessMemory call for dll path failed";
+//		LOGANY(msg,  true);
+//		#endif
+	}
+
+	if( okay )
+	{
+//		okay = WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)gasmStart, (size_t)codeLength, NULL) == TRUE;
+		okay = WriteProcessMemory(hProcess, pCodeCave, (LPCVOID)asmLoadLibrary, (size_t)codeLength, NULL) == TRUE;
+
+//		#ifdef _LOGHOOKS
+//		LPCSTR msg = okay ? "WriteProcessMemory call for code cave succeeded" : "WriteProcessMemory call for code cave failed";
+//		LOGANY(msg,  true);
+//		#endif
+	}
+
+	if( okay )
+	{
+		context.ContextFlags = CONTEXT_CONTROL;
+#if   defined(_M_IX86)
+		context.Eip          = PtrToUlong(pCodeCave);
+#elif defined(_M_AMD64)
+		context.Rip          = (DWORD64)pCodeCave;
+#endif
+		okay = SetThreadContext(hThread, &context) == TRUE;
+
+//		#ifdef _LOGHOOKS
+//		LPCSTR msg = okay ? "SetThreadContext call succeeded" : "SetThreadContext call failed";
+//		LOGANY(msg,  true);
+//		#endif
+	}
+
+//	LOGHOOKS("InjectDLLIntoProcess2W exit", false);
+
+	return okay ? 0 : 1;
+}*/
+/*
 // ----------------------------------------------------------------------------
 int apiHooks::UnjectProcess(LPCTSTR appName, HANDLE hProcess, const tstrings& dllPaths)
 {
@@ -755,13 +957,13 @@ int apiHooks::UnjectProcess(LPCTSTR appName, HANDLE hProcess, const tstrings& dl
 #endif
 
 	return ret;
-}
-
+}*/
+/*
 // ----------------------------------------------------------------------------
 int apiHooks::BuildExecutableWithDLL(LPCTSTR appPath, bool forceBuild, LPCTSTR dllFile)
 {
 	return 14;
-}
+}*/
 /*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -1287,12 +1489,12 @@ static int InjectMemoryLibrary(LPCTSTR appName, DWORD pid, HANDLE hProcess, HAND
 
 	return ret;
 }*/
-
+/*
 // ----------------------------------------------------------------------------
 static bool UnjectMemoryLibrary(LPCTSTR appName, HANDLE hProcess, LPCTSTR libPath, DWORD timeOut)
 {
 	return false;
-}
+}*/
 /*
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

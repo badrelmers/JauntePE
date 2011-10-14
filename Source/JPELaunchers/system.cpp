@@ -54,6 +54,7 @@
 #endif // (_WIN32_WINNT >= 0x0500)
 #endif // _MSC_VER
 
+#ifndef MINBUILD
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 void system::ExeVerInfo(ctstring& path, tstring& version, tstrings& information)
@@ -117,6 +118,7 @@ void system::ExeVerInfo(ctstring& path, tstring& version, tstrings& information)
 			information.push_back(_T(""));
 	}
 }
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -138,6 +140,7 @@ bool system::GetBinaryType(LPCTSTR path, DWORD& type)
 	return ret;
 }
 
+#ifndef MINBUILD
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 UINT_PTR CALLBACK system::GetFNHookProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -262,7 +265,9 @@ tstring system::GetOpenFile(HWND hWnd, LPCTSTR* extID, LPCTSTR* ext, int numExt,
 
 	return tstring(path);
 }
+#endif
 
+#ifndef MINBUILD
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 HWND system::GetPopup(HWND hParent)
@@ -290,6 +295,7 @@ BOOL CALLBACK system::GetPopupProc(HWND hWnd, LPARAM lParam)
 
 	return TRUE;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -424,6 +430,8 @@ bool system::IsOSXPPlus()
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifndef MINBUILD
+// ----------------------------------------------------------------------------
 tstring system::PathAbsToRel(ctstring& fromPath, bool fromIsDir, ctstring& toPath, bool toIsDir)
 {
 	TCHAR relpath[MAX_PATH];
@@ -436,6 +444,7 @@ tstring system::PathAbsToRel(ctstring& fromPath, bool fromIsDir, ctstring& toPat
 
 	return relpath;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 tstring system::PathDetokenize(ctstring& path)
@@ -502,10 +511,10 @@ bool system::PathIsExecutable(ctstring& path)
 	{
 		DWORD type;
 		ret = GetBinaryType(path.c_str(), type);
-#if   defined(_WIN32)
-		ret = ret && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
-#elif defined(_WIN64)
+#if   defined(_WIN64)
 		ret = ret && ((type == SCS_32BIT_BINARY) || (type == SCS_64BIT_BINARY));
+#elif defined(_WIN32)
+		ret = ret && ((type == SCS_32BIT_BINARY) || (type == SCS_WOW_BINARY));
 #else
 		ret = false;
 #endif
@@ -643,6 +652,7 @@ astring system::WCharToChar(cwstring& wstr)
 	return ret;
 }
 
+#ifndef MINBUILD
 // ----------------------------------------------------------------------------
 bool system::VolumeInfo(TCHAR dev, tstring& volume, tstring& serial)
 {
@@ -704,6 +714,7 @@ bool system::VolumeInfo(TCHAR dev, tstring& volume, tstring& serial)
 
 	return typ == DRIVE_FIXED;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

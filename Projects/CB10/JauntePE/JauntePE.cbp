@@ -121,6 +121,7 @@
 			<Add option="-s" />
 			<Add library="comctl32" />
 			<Add library="comdlg32" />
+			<Add library="ole32" />
 			<Add library="shell32" />
 			<Add library="shlwapi" />
 			<Add library="uxtheme" />
@@ -172,6 +173,8 @@
 		<Unit filename="..\..\..\Source\JauntePE\locale.h" />
 		<Unit filename="..\..\..\Source\JauntePE\main.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\main.h" />
+		<Unit filename="..\..\..\Source\JauntePE\msgDlg.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\msgDlg.h" />
 		<Unit filename="..\..\..\Source\JauntePE\msiX.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\msiX.h" />
 		<Unit filename="..\..\..\Source\JauntePE\path.cpp" />
@@ -196,10 +199,14 @@
 		<Unit filename="..\..\..\Source\JauntePE\string.h" />
 		<Unit filename="..\..\..\Source\JauntePE\support.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\support.h" />
+		<Unit filename="..\..\..\Source\JauntePE\syncDirs.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\syncDirs.h" />
 		<Unit filename="..\..\..\Source\JauntePE\treeView.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\treeView.h" />
 		<Unit filename="..\..\..\Source\JauntePE\version.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\version.h" />
+		<Unit filename="..\..\..\Source\JauntePE\waitDlg.cpp" />
+		<Unit filename="..\..\..\Source\JauntePE\waitDlg.h" />
 		<Unit filename="..\..\..\Source\JauntePE\zip.cpp" />
 		<Unit filename="..\..\..\Source\JauntePE\zip.h" />
 		<Extensions>

@@ -2347,6 +2347,10 @@ SOURCE=..\..\..\Source\jauntePErt\Resource\manifest.bin
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\Source\jauntePErt\Resource\manifest64.bin
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\Source\jauntePErt\Resource\registry.ico
 # End Source File
 # Begin Source File

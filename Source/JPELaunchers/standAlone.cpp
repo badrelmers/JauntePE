@@ -418,7 +418,8 @@ bool standAlone::LaunchJobWait(HANDLE hProcess)
 			{
 				if( AssignProcessToJobObject(hJob, hProcess) )
 				{
-					DWORD       nbt = 0, ck = 0;
+					DWORD       nbt = 0;
+					ULONG_PTR   ck  = 0;
 					OVERLAPPED* pO  = NULL;
 
 					while( true )
@@ -730,7 +731,13 @@ void standAlone::GetRunOpts(LPCTSTR iniRelDir, runOpts& runopts)
 		jkvBool, _T("ExeDir"),        &exedir,
 		jkvByte, _T("InjectOnly"),    &injectonly,
 		jkvByte, _T("Injector"),      &injector,
+#if   defined(_WIN64)
+		jkvTStr, _T("JPERuntime64"),  &jperuntime,
+#elif defined(_WIN32)
+		jkvTStr, _T("JPERuntime32"),  &jperuntime,
+#else
 		jkvTStr, _T("JPERuntime"),    &jperuntime,
+#endif
 		jkvTStr, _T("JPERuntimeIni"), &jperuntimeini,
 		jkvTStr, _T("JPERuntimeReg"), &jperuntimereg,
 		jkvTStr, _T("JPERuntimeWFS"), &jperuntimewfs,

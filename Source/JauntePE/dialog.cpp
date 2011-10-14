@@ -307,7 +307,7 @@ LPCDLGTEMPLATE dlg::Load(HINSTANCE hMod, uint dlgID, HFONT hFontToUse)
 		}
 	}
 
-	UnlockResource(hGlb);
+//	UnlockResource(hGlb);
 	FreeResource(hGlb);
 
 	return (LPCDLGTEMPLATE)ret;

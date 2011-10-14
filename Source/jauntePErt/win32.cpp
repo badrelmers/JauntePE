@@ -1055,7 +1055,8 @@ void BegSerialize(LPCSTR name, void* pBeg)
 		if( (char *)gsHooker )
 			strcpy((char *)gsHooker, name ? name : "<unknown>");
 
-		gpHookAddr = pBeg ? (DWORD)pBeg : (DWORD)0;
+//		gpHookAddr = pBeg ? (DWORD)pBeg : (DWORD)0;
+		gpHookAddr = pBeg ? (ULONG_PTR)pBeg : (ULONG_PTR)0;
 	}
 #endif
 
@@ -2145,10 +2146,10 @@ bool IsDevicePath(LPCWSTR path)
 bool IsExecutable(LPCSTR fileName)
 {
 	DWORD  typ;
-#if   defined(_WIN32)
-	BOOL   exe =  ntGetBinaryTypeA(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_WOW_BINARY));
-#elif defined(_WIN64)
+#if   defined(_WIN64)
 	BOOL   exe =  ntGetBinaryTypeA(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_64BIT_BINARY));
+#elif defined(_WIN32)
+	BOOL   exe =  ntGetBinaryTypeA(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_WOW_BINARY));
 #else
 	BOOL   exe =  FALSE;
 #endif
@@ -2166,10 +2167,10 @@ bool IsExecutable(LPCSTR fileName)
 bool IsExecutable(LPCWSTR fileName)
 {
 	DWORD  typ;
-#if   defined(_WIN32)
-	BOOL   exe =  ntGetBinaryTypeW(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_WOW_BINARY));
-#elif defined(_WIN64)
+#if   defined(_WIN64)
 	BOOL   exe =  ntGetBinaryTypeW(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_64BIT_BINARY));
+#elif defined(_WIN32)
+	BOOL   exe =  ntGetBinaryTypeW(fileName, &typ) && ((typ == SCS_32BIT_BINARY) || (typ == SCS_WOW_BINARY));
 #else
 	BOOL   exe =  FALSE;
 #endif
@@ -2364,12 +2365,14 @@ void LogIt(LPCSTR str, HWND hWnd, LPCSTR cname, bool indent)
 		else
 		{
 			CHAR aname[256];
-			if( GlobalGetAtomNameA(LOWORD((DWORD)cname), aname, SIZEOF(aname)) )
+//			if( GlobalGetAtomNameA(LOWORD((DWORD)cname), aname, SIZEOF(aname)) )
+			if( GlobalGetAtomNameA(LOWORD(PtrToUlong(cname)), aname, SIZEOF(aname)) )
 				*smsg += aname;
 			else
 			{
 				CHAR     xcnm[16];
-				_snprintf(xcnm, SIZEOF(xcnm), "%8.8X", (ATOM)cname);
+//				_snprintf(xcnm, SIZEOF(xcnm), "%8.8X", (ATOM)cname);
+				_snprintf(xcnm, SIZEOF(xcnm), "%8.8X", PtrToUlong(cname));
 				*smsg += xcnm;
 			}
 		}
@@ -2415,12 +2418,14 @@ void LogIt(LPCWSTR str, HWND hWnd, LPCWSTR cname, bool indent)
 		else
 		{
 			WCHAR wname[256];
-			if( GlobalGetAtomNameW(LOWORD((DWORD)cname), wname, SIZEOF(wname)) )
+//			if( GlobalGetAtomNameW(LOWORD((DWORD)cname), wname, SIZEOF(wname)) )
+			if( GlobalGetAtomNameW(LOWORD(PtrToUlong(cname)), wname, SIZEOF(wname)) )
 				*smsg += wname;
 			else
 			{
 				WCHAR    xcnm[16];
-				_snwprintf(xcnm, SIZEOF(xcnm), L"%8.8X", (ATOM)cname);
+//				_snwprintf(xcnm, SIZEOF(xcnm), L"%8.8X", (ATOM)cname);
+				_snwprintf(xcnm, SIZEOF(xcnm), L"%8.8X",  PtrToUlong(cname));
 				*smsg += xcnm;
 			}
 		}
@@ -2492,9 +2497,9 @@ HANDLE LogRet(HANDLE ret)
 }
 
 // ----------------------------------------------------------------------------
-inline ATOM    LogRet(ATOM    ret) { return (ATOM)   LogRet((HANDLE)ret); }
-inline DWORD   LogRet(DWORD   ret) { return (DWORD)  LogRet((HANDLE)ret); }
-inline HMODULE LogRet(HMODULE ret) { return (HMODULE)LogRet((HANDLE)ret); }
+inline ATOM    LogRet(ATOM    ret) { return (ATOM)   PtrToUlong(LogRet((HANDLE)ret)); }
+inline DWORD   LogRet(DWORD   ret) { return (DWORD)  PtrToUlong(LogRet((HANDLE)ret)); }
+inline HMODULE LogRet(HMODULE ret) { return (HMODULE)           LogRet((HANDLE)ret ); }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -2570,10 +2575,10 @@ HANDLE LogRet(HANDLE ret, DWORD err)
 }
 
 // ----------------------------------------------------------------------------
-inline ATOM    LogRet(ATOM    ret, DWORD err) { return (ATOM)   LogRet((HANDLE)ret, err); }
-inline DWORD   LogRet(DWORD   ret, DWORD err) { return (DWORD)  LogRet((HANDLE)ret, err); }
-inline HMODULE LogRet(HMODULE ret, DWORD err) { return (HMODULE)LogRet((HANDLE)ret, err); }
-inline UINT    LogRet(UINT    ret, DWORD err) { return (UINT)   LogRet((HANDLE)ret, err); }
+inline ATOM    LogRet(ATOM    ret, DWORD err) { return (ATOM)   PtrToUlong(LogRet((HANDLE)ret, err)); }
+inline DWORD   LogRet(DWORD   ret, DWORD err) { return (DWORD)  PtrToUlong(LogRet((HANDLE)ret, err)); }
+inline HMODULE LogRet(HMODULE ret, DWORD err) { return (HMODULE)           LogRet((HANDLE)ret, err ); }
+inline UINT    LogRet(UINT    ret, DWORD err) { return (UINT)   PtrToUlong(LogRet((HANDLE)ret, err)); }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

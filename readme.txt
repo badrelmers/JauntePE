@@ -10,11 +10,48 @@ with VC++ 6.0. The only testing done for those builds was with the executables
 included in the JPE 0.6.0 "nightly" distros. No guarantees of any kind are made
 for any of the builds.
 
-The last checkin made by redllar on July 22, 2011 includes a number of mods to
+--------------------------------------------------------------------------------
+The checkin made by redllar on October 14, 2011 includes a number of mods to
+all of the executables for this project for new functionality not found in the
+"nightly" distribution.
+
+More work was done on 64 bit app support via mingw64/gcc. The JauntePE gui was
+modified to support both 32 bit and 64 bit apps in the same package, as was the
+launcher and the runtime. All seems to be working okay except for the runtime.
+The runtime's 64 bit injector code seems to be working fine but the 64 bit api
+hooking needs a lot of work or replacement, as it's causing the runtime
+initialization to crash during the application of the api hooks. See the
+jauntePErt::main.cpp source file for more info on the reasons why and a possible
+solution using a different api hooking library.
+
+The gui now expects there to be a JPEPortable32.exe and a JPEPortable64.exe in
+the Toolbox folder. It also expects there to be a jauntePE32.dll and a
+jauntePE64.dll in each of the Runtime\jauntePE\log and min folders.
+
+The portable file system hierarchy, package configs, and jauntePE runtime were
+also modified to better support portability across config types and OS versions,
+especially with regards to CDrive and Users folders app use.
+
+There are also a number of miscellaneous enhancements as well as continued work
+on previously added enhancements. Some are in a useable state now. Some are not.
+
+Due to these significant changes, there currently is no support for editing
+and/or upgrading packages built outside of this version. Hopefully this will be
+added later but not before the 64 bit app support is "put to bed."
+
+--------------------------------------------------------------------------------
+The checkin made by redllar on July 22, 2011 includes a number of mods to
 the JPE gui for new functionality not found in the "nightly" distribution.
+
 There were also a number of simple mods made to make the entire codebase build-
 able using mingw32/gcc, as well as some mods to begin adding 64 bit support
 using mingw64/gcc. None of these mods were ever tested.
+
+--------------------------------------------------------------------------------
+A Testbed folder is available for running tests for a distro-type folder layout.
+Copy your built JauntePE.exe to that folder. Copy your built JPEPortable.exe to
+the Toolbox folder. Copy your built jauntePE.dlls to the appropriate Runtime
+jauntePE version subfolder.
 
 --------------------------------------------------------------------------------
 - VC++ 6.0 usage

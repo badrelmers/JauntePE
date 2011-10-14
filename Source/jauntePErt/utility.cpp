@@ -222,7 +222,7 @@ inline wchar_t* tcsmaxcpy(wchar_t* dest, const wchar_t* sorc, DWORD slen, DWORD 
 }
 
 // ----------------------------------------------------------------------------
-char* toHex(char* str, BYTE* chr, size_t size)
+char* toHex(char* str, const BYTE* chr, size_t size)
 {
 	if( str )
 	{
