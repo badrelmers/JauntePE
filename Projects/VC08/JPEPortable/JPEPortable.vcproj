@@ -79,7 +79,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile=".\ReleaseA/JPEPortable.exe"
+				OutputFile=".\ReleaseA/JPEPortable32.exe"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
 				AdditionalLibraryDirectories="..\_lib"
@@ -181,7 +181,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile=".\ReleaseU/JPEPortable.exe"
+				OutputFile=".\ReleaseU/JPEPortable32.exe"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
 				AdditionalLibraryDirectories="..\_lib"
@@ -284,7 +284,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile=".\DebugA/JPEPortable.exe"
+				OutputFile=".\DebugA/JPEPortable32.exe"
 				LinkIncremental="2"
 				SuppressStartupBanner="true"
 				AdditionalLibraryDirectories="..\_lib"
@@ -389,7 +389,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile=".\DebugU/JPEPortable.exe"
+				OutputFile=".\DebugU/JPEPortable32.exe"
 				LinkIncremental="2"
 				SuppressStartupBanner="true"
 				AdditionalLibraryDirectories="..\_lib"

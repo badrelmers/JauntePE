@@ -7,7 +7,7 @@
 		<Option compiler="gcc" />
 		<Build>
 			<Target title="ReleaseDrv Win32">
-				<Option output="ReleaseDrv\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseDrv\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseDrv" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -26,7 +26,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -34,7 +36,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseNTO Win32">
-				<Option output="ReleaseNTO\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseNTO\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseNTO" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -54,7 +56,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -62,7 +66,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseMin Win32">
-				<Option output="ReleaseMin\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseMin\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseMin" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -81,7 +85,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -89,7 +95,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseLrg Win32">
-				<Option output="ReleaseLrg\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseLrg\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseLrg" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -109,7 +115,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -117,7 +125,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseWFS Win32">
-				<Option output="ReleaseWFS\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseWFS\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseWFS" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -136,7 +144,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -144,7 +154,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseReg Win32">
-				<Option output="ReleaseReg\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseReg\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseReg" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -163,7 +173,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -171,7 +183,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseLog Win32">
-				<Option output="ReleaseLog\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseLog\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseLog" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -191,7 +203,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -199,7 +213,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseDef Win32">
-				<Option output="ReleaseDef\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseDef\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseDef" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -219,7 +233,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -227,7 +243,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseShl Win32">
-				<Option output="ReleaseShl\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseShl\jauntePE32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseShl" />
 				<Option type="3" />
 				<Option compiler="gcc" />
@@ -246,7 +262,9 @@
 					<Add directory="..\..\..\Source\jauntePErt\Resource" />
 				</ResourceCompiler>
 				<Linker>
+					<Add library="MinHook" />
 					<Add library="diStorm" />
+					<Add library="diStormFull" />
 					<Add directory="..\_lib" />
 				</Linker>
 				<Environment>
@@ -254,14 +272,13 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseMin Win64">
-				<Option output="ReleaseMin64\jauntePE" prefix_auto="1" extension_auto="1" />
+				<Option output="ReleaseMin64\jauntePE64" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseMin64" />
 				<Option type="3" />
 				<Option compiler="gnu_gcc_64_compiler" />
 				<Option createDefFile="1" />
 				<Option createStaticLib="1" />
 				<Compiler>
-					<Add option="-march=athlon64" />
 					<Add option="-fno-rtti" />
 					<Add option="-fmerge-all-constants" />
 					<Add option="-fshort-enums" />
@@ -281,6 +298,11 @@
 					<Add option="-static" />
 					<Add option="--relax" />
 					<Add option="-O" />
+					<Add option="--kill-at" />
+					<Add option="--strip-all" />
+					<Add option="-Ur" />
+					<Add library="MinHook64" />
+					<Add library="diStorm64" />
 					<Add library="diStormFull64" />
 					<Add directory="..\_lib" />
 				</Linker>
@@ -288,14 +310,121 @@
 					<Variable name="res_defines" value='&quot;-D_MINBUILD -DNDEBUG&quot;' />
 				</Environment>
 			</Target>
+			<Target title="ReleaseDbg Win32">
+				<Option output="ReleaseDbg\jauntePE32" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseDbg" />
+				<Option type="3" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-D_WIN32" />
+					<Add option="-D_FULBUILD" />
+					<Add option="-D_LOGBUILD" />
+					<Add option="-D_LOGDEBUG" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add library="MinHook" />
+					<Add library="diStormFull" />
+					<Add library="diStorm" />
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_FULBUILD -D_DBGBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseLog Win64">
+				<Option output="ReleaseLog64\jauntePE64" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseLog64" />
+				<Option type="3" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-fno-rtti" />
+					<Add option="-fmerge-all-constants" />
+					<Add option="-fshort-enums" />
+					<Add option="-fshort-wchar" />
+					<Add option="-D_M_AMD64" />
+					<Add option="-DWIN64" />
+					<Add option="-D_WIN64" />
+					<Add option="-D_FULBUILD" />
+					<Add option="-D_LOGBUILD" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add option="-static" />
+					<Add option="--relax" />
+					<Add option="-O" />
+					<Add option="--kill-at" />
+					<Add library="MinHook64" />
+					<Add library="diStorm64" />
+					<Add library="diStormFull64" />
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_FULBUILD -D_LOGBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
+			<Target title="ReleaseDbg Win64">
+				<Option output="ReleaseDbg64\jauntePE64" prefix_auto="1" extension_auto="1" />
+				<Option object_output="ReleaseDbg64" />
+				<Option type="3" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Option createDefFile="1" />
+				<Option createStaticLib="1" />
+				<Compiler>
+					<Add option="-fno-rtti" />
+					<Add option="-fmerge-all-constants" />
+					<Add option="-fshort-enums" />
+					<Add option="-fshort-wchar" />
+					<Add option="-D_M_AMD64" />
+					<Add option="-DWIN64" />
+					<Add option="-D_WIN64" />
+					<Add option="-D_FULBUILD" />
+					<Add option="-D_LOGBUILD" />
+					<Add option="-D_LOGDEBUG" />
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</Compiler>
+				<ResourceCompiler>
+					<Add directory="..\_lib" />
+					<Add directory="..\..\..\Source\jauntePErt\Resource" />
+				</ResourceCompiler>
+				<Linker>
+					<Add option="-static" />
+					<Add option="--relax" />
+					<Add option="-O" />
+					<Add option="--kill-at" />
+					<Add library="MinHook64" />
+					<Add library="diStormFull64" />
+					<Add library="diStorm64" />
+					<Add directory="..\_lib" />
+				</Linker>
+				<Environment>
+					<Variable name="res_defines" value='&quot;-D_FULBUILD -D_DBGBUILD -D_PWDBUILD -DNDEBUG&quot;' />
+				</Environment>
+			</Target>
 		</Build>
 		<VirtualTargets>
-			<Add alias="All" targets="ReleaseDrv Win32;ReleaseNTO Win32;ReleaseMin Win32;ReleaseLrg Win32;ReleaseWFS Win32;ReleaseReg Win32;ReleaseLog Win32;ReleaseDef Win32;ReleaseShl Win32;ReleaseMin Win64;" />
+			<Add alias="All" targets="ReleaseDrv Win32;ReleaseNTO Win32;ReleaseMin Win32;ReleaseLrg Win32;ReleaseWFS Win32;ReleaseReg Win32;ReleaseLog Win32;ReleaseDef Win32;ReleaseShl Win32;ReleaseMin Win64;ReleaseDbg Win32;ReleaseLog Win64;ReleaseDbg Win64;" />
 		</VirtualTargets>
 		<Compiler>
 			<Add option="-fexpensive-optimizations" />
 			<Add option="-Os" />
-			<Add option="-w" />
 			<Add option="-DNDEBUG" />
 			<Add option="-D_WINDOWS" />
 			<Add option="-D_USRDLL" />

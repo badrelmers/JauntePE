@@ -1139,7 +1139,7 @@ int DlgBoxFndRet(HINSTANCE hInstance, HRSRC hResInfo)
 {
 	HGLOBAL hResData = hResInfo ? LoadResource  (hInstance, hResInfo) : NULL;
 	LPVOID  pData    = hResData ? LockResource  (hResData)            : NULL;
-	DWORD   sData    = hResInfo ? SizeofResource(hInstance, hResInfo) : NULL;
+	DWORD   sData    = hResInfo ? SizeofResource(hInstance, hResInfo) : 0;
 
 	return DlgBoxFndMatch(pData, sData);
 }

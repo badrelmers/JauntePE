@@ -611,14 +611,14 @@ DWORD DiscoverIt(DWORD hash, HKEY hKey, LPCVOID subKey, LPCSTR func, BYTE action
 }
 
 // ----------------------------------------------------------------------------
-#define REGDISCVNEW(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 0, false, 0, NULL, NULL, NULL, false) : 0
-#define REGDISCVOPN(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 1, false, 0, NULL, NULL, NULL, false) : 0
-#define REGDISCVMOD(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 2, false, 0, NULL, NULL, NULL, false) : 0
-#define REGDISCVDEL(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 3, false, 0, NULL, NULL, NULL, false) : 0
-#define REGREDIRNEW(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 0, true,  0, NULL, NULL, NULL, false) : 0
-#define REGREDIROPN(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 1, true,  0, NULL, NULL, NULL, false) : 0
-#define REGREDIRMOD(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 2, true,  0, NULL, NULL, NULL, false) : 0
-#define REGREDIRDEL(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 3, true,  0, NULL, NULL, NULL, false) : 0
+#define REGDISCVNEW(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 0, false, 0, NULL, NULL, 0, false) : 0
+#define REGDISCVOPN(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 1, false, 0, NULL, NULL, 0, false) : 0
+#define REGDISCVMOD(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 2, false, 0, NULL, NULL, 0, false) : 0
+#define REGDISCVDEL(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 3, false, 0, NULL, NULL, 0, false) : 0
+#define REGREDIRNEW(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 0, true,  0, NULL, NULL, 0, false) : 0
+#define REGREDIROPN(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 1, true,  0, NULL, NULL, 0, false) : 0
+#define REGREDIRMOD(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 2, true,  0, NULL, NULL, 0, false) : 0
+#define REGREDIRDEL(h, k, s, f) gPipeData.discovery ? DiscoverIt(h, k, s, f, 3, true,  0, NULL, NULL, 0, false) : 0
 
 #define REGDISCVNVL(h, k, s, f, t, n, d, l, r) gPipeData.discovery ? DiscoverIt(h, k, s, f, 0, false, (BYTE)t, n, d,    l, r)     : 0
 #define REGDISCVOVL(h, k, s, f, t, n, d, l, r) gPipeData.discovery ? DiscoverIt(h, k, s, f, 1, false, (BYTE)t, n, d,    l, r)     : 0

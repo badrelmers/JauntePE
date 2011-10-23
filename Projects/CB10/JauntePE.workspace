@@ -2,8 +2,9 @@
 <CodeBlocks_workspace_file>
 	<Workspace title="JauntePE workspace">
 		<Project filename="_lib/diStorm3/diStorm3.cbp" />
+		<Project filename="_lib/MinHook/MinHook.cbp" active="1" />
 		<Project filename="JauntePE/JauntePE.cbp" />
-		<Project filename="jauntePErt/jauntePErt.cbp" active="1" />
+		<Project filename="jauntePErt/jauntePErt.cbp" />
 		<Project filename="JPEALMaker/JPEALMaker.cbp" />
 		<Project filename="JPEBuilder/JPEBuilder.cbp" />
 		<Project filename="JPECmdline/JPECmdline.cbp" />

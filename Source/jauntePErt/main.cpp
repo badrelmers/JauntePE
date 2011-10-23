@@ -40,19 +40,7 @@
 #define astring   std::string
 #define SIZEOF(a) sizeof(a)/sizeof(a[0])
 
-void LogToIni(LPCSTR msg, bool indent)
-{
-	static size_t glogToIni = 0;
-
-	if( msg && *msg )
-	{
-		CHAR      key[128], *tab = "";
-		_snprintf(key, SIZEOF(key), "%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
-		if( indent ) tab = "    ";
-		astring      str = astring(key) + "=" + tab + msg + "\n";
-		OutputDebugStringA(str.c_str());
-	}
-}
+void LogToIni(LPCSTR msg, bool indent);
 
 extern "C" BOOL APIENTRY DllMain(HINSTANCE hModule, DWORD reason, VOID* resv)
 {
@@ -68,6 +56,20 @@ extern "C" BOOL APIENTRY DllMain(HINSTANCE hModule, DWORD reason, VOID* resv)
 
 	LogToIni(msg, false);
 	return TRUE;
+}
+
+void LogToIni(LPCSTR msg, bool indent)
+{
+	static size_t glogToIni = 0;
+
+	if( msg && *msg )
+	{
+		CHAR      key[128], *tab = "";
+		_snprintf(key, SIZEOF(key), "%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
+		if( indent ) tab = "    ";
+		astring      str = astring(key) + "=" + tab + msg + "\n";
+		OutputDebugStringA(str.c_str());
+	}
 }
 
 extern "C" __declspec(dllexport)
@@ -102,12 +104,6 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 //#define _JPEBUILD  0x00050201 // 0.5.* are the latest builds using the MadCodeHook library
   #define _JPEBUILD  0x00060000 // 0.6.* are the latest builds not using the MadCodeHook library
 
-//#if defined(_M_AMD64) && defined(_MINBUILD)
-//#undef  _MINBUILD
-//#define _FULBUILD
-//#define _LOGBUILD
-//#endif
-
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #define  APPNAMEA   "JauntePE"
@@ -126,14 +122,15 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #define  JPEFILEA   "jauntepe.dll"   // must be in lowercase
 #endif
 
-// Mutually exclusive api hooking methods (only USEMADCHOOK and USENTHOOKENGINE are up-to-date)
+// Mutually exclusive api hooking methods (only USEMADCHOOK, USENTHOOKENGINE, and USEMINHOOKLIB are up-to-date)
 
-#undef  _USEDETOURS      // use the MS Detours  library
+#undef  _USEDETOURS      // use the MS Detours library
 #undef  _USEJPEMCH       // use the MadCodeHook library via a JPE runtime dll
 #undef  _USEMADCHOOK     // use the MadCodeHook library
 #undef  _USEMCHDLL       // use the MadCodeHook runtime dll
 #undef  _USEMCHPTRS      // use the MadCodeHook function pointers set via LoadLibrary
 #undef  _USENTHOOKENGINE // use the built-in functionality based on the NtHookEngine code
+#undef  _USEMINHOOKLIB   // use the MinHook library
 
 // Build switches for including various plugin-spanning functionality
 
@@ -196,7 +193,8 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #undef   REDIRPRF                   // comment out to get an idea of how much ini profile hooking costs
 #define _USENTDLL                   // hook some of the ntdll api functions
 #define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
-#define _USENTHOOKENGINE            // open sourced "replacement" for MadCodeHook functionality
+#undef  _USENTHOOKENGINE            // use the built-in functionality based on the NtHookEngine code
+#define _USEMINHOOKLIB              // use the MinHook library
 #undef   USENEWSFSEARCH1            // new algo using binary search to find the best match special folder (not complete)
 #undef   USENEWSFSEARCH2            // new algo using std::map list to find the best match special folder (not complete)
 #undef   USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
@@ -241,16 +239,16 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 //#endif
 
 #ifdef  _USENTHOOKENGINE
-#undef  _MODBUILD  // all the embedded hook lib build types need this for now
+#undef  _MODBUILD  // all the non-MCH hook lib build types need this for now
+#undef   DEFERHKS  // can't support this 100% yet (need to research delayed loading)
+#endif
+
+#ifdef  _USEMINHOOKLIB
+#undef  _MODBUILD  // all the non-MCH hook lib build types need this for now
 #undef   DEFERHKS  // can't support this 100% yet (need to research delayed loading)
 #endif
 
 // Build switches that define what log-build log output gets included/excluded
-
-#define _LOGDEBUG
-#if     _JPEBUILD == 0x00060000 // log is built as minbuild + basic logging (but not debug logging)
-#undef  _LOGDEBUG               // comment out this to get 0.6.x debug logging version (for now)
-#endif
 
 #ifdef  _LOGBUILD
 #ifdef  _LOGDEBUG
@@ -462,7 +460,11 @@ extern "C" BOOL APIENTRY DllMain(HINSTANCE hModule, DWORD reason, VOID* resv)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifdef  DEFERHKS
+#if     defined(BASICLOG) || defined(PRCPLUGIN) || defined(REGPLUGIN) || defined(WFSPLUGIN)
 DWORD   WINAPI DeferredThreadProc(LPVOID lParam);
+#endif
+#endif
 
 #ifdef _JPEANSI
 BOOL    GetExeParent (DWORD   pid,     LPCSTR  module, MODULEENTRY32& me32);
@@ -970,7 +972,8 @@ BOOL ProcessAttach(HMODULE hDLL)
 	#ifdef _LOGBUILD
 	{
 //		gModGetCaller = true;
-		CHAR     msg[1024], *yes = "yes", *no = "no";
+		CHAR   msg[1024];
+		LPCSTR yes = "yes", no = "no";
 		_snprintf(msg, SIZEOF(msg), "HookAll=%s, ModGetCaller=%s, "
 					  "WFSExcludeAll=%s, WFSCheckSkip=%s, WFSCheckIgnore=%s, "
 					  "RegExcludeAll=%s, RegCheckSkip=%s, RegCheckIgnore=%s, "
@@ -1034,7 +1037,8 @@ BOOL ProcessAttach(HMODULE hDLL)
 				(memReg == 1 &&  binary) || // binary to text
 				(memReg == 2 &&  binary) || // binary to text
 				(memReg == 3 && !binary) || // text   to binary
-				(memReg >= 0 &&  memReg  <= 2 && !binary) ) // force text to binary
+//				(memReg >= 0 &&  memReg  <= 2 && !binary) ) // force text to binary
+				(memReg <= 2 && !binary) )  // force text to binary
 #else
 			if(	(memReg == 0 &&  binary) || // binary to text
 				(memReg == 1 &&  binary) || // binary to text
@@ -1077,7 +1081,11 @@ BOOL ProcessAttach(HMODULE hDLL)
 #endif
 
 #if defined(BASICLOG) || defined(PRCPLUGIN) ||  defined(REGPLUGIN)  || defined(WFSPLUGIN)
+#ifdef DEFERHKS
 	bool deferHooks = gPipeData.launchApp   && (gIniIncludesA.size() || gIniExcludesA.size());
+#else
+	bool deferHooks = false;
+#endif
 #else
 	bool deferHooks = false;
 #endif
@@ -1167,10 +1175,10 @@ BOOL ProcessAttach(HMODULE hDLL)
 	if( gPipeData.suspended )
 		SuspendProcess();
 
-#if defined(BASICLOG) || defined(PRCPLUGIN) || defined(REGPLUGIN) || defined(WFSPLUGIN)
+#ifdef DEFERHKS
+#if    defined(BASICLOG) || defined(PRCPLUGIN) || defined(REGPLUGIN) || defined(WFSPLUGIN)
 //	if( deferHooks )
-//	{
-	if( gUseHooks )
+	if( gUseHooks && deferHooks )
 	{
 		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - about to create deferred hooks thread", false);
 		DWORD  tid;
@@ -1184,7 +1192,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 		gIniting = false;
 		LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - deferred hooks thread created",         false);
 	}
-//	}
+#endif
 #endif
 
 //#ifdef _USESEH
@@ -1288,10 +1296,13 @@ BOOL ProcessDetach(HMODULE hDLL)
 
 			if( gHookFailList.size() )
 			{
-				fprintf(file, "       The following were failed to be hooked:\r\n");
+				fprintf(file, "       The following were not hooked:\r\n");
 
 				for( size_t f = 0; f < gHookFailList.size(); f++ )
-					fprintf(file, "           %s\r\n", gHookFailList[f].c_str());
+				{
+					fprintf(file, "           %s: rc=%d\r\n",
+							gHookFailList[f].name.c_str(), (int)gHookFailList[f].rc);
+				}
 			}
 
 			fprintf(file, "\r\n");
@@ -1509,10 +1520,13 @@ BOOL ProcessDetach(HMODULE hDLL)
 
 			if( gHookFailList.size() )
 			{
-				fwprintf(file, L"       The following were failed to be hooked:\r\n");
+				fwprintf(file, L"       The following were not hooked:\r\n");
 
 				for( size_t f = 0; f < gHookFailList.size(); f++ )
-					fwprintf(file, L"           %S\r\n", gHookFailList[f].c_str());
+				{
+					fwprintf(file, L"           %S: rc=%d\r\n",
+							gHookFailList[f].name.c_str(), (int)gHookFailList[f].rc);
+				}
 			}
 
 			fwprintf(file, L"\r\n");
@@ -1792,19 +1806,20 @@ BOOL ThreadDetach(HMODULE hDLL)
 	return TRUE;
 }
 
-#if defined(BASICLOG) || defined(PRCPLUGIN) || defined(REGPLUGIN) || defined(WFSPLUGIN)
+#ifdef DEFERHKS
+#if    defined(BASICLOG) || defined(PRCPLUGIN) || defined(REGPLUGIN) || defined(WFSPLUGIN)
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 DWORD WINAPI DeferredThreadProc(LPVOID lParam)
 {
 	ByPassAllBeg();
 
-	DWORD  thd1stId = (DWORD)PtrToUlong(lParam); // initial thread's id
-	DWORD  prcessId =  GetCurrentProcessId();
-	HANDLE hProcess =  GetCurrentProcess();
-	HANDLE hThread  =  GetCurrentThread();
-	HMODULE hUser   =  LoadLibraryA("user32.dll");
-	FARPROC pFunc   =  GetProcAddress(hUser, "WaitForInputIdle");
+	DWORD   thd1stId = (DWORD)PtrToUlong(lParam); // initial thread's id
+	DWORD   prcessId =  GetCurrentProcessId();
+	HANDLE  hProcess =  GetCurrentProcess();
+	HANDLE  hThread  =  GetCurrentThread();
+	HMODULE hUser    =  LoadLibraryA("user32.dll");
+	FARPROC pFunc    =  GetProcAddress(hUser, "WaitForInputIdle");
 
 	if( pFunc )
 	{
@@ -1884,6 +1899,7 @@ DWORD WINAPI DeferredThreadProc(LPVOID lParam)
 	return 0;
 }
 #endif // BASICLOG PRCPLUGIN REGPLUGIN WFSPLUGIN
+#endif // DEFERHKS
 
 #ifdef BASICLOG
 #ifdef _JPEANSI
@@ -2143,7 +2159,8 @@ void LogInfo(const FILETIME& attbegFTim, const FILETIME& attendFTim,
 	#endif
 	{
 		WCHAR    wrkdir[MAXPATH];
-		WCHAR    msg[1024], *yes = L"yes", *no = L"no", *pd1 = L"              ", *pad = L"    ", *eol = L"\r\n";
+		WCHAR    msg[1024];
+		LPCWSTR  yes = L"yes", no = L"no", pd1 = L"              ", pad = L"    ", eol = L"\r\n";
 		WCHAR    ver[32] = L"<unknown>";
 		wstring  name, line;
 		wstrings log;

@@ -248,7 +248,8 @@ void AppLog::Stop()
 }
 
 // ----------------------------------------------------------------------------
-void __cdecl AppLog::Logv(LPCSTR line, ...)
+//void __cdecl AppLog::Logv(LPCSTR line, ...)
+void AppLog::Logv(LPCSTR line, ...)
 {
 	va_list  args;
 	va_start(args, line);
@@ -268,7 +269,8 @@ void __cdecl AppLog::Logv(LPCSTR line, ...)
 }
 
 // ----------------------------------------------------------------------------
-void __cdecl AppLog::Logv(LPCWSTR line, ...)
+//void __cdecl AppLog::Logv(LPCWSTR line, ...)
+void AppLog::Logv(LPCWSTR line, ...)
 {
 	va_list  args;
 	va_start(args, line);

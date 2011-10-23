@@ -195,6 +195,18 @@ Package=<4>
 
 ###############################################################################
 
+Project: "MinHook"=.\_lib\MinHook\MinHook.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
 Project: "diStorm3"=.\_lib\diStorm3\diStorm3.dsp - Package Owner=<4>
 
 Package=<5>

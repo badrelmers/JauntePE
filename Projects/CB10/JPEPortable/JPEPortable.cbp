@@ -7,7 +7,7 @@
 		<Option compiler="gcc" />
 		<Build>
 			<Target title="ReleaseA Win32">
-				<Option output=".\ReleaseA\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option output=".\ReleaseA\JPEPortable32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseA" />
 				<Option type="0" />
 				<Option compiler="gcc" />
@@ -32,7 +32,7 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseU Win32">
-				<Option output=".\ReleaseU\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option output=".\ReleaseU\JPEPortable32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseU" />
 				<Option type="0" />
 				<Option compiler="gcc" />
@@ -59,7 +59,7 @@
 				</Environment>
 			</Target>
 			<Target title="DebugA Win32">
-				<Option output=".\DebugA\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option output=".\DebugA\JPEPortable32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="DebugA" />
 				<Option type="0" />
 				<Option compiler="gcc" />
@@ -85,7 +85,7 @@
 				</Environment>
 			</Target>
 			<Target title="DebugU Win32">
-				<Option output=".\DebugU\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option output=".\DebugU\JPEPortable32" prefix_auto="1" extension_auto="1" />
 				<Option object_output="DebugU" />
 				<Option type="0" />
 				<Option compiler="gcc" />
@@ -113,12 +113,11 @@
 				</Environment>
 			</Target>
 			<Target title="ReleaseU Win64">
-				<Option output=".\ReleaseU64\JPEPortable" prefix_auto="1" extension_auto="1" />
+				<Option output=".\ReleaseU64\JPEPortable64" prefix_auto="1" extension_auto="1" />
 				<Option object_output="ReleaseU64" />
 				<Option type="0" />
 				<Option compiler="gnu_gcc_64_compiler" />
 				<Compiler>
-					<Add option="-march=athlon64" />
 					<Add option="-W" />
 					<Add option="-DMINBUILD" />
 					<Add option="-DWIN64" />

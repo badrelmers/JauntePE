@@ -47,7 +47,6 @@
 				<Option compiler="gnu_gcc_64_compiler" />
 				<Option createDefFile="1" />
 				<Compiler>
-					<Add option="-march=athlon64" />
 					<Add option="-DWIN64" />
 					<Add option="-D_WIN64" />
 					<Add option="-DNDEBUG" />
@@ -65,7 +64,6 @@
 				<Option compiler="gnu_gcc_64_compiler" />
 				<Option createDefFile="1" />
 				<Compiler>
-					<Add option="-march=athlon64" />
 					<Add option="-DWIN64" />
 					<Add option="-D_WIN64" />
 					<Add option="-DNDEBUG" />

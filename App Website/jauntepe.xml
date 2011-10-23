@@ -16,6 +16,26 @@
 		</image>
 
 		<item>
+			<title>Request for 64 bit apps to test with JPE</title>
+			<link>http://jauntepe.sf.net/news.html</link>
+			<guid>http://jauntepe.sf.net/news.html</guid>
+			<pubDate>Sun, 18 Oct 2011 18:00:00 GMT</pubDate>
+			<description>
+<![CDATA[
+<p>
+A dev version of JPE now has 64 bit app support with no known problems except for one associated with file system api use, which I hope to have resolved "soon."
+</p>
+<p>
+I've done preliminary testing with several MS apps and 7-Zip and Process Explorer. But I need more apps to test with, especially those that use the registry for settings storage and/or COM object type registration and use.
+</p>
+<p>
+If you have any in mind, please <a href="http://sourceforge.net/apps/phpbb/jauntepe/viewtopic.php?f=7&t=39">post here</a>. They need to be freeware/openware and with a download of 10 MB or less. The smaller the better for now. And Win7 64 bit runnable. Any kind of archive format, a .msi, or an installer is fine.
+</p>
+			]]>
+			</description>
+		</item>
+
+		<item>
 			<title>Testing Portable Registry Sharing Page Added</title>
 			<link>http://jauntepe.sf.net/news.html</link>
 			<guid>http://jauntepe.sf.net/testregshare.html</guid>

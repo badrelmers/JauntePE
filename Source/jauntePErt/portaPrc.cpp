@@ -230,7 +230,8 @@ void Init(const pipeData& pipedata, astrings& log)
 void Init(const pipeData& pipedata, wstrings& log)
 {
 #ifdef BASICLOG
-	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+	WCHAR   msg[1024];
+	LPCWSTR yes = L"yes", no = L"no";
 
 	log.push_back(L"-- Processes");
 //	_snwprintf(msg, SIZEOF(msg), L"   Use:               %s", pipedata.redirMisc ? yes : no);
@@ -534,7 +535,7 @@ NTSTATUS __stdcall hookNtLoadDriver(PUNICODE_STRING driverName)
 
 			RegCloseKey(hKey);
 
-//			MessageBoxA(NULL, "Break Point", DLLNAMEA, MB_OK); 
+//			MessageBoxA(NULL, "Break Point", DLLNAMEA, MB_OK);
 		}
 	}
 

@@ -1970,7 +1970,7 @@ BOOL fakeDir::FindClose(HANDLE hFile)
 // ----------------------------------------------------------------------------
 inline size_t CountOfChr(cwstring& str, WCHAR chr)
 {
-	size_t  cnt = 0, pos = -1;
+	size_t  cnt = 0, pos = wstring::npos;
 	while( (pos = str.find(chr, ++pos)) != wstring::npos ) cnt++;
 	return  cnt;
 }

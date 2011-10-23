@@ -315,7 +315,8 @@ private:
 	void Set(T v) const
 	{
 		DWORD ec = GetLastError();
-		TlsSetValue(index, UlongToPtr(v));
+//		TlsSetValue(index, UlongToPtr(v));
+		TlsSetValue(index, (void*)v);
 		SetLastError(ec);
 	};
 

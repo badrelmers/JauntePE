@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="MinHook" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Release Win32">
+				<Option output="..\libMinHook" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="Release" />
+				<Option type="2" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_MBCS" />
+					<Add option="-D_LIB" />
+				</Compiler>
+			</Target>
+			<Target title="Debug Win32">
+				<Option output="..\libMinHookd" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="Debug" />
+				<Option type="2" />
+				<Option compiler="gcc" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-g" />
+					<Add option="-D_M_IX86" />
+					<Add option="-DWIN32" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_MBCS" />
+					<Add option="-D_LIB" />
+				</Compiler>
+			</Target>
+			<Target title="Release Win64">
+				<Option output="..\libMinHook64" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="Release64" />
+				<Option type="2" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-fno-rtti" />
+					<Add option="-fmerge-all-constants" />
+					<Add option="-fshort-enums" />
+					<Add option="-fshort-wchar" />
+					<Add option="-D_M_X64" />
+					<Add option="-D_M_AMD64" />
+					<Add option="-D_WIN64" />
+					<Add option="-DWIN64" />
+					<Add option="-DNDEBUG" />
+					<Add option="-D_MBCS" />
+					<Add option="-D_LIB" />
+					<Add option="-DLIBMINHOOK" />
+				</Compiler>
+				<Linker>
+					<Add option="-static" />
+					<Add option="--relax" />
+					<Add option="-O" />
+					<Add option="--kill-at" />
+				</Linker>
+			</Target>
+			<Target title="Debug Win64">
+				<Option output="..\libMinHook64d" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="" />
+				<Option object_output="Debug64" />
+				<Option type="2" />
+				<Option compiler="gnu_gcc_64_compiler" />
+				<Option createDefFile="1" />
+				<Compiler>
+					<Add option="-g" />
+					<Add option="-D_M_X64" />
+					<Add option="-D_M_AMD64" />
+					<Add option="-D_WIN64" />
+					<Add option="-DWIN64" />
+					<Add option="-D_DEBUG" />
+					<Add option="-D_MBCS" />
+					<Add option="-D_LIB" />
+					<Add option="-DLIBMINHOOK" />
+				</Compiler>
+			</Target>
+		</Build>
+		<VirtualTargets>
+			<Add alias="All" targets="Release Win32;Debug Win32;Release Win64;Debug Win64;" />
+		</VirtualTargets>
+		<Compiler>
+			<Add option="-fexpensive-optimizations" />
+			<Add option="-Os" />
+		</Compiler>
+		<Linker>
+			<Add option="-s" />
+		</Linker>
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\HDE32\hde32.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\HDE32\hde32.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\HDE32\table32.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\HDE64\include\hde64.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\HDE64\src\hde64.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\HDE64\src\table64.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\MinHook.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\buffer.cpp" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\buffer.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\export.cpp" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\hook.cpp" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\hook.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\pstdint.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\thread.cpp" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\thread.h" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\trampoline.cpp" />
+		<Unit filename="..\..\..\..\SourceForLibs\MinHook\trampoline.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

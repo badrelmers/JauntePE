@@ -1106,7 +1106,8 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni, bool mapped, BY
 void Init(const pipeData& pipedata, wstrings& log, bool skipIni, bool mapped, BYTE origMemReg)
 {
 #ifdef BASICLOG
-	WCHAR msg[1024], pmr[32] = L"", *yes = L"yes", *no = L"no";
+	WCHAR   msg[1024], pmr[32] = L"";
+	LPCWSTR yes = L"yes", no = L"no";
 
 	if( origMemReg != pipedata.memReg )
 		_snwprintf(pmr, SIZEOF(pmr), L" (changed from %d)", (int)origMemReg);

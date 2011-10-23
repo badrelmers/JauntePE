@@ -2438,7 +2438,7 @@ bool TmpltHasWndClass(HRSRC hResInfo, HINSTANCE hInstance, DLGPROC DlgProc)
 	bool    ret      = false;
 	HGLOBAL hResData = hResInfo ? LoadResource  (hInstance, hResInfo) : NULL;
 	LPVOID  pData    = hResData ? LockResource  (hResData)            : NULL;
-	DWORD   sData    = hResInfo ? SizeofResource(hInstance, hResInfo) : NULL;
+	DWORD   sData    = hResInfo ? SizeofResource(hInstance, hResInfo) : 0;
 
 	if( pData && sData )
 		ret = TmpltHasWndClass(pData, DlgProc);

@@ -2441,63 +2441,75 @@ void LogIt(LPCWSTR str, HWND hWnd, LPCWSTR cname, bool indent)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+unsigned int LogRet(WORD ret)
+{
+#ifdef _LOGRETS
+	CHAR msg[64];
+	_snprintf(msg, SIZEOF(msg), "return code: %hu", ret);
+	LogToIni(msg, true);
+#endif
+	return ret;
+}
+
+
+// ----------------------------------------------------------------------------
 int LogRet(int ret)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %d", ret);
 	LogToIni(msg, true);
 #endif
-	return   ret;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 unsigned int LogRet(unsigned int ret)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %lu", ret);
 	LogToIni(msg, true);
 #endif
-	return   ret;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 LONG LogRet(LONG ret)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 //	_snprintf(msg, SIZEOF(msg), "return code: %ld", ret);
 	_snprintf(msg, SIZEOF(msg), "return code: 0x%8.8lx", ret);
 	LogToIni(msg, true);
 #endif
-	return   ret;
+	return ret;
 }
 /*
 // ----------------------------------------------------------------------------
 BOOL LogRet(BOOL ret)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %s", ret ? "true" : "false");
 	LogToIni(msg, true);
 #endif
-	return   ret;
+	return ret;
 }*/
 
 // ----------------------------------------------------------------------------
 HANDLE LogRet(HANDLE ret)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: 0x%8.8lx", ret);
 	LogToIni(msg, true);
 #endif
-	return   ret;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
-inline ATOM    LogRet(ATOM    ret) { return (ATOM)   PtrToUlong(LogRet((HANDLE)ret)); }
+//inline ATOM    LogRet(ATOM    ret) { return (ATOM)              LogRet((WORD)  ret ); }
 inline DWORD   LogRet(DWORD   ret) { return (DWORD)  PtrToUlong(LogRet((HANDLE)ret)); }
 inline HMODULE LogRet(HMODULE ret) { return (HMODULE)           LogRet((HANDLE)ret ); }
 
@@ -2506,8 +2518,8 @@ inline HMODULE LogRet(HMODULE ret) { return (HMODULE)           LogRet((HANDLE)r
 void LogRet(LPCSTR ret, DWORD err)
 {
 #ifdef _LOGRETS
-	CHAR      msg[1024];
-	LPSTR     str = NULL;
+	CHAR  msg[1024];
+	LPSTR str = NULL;
 
 	FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
 				   NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPSTR)&str, 0, NULL);
@@ -2534,48 +2546,48 @@ void LogRet(LPCSTR ret, DWORD err)
 int LogRet(int ret, DWORD err)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %d", ret);
-	LogRet  (msg, err);
+	LogRet(msg, err);
 #endif
-	return   ret;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
 LONG LogRet(LONG ret, DWORD err)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %ld", ret);
-	LogRet  (msg, err);
+	LogRet(msg, err);
 #endif
-	return   ret;
+	return ret;
 }
 /*
 // ----------------------------------------------------------------------------
 BOOL LogRet(BOOL ret, DWORD err)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %s", ret ? "true" : "false");
-	LogRet  (msg, err);
+	LogRet(msg, err);
 #endif
-	return   ret;
+	return ret;
 }*/
 
 // ----------------------------------------------------------------------------
 HANDLE LogRet(HANDLE ret, DWORD err)
 {
 #ifdef _LOGRETS
-	CHAR     msg[64];
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %lu", ret);
-	LogRet  (msg, err);
+	LogRet(msg, err);
 #endif
-	return   ret;
+	return ret;
 }
 
 // ----------------------------------------------------------------------------
-inline ATOM    LogRet(ATOM    ret, DWORD err) { return (ATOM)   PtrToUlong(LogRet((HANDLE)ret, err)); }
+//inline ATOM    LogRet(ATOM    ret, DWORD err) { return (ATOM)              LogRet((WORD)  ret, err ); }
 inline DWORD   LogRet(DWORD   ret, DWORD err) { return (DWORD)  PtrToUlong(LogRet((HANDLE)ret, err)); }
 inline HMODULE LogRet(HMODULE ret, DWORD err) { return (HMODULE)           LogRet((HANDLE)ret, err ); }
 inline UINT    LogRet(UINT    ret, DWORD err) { return (UINT)   PtrToUlong(LogRet((HANDLE)ret, err)); }
@@ -2586,7 +2598,8 @@ void LogToIni(LPCSTR msg, bool indent)
 {
 	if( gLogIt && msg && *msg )
 	{
-		CHAR    key[128], *tab = "";
+		CHAR   key[128];
+		LPCSTR tab = "";
 		_snprintf(key, SIZEOF(key), "%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
 		if( indent ) tab = "    ";
 		astring      str = astring(key) + "=" + tab + msg + "\n";
@@ -2599,7 +2612,8 @@ void LogToIni(LPCWSTR msg, bool indent)
 {
 	if( gLogIt && msg && *msg )
 	{
-		WCHAR key[128], *tab = L"";
+		WCHAR   key[128];
+		LPCWSTR tab = L"";
 		_snwprintf(key, SIZEOF(key), L"%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
 		if( indent )  tab = L"    ";
 		wstring       str = wstring(key) + L"=" + tab + msg + L"\n";
@@ -2744,12 +2758,12 @@ void SetCaller(HMODULE hModule)
 void LogCaller()
 {
 #ifdef _MODBUILD
-	CHAR    msg[1024];
+	CHAR msg[1024];
 	_snprintf(msg, SIZEOF(msg), "** caller=%s", (char*)gsCaller);
 #else
-	LPCSTR  msg = "** caller=<unknown>";
+	LPCSTR msg = "** caller=<unknown>";
 #endif
-	LogIt  (msg, (HKEY)NULL, (LPCSTR)NULL, true);
+	LogIt(msg, (HKEY)NULL, (LPCSTR)NULL, true);
 }
 #endif
 
@@ -3049,7 +3063,8 @@ void Init(bool skipIni, const pipeData& pipedata, astring& name, astrings& log)
 void Init(bool skipIni, const pipeData& pipedata, wstring& name, wstrings& log)
 {
 #ifdef BASICLOG
-	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+	WCHAR   msg[1024];
+	LPCWSTR yes = L"yes", no = L"no";
 
 	name = L"Portablizer";
 

@@ -743,7 +743,9 @@ void InitChk(cwstringsA& list, bool chkif0, bool& all, bool& some)
 
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
-void InitLogSpecials(castring& ttl, astrings& log);
+#ifdef BASICLOG
+void   InitLogSpecials(castring& ttl, astrings& log);
+#endif
 
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, astrings& log, bool skipIni)
@@ -792,7 +794,9 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni)
 	prt::InitLog(ignttl+": ", "",     gWFSIgnoresA,  false,  ignsome, log);
 #endif
 
+#ifdef BASICLOG
 	InitLogSpecials("Dirs to redir: ", log);
+#endif
 
 #ifdef BASICLOG
 	log.push_back("\r\n");
@@ -802,13 +806,16 @@ void Init(const pipeData& pipedata, astrings& log, bool skipIni)
 #else // _JPEANSI
 
 // ----------------------------------------------------------------------------
-void InitLogSpecials(cwstring& ttl, wstrings& log);
+#ifdef BASICLOG
+void   InitLogSpecials(cwstring& ttl, wstrings& log);
+#endif
 
 // ----------------------------------------------------------------------------
 void Init(const pipeData& pipedata, wstrings& log, bool skipIni)
 {
 #ifdef BASICLOG
-	WCHAR msg[1024], *yes = L"yes", *no = L"no";
+	WCHAR   msg[1024];
+	LPCWSTR yes = L"yes", no = L"no";
 
 	log.push_back(L"-- File system");
 	_snwprintf(msg, SIZEOF(msg), L"   Use:               %s",   pipedata.redirWFS  ? yes : no);
@@ -851,7 +858,9 @@ void Init(const pipeData& pipedata, wstrings& log, bool skipIni)
 	prt::InitLog(ignttl+L": ", L"",    gWFSIgnoresW,  false,  ignsome, log);
 #endif
 
+#ifdef BASICLOG
 	InitLogSpecials(L"Dirs to redir: ", log);
+#endif
 
 #ifdef BASICLOG
 	log.push_back(L"\r\n");
@@ -3670,7 +3679,7 @@ void RectifyFolderList(wstringsA& ielist, sysFolders& folders, LPCSTR listType, 
 // ----------------------------------------------------------------------------
 void SetWFSA()
 {
-	if( gportwfsW[0] && 
+	if( gportwfsW[0] &&
 		gportwfsW[wcslen(gportwfsW)-1] != L'\\' )
 		wcscat(gportwfsW, L"\\");
 
@@ -4072,13 +4081,13 @@ void SetWFSA()
 void SetWFSA()
 {
 #ifdef _JPEANSI
-	if( gportwfsA[0] && 
+	if( gportwfsA[0] &&
 		gportwfsA[strlen(gportwfsA)-1] !=  '\\' )
 		strcat(gportwfsA,  "\\");
 
 	SetPrfW(gportwfsA, gportwfsW);
 #else
-	if( gportwfsW[0] && 
+	if( gportwfsW[0] &&
 		gportwfsW[wcslen(gportwfsW)-1] != L'\\' )
 		wcscat(gportwfsW, L"\\");
 
@@ -4887,7 +4896,7 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 		LOGWFS("******** relp", useLong ? grelPathsLA[r].c_str() : grelPathsSA[r].c_str(), true);
 		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
 		LOGWFS("******** rest", equal   ? ""                     : rest2,                  true);
-		LOGWFS("******** r = ", itoa(r, nbr, 10), true);
+		LOGWFS("******** r = ", _itoa(r, nbr, 10), true);
 		#endif
 
 		for( csysFolderIt fIt = gsysFolders.begin(); fIt != gsysFolders.end(); ++fIt )
@@ -4900,8 +4909,8 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 				reqlen = fIt->second.plen;
 				if( !equal ) reqlen += strlen(rest2);
 
-				LOGWFS("******** blen", itoa(buflen, nbr, 10), true);
-				LOGWFS("******** rlen", itoa(reqlen, nbr, 10), true);
+				LOGWFS("******** blen", _itoa(buflen, nbr, 10), true);
+				LOGWFS("******** rlen", _itoa(reqlen, nbr, 10), true);
 
 				CHAR   temp[MAXPATH];
 				strcpy(temp, WCharToChar(fIt->second.path).c_str());
@@ -5122,7 +5131,7 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 #endif
 		LOGWFS("******** eqls", equal   ? "yes"                  : "no",                   true);
 		LOGWFS("******** rest", equal   ? ""                     : rest2,                  true);
-		LOGWFS("******** r = ", itoa(r, nbr, 10), true);
+		LOGWFS("******** r = ", _itoa(r, nbr, 10), true);
 		#endif
 
 		for( csysFolderIt fIt = gsysFolders.begin(); fIt != gsysFolders.end(); ++fIt )
@@ -5132,8 +5141,8 @@ bool UnChangePathTest(LPSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWOR
 				reqlen = (DWORD)(useLong ? fIt->longLen : fIt->shrtLen);
 				if( !equal ) reqlen += (DWORD)strlen(rest2);
 
-				LOGWFS("******** blen", itoa(buflen, nbr, 10), true);
-				LOGWFS("******** rlen", itoa(reqlen, nbr, 10), true);
+				LOGWFS("******** blen", _itoa(buflen, nbr, 10), true);
+				LOGWFS("******** rlen", _itoa(reqlen, nbr, 10), true);
 
 				CHAR   temp[MAXPATH];
 				strcpy(temp, useLong ? fIt->longPathA.c_str() : fIt->shrtPathA.c_str());
@@ -6025,13 +6034,23 @@ bool ValidatePath(LPCSTR pathIn, LPSTR pathOut, bool find, bool modify)
 // ----------------------------------------------------------------------------
 bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, bool find, bool modify)
 {
+	LOGWFS("ValidatePath: entry", (LPCSTR)NULL, true);
+
 	if( pathOut )  *pathOut = L'\0';
-	if( !pathIn || !pathOut ) return false;
+	if( !pathIn || !pathOut )
+	{
+		LOGWFS("ValidatePath: exit(1)", (LPCSTR)NULL, true);
+		return false;
+	}
 
 	BEGINTFS();
 
+	LOGWFS("ValidatePath: before IsDevicePath call", (LPCSTR)NULL, true);
+
 	bool redirit = false;
 	bool skip    = IsDevicePath(pathIn);
+
+	LOGWFS("ValidatePath: after  IsDevicePath call", (LPCSTR)NULL, true);
 
 #ifdef _LOGWFS
 	if(  skip ) LOGWFS("ValidatePath: skipping non-file path", pathIn, true);
@@ -6039,9 +6058,13 @@ bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, bool find, bool modify)
 
 	if( !skip )
 	{
+		LOGWFS("ValidatePath: before CorrectPathWFS call", (LPCSTR)NULL, true);
+
 		bool    uncpath;
 		WCHAR   fulpath[MAXPATH];
 		wstring modpath = CorrectPathWFS(pathIn, uncpath);
+
+		LOGWFS("ValidatePath: after  CorrectPathWFS call", (LPCSTR)NULL, true);
 
 //		if( uncpath || (modpath.size() > 2 && modpath[1] == L':' && modpath[2] == L'\\') )
 		if( (modpath.size() <  2) ||
@@ -6052,23 +6075,35 @@ bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, bool find, bool modify)
 		}
 		else
 		{
+			LOGWFS("ValidatePath: before ntGetFullPathNameW call", (LPCSTR)NULL, true);
+
 			WCHAR* file;
 			ByPassWFSBeg();
 			ntGetFullPathNameW(modpath.c_str(), SIZEOF(fulpath), fulpath, &file);
 			ByPassWFSEnd();
+
+			LOGWFS("ValidatePath: after  ntGetFullPathNameW call", (LPCSTR)NULL, true);
 		}
 
 		LOGWFS("ValidatePath: pathIn ", pathIn,  true);
 		LOGWFS("              modpath", modpath.c_str(), true);
 		LOGWFS("              fulpath", fulpath, true);
 
+		LOGWFS("ValidatePath: before SkipWFSRedir call", (LPCSTR)NULL, true);
+
 		size_t plen = wcslen(fulpath);
 		skip        = SkipWFSRedir(fulpath, plen);
 
+		LOGWFS("ValidatePath: after  SkipWFSRedir call", (LPCSTR)NULL, true);
+
 		if( !skip )
 		{
+			LOGWFS("ValidatePath: before GetSysFolder call", (LPCSTR)NULL, true);
+
 			bool         useLong = true;
 			csysFolderIt gotIt   = GetSysFolder(fulpath, plen, useLong);
+
+			LOGWFS("ValidatePath: after  GetSysFolder call", (LPCSTR)NULL, true);
 
 			if( gotIt != gsysFolders.end() )
 			{
@@ -6084,8 +6119,12 @@ bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, bool find, bool modify)
 				#endif
 				#endif
 
+				LOGWFS("ValidatePath: before MakeFolderPathRel call", (LPCSTR)NULL, true);
+
 				bool fnd = false;
 				MakeFolderPathRel(gotIt, fulpath, pathOut, useLong);
+
+				LOGWFS("ValidatePath: after  MakeFolderPathRel call", (LPCSTR)NULL, true);
 
 				if( !modify )
 				{
@@ -6102,16 +6141,22 @@ bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, bool find, bool modify)
 #endif
 						if( find )
 						{
+							LOGWFS("ValidatePath: before ntFindFirstFileW call", (LPCSTR)NULL, true);
+
 							ByPassWFSBeg();
 							WIN32_FIND_DATAW wfd;
 							HANDLE hFF  = ntFindFirstFileW(pathOut, &wfd);
 							fnd =  hFF != INVALID_HANDLE_VALUE;
 							if( fnd ) FindClose(hFF);
 							ByPassWFSEnd();
+
+							LOGWFS("ValidatePath: after  ntFindFirstFileW call", (LPCSTR)NULL, true);
 						}
 						else
 						{
+							LOGWFS("ValidatePath: before PathExists call", (LPCSTR)NULL, true);
 							fnd = PathExists(pathOut, false);
+							LOGWFS("ValidatePath: after  PathExists call", (LPCSTR)NULL, true);
 						}
 #ifdef INMEMWFS
 						gredPathsW.insert(redirPathsW::value_type(pathOut, fnd));
@@ -6153,6 +6198,8 @@ bool ValidatePath(LPCWSTR pathIn, LPWSTR pathOut, bool find, bool modify)
 	}
 	else
 		ENDINTFS("*ValidatePathW(noredir)");
+
+	LOGWFS("ValidatePath: exit(2)", (LPCSTR)NULL, true);
 
 //	return false;
 	return redirit;
@@ -6734,6 +6781,7 @@ bool ValidateEnvP(LPCWSTR pathIn, LPWSTR pathOut)
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+#ifdef BASICLOG
 void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, size_t plen, bool useLong, astrings& log, LPCSTR& fm1)
 {
 	if( !SkipWFSRedir(path, plen) )
@@ -6746,10 +6794,12 @@ void InitLogSpecialsOut(csysFolderIt& fIt, LPCSTR path, size_t plen, bool useLon
 		fm1 = " ";
 	}
 }
+#endif
 
 #else // _JPEANSI
 
 // ----------------------------------------------------------------------------
+#ifdef BASICLOG
 void InitLogSpecialsOut(csysFolderIt& fIt, LPCWSTR path, size_t plen, bool useLong, wstrings& log, LPCWSTR& fm1)
 {
 	if( !SkipWFSRedir(path, plen) )
@@ -6762,11 +6812,12 @@ void InitLogSpecialsOut(csysFolderIt& fIt, LPCWSTR path, size_t plen, bool useLo
 		fm1 = L" ";
 	}
 }
-
+#endif
 #endif // _JPEANSI
 
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
+#ifdef BASICLOG
 void InitLogSpecials(castring& ttl, astrings& log)
 {
 	CHAR         msg[1024];
@@ -6830,11 +6881,13 @@ void InitLogSpecials(castring& ttl, astrings& log)
 		log.push_back(msg);
 	}
 }
+#endif
 
 #else // _JPEANSI
 
 #ifdef USENEWSFSEARCH2
 // ----------------------------------------------------------------------------
+#ifdef BASICLOG
 void InitLogSpecials(cwstring& ttl, wstrings& log)
 {
 	WCHAR        msg[1024];
@@ -6907,16 +6960,18 @@ void InitLogSpecials(cwstring& ttl, wstrings& log)
 		log.push_back(msg);
 	}
 }
+#endif
 
 #else // USENEWSFSEARCH2
 
 // ----------------------------------------------------------------------------
+#ifdef BASICLOG
 void InitLogSpecials(cwstring& ttl, wstrings& log)
 {
 	WCHAR        msg[1024];
 	LPCWSTR      fm1  = ttl.c_str();
 	csysFolderIt bfIt = gsysFolders.begin(), efIt = gsysFolders.end(), fIt;
-	LPWSTR       ttl1 = L"Special folders:";
+	LPCWSTR      ttl1 = L"Special folders:";
 
 	for( size_t f = 0; f < 256; f++ )
 	{
@@ -6974,6 +7029,7 @@ void InitLogSpecials(cwstring& ttl, wstrings& log)
 		log.push_back(msg);
 	}
 }
+#endif
 
 #endif // USENEWSFSEARCH2
 #endif // _JPEANSI

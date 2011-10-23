@@ -11,9 +11,22 @@ included in the JPE 0.6.0 "nightly" distros. No guarantees of any kind are made
 for any of the builds.
 
 --------------------------------------------------------------------------------
-The checkin made by redllar on October 14, 2011 includes a number of mods to
-all of the executables for this project for new functionality not found in the
-"nightly" distribution.
+The checkin made on October 23, 2011 mostly finalizes the addition of 64 bit
+app support to the project with regards to api hooking. A new modified MinHook
+api hooking library was added and is now the method used by default for both 32
+and 64 bit modes.
+
+The jauntePE runtime currently has no way to portablize 64 bit apps from a 32
+bit runtime nor portablize 32 bit apps from a 64 bit runtime. The gui currently
+has no way to add 32 bit runtime support to a package unless a 32 bit app is
+to be launched. The same applies to 64 bit runtime support. The gui and the
+launcher currently have no way to launch the native-bit version of a dual-bit-
+mode app.
+
+--------------------------------------------------------------------------------
+The checkin made on October 14, 2011 includes a number of mods to all of the
+executables for this project for new functionality not found in the "nightly"
+distribution.
 
 More work was done on 64 bit app support via mingw64/gcc. The JauntePE gui was
 modified to support both 32 bit and 64 bit apps in the same package, as was the
@@ -40,8 +53,8 @@ and/or upgrading packages built outside of this version. Hopefully this will be
 added later but not before the 64 bit app support is "put to bed."
 
 --------------------------------------------------------------------------------
-The checkin made by redllar on July 22, 2011 includes a number of mods to
-the JPE gui for new functionality not found in the "nightly" distribution.
+The checkin made on July 22, 2011 includes a number of mods to the JPE gui for
+new functionality not found in the "nightly" distribution.
 
 There were also a number of simple mods made to make the entire codebase build-
 able using mingw32/gcc, as well as some mods to begin adding 64 bit support

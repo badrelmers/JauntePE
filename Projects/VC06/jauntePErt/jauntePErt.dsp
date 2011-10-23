@@ -26,6 +26,7 @@ CFG=jauntePErt - Win32 ReleaseDef
 !MESSAGE "jauntePErt - Win32 ReleaseShl" (based on "Win32 (x86) Dynamic-Link Library")
 !MESSAGE "jauntePErt - Win32 ReleaseDrv" (based on "Win32 (x86) Dynamic-Link Library")
 !MESSAGE "jauntePErt - Win32 ReleaseNTO" (based on "Win32 (x86) Dynamic-Link Library")
+!MESSAGE "jauntePErt - Win32 ReleaseDbg" (based on "Win32 (x86) Dynamic-Link Library")
 !MESSAGE 
 
 # Begin Project
@@ -61,7 +62,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /nologo /dll /machine:I386
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseDef/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseDef/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLog"
 
@@ -90,7 +91,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseDef/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseLog/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseLog/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLrg"
 
@@ -119,7 +120,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseLog/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseLrg/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseLrg/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseMin"
 
@@ -137,7 +138,7 @@ LINK32=link.exe
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\jauntePErt\Resource" /D "_FULBUILD" /D "_LRGBUILD" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "JAUNTEPERT_EXPORTS" /FD /c
 # SUBTRACT BASE CPP /YX
-# ADD CPP /nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\jauntePErt\Resource" /D "_MINBUILD" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "JAUNTEPERT_EXPORTS" /FD /c
+# ADD CPP /nologo /G6 /MD /W3 /O1 /Ob1 /Gf /Gy /I "..\_lib" /I "..\..\..\Source\jauntePErt\Resource" /D "_MINBUILD" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "JAUNTEPERT_EXPORTS" /FD /c
 # SUBTRACT CPP /YX
 # ADD BASE MTL /nologo /D "NDEBUG" /mktyplib203 /win32
 # ADD MTL /nologo /D "NDEBUG" /mktyplib203 /win32
@@ -148,7 +149,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseLrg/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseMin/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseMin/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseReg"
 
@@ -177,7 +178,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseMin/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseReg/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseReg/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseWFS"
 
@@ -206,7 +207,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseMin/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseWFS/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseWFS/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseShl"
 
@@ -235,7 +236,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseMin/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseShl/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseShl/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDrv"
 
@@ -264,7 +265,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseMin/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseDrv/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseDrv/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
 
@@ -293,7 +294,36 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseMin/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
-# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseNTO/jauntePE.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseNTO/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Use_MFC 0
+# PROP BASE Use_Debug_Libraries 0
+# PROP BASE Output_Dir "jauntePErt___Win32_ReleaseDbg"
+# PROP BASE Intermediate_Dir "jauntePErt___Win32_ReleaseDbg"
+# PROP BASE Ignore_Export_Lib 0
+# PROP BASE Target_Dir ""
+# PROP Use_MFC 0
+# PROP Use_Debug_Libraries 0
+# PROP Output_Dir "ReleaseDbg"
+# PROP Intermediate_Dir "ReleaseDbg"
+# PROP Ignore_Export_Lib 0
+# PROP Target_Dir ""
+# ADD BASE CPP /nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\jauntePErt\Resource" /D "_FULBUILD" /D "_LOGBUILD" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "JAUNTEPERT_EXPORTS" /FD /c
+# SUBTRACT BASE CPP /YX
+# ADD CPP /nologo /G6 /MD /W3 /O1 /I "..\_lib" /I "..\..\..\Source\jauntePErt\Resource" /D "_FULBUILD" /D "_LOGBUILD" /D "_LOGDEBUG" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_MBCS" /D "_USRDLL" /D "JAUNTEPERT_EXPORTS" /FD /c
+# SUBTRACT CPP /YX
+# ADD BASE MTL /nologo /D "NDEBUG" /mktyplib203 /win32
+# ADD MTL /nologo /D "NDEBUG" /mktyplib203 /win32
+# ADD BASE RSC /l 0x409 /d "_FULBUILD" /d "_LOGBUILD" /d "_PWDBUILD" /d "NDEBUG"
+# ADD RSC /l 0x409 /d "_FULBUILD" /d "_DBGBUILD" /d "_PWDBUILD" /d "NDEBUG"
+BSC32=bscmake.exe
+# ADD BASE BSC32 /nologo
+# ADD BSC32 /nologo
+LINK32=link.exe
+# ADD BASE LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseLog/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
+# ADD LINK32 kernel32.lib user32.lib /nologo /base:"0x4A500000" /version:0.5 /dll /pdb:none /map /machine:I386 /out:"ReleaseDbg/jauntePE32.dll" /libpath:"..\_lib" /release /opt:nowin98 /opt:ref /opt:icf,2
 
 !ENDIF 
 
@@ -308,6 +338,7 @@ LINK32=link.exe
 # Name "jauntePErt - Win32 ReleaseShl"
 # Name "jauntePErt - Win32 ReleaseDrv"
 # Name "jauntePErt - Win32 ReleaseNTO"
+# Name "jauntePErt - Win32 ReleaseDbg"
 # Begin Group "Source Files"
 
 # PROP Default_Filter "cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"
@@ -355,6 +386,11 @@ SOURCE=..\..\..\Source\jauntePErt\apiHooks.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -410,6 +446,11 @@ SOURCE=..\..\..\Source\jauntePErt\appLog.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -457,6 +498,11 @@ SOURCE=..\..\..\Source\jauntePErt\discovery.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -512,6 +558,11 @@ SOURCE=..\..\..\Source\jauntePErt\fakeDir.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -563,6 +614,11 @@ SOURCE=..\..\..\Source\jauntePErt\fakeDrvs.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -610,6 +666,11 @@ SOURCE=..\..\..\Source\jauntePErt\ipcData.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -677,6 +738,11 @@ SOURCE=..\..\..\Source\jauntePErt\md5.c
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -724,6 +790,11 @@ SOURCE=..\..\..\Source\jauntePErt\memIni.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -779,6 +850,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaPrc.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -826,6 +902,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaReg.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -881,6 +962,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegHook.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -928,6 +1014,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegHookNt.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -983,6 +1074,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegLvl1.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1030,6 +1126,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegLvl3.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1085,6 +1186,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegLvl4.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1132,6 +1238,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegLvl5.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1187,6 +1298,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegMisc.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1234,6 +1350,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaWFS.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1289,6 +1410,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaWFSHook.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1336,6 +1462,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaWFSHookNt.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1391,6 +1522,11 @@ SOURCE=..\..\..\Source\jauntePErt\rijndael.c
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1438,6 +1574,11 @@ SOURCE=..\..\..\Source\jauntePErt\rsa_rc4.c
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1493,6 +1634,11 @@ SOURCE=..\..\..\Source\jauntePErt\shellMod.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1540,6 +1686,11 @@ SOURCE=..\..\..\Source\jauntePErt\stopAnnoy.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1595,6 +1746,11 @@ SOURCE=..\..\..\Source\jauntePErt\utility.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1646,6 +1802,11 @@ SOURCE=..\..\..\Source\jauntePErt\win32.cpp
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1693,6 +1854,11 @@ SOURCE=..\..\..\Source\jauntePErt\winIdent.cpp
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1752,6 +1918,11 @@ SOURCE=..\..\..\Source\jauntePErt\defines.h
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1799,6 +1970,11 @@ SOURCE=..\..\..\Source\jauntePErt\discovery.h
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1854,6 +2030,11 @@ SOURCE=..\..\..\Source\jauntePErt\fakeDir.h
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -1901,6 +2082,11 @@ SOURCE=..\..\..\Source\jauntePErt\fakeDrvs.h
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -1956,6 +2142,11 @@ SOURCE=..\..\..\Source\jauntePErt\frameWork.h
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -2003,6 +2194,11 @@ SOURCE=..\..\..\Source\jauntePErt\ipcData.h
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -2058,6 +2254,11 @@ SOURCE=..\..\..\Source\jauntePErt\md5.h
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -2109,13 +2310,61 @@ SOURCE=..\..\..\Source\jauntePErt\pipeData.h
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\Source\jauntePErt\portaReg.h
+
+!IF  "$(CFG)" == "jauntePErt - Win32 ReleaseDef"
+
 # PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLog"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseLrg"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseMin"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseReg"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseWFS"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseShl"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDrv"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -2161,6 +2410,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaRegHookNt.h
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
@@ -2216,6 +2470,11 @@ SOURCE=..\..\..\Source\jauntePErt\portaWFSHookNt.h
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -2267,6 +2526,11 @@ SOURCE=..\..\..\Source\jauntePErt\Resource\resource.h
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1
 
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
 !ENDIF 
 
 # End Source File
@@ -2314,6 +2578,11 @@ SOURCE=..\..\..\Source\jauntePErt\rijndael.h
 # PROP Exclude_From_Build 1
 
 !ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseNTO"
+
+# PROP BASE Exclude_From_Build 1
+# PROP Exclude_From_Build 1
+
+!ELSEIF  "$(CFG)" == "jauntePErt - Win32 ReleaseDbg"
 
 # PROP BASE Exclude_From_Build 1
 # PROP Exclude_From_Build 1

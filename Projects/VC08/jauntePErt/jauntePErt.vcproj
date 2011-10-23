@@ -79,7 +79,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseDrv/jauntePE.dll"
+				OutputFile="ReleaseDrv/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -101,7 +101,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -186,7 +186,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseNTO/jauntePE.dll"
+				OutputFile="ReleaseNTO/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -208,7 +208,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -295,7 +295,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseMin/jauntePE.dll"
+				OutputFile="ReleaseMin/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -318,7 +318,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -403,7 +403,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseLrg/jauntePE.dll"
+				OutputFile="ReleaseLrg/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -425,7 +425,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -510,7 +510,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseWFS/jauntePE.dll"
+				OutputFile="ReleaseWFS/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -532,7 +532,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -617,7 +617,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseReg/jauntePE.dll"
+				OutputFile="ReleaseReg/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -639,7 +639,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -724,7 +724,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseLog/jauntePE.dll"
+				OutputFile="ReleaseLog/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -746,7 +746,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -831,7 +831,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseDef/jauntePE.dll"
+				OutputFile="ReleaseDef/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -853,7 +853,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -938,7 +938,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				OutputFile="ReleaseShl/jauntePE.dll"
+				OutputFile="ReleaseShl/jauntePE32.dll"
 				Version="0.5"
 				LinkIncremental="1"
 				SuppressStartupBanner="true"
@@ -961,7 +961,7 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
-				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\$(TargetName)\Resource\manifest.bin"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -970,6 +970,113 @@
 				Name="VCBscMakeTool"
 				SuppressStartupBanner="true"
 				OutputFile=".\ReleaseShl/jauntePErt.bsc"
+			/>
+			<Tool
+				Name="VCFxCopTool"
+			/>
+			<Tool
+				Name="VCAppVerifierTool"
+			/>
+			<Tool
+				Name="VCPostBuildEventTool"
+			/>
+		</Configuration>
+		<Configuration
+			Name="ReleaseDbg|Win32"
+			OutputDirectory=".\ReleaseDbg"
+			IntermediateDirectory=".\ReleaseDbg"
+			ConfigurationType="2"
+			InheritedPropertySheets="$(VCInstallDir)VCProjectDefaults\UpgradeFromVC60.vsprops"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="false"
+			CharacterSet="2"
+			>
+			<Tool
+				Name="VCPreBuildEventTool"
+			/>
+			<Tool
+				Name="VCCustomBuildTool"
+			/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"
+			/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"
+			/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="true"
+				SuppressStartupBanner="true"
+				TargetEnvironment="1"
+				TypeLibraryName=".\ReleaseLog/jauntePErt.tlb"
+				HeaderFileName=""
+			/>
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="1"
+				InlineFunctionExpansion="1"
+				FavorSizeOrSpeed="2"
+				AdditionalIncludeDirectories="..\_lib,..\..\..\Source\jauntePErt\Resource"
+				PreprocessorDefinitions="_FULBUILD;_LOGBUILD;,_LOGDEBUG;WIN32;NDEBUG;_WINDOWS;_USRDLL;JAUNTEPERT_EXPORTS"
+				StringPooling="true"
+				ExceptionHandling="0"
+				RuntimeLibrary="2"
+				BufferSecurityCheck="true"
+				EnableFunctionLevelLinking="true"
+				RuntimeTypeInfo="false"
+				PrecompiledHeaderFile=".\ReleaseDbg/jauntePErt.pch"
+				AssemblerListingLocation=".\ReleaseDbg/"
+				ObjectFile=".\ReleaseDbg/"
+				ProgramDataBaseFileName=".\ReleaseDbg/"
+				WarningLevel="3"
+				SuppressStartupBanner="true"
+			/>
+			<Tool
+				Name="VCManagedResourceCompilerTool"
+			/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_FULBUILD,_DBGBUILD,_PWDBUILD,NDEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\Source\common"
+			/>
+			<Tool
+				Name="VCPreLinkEventTool"
+			/>
+			<Tool
+				Name="VCLinkerTool"
+				OutputFile="ReleaseDbg/jauntePE32.dll"
+				Version="0.5"
+				LinkIncremental="1"
+				SuppressStartupBanner="true"
+				AdditionalLibraryDirectories="..\_lib"
+				ModuleDefinitionFile="..\..\..\Source\jauntePErt\main.def"
+				GenerateMapFile="true"
+				MapFileName=".\ReleaseDbg/jauntePE.map"
+				OptimizeReferences="2"
+				OptimizeForWindows98="0"
+				SetChecksum="true"
+				BaseAddress="0x4A500000"
+				RandomizedBaseAddress="1"
+				DataExecutionPrevention="0"
+				ImportLibrary=".\ReleaseDbg/jauntePE.lib"
+				TargetMachine="1"
+			/>
+			<Tool
+				Name="VCALinkTool"
+			/>
+			<Tool
+				Name="VCManifestTool"
+				AdditionalManifestFiles="$(SolutionDir)\..\..\Source\jauntePErt\Resource\manifest.bin"
+			/>
+			<Tool
+				Name="VCXDCMakeTool"
+			/>
+			<Tool
+				Name="VCBscMakeTool"
+				SuppressStartupBanner="true"
+				OutputFile=".\ReleaseDbg/jauntePErt.bsc"
 			/>
 			<Tool
 				Name="VCFxCopTool"
@@ -1082,6 +1189,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\appLog.cpp"
@@ -1168,6 +1285,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -1270,6 +1397,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\fakeDir.cpp"
@@ -1356,6 +1493,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -1458,6 +1605,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\ipcData.cpp"
@@ -1552,6 +1709,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\main.cpp"
@@ -1630,6 +1797,15 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					>
 					<Tool
 						Name="VCCLCompilerTool"
@@ -1726,6 +1902,15 @@
 						AdditionalIncludeDirectories="\myProjects\JauntePE Backup\Source\jauntePErt\Resource"
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					>
+					<Tool
+						Name="VCResourceCompilerTool"
+						PreprocessorDefinitions=""
+						AdditionalIncludeDirectories="\myProjects\JauntePE Backup\Source\jauntePErt\Resource"
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\md5.c"
@@ -1812,6 +1997,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -1914,6 +2109,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaPrc.cpp"
@@ -2000,6 +2205,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -2102,6 +2317,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaRegHook.cpp"
@@ -2188,6 +2413,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -2290,6 +2525,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaRegLvl1.cpp"
@@ -2376,6 +2621,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -2478,6 +2733,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaRegLvl4.cpp"
@@ -2564,6 +2829,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -2666,6 +2941,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaRegMisc.cpp"
@@ -2752,6 +3037,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -2854,6 +3149,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaWFSHook.cpp"
@@ -2940,6 +3245,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -3042,6 +3357,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\rijndael.c"
@@ -3128,6 +3453,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -3230,6 +3565,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\shellMod.cpp"
@@ -3316,6 +3661,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -3418,6 +3773,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\utility.cpp"
@@ -3504,6 +3869,16 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -3606,6 +3981,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\winIdent.cpp"
@@ -3700,6 +4085,16 @@
 						PreprocessorDefinitions=""
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""
+					/>
+				</FileConfiguration>
 			</File>
 		</Filter>
 		<Filter
@@ -3775,6 +4170,14 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -3857,6 +4260,14 @@
 						Name="VCCustomBuildTool"
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\fakeDir.h"
@@ -3927,6 +4338,14 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -4009,6 +4428,14 @@
 						Name="VCCustomBuildTool"
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\frameWork.h"
@@ -4079,6 +4506,14 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -4161,6 +4596,14 @@
 						Name="VCCustomBuildTool"
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\md5.h"
@@ -4231,6 +4674,14 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -4313,6 +4764,14 @@
 						Name="VCCustomBuildTool"
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaReg.h"
@@ -4383,6 +4842,14 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -4465,6 +4932,14 @@
 						Name="VCCustomBuildTool"
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\portaWFSHookNt.h"
@@ -4535,6 +5010,14 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -4617,6 +5100,14 @@
 						Name="VCCustomBuildTool"
 					/>
 				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\..\Source\jauntePErt\rijndael.h"
@@ -4687,6 +5178,14 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="ReleaseShl|Win32"
+					ExcludedFromBuild="true"
+					>
+					<Tool
+						Name="VCCustomBuildTool"
+					/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="ReleaseDbg|Win32"
 					ExcludedFromBuild="true"
 					>
 					<Tool

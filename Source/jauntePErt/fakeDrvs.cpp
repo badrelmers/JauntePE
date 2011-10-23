@@ -2275,7 +2275,7 @@ BOOL __stdcall hookUnmapViewOfFile(LPCVOID pBaseAddress)
 		}
 
 		if( mIt->pMem )
-			delete [] mIt->pMem;
+			delete [] (char*)mIt->pMem;
 
 		mIt->pMap = mIt->pMem = NULL;
 		mIt->mAcc = mIt->mOff = mIt->mNum = 0;

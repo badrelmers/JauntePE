@@ -90,6 +90,8 @@ keyvals  gHelpers;
 HANDLE   ghPFSDirChgs = NULL;
 HANDLE   ghRegDirChgs = NULL;
 
+//#define _MINHOOKTEST
+#ifndef _MINHOOKTEST
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #if  __MINGW32_MAJOR_VERSION == 3 && __MINGW32_MINOR_VERSION == 14
@@ -249,6 +251,73 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 #endif
 	return 0;
 }
+
+#else // _MINHOOKTEST
+
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#include "MinHook.h"
+#ifdef _DEBUG
+#pragma comment(lib, "MinHook32d.lib")
+#else
+#pragma comment(lib, "MinHook32.lib")
+#endif
+
+typedef DWORD (WINAPI *GETFULLPATHNAMEW)(LPCWSTR, DWORD, LPWSTR, LPWSTR*);
+GETFULLPATHNAMEW   gotoGetFullPathNameW = NULL;
+DWORD WINAPI       hookGetFullPathNameW (LPCWSTR lpFileName, DWORD nBufferLength, LPWSTR lpBuffer, LPWSTR* lpFilePart)
+{
+	MessageBoxW(0, L"GetFullPathNameW hook", L"Hook Test", MB_OK);
+	return gotoGetFullPathNameW(lpFileName, nBufferLength, lpBuffer, lpFilePart);
+}
+
+int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR  cmdLine, int showCmd)
+{
+	BYTE pAPIF[] =
+	{
+		0xeb, 0xf2,
+		0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
+		0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
+		0xeb, 0x06,
+		0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
+		0xff, 0x25, 0x5a, 0x6b, 0x08, 0x00,
+		0x83, 0xfa, 0x0b,
+		0x0f, 0x87, 0x50, 0xe6, 0x01, 0x00,
+		0x8b, 0xc2,
+		0x48, 0x8d, 0x15, 0x60, 0x97, 0xfe, 0xff,
+		0x8b, 0x8c, 0x82, 0x80, 0x35, 0x02, 0x00,
+		0x48, 0x03, 0xca,
+		0xff, 0xe1,
+		0x41, 0xf6, 0xc2, 0x02,
+		0x0f, 0x85, 0xf8, 0xa1, 0x00, 0x00,
+		0x41, 0xb9, 0x5e, 0x06, 0x00, 0x00,
+		0x41, 0x8b, 0xc1,
+		0xc3
+	};
+
+	DWORD                                                              oldProtect;
+	if( !VirtualProtect(pAPIF, sizeof(pAPIF), PAGE_EXECUTE_READWRITE, &oldProtect) )
+		return 1;
+
+	if( MH_Initialize(16) != MH_OK )
+		return 2;
+
+	DWORD rc  = MH_CreateHook(false, (void*)pAPIF, (void*)hookGetFullPathNameW, (void**)&gotoGetFullPathNameW);
+	if(   rc != MH_OK )
+		return 3;
+
+	if( MH_EnableHooks() != MH_OK )
+		return 4;
+
+	WCHAR path[1024], *file = NULL;
+	DWORD len = GetFullPathNameW(L"MYFILE", 1024, path, &file);
+
+	MessageBoxW(0, path, L"GetFullPathNameW Returned Path", MB_OK);
+
+	return 0;
+}
+
+#endif // _MINHOOKTEST
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -7075,11 +7144,13 @@ bool SetLauncherCfg(HWND hDlg, ctstring& lpth, const pkgLauncher& settings, tstr
 	if( !path::Exists(cfgDir) ) return false;
 	if( !path::Exists(qwkDir) ) return false;
 
+	bool    app64      = path::BinaryType(lpth.c_str()) == SCS_64BIT_BINARY;
 	tstring name       = string::split(lpth, false, false, true, false);
-	tstring jplCurPath = boxDir + PATHSEP +  JPERUNNM32;
-	tstring jplNewPath = qwkDir + PATHSEP +  name + _T(".exe");
+
+	tstring jplCurPath = boxDir + PATHSEP + (app64 ?  JPERUNNM64 : JPERUNNM32);
+	tstring jplNewPath = qwkDir + PATHSEP +  name  + _T(".exe");
 	tstring cfgCurPath = cfgDir + PATHSEP + _T("_AppLaunch_jauntePE.ini");
-	tstring cfgNewPath = qwkDir + PATHSEP +  name + _T("_jauntePE.ini");
+	tstring cfgNewPath = qwkDir + PATHSEP +  name  + _T("_jauntePE.ini");
 
 	CopyFile(jplCurPath.c_str(), jplNewPath.c_str(), FALSE);
 	CopyFile(cfgCurPath.c_str(), cfgNewPath.c_str(), FALSE);
