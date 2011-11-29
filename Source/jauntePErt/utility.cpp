@@ -444,14 +444,24 @@ class bfile
 {
 public:
 	bfile() {};
-	virtual bool open(LPCSTR   path)             { return false; };
-	virtual bool open(LPCWSTR  path)             { return false; };
-	virtual bool read(void*    buffer, int size) { return false; };
-	virtual bool gets(char*    string, int size) { return false; };
-	virtual bool gets(wchar_t* string, int size) { return false; };
-	virtual unsigned long curpos() const { return 0; };
-	virtual void close() {};
+//	virtual bool open (LPCSTR  path) { return false; };
+//	virtual bool open (LPCWSTR path) { return false; };
+	virtual bool open (LPCSTR  path,   bool read, bool write) { return false; };
+	virtual bool open (LPCWSTR path,   bool read, bool write) { return false; };
+	virtual bool read (LPVOID  buffer, UINT size) { return false; };
+	virtual bool gets (LPSTR   string, UINT size) { return false; };
+	virtual bool gets (LPWSTR  string, UINT size) { return false; };
+	virtual bool write(LPCVOID buffer, UINT size) { return false; }
+	virtual UINT curpos() const { return 0; };
+	virtual void close () {};
 };
+
+// read  write
+// -----------
+// true  true  - open for read+write after truncate
+// true  false - open for read - file must exist
+// false true  - open for write after truncate
+// false false - open for read+write
 
 // ----------------------------------------------------------------------------
 class ffile : public bfile
@@ -459,36 +469,49 @@ class ffile : public bfile
 public:
 	ffile() { pFile = 0; };
 
-	bool open(LPCSTR path)
+//	bool open(LPCSTR path)
+	bool open(LPCSTR path, bool read, bool write)
 	{
-		pFile = fopen(path, "rb");
-		if( pFile ) setvbuf(pFile, 0, _IOFBF, 32766);
+		char*   mode = read ? (write ? "w+b" : "rb") : (write ? "wb" : "r+b");
+//		pFile = fopen(path, "rb");
+		pFile = fopen(path, mode);
+//		if( pFile ) setvbuf(pFile, 0, _IOFBF, 32766);
+		if( pFile ) setvbuf(pFile, 0, _IOFBF, 16384);
 		return pFile != 0;
 	}
 
-	bool open(LPCWSTR path)
+//	bool open(LPCWSTR path)
+	bool open(LPCWSTR path, bool read, bool write)
 	{
-		pFile = _wfopen(path, L"rb");
-		if( pFile ) setvbuf(pFile, 0, _IOFBF, 32766);
+		wchar_t* mode = read ? (write ? L"w+b" : L"rb") : (write ? L"wb" : L"r+b");
+//		pFile = _wfopen(path, L"rb");
+		pFile = _wfopen(path, mode);
+//		if( pFile ) setvbuf(pFile, 0, _IOFBF, 32766);
+		if( pFile ) setvbuf(pFile, 0, _IOFBF, 16384);
 		return pFile != 0;
 	}
 
-	bool read(void* buffer, int size)
+	bool read(LPVOID buffer, UINT size)
 	{
 		return fread(buffer, size, 1, pFile) == (size_t)size;
 	}
 
-	bool gets(char* string, int size)
+	bool gets(LPSTR string, UINT size)
 	{
 		return fgets(string, size, pFile) == string;
 	}
 
-	bool gets(wchar_t* string, int size)
+	bool gets(LPWSTR string, UINT size)
 	{
 		return fgetws(string, size, pFile) == string;
 	}
 
-	unsigned long curpos() const { fpos_t ret = 0; fgetpos(pFile, &ret); return (int)ret; }
+	bool write(LPCVOID buffer, UINT size)
+	{
+		return fwrite(buffer, size, 1, pFile) == (size_t)size;
+	}
+
+	UINT curpos() const { fpos_t ret = 0; fgetpos(pFile, &ret); return (UINT)ret; }
 
 	void close()
 	{
@@ -501,66 +524,84 @@ private:
 	FILE* pFile;
 };
 
+//#define MINREGMAPSZ (1024*128) // taken from JPE Loader - replace with stored-in-map max get
+
 // ----------------------------------------------------------------------------
 class mfile : public bfile
 {
 public:
 	mfile() { reset(); };
 
-	bool open(LPCSTR path)
+//	bool open(LPCSTR path)
+	bool open(LPCSTR path, bool read, bool write)
 	{
-		hMap  = OpenFileMappingA(FILE_MAP_READ, FALSE, path);
-		pData = ext::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
-		size  = pData ? *(int*)pData : 0;
-		pos   = pData ? sizeof(int)  : 0;
+//		hMap  = OpenFileMappingA(FILE_MAP_READ, FALSE, path);
+//		pData = ext::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
+		bool    trunc  = read &  write || !read && write;
+		DWORD   access = read ? (write ?   FILE_MAP_READ | FILE_MAP_WRITE : FILE_MAP_READ) : (write ? FILE_MAP_WRITE : FILE_MAP_READ | FILE_MAP_WRITE);
+		hMap  = OpenFileMappingA(access, FALSE, path);
+		pData = ext::MapViewOfFile(hMap, access, 0, 0, 0);
+		size  = pData ? *(UINT*)pData : 0;
+		pos   = pData ? sizeof(UINT)  : 0;
 		left  = size;
 
+//		if( write && size < MINREGMAPSZ && pData )
+//			left  =  size = MINREGMAPSZ;
+
 		#ifdef _LOGBUILD
-		CHAR     msg[1024];
+		CHAR      msg[1024];
 		_snprintf(msg, SIZEOF(msg), "mfile::open - opened & view mapped file=\"%s\"", path);
-		LogToIni(msg, true);
+		LogToIni (msg, true);
 		_snprintf(msg, SIZEOF(msg), "              file size=%d", size);
-		LogToIni(msg, true);
+		LogToIni (msg, true);
 		#endif
 
 		return pData != 0;
 	}
 
-	bool open(LPCWSTR path)
+//	bool open(LPCWSTR path)
+	bool open(LPCWSTR path, bool read, bool write)
 	{
-		hMap  = OpenFileMappingW(FILE_MAP_READ, FALSE, path);
-		pData = ext::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
-		size  = pData ? *(int*)pData : 0;
-		pos   = pData ? sizeof(int)  : 0;
+//		hMap  = OpenFileMappingW(FILE_MAP_READ, FALSE, path);
+//		pData = ext::MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0);
+		bool    trunc  = read &  write || !read && write;
+		DWORD   access = read ? (write ?   FILE_MAP_READ | FILE_MAP_WRITE : FILE_MAP_READ) : (write ? FILE_MAP_WRITE : FILE_MAP_READ | FILE_MAP_WRITE);
+		hMap  = OpenFileMappingW(access, FALSE, path);
+		pData = ext::MapViewOfFile(hMap, access, 0, 0, 0);
+		size  = pData ? *(UINT*)pData : 0;
+		pos   = pData ? sizeof(UINT)  : 0;
 		left  = size;
 
+//		if( write && size < MINREGMAPSZ && pData )
+//			left  =  size = MINREGMAPSZ;
+
 		#ifdef _LOGBUILD
-		WCHAR    msg[1024];
+		WCHAR      msg[1024];
 		_snwprintf(msg, SIZEOF(msg), L"mfile::open - opened & view mapped file=\"%s\"", path);
-		LogToIni(msg, true);
+		LogToIni  (msg, true);
 		_snwprintf(msg, SIZEOF(msg), L"              file size=%d", size);
-		LogToIni(msg, true);
+		LogToIni  (msg, true);
 		#endif
 
 		return pData != 0;
 	}
 
-	int length() { return size; }
+	UINT length() { return size; }
 
-	bool read(void* buffer, int want)
+	bool read(LPVOID buffer, UINT want)
 	{
 		bool done = left < 1;
-		int  used = done ? left : (want < left ? want : left);
+		UINT used = done ? left : (want < left ? want : left);
 
 //		#ifdef _LOGBUILD
-//		CHAR     msg[1024];
+//		CHAR      msg[1024];
 //		_snprintf(msg, SIZEOF(msg), "mfile::read - size=%d, pos=%d, left=%d, want=%d, used=%d, done=%s",
-//				 size, pos, left, want, used, done ? "yes" : "no");
-//		LogToIni(msg, false);
+//				  size, pos, left, want, used, done ? "yes" : "no");
+//		LogToIni (msg, false);
 //		#endif
 
 		if( used )
-			memcpy(buffer, (const unsigned char*)pData+pos, used);
+			memcpy(buffer, (BYTE*)pData+pos, used);
 
 		pos  += used;
 		left -= used;
@@ -568,17 +609,17 @@ public:
 		return !done;
 	}
 
-	bool gets(char* string, int want)
+	bool gets(LPSTR string, UINT want)
 	{
-		int  eol  = str::strneol((const char*)pData+pos, left);
+		UINT eol  = str::strneol((const char*)pData+pos, left);
 		bool done = left < 1;
-		int  used = done ? left : (want < eol ? want : eol);
+		UINT used = done ? left : (want < eol ? want : eol);
 
 //		#ifdef _LOGBUILD
-//		CHAR     msg[1024];
+//		CHAR      msg[1024];
 //		_snprintf(msg, SIZEOF(msg), "mfile::gets - size=%d, pos=%d, left=%d, want=%d, eol=%d, used=%d, done=%s",
-//				 size, pos, left, want, eol, used, done ? "yes" : "no");
-//		LogToIni(msg, false);
+//				  size, pos, left, want, eol, used, done ? "yes" : "no");
+//		LogToIni (msg, false);
 //		#endif
 
 		if( used )
@@ -592,17 +633,17 @@ public:
 		return !done;
 	}
 
-	bool gets(wchar_t* string, int want)
+	bool gets(LPWSTR string, UINT want)
 	{
-		int  eol  = str::wcsneol((const wchar_t*)pData+pos, left);
+		UINT eol  = str::wcsneol((const wchar_t*)pData+pos, left);
 		bool done = left < 1;
-		int  used = done ? left : (want < eol ? want : eol);
+		UINT used = done ? left : (want < eol ? want : eol);
 
 //		#ifdef _LOGBUILD
-//		CHAR     msg[1024];
+//		CHAR      msg[1024];
 //		_snprintf(msg, SIZEOF(msg), "mfile::gets - size=%d, pos=%d, left=%d, want=%d, eol=%d, used=%d, done=%s",
-//				 size, pos, left, want, eol, used, done ? "yes" : "no");
-//		LogToIni(msg, false);
+//				  size, pos, left, want, eol, used, done ? "yes" : "no");
+//		LogToIni (msg, false);
 //		#endif
 
 		if( used )
@@ -616,7 +657,28 @@ public:
 		return !done;
 	}
 
-	unsigned long curpos() const { return pos; }
+	bool write(LPCVOID buffer, UINT want)
+	{
+//		bool done = left < 1;
+//		UINT used = done ? left : (want < left ? want : left);
+		UINT used = want;
+//
+//		if( used )
+			memcpy((BYTE*)pData+pos, buffer, used);
+
+		pos  += used;
+//		left -= used;
+
+		if( size < (pos - sizeof(UINT)) )
+			size =  pos - sizeof(UINT);
+
+//		return !done;
+		return true;
+	}
+
+	void updateSize() const { *(UINT*)pData = size; }
+
+	UINT curpos() const { return pos; }
 
 	void close()
 	{
@@ -632,11 +694,11 @@ public:
 private:
 	void reset() { hMap = 0; pData = 0; size = pos = left = 0; };
 
-	HANDLE      hMap;
-	const void* pData;
-	int         size;
-	int         pos;
-	int         left;
+	HANDLE hMap;
+	LPVOID pData;
+	UINT   size;
+	UINT   pos;
+	UINT   left;
 };
 
 } // namespace utl

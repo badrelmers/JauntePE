@@ -214,7 +214,7 @@ HINSTANCE __stdcall hookShellExecuteA(HWND hWnd, LPCSTR op, LPCSTR fileName, LPC
 	gByPassPrc = TRUE;
 	ByPassWFSEnd();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szShellExecuteA);
 	SetLastError(err);
 	return ret;
@@ -283,7 +283,7 @@ HINSTANCE __stdcall hookShellExecuteW(HWND hWnd, LPCWSTR op, LPCWSTR fileName, L
 	gByPassPrc = TRUE;
 	ByPassWFSEnd();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szShellExecuteW);
 	SetLastError(err);
 	return ret;
@@ -360,7 +360,7 @@ BOOL __stdcall hookShellExecuteExA(SHELLEXECUTEINFOA* sei)
 	sei->hInstApp = sein.hInstApp;
 	sei->hProcess = sein.hProcess;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szShellExecuteExA);
 	SetLastError(err);
 	return ret;
@@ -436,7 +436,7 @@ BOOL __stdcall hookShellExecuteExW(SHELLEXECUTEINFOW* sei)
 	sei->hInstApp = sein.hInstApp;
 	sei->hProcess = sein.hProcess;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szShellExecuteExW);
 	SetLastError(err);
 	return ret;
@@ -499,7 +499,7 @@ int __stdcall hookSHFileOperationA(SHFILEOPSTRUCTA* fileOp)
 	int   ret = apifSHFileOperationA(fileOp);
 	DWORD err = GetLastError();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHFileOperationA);
 	SetLastError(err);
 	return ret;
@@ -560,7 +560,7 @@ int __stdcall hookSHFileOperationW(SHFILEOPSTRUCTW* fileOp)
 	int   ret = apifSHFileOperationW(fileOp);
 	DWORD err = GetLastError();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHFileOperationW);
 	SetLastError(err);
 	return ret;
@@ -647,7 +647,7 @@ DWORD_PTR __stdcall hookSHGetFileInfoA(LPCSTR pathFolder, DWORD attrs, SHFILEINF
 		LOGWFS("type name",    sfi->szTypeName,    true);
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetFileInfoA);
 	SetLastError(err);
 	return ret;
@@ -731,7 +731,7 @@ DWORD_PTR __stdcall hookSHGetFileInfoW(LPCWSTR pathFolder, DWORD attrs, SHFILEIN
 		LOGWFS("type name",    sfi->szTypeName,    true);
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetFileInfoW);
 	SetLastError(err);
 	return ret;
@@ -776,7 +776,7 @@ HRESULT __stdcall hookSHGetFolderLocation(HWND hWnd, int folder, HANDLE hToken, 
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetFolderLocation);
 	SetLastError(err);
 	return ret;
@@ -809,7 +809,7 @@ HRESULT __stdcall hookSHGetFolderPathA(HWND hWnd, int folder, HANDLE hToken, DWO
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetFolderPathA);
 	SetLastError(err);
 	return ret;
@@ -841,7 +841,7 @@ HRESULT __stdcall hookSHGetFolderPathW(HWND hWnd, int folder, HANDLE hToken, DWO
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetFolderPathW);
 	SetLastError(err);
 	return ret;
@@ -874,7 +874,7 @@ HRESULT __stdcall hookSHGetFolderPathAndSubDirA(HWND hWnd, int folder, HANDLE hT
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetFolderPathAndSubDirA);
 	SetLastError(err);
 	return ret;
@@ -906,7 +906,7 @@ HRESULT __stdcall hookSHGetFolderPathAndSubDirW(HWND hWnd, int folder, HANDLE hT
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetFolderPathAndSubDirW);
 	SetLastError(err);
 	return ret;
@@ -946,7 +946,7 @@ HRESULT __stdcall hookSHGetDataFromIDListA(LPSHELLFOLDER pSF, LPCITEMIDLIST pIDL
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetDataFromIDListA);
 	SetLastError(err);
 	return ret;
@@ -985,7 +985,7 @@ HRESULT __stdcall hookSHGetDataFromIDListW(LPSHELLFOLDER pSF, LPCITEMIDLIST pIDL
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetDataFromIDListW);
 	SetLastError(err);
 	return ret;
@@ -1018,7 +1018,7 @@ BOOL __stdcall hookSHGetPathFromIDListA(const ITEMIDLIST* pIDL, LPSTR pathFolder
 		DiscoverIt(0, pathFolder, szSHGetPathFromIDListA, WFSACCESS);
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetPathFromIDListA);
 	SetLastError(err);
 	return ret;
@@ -1050,7 +1050,7 @@ BOOL __stdcall hookSHGetPathFromIDListW(const ITEMIDLIST* pIDL, LPWSTR pathFolde
 		DiscoverIt(0, pathFolder, szSHGetPathFromIDListW, WFSACCESS);
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetPathFromIDListW);
 	SetLastError(err);
 	return ret;
@@ -1098,7 +1098,7 @@ HRESULT __stdcall hookSHGetSpecialFolderLocation(HWND hWnd, int folder, LPITEMID
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetSpecialFolderLocation);
 	SetLastError(err);
 	return ret;
@@ -1131,7 +1131,7 @@ HRESULT __stdcall hookSHGetSpecialFolderPathA(HWND hWnd, LPSTR pathFolder, int f
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetSpecialFolderPathA);
 	SetLastError(err);
 	return ret;
@@ -1163,7 +1163,7 @@ HRESULT __stdcall hookSHGetSpecialFolderPathW(HWND hWnd, LPWSTR pathFolder, int 
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSHGetSpecialFolderPathW);
 	SetLastError(err);
 	return ret;
@@ -1192,7 +1192,7 @@ BOOL __stdcall hookGetOpenFileNameA(LPOPENFILENAMEA pOFN)
 
 	LOGWFS(" ", pOFN->lpstrFile, true);
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetOpenFileNameA);
 	SetLastError(err);
 	return ret;
@@ -1218,7 +1218,7 @@ BOOL __stdcall hookGetOpenFileNameW(LPOPENFILENAMEW pOFN)
 
 	LOGWFS(" ", pOFN->lpstrFile, true);
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetOpenFileNameW);
 	SetLastError(err);
 	return ret;
@@ -1245,7 +1245,7 @@ BOOL __stdcall hookGetSaveFileNameA(LPOPENFILENAMEA pOFN)
 
 	LOGWFS(" ", pOFN->lpstrFile, true);
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetSaveFileNameA);
 	SetLastError(err);
 	return ret;
@@ -1271,7 +1271,7 @@ BOOL __stdcall hookGetSaveFileNameW(LPOPENFILENAMEW pOFN)
 
 	LOGWFS(" ", pOFN->lpstrFile, true);
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetSaveFileNameW);
 	SetLastError(err);
 	return ret;
@@ -1311,7 +1311,7 @@ INT __stdcall hookGetExpandedNameA(LPSTR source, LPSTR buffer)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetExpandedNameA);
 	SetLastError(err); // according to MSDN docs, system function does not do this
 	return ret;
@@ -1350,7 +1350,7 @@ INT __stdcall hookGetExpandedNameW(LPWSTR source, LPWSTR buffer)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetExpandedNameW);
 	SetLastError(err); // according to MSDN docs, system function does not do this
 	return ret;
@@ -1390,7 +1390,7 @@ INT __stdcall hookLZOpenFileA(LPSTR fileName, OFSTRUCT* OFStruct, WORD style)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szLZOpenFileA);
 	SetLastError(err);
 	return ret;
@@ -1429,7 +1429,7 @@ INT __stdcall hookLZOpenFileW(LPWSTR fileName, OFSTRUCT* OFStruct, WORD style)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szLZOpenFileW);
 	SetLastError(err);
 	return ret;
@@ -1469,7 +1469,7 @@ BOOL __stdcall hookGetFileVersionInfoA(LPSTR fileName, DWORD handle, DWORD len, 
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileVersionInfoA);
 	SetLastError(err);
 	return ret;
@@ -1508,7 +1508,7 @@ BOOL __stdcall hookGetFileVersionInfoW(LPWSTR fileName, DWORD handle, DWORD len,
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileVersionInfoW);
 	SetLastError(err);
 	return ret;
@@ -1548,7 +1548,7 @@ BOOL __stdcall hookDecryptFileA(LPCSTR fileName, DWORD resv)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szDecryptFileA);
 	SetLastError(err);
 	return ret;
@@ -1587,7 +1587,7 @@ BOOL __stdcall hookDecryptFileW(LPCWSTR fileName, DWORD resv)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szDecryptFileW);
 	SetLastError(err);
 	return ret;
@@ -1627,7 +1627,7 @@ BOOL __stdcall hookEncryptFileA(LPCSTR fileName)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szEncryptFileA);
 	SetLastError(err);
 	return ret;
@@ -1666,7 +1666,7 @@ BOOL __stdcall hookEncryptFileW(LPCWSTR fileName)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szEncryptFileW);
 	SetLastError(err);
 	return ret;
@@ -1708,7 +1708,7 @@ BOOL __stdcall hookSetEnvironmentVariableA(LPCSTR name, LPCSTR value)
 	DWORD           err;
 	WFSAPICALL(ret, err, SetEnvironmentVariableA(name, vval));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetEnvironmentVariableA);
 	SetLastError(err);
 	return ret;
@@ -1748,7 +1748,7 @@ BOOL __stdcall hookSetEnvironmentVariableW(LPCWSTR name, LPCWSTR value)
 	DWORD           err;
 	WFSAPICALL(ret, err, SetEnvironmentVariableW(name, vval));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetEnvironmentVariableW);
 	SetLastError(err);
 	return ret;
@@ -1792,7 +1792,7 @@ HFILE __stdcall hook_lcreat(LPCSTR fileName, int attr)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(sz_lcreat);
 	SetLastError(err);
 	return ret;
@@ -1857,7 +1857,7 @@ HFILE __stdcall hook_lopen(LPCSTR fileName, int access)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(sz_lopen);
 	SetLastError(err);
 	return ret;
@@ -1946,7 +1946,7 @@ BOOL __stdcall hookCopyFileA(LPCSTR oldFileName, LPCSTR newFileName, BOOL failIf
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCopyFileA);
 	SetLastError(err);
 	return ret;
@@ -2031,7 +2031,7 @@ BOOL __stdcall hookCopyFileW(LPCWSTR oldFileName, LPCWSTR newFileName, BOOL fail
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCopyFileW);
 	SetLastError(err);
 	return ret;
@@ -2117,7 +2117,7 @@ BOOL __stdcall hookCopyFileExA(LPCSTR oldFileName, LPCSTR newFileName, LPPROGRES
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCopyFileExA);
 	SetLastError(err);
 	return ret;
@@ -2202,7 +2202,7 @@ BOOL __stdcall hookCopyFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, LPPROGR
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCopyFileExW);
 	SetLastError(err);
 	return ret;
@@ -2259,7 +2259,7 @@ BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryA(path, sa));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateDirectoryA);
 	SetLastError(err);
 	return ret;
@@ -2315,7 +2315,7 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryW(path, sa));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateDirectoryW);
 	SetLastError(err);
 	return ret;
@@ -2372,7 +2372,7 @@ BOOL __stdcall hookCreateDirectoryExA(LPCSTR tmpltDir, LPCSTR pathName, SECURITY
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryExA(tmpltDir, path, sa));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateDirectoryExA);
 	SetLastError(err);
 	return ret;
@@ -2428,7 +2428,7 @@ BOOL __stdcall hookCreateDirectoryExW(LPCWSTR tmpltDir, LPCWSTR pathName, SECURI
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryExW(tmpltDir, path, sa));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateDirectoryExW);
 	SetLastError(err);
 	return ret;
@@ -2538,7 +2538,7 @@ HANDLE __stdcall hookCreateFileA(LPCSTR fileName, DWORD access, DWORD share, SEC
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateFileA);
 	SetLastError(err);
 	return ret;
@@ -2673,7 +2673,7 @@ HANDLE __stdcall hookCreateFileW(LPCWSTR fileName, DWORD access, DWORD share, SE
 #endif
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateFileW);
 	SetLastError(err);
 	return ret;
@@ -2697,7 +2697,7 @@ BOOL __stdcall hookCreateHardLinkA(LPCSTR linkName, LPCSTR fileName, SECURITY_AT
 	BOOL  ret = apifCreateHardLinkA(linkName, fileName, sa);
 	DWORD err = GetLastError();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateHardLinkA);
 	SetLastError(err);
 	return ret;
@@ -2720,7 +2720,7 @@ BOOL __stdcall hookCreateHardLinkW(LPCWSTR linkName, LPCWSTR fileName, SECURITY_
 	BOOL  ret = apifCreateHardLinkW(linkName, fileName, sa);
 	DWORD err = GetLastError();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateHardLinkW);
 	SetLastError(err);
 	return ret;
@@ -2771,7 +2771,7 @@ BOOL __stdcall hookDeleteFileA(LPCSTR fileName)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szDeleteFileA);
 	SetLastError(err);
 	return ret;
@@ -2821,7 +2821,7 @@ BOOL __stdcall hookDeleteFileW(LPCWSTR fileName)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szDeleteFileW);
 	SetLastError(err);
 	return ret;
@@ -2860,7 +2860,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationA(LPCSTR pathName, BOOL watchTre
 		WFSAPICALL(ret, err, FindFirstChangeNotificationA(path, watchTree, filter));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstChangeNotificationA);
 	SetLastError(err);
 	return ret;
@@ -2896,7 +2896,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTr
 		WFSAPICALL(ret, err, FindFirstChangeNotificationW(path, watchTree, filter));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstChangeNotificationW);
 	SetLastError(err);
 	return ret;
@@ -2923,7 +2923,7 @@ BOOL __stdcall hookReadDirectoryChangesW(HANDLE hDir, LPVOID pBuffer, DWORD bufL
 	DWORD err = GetLastError();
 	ByPassWFSEnd();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szReadDirectoryChangesW);
 	SetLastError(err);
 	return ret;
@@ -3275,7 +3275,7 @@ HANDLE __stdcall hookFindFirstFileA(LPCSTR fileName, WIN32_FIND_DATAA* findFileD
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstFileA);
 	SetLastError(err);
 	return ret;
@@ -3316,7 +3316,7 @@ HANDLE __stdcall hookFindFirstFileW(LPCWSTR fileName, WIN32_FIND_DATAW* findFile
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstFileW);
 	SetLastError(err);
 	return ret;
@@ -3359,7 +3359,7 @@ HANDLE __stdcall hookFindFirstFileExA(LPCSTR fileName, FINDEX_INFO_LEVELS fiil, 
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstFileExA);
 	SetLastError(err);
 	return ret;
@@ -3401,7 +3401,7 @@ HANDLE __stdcall hookFindFirstFileExW(LPCWSTR fileName, FINDEX_INFO_LEVELS fiil,
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstFileExW);
 	SetLastError(err);
 	return ret;
@@ -3482,7 +3482,7 @@ BOOL __stdcall hookFindNextFileA(HANDLE hFindFile, WIN32_FIND_DATAA* findFileDat
 		ByPassWFSEnd();
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindNextFileA);
 	SetLastError(err);
 	return ret;
@@ -3562,7 +3562,7 @@ BOOL __stdcall hookFindNextFileW(HANDLE hFindFile, WIN32_FIND_DATAW* findFileDat
 		ByPassWFSEnd();
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindNextFileW);
 	SetLastError(err);
 	return ret;
@@ -3618,7 +3618,7 @@ BOOL __stdcall hookFindClose(HANDLE hFindFile)
 		ByPassWFSEnd();
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindClose);
 	SetLastError(err);
 	return ret;
@@ -3659,7 +3659,7 @@ BOOL __stdcall hookGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetBinaryTypeA);
 	SetLastError(err);
 	return ret;
@@ -3698,7 +3698,7 @@ BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetBinaryTypeW);
 	SetLastError(err);
 	return ret;
@@ -3738,7 +3738,7 @@ DWORD __stdcall hookGetCompressedFileSizeA(LPCSTR fileName, DWORD* fileSizeHigh)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetCompressedFileSizeA);
 	SetLastError(err);
 	return ret;
@@ -3777,12 +3777,142 @@ DWORD __stdcall hookGetCompressedFileSizeW(LPCWSTR fileName, DWORD* fileSizeHigh
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetCompressedFileSizeW);
 	SetLastError(err);
 	return ret;
 }
 #endif // _USENTDLL2
+
+#ifdef _HOOKWFS9x
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+LPSTR __stdcall hookGetCommandLineA()
+{
+	if( gCallSyst || gByPassWFS )
+		return apifGetCommandLineA();
+
+	GetCaller();
+	BEGSERIALIZE(szGetCommandLineA, hookGetCommandLineA);
+	LOGWFS(szGetCommandLineA, (LPCSTR)NULL, false);
+	LogCaller();
+
+	LPSTR      ret;
+	DWORD           err;
+	WFSAPICALL(ret, err, GetCommandLineA());
+
+	LOGWFS("system ret", ret, true);
+
+#ifdef DISCOVER
+	DWORD hash;
+	CHAR  discopth[MAXPATH] = "";
+	bool  ignoreIt          = false;
+
+	if( gPipeData.discovery )
+	{
+		hash = DiscoverIt(0, ret, szGetCommandLineA, WFSACCESS);
+		if( ret ) strcpy(discopth, ret);
+	}
+	if( gPipeData.discovery != 1 )
+	{
+#endif
+	if( ret && !ByPassModule() )
+	{
+		DWORD                           reqlen;
+		if( UnChangePath(ret, false, 0, reqlen) )
+		{
+			CALLREDIRD();
+			LOGWFS("***** Changing path *****", ret, true);
+#ifdef DISCOVER
+			if( gPipeData.discovery )
+				DiscoverIt(hash, discopth, szGetCommandLineA, WFSACCESS, true);
+#endif
+		}
+	}
+#ifdef DISCOVER
+	}
+#endif
+
+	LOGERR(ret,  err);
+	ENDSERIALIZE(szGetCommandLineA);
+	SetLastError(err);
+	return ret;
+}
+#endif
+
+// ----------------------------------------------------------------------------
+LPWSTR __stdcall hookGetCommandLineW()
+{
+	if( gCallSyst || gByPassWFS )
+		return apifGetCommandLineW();
+
+	GetCaller();
+	BEGSERIALIZE(szGetCommandLineW, hookGetCommandLineW);
+	LOGWFS(szGetCommandLineW, (LPCSTR)NULL, false);
+	LogCaller();
+
+	LPWSTR     ret;
+	DWORD           err;
+	WFSAPICALL(ret, err, GetCommandLineW());
+
+	LOGWFS("system ret", ret, true);
+
+#ifdef DISCOVER
+	DWORD hash;
+	WCHAR discopth[MAXPATH] = L"";
+	bool  ignoreIt          = false;
+
+	if( gPipeData.discovery )
+	{
+		hash = DiscoverIt(0, ret, szGetCommandLineW, WFSACCESS);
+		if( ret ) wcsncpy(discopth, ret, SIZEOF(discopth));
+	}
+	if( gPipeData.discovery != 1 )
+	{
+#endif
+	if( ret && !ByPassModule() )
+	{
+		DWORD  rqlen;
+		LPWSTR cline = *ret == L'"' ? ret+1 : ret;
+//		bool   redir = UnChangePath(cline, false, 0, rqlen);
+
+//		if( redir && cline && rqlen )
+		{
+			static WCHAR* clbuf = NULL; // NOTE: needs to be moved elsewhere so can be freed later
+
+			if( clbuf )
+				delete [] clbuf;
+
+			rqlen = wcslen(ret)*8; // NOTE: stupid size guess until UnChangePath is more flexible
+			clbuf = new WCHAR[max(rqlen, wcslen(ret))+1];
+
+			wcscpy  (clbuf, ret);
+
+			cline = *clbuf == L'"' ? clbuf+1 : clbuf;
+
+			if( UnChangePath(cline, false, rqlen+1, rqlen) )
+			{
+				ret = clbuf;
+				CALLREDIRD();
+				LOGWFS("***** Changing path *****", ret, true);
+#ifdef DISCOVER
+				if( gPipeData.discovery )
+					DiscoverIt(hash, discopth, szGetCommandLineW, WFSACCESS, true);
+#endif
+			}
+			else
+				delete [] clbuf;
+		}
+	}
+#ifdef DISCOVER
+	}
+#endif
+
+	LOGERR(ret,  err);
+	ENDSERIALIZE(szGetCommandLineW);
+	SetLastError(err);
+	return ret;
+}
 
 #ifdef _HOOKWFS9x
 // ----------------------------------------------------------------------------
@@ -3831,7 +3961,7 @@ DWORD __stdcall hookGetCurrentDirectoryA(DWORD buflen, LPSTR buffer)
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetCurrentDirectoryA);
 	SetLastError(err);
 	return ret;
@@ -3883,7 +4013,7 @@ DWORD __stdcall hookGetCurrentDirectoryW(DWORD buflen, LPWSTR buffer)
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetCurrentDirectoryW);
 	SetLastError(err);
 	return ret;
@@ -3920,7 +4050,7 @@ BOOL __stdcall hookGetDiskFreeSpaceExA(LPCSTR dirName, ULARGE_INTEGER* freeBytes
 		WFSAPICALL(ret, err, GetDiskFreeSpaceExA(path, freeBytes, totalBytes, totalFree));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetDiskFreeSpaceExA);
 	SetLastError(err);
 	return ret;
@@ -3956,7 +4086,7 @@ BOOL __stdcall hookGetDiskFreeSpaceExW(LPCWSTR dirName, ULARGE_INTEGER* freeByte
 		WFSAPICALL(ret, err, GetDiskFreeSpaceExW(path, freeBytes, totalBytes, totalFree));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetDiskFreeSpaceExW);
 	SetLastError(err);
 	return ret;
@@ -3997,7 +4127,7 @@ DWORD __stdcall hookGetFileAttributesA(LPCSTR fileName)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileAttributesA);
 	SetLastError(err);
 	return ret;
@@ -4036,7 +4166,7 @@ DWORD __stdcall hookGetFileAttributesW(LPCWSTR fileName)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileAttributesW);
 	SetLastError(err);
 	return ret;
@@ -4076,7 +4206,7 @@ BOOL __stdcall hookGetFileAttributesExA(LPCSTR fileName, GET_FILEEX_INFO_LEVELS 
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileAttributesExA);
 	SetLastError(err);
 	return ret;
@@ -4115,7 +4245,7 @@ BOOL __stdcall hookGetFileAttributesExW(LPCWSTR fileName, GET_FILEEX_INFO_LEVELS
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileAttributesExW);
 	SetLastError(err);
 	return ret;
@@ -4155,7 +4285,7 @@ BOOL __stdcall hookGetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileSecurityA);
 	SetLastError(err);
 	return ret;
@@ -4194,7 +4324,7 @@ BOOL __stdcall hookGetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFileSecurityW);
 	SetLastError(err);
 	return ret;
@@ -4255,6 +4385,10 @@ DWORD __stdcall hookGetFullPathNameA(LPCSTR fileName, DWORD buflen, LPSTR fpath,
 
 	LOGWFS("system ret", fpath, true);
 
+#ifdef DISCOVER
+	if( gPipeData.discovery != 1 )
+	{
+#endif
 	if( ret )
 	{
 		if( UnChangePath(fpath, false, buflen, ret) )
@@ -4268,7 +4402,11 @@ DWORD __stdcall hookGetFullPathNameA(LPCSTR fileName, DWORD buflen, LPSTR fpath,
 		}
 	}
 
-	LOGRET(ret);
+#ifdef DISCOVER
+	}
+#endif
+
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFullPathNameA);
 	SetLastError(err);
 	return ret;
@@ -4327,6 +4465,10 @@ DWORD __stdcall hookGetFullPathNameW(LPCWSTR fileName, DWORD buflen, LPWSTR fpat
 
 	LOGWFS("system ret", fpath, true);
 
+#ifdef DISCOVER
+	if( gPipeData.discovery != 1 )
+	{
+#endif
 	if( ret )
 	{
 		if( UnChangePath(fpath, false, buflen, ret) )
@@ -4339,8 +4481,11 @@ DWORD __stdcall hookGetFullPathNameW(LPCWSTR fileName, DWORD buflen, LPWSTR fpat
 #endif
 		}
 	}
+#ifdef DISCOVER
+	}
+#endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetFullPathNameW);
 	SetLastError(err);
 	return ret;
@@ -4402,7 +4547,7 @@ DWORD __stdcall hookGetLongPathNameA(LPCSTR shortPath, LPSTR longPath, DWORD buf
 #endif
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetLongPathNameA);
 	SetLastError(err);
 	return ret;
@@ -4463,7 +4608,7 @@ DWORD __stdcall hookGetLongPathNameW(LPCWSTR shortPath, LPWSTR longPath, DWORD b
 #endif
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetLongPathNameW);
 	SetLastError(err);
 	return ret;
@@ -4502,7 +4647,8 @@ DWORD __stdcall hookGetModuleFileNameA(HMODULE hModule, LPSTR fileName, DWORD si
 #endif
 	if( ret && !ByPassModule() )
 	{
-		if( UnChangePath(fileName, true, size, ret) )
+//		if( UnChangePath(fileName, true, size, ret) )
+		if( UnChangePath(fileName, false, size, ret) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path *****", fileName, true);
@@ -4516,7 +4662,7 @@ DWORD __stdcall hookGetModuleFileNameA(HMODULE hModule, LPSTR fileName, DWORD si
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetModuleFileNameA);
 	SetLastError(err);
 	return ret;
@@ -4532,12 +4678,21 @@ DWORD __stdcall hookGetModuleFileNameW(HMODULE hModule, LPWSTR fileName, DWORD s
 	GetCaller();
 	BEGSERIALIZE(szGetModuleFileNameW, hookGetModuleFileNameW);
 	LOGWFS(szGetModuleFileNameW, (LPCWSTR)NULL, false);
+#ifdef _LOGWFS
+	CHAR       msg[1024];
+	_snprintf (msg, SIZEOF(msg), "hModule=0x%p, size=%d", hModule, size);
+	LOGWFS("", msg, true);
+#endif
 	LogCaller();
 
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, GetModuleFileNameW(hModule, fileName, size));
 
 	LOGWFS("system ret", fileName, true);
+#ifdef _LOGWFS
+	_snprintf (msg, SIZEOF(msg), "ret=%d", ret);
+	LOGWFS("", msg, true);
+#endif
 
 #ifdef DISCOVER
 	DWORD hash;
@@ -4554,7 +4709,8 @@ DWORD __stdcall hookGetModuleFileNameW(HMODULE hModule, LPWSTR fileName, DWORD s
 #endif
 	if( ret && !ByPassModule() )
 	{
-		if( UnChangePath(fileName, true, size, ret) )
+//		if( UnChangePath(fileName, true, size, ret) )
+		if( UnChangePath(fileName, false, size, ret) )
 		{
 			CALLREDIRD();
 			LOGWFS("***** Changing path *****", fileName, true);
@@ -4568,7 +4724,7 @@ DWORD __stdcall hookGetModuleFileNameW(HMODULE hModule, LPWSTR fileName, DWORD s
 	}
 #endif
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetModuleFileNameW);
 	SetLastError(err);
 	return ret;
@@ -4605,7 +4761,7 @@ HMODULE __stdcall hookGetModuleHandleA(LPCSTR moduleName)
 		WFSAPICALL(ret, err, GetModuleHandleA(path));
 	}
 
-	LOGERR(ret, err);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetModuleHandleA);
 	SetLastError(err);
 	return ret;
@@ -4641,7 +4797,7 @@ HMODULE __stdcall hookGetModuleHandleW(LPCWSTR moduleName)
 		WFSAPICALL(ret, err, GetModuleHandleW(path));
 	}
 
-	LOGERR(ret, err);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetModuleHandleW);
 	SetLastError(err);
 	return ret;
@@ -4703,7 +4859,7 @@ DWORD __stdcall hookGetShortPathNameA(LPCSTR longPath, LPSTR shortPath, DWORD bu
 #endif
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetShortPathNameA);
 	SetLastError(err);
 	return ret;
@@ -4764,7 +4920,7 @@ DWORD __stdcall hookGetShortPathNameW(LPCWSTR longPath, LPWSTR shortPath, DWORD 
 #endif
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetShortPathNameW);
 	SetLastError(err);
 	return ret;
@@ -4802,7 +4958,7 @@ HINSTANCE __stdcall hookLoadLibraryA(LPCSTR fileName)
 		WFSAPICALL(ret, err, LoadLibraryA(path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szLoadLibraryA);
 	SetLastError(err);
 	return ret;
@@ -4838,7 +4994,7 @@ HINSTANCE __stdcall hookLoadLibraryW(LPCWSTR fileName)
 		WFSAPICALL(ret, err, LoadLibraryW(path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szLoadLibraryW);
 	SetLastError(err);
 	return ret;
@@ -4875,7 +5031,7 @@ HINSTANCE __stdcall hookLoadLibraryExA(LPCSTR fileName, HANDLE hFile, DWORD flag
 		WFSAPICALL(ret, err, LoadLibraryExA(path, hFile, flags));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szLoadLibraryExA);
 	SetLastError(err);
 	return ret;
@@ -4911,7 +5067,7 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 		WFSAPICALL(ret, err, LoadLibraryExW(path, hFile, flags));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szLoadLibraryExW);
 	SetLastError(err);
 	return ret;
@@ -4997,7 +5153,7 @@ BOOL __stdcall hookMoveFileA(LPCSTR oldFileName, LPCSTR newFileName)
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMoveFileA);
 	SetLastError(err);
 	return ret;
@@ -5082,7 +5238,7 @@ BOOL __stdcall hookMoveFileW(LPCWSTR oldFileName, LPCWSTR newFileName)
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMoveFileW);
 	SetLastError(err);
 	return ret;
@@ -5168,7 +5324,7 @@ BOOL __stdcall hookMoveFileExA(LPCSTR oldFileName, LPCSTR newFileName, DWORD fla
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMoveFileExA);
 	SetLastError(err);
 	return ret;
@@ -5253,7 +5409,7 @@ BOOL __stdcall hookMoveFileExW(LPCWSTR oldFileName, LPCWSTR newFileName, DWORD f
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMoveFileExW);
 	SetLastError(err);
 	return ret;
@@ -5339,7 +5495,7 @@ BOOL __stdcall hookMoveFileWithProgressA(LPCSTR oldFileName, LPCSTR newFileName,
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMoveFileWithProgressA);
 	SetLastError(err);
 	return ret;
@@ -5424,7 +5580,7 @@ BOOL __stdcall hookMoveFileWithProgressW(LPCWSTR oldFileName, LPCWSTR newFileNam
 			VerifyPathNF(opath, onewpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMoveFileWithProgressW);
 	SetLastError(err);
 	return ret;
@@ -5504,7 +5660,7 @@ HFILE __stdcall hookOpenFile(LPCSTR fileName, OFSTRUCT* ofs, UINT style)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szOpenFile);
 	SetLastError(err);
 	return ret;
@@ -5542,7 +5698,7 @@ BOOL __stdcall hookRemoveDirectoryA(LPCSTR pathName)
 		WFSAPICALL(ret, err, RemoveDirectoryA(path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szRemoveDirectoryA);
 	SetLastError(err);
 	return ret;
@@ -5578,7 +5734,7 @@ BOOL __stdcall hookRemoveDirectoryW(LPCWSTR pathName)
 		WFSAPICALL(ret, err, RemoveDirectoryW(path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szRemoveDirectoryW);
 	SetLastError(err);
 	return ret;
@@ -5610,7 +5766,7 @@ BOOL __stdcall hookReplaceFileA(LPCSTR newFileName, LPCSTR oldFileName, LPCSTR b
 	BOOL  ret = apifReplaceFileA(newFileName, oldFileName, bakFileName, flags, exclude, resv);
 	DWORD err = GetLastError();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szReplaceFileA);
 	SetLastError(err);
 	return ret;
@@ -5641,7 +5797,7 @@ BOOL __stdcall hookReplaceFileW(LPCWSTR newFileName, LPCWSTR oldFileName, LPCWST
 	BOOL  ret = apifReplaceFileW(newFileName, oldFileName, bakFileName, flags, exclude, resv);
 	DWORD err = GetLastError();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szReplaceFileW);
 	SetLastError(err);
 	return ret;
@@ -5687,6 +5843,10 @@ DWORD __stdcall hookSearchPathA(LPCSTR path, LPCSTR fileName, LPCSTR ext, DWORD 
 	{
 		WFSAPICALL(ret, err, SearchPathA(srch, file, ext, buflen, buffer, filePart));
 
+#ifdef DISCOVER
+		if( gPipeData.discovery != 1 )
+		{
+#endif
 		if( ret && UnChangePath(buffer, false, buflen, ret) )
 		{
 			if( filePart )
@@ -5696,6 +5856,9 @@ DWORD __stdcall hookSearchPathA(LPCSTR path, LPCSTR fileName, LPCSTR ext, DWORD 
 				*filePart = buffer + strlen(drv) + strlen(dir);
 			}
 		}
+#ifdef DISCOVER
+		}
+#endif
 	}
 
 	LOGERR(ret,  err);
@@ -5743,6 +5906,10 @@ DWORD __stdcall hookSearchPathW(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWO
 	{
 		WFSAPICALL(ret, err, SearchPathW(srch, file, ext, buflen, buffer, filePart));
 
+#ifdef DISCOVER
+		if( gPipeData.discovery != 1 )
+		{
+#endif
 		if( ret && UnChangePath(buffer, false, buflen, ret) )
 		{
 			if( filePart )
@@ -5752,6 +5919,9 @@ DWORD __stdcall hookSearchPathW(LPCWSTR path, LPCWSTR fileName, LPCWSTR ext, DWO
 				*filePart = buffer + wcslen(drv) + wcslen(dir);
 			}
 		}
+#ifdef DISCOVER
+		}
+#endif
 	}
 
 	LOGERR(ret,  err);
@@ -5796,7 +5966,7 @@ BOOL __stdcall hookSetCurrentDirectoryA(LPCSTR pathName)
 		WFSAPICALL(ret, err, SetCurrentDirectoryA(path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetCurrentDirectoryA);
 	SetLastError(err);
 	return ret;
@@ -5836,7 +6006,7 @@ BOOL __stdcall hookSetCurrentDirectoryW(LPCWSTR pathName)
 		WFSAPICALL(ret, err, SetCurrentDirectoryW(path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetCurrentDirectoryW);
 	SetLastError(err);
 	return ret;
@@ -5881,7 +6051,7 @@ BOOL __stdcall hookSetFileAttributesA(LPCSTR fileName, DWORD fileAttrs)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetFileAttributesA);
 	SetLastError(err);
 	return ret;
@@ -5924,7 +6094,7 @@ BOOL __stdcall hookSetFileAttributesW(LPCWSTR fileName, DWORD fileAttrs)
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetFileAttributesW);
 	SetLastError(err);
 	return ret;
@@ -5968,7 +6138,7 @@ BOOL __stdcall hookSetFileSecurityA(LPCSTR fileName, SECURITY_INFORMATION si, SE
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetFileSecurityA);
 	SetLastError(err);
 	return ret;
@@ -6011,7 +6181,7 @@ BOOL __stdcall hookSetFileSecurityW(LPCWSTR fileName, SECURITY_INFORMATION si, S
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetFileSecurityW);
 	SetLastError(err);
 	return ret;
@@ -6283,7 +6453,7 @@ UINT __stdcall hookGetPrivateProfileIntA(LPCSTR sect, LPCSTR key, INT def, LPCST
 		WFSAPICALL(ret, err, GetPrivateProfileIntA(sect, key, def, path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileIntA);
 	SetLastError(err);
 	return ret;
@@ -6315,7 +6485,7 @@ UINT __stdcall hookGetPrivateProfileIntW(LPCWSTR sect, LPCWSTR key, INT def, LPC
 		WFSAPICALL(ret, err, GetPrivateProfileIntW(sect, key, def, path));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileIntW);
 	SetLastError(err);
 	return ret;
@@ -6351,7 +6521,7 @@ DWORD __stdcall hookGetPrivateProfileSectionA(LPCSTR sect, LPSTR str, DWORD size
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileSectionA);
 	SetLastError(err);
 	return ret;
@@ -6386,7 +6556,7 @@ DWORD __stdcall hookGetPrivateProfileSectionW(LPCWSTR sect, LPWSTR str, DWORD si
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileSectionW);
 	SetLastError(err);
 	return ret;
@@ -6422,7 +6592,7 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesA(LPSTR str, DWORD size, LPCSTR
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileSectionNamesA);
 	SetLastError(err);
 	return ret;
@@ -6457,7 +6627,7 @@ DWORD __stdcall hookGetPrivateProfileSectionNamesW(LPWSTR str, DWORD size, LPCWS
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileSectionNamesW);
 	SetLastError(err);
 	return ret;
@@ -6493,7 +6663,7 @@ DWORD __stdcall hookGetPrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR def
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileStringA);
 	SetLastError(err);
 	return ret;
@@ -6528,7 +6698,7 @@ DWORD __stdcall hookGetPrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR 
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileStringW);
 	SetLastError(err);
 	return ret;
@@ -6564,7 +6734,7 @@ BOOL __stdcall hookGetPrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pStru
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileStructA);
 	SetLastError(err);
 	return ret;
@@ -6599,7 +6769,7 @@ BOOL __stdcall hookGetPrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* pSt
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetPrivateProfileStructW);
 	SetLastError(err);
 	return ret;
@@ -6635,7 +6805,7 @@ BOOL __stdcall hookWritePrivateProfileSectionA(LPCSTR sect, LPCSTR str, LPCSTR i
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWritePrivateProfileSectionA);
 	SetLastError(err);
 	return ret;
@@ -6670,7 +6840,7 @@ BOOL __stdcall hookWritePrivateProfileSectionW(LPCWSTR sect, LPCWSTR str, LPCWST
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWritePrivateProfileSectionW);
 	SetLastError(err);
 	return ret;
@@ -6706,7 +6876,7 @@ BOOL __stdcall hookWritePrivateProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR st
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWritePrivateProfileStringA);
 	SetLastError(err);
 	return ret;
@@ -6741,7 +6911,7 @@ BOOL __stdcall hookWritePrivateProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWritePrivateProfileStringW);
 	SetLastError(err);
 	return ret;
@@ -6777,7 +6947,7 @@ BOOL __stdcall hookWritePrivateProfileStructA(LPCSTR sect, LPCSTR key, VOID* pSt
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWritePrivateProfileStructA);
 	SetLastError(err);
 	return ret;
@@ -6812,7 +6982,7 @@ BOOL __stdcall hookWritePrivateProfileStructW(LPCWSTR sect, LPCWSTR key, VOID* p
 			VerifyPathNF(path, newpath, err);
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWritePrivateProfileStructW);
 	SetLastError(err);
 	return ret;
@@ -6862,7 +7032,7 @@ UINT __stdcall hookGetProfileIntA(LPCSTR sect, LPCSTR key, INT def)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetProfileIntA);
 	SetLastError(err);
 	return ret;
@@ -6888,7 +7058,7 @@ UINT __stdcall hookGetProfileIntW(LPCWSTR sect, LPCWSTR key, INT def)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetProfileIntW);
 	SetLastError(err);
 	return ret;
@@ -6913,7 +7083,7 @@ DWORD __stdcall hookGetProfileSectionA(LPCSTR sect, LPSTR str, DWORD size)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetProfileSectionA);
 	SetLastError(err);
 	return ret;
@@ -6937,7 +7107,7 @@ DWORD __stdcall hookGetProfileSectionW(LPCWSTR sect, LPWSTR str, DWORD size)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetProfileSectionW);
 	SetLastError(err);
 	return ret;
@@ -6963,7 +7133,7 @@ DWORD __stdcall hookGetProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR def, LPSTR
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetProfileStringA);
 	SetLastError(err);
 	return ret;
@@ -6988,7 +7158,7 @@ DWORD __stdcall hookGetProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR def, LP
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szGetProfileStringW);
 	SetLastError(err);
 	return ret;
@@ -7015,7 +7185,7 @@ BOOL __stdcall hookWriteProfileSectionA(LPCSTR sect, LPCSTR str)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWriteProfileSectionA);
 	SetLastError(err);
 	return ret;
@@ -7040,7 +7210,7 @@ BOOL __stdcall hookWriteProfileSectionW(LPCWSTR sect, LPCWSTR str)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWriteProfileSectionW);
 	SetLastError(err);
 	return ret;
@@ -7067,7 +7237,7 @@ BOOL __stdcall hookWriteProfileStringA(LPCSTR sect, LPCSTR key, LPCSTR str)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWriteProfileStringA);
 	SetLastError(err);
 	return ret;
@@ -7093,7 +7263,7 @@ BOOL __stdcall hookWriteProfileStringW(LPCWSTR sect, LPCWSTR key, LPCWSTR str)
 	DWORD err  = GetLastError();
 	gMyIniCall = FALSE;
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWriteProfileStringW);
 	SetLastError(err);
 	return ret;
@@ -7118,7 +7288,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationA(LPCSTR pathName, BOOL watchTre
 	DWORD           err;
 	WFSAPICALL(ret, err, FindFirstChangeNotificationA(pathName, watchTree, filter));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstChangeNotificationA);
 	SetLastError(err);
 	return ret;
@@ -7139,7 +7309,7 @@ HANDLE __stdcall hookFindFirstChangeNotificationW(LPCWSTR pathName, BOOL watchTr
 	DWORD           err;
 	WFSAPICALL(ret, err, FindFirstChangeNotificationW(pathName, watchTree, filter));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindFirstChangeNotificationW);
 	SetLastError(err);
 	return ret;
@@ -7161,7 +7331,7 @@ BOOL __stdcall hookFindNextChangeNotification(HANDLE hHandle)
 	DWORD           err;
 	WFSAPICALL(ret, err, FindNextChangeNotification(hHandle));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindNextChangeNotification);
 	SetLastError(err);
 	return ret;
@@ -7183,7 +7353,7 @@ BOOL __stdcall hookFindCloseChangeNotification(HANDLE hHandle)
 	DWORD           err;
 	WFSAPICALL(ret, err, FindCloseChangeNotification(hHandle));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szFindCloseChangeNotification);
 	SetLastError(err);
 	return ret;
@@ -7204,7 +7374,7 @@ DWORD __stdcall hookMsgWaitForMultipleObjects(DWORD count, LPHANDLE pHandles, BO
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, MsgWaitForMultipleObjects(count, pHandles, waitAll, msecs, wakeMask));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMsgWaitForMultipleObjects);
 	SetLastError(err);
 	return ret;
@@ -7225,7 +7395,7 @@ DWORD __stdcall hookMsgWaitForMultipleObjectsEx(DWORD count, LPHANDLE pHandles, 
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, MsgWaitForMultipleObjectsEx(count, pHandles, msecs, wakeMask, flags));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szMsgWaitForMultipleObjectsEx);
 	SetLastError(err);
 	return ret;
@@ -7246,7 +7416,7 @@ DWORD __stdcall hookSignalObjectAndWait(HANDLE hSignal, HANDLE hWaitOn, DWORD ms
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, SignalObjectAndWait(hSignal, hWaitOn, msecs, alert));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSignalObjectAndWait);
 	SetLastError(err);
 	return ret;
@@ -7267,7 +7437,7 @@ DWORD __stdcall hookWaitForMultipleObjects(DWORD count, CONST HANDLE *pHandles, 
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForMultipleObjects(count, pHandles, waitAll, msecs));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWaitForMultipleObjects);
 	SetLastError(err);
 	return ret;
@@ -7288,7 +7458,7 @@ DWORD __stdcall hookWaitForMultipleObjectsEx(DWORD count, CONST HANDLE *pHandles
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForMultipleObjectsEx(count, pHandles, waitAll, msecs, alert));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWaitForMultipleObjectsEx);
 	SetLastError(err);
 	return ret;
@@ -7309,7 +7479,7 @@ DWORD __stdcall hookWaitForSingleObject(HANDLE hHandle, DWORD msecs)
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForSingleObject(hHandle, msecs));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWaitForSingleObject);
 	SetLastError(err);
 	return ret;
@@ -7330,7 +7500,7 @@ DWORD __stdcall hookWaitForSingleObjectEx(HANDLE hHandle, DWORD msecs, BOOL aler
 	DWORD      ret, err;
 	WFSAPICALL(ret, err, WaitForSingleObjectEx(hHandle, msecs, alert));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szWaitForSingleObjectEx);
 	SetLastError(err);
 	return ret;
@@ -7387,7 +7557,7 @@ BOOL __stdcall hookCreateDirectoryTransactedA(LPCSTR tmpltDir, LPCSTR pathName, 
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryTransactedA(tmpltDir, path, sa, hTransaction));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateDirectoryTransactedA);
 	SetLastError(err);
 	return ret;
@@ -7441,7 +7611,7 @@ BOOL __stdcall hookCreateDirectoryTransactedW(LPCWSTR tmpltDir, LPCWSTR pathName
 	DWORD           err;
 	WFSAPICALL(ret, err, CreateDirectoryTransactedW(tmpltDir, path, sa, hTransaction));
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szCreateDirectoryTransactedW);
 	SetLastError(err);
 	return ret;
@@ -7477,7 +7647,7 @@ BOOL __stdcall hookRemoveDirectoryTransactedA(LPCSTR pathName, HANDLE hTransacti
 		WFSAPICALL(ret, err, RemoveDirectoryTransactedA(path, hTransaction));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szRemoveDirectoryTransactedA);
 	SetLastError(err);
 	return ret;
@@ -7512,7 +7682,7 @@ BOOL __stdcall hookRemoveDirectoryTransactedW(LPCWSTR pathName, HANDLE hTransact
 		WFSAPICALL(ret, err, RemoveDirectoryTransactedW(path, hTransaction));
 	}
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szRemoveDirectoryTransactedW);
 	SetLastError(err);
 	return ret;
@@ -7561,7 +7731,7 @@ HHOOK __stdcall hookSetWindowsHookExA(int type, HOOKPROC hookProc, HINSTANCE hMo
 	DWORD  err = GetLastError();
 	ByPassWFSEnd();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetWindowsHookExA);
 	SetLastError(err);
 	return ret;
@@ -7592,7 +7762,7 @@ HHOOK __stdcall hookSetWindowsHookExW(int type, HOOKPROC hookProc, HINSTANCE hMo
 	DWORD  err = GetLastError();
 	ByPassWFSEnd();
 
-	LOGRET(ret);
+	LOGERR(ret,  err);
 	ENDSERIALIZE(szSetWindowsHookExW);
 	SetLastError(err);
 	return ret;
@@ -7624,7 +7794,7 @@ BOOL __stdcall hookCloseHandle(HANDLE hObject)
 		DWORD  err = GetLastError();
 		ByPassWFSEnd();
 
-		LOGRET(ret);
+		LOGERR(ret,  err);
 		ENDSERIALIZE(szCloseHandle);
 		SetLastError(err);
 		return ret;

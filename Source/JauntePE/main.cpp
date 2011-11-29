@@ -90,7 +90,10 @@ keyvals  gHelpers;
 HANDLE   ghPFSDirChgs = NULL;
 HANDLE   ghRegDirChgs = NULL;
 
+//#ifdef  _DEBUG
 //#define _MINHOOKTEST
+//#endif
+
 #ifndef _MINHOOKTEST
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -114,11 +117,11 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR cmdLin
 
 //	Test();
 
-	tchar modpth[MAX_PATH], moddrv[_MAX_DRIVE], moddir[_MAX_DIR], modfnm[_MAX_FNAME], modext[_MAX_EXT];
+	tchar modpth[MAX_PATH], moddrv[_MAX_DRIVE], moddir[_MAX_DIR];
 
 	GetModuleFileName(NULL, modpth, SIZEOF(modpth));
 
-	string::split(modpth, moddrv, moddir, modfnm, modext);
+	string::split(modpth, moddrv, moddir, NULL, NULL);
 
 	gRuntime.hModule   =  GetModuleHandle(NULL);
 	gRuntime.appname   =  JPEAPPNM;

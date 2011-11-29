@@ -209,20 +209,29 @@ DWORD path::BinaryType(LPCTSTR path)
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-FILETIME path::Date(ctstring& path)
+FILETIME path::Date(ctstring& path, bool local)
 {
-	return Date(path.c_str());
+	return Date(path.c_str(), local);
 }
 
 // ----------------------------------------------------------------------------
-FILETIME path::Date(LPCTSTR path)
+FILETIME path::Date(LPCTSTR path, bool local)
 {
 	FILETIME ret = { 0, 0 };
 
 	WIN32_FILE_ATTRIBUTE_DATA wfad;
 
 	if( GetFileAttributesEx(path, GetFileExInfoStandard, &wfad) )
+	{
 		ret = wfad.ftLastWriteTime;
+
+		if( local )
+		{
+			FILETIME                                 lft;
+			bool ok = FileTimeToLocalFileTime(&ret, &lft) == TRUE;
+			ret     = ok ? lft : ret;
+		}
+	}
 
 	return ret;
 }

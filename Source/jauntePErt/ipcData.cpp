@@ -80,7 +80,7 @@ bool PipeRead(CHAR* pipeBuff)
 	CHAR    name[32];
 	DWORD   mpid  = GetCurrentProcessId();
 	sprintf(name,   PIPENAMEA "%lu",    mpid);
-	bool    child = pipe.open(name) && pipe.length() > 4 && pipe.read(pipeBuff, PIPESIZE);
+	bool    child = pipe.open(name, true, false) && pipe.length() > 4 && pipe.read(pipeBuff, PIPESIZE);
 	pipe.close();
 #endif
 

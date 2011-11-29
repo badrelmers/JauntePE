@@ -1257,9 +1257,9 @@ ULONG_PTR CreateBridge(ULONG_PTR Function, const UINT JumpSize)
 }
 
 // ----------------------------------------------------------------------------
-bool HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
+int HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 {
-	if( !Function || !Hook || !pNext ) return false;
+	if( !Function || !Hook || !pNext )     return 1;
 
 	// Check if the original function has already been hooked by the given hook function.
 	// If so, no disassembling is necessary since the previous bridge still applies.
@@ -1270,13 +1270,13 @@ bool HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 	{
 		*pInfo->Next = Hook;          // have the previous hook call this new one
 		*pNext       = pInfo->Bridge; // have this hook call the bridge
-		return true;
+		return 0;
 	}
 
-	if( gHooksCount   >=  MAX_HOOKS )  return false;
+	if( gHooksCount   >=  MAX_HOOKS )      return 3;
 
 	ULONG_PTR pBridge  =  CreateBridge(Function, GetJumpSize(Function, Hook));
-	if(       pBridge == (ULONG_PTR)NULL ) return false;
+	if(       pBridge == (ULONG_PTR)NULL ) return 4;
 
 	gHookInfo[gHooksCount].Function = Function;
 	gHookInfo[gHooksCount].Bridge   = pBridge;
@@ -1301,7 +1301,7 @@ bool HookFunction(ULONG_PTR Function, ULONG_PTR Hook, ULONG_PTR* pNext)
 
 	SetThreadPriority(hThread, priority);
 
-	return okay;
+	return okay ? 0 : 5;
 }
 
 // ----------------------------------------------------------------------------
@@ -1376,7 +1376,8 @@ bool HookLibAPI(LPCSTR module, LPCSTR func, ULONG_PTR pCallback, ULONG_PTR* pNex
 	HMODULE   hLib  =  GetModuleHandleA(module);
 	hLib            = !hLib && gHookNoDelay ? LoadLibrary(module) : hLib;
 	ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hLib, func+3);
-	bool      ret   =  NtHookEngine::HookFunction(pAPIF, pCallback, pNextHook);
+	int       err   =  NtHookEngine::HookFunction(pAPIF, pCallback, pNextHook);
+	bool      ret   =  err == 0;
 
 	if( ret )
 	{
@@ -1395,7 +1396,14 @@ bool HookLibAPI(LPCSTR module, LPCSTR func, ULONG_PTR pCallback, ULONG_PTR* pNex
 		strcat(modn, mode);
 
 		if( pAPIF )
-			gHookFailList.push_back(name);
+		{
+//			gHookFailList.push_back(name);
+			HookFail  hf;
+			hf.name = name;
+			hf.rc   = 1;
+
+			gHookFailList.push_back(hf);
+		}
 		else
 		{
 			HookToDo   htd;
@@ -1517,7 +1525,7 @@ HINSTANCE __stdcall hookLoadLibraryExW(LPCWSTR fileName, HANDLE hFile, DWORD fla
 					if( hModule )
 					{
 						pAPIF = (ULONG_PTR)GetProcAddress(hModule, gHookToDoList[f].func.c_str()+3);
-						okay  =  NtHookEngine::HookFunction(pAPIF, gHookToDoList[f].hook, gHookToDoList[f].next);
+						okay  =  NtHookEngine::HookFunction(pAPIF, gHookToDoList[f].hook, gHookToDoList[f].next) == 0;
 
 						gHookToDoList[f].hooked = okay ? 1 : 2;
 
@@ -1563,7 +1571,7 @@ void HookLibInit(HMODULE hDLL, bool& exitProcess)
 		ULONG_PTR pAPIF = (ULONG_PTR)GetProcAddress(hLib, "LoadLibraryExW");
 		bool      ret   =  NtHookEngine::HookFunction(pAPIF,
 								(ULONG_PTR)  NtHookEngine::hookLoadLibraryExW,
-								(ULONG_PTR*)&NtHookEngine::apifLoadLibraryExW);
+								(ULONG_PTR*)&NtHookEngine::apifLoadLibraryExW) == 0;
 	}
 }
 
@@ -1940,7 +1948,7 @@ bool CreateProcessWithDLLA(LPCSTR appName, LPSTR cmdLine, SECURITY_ATTRIBUTES* p
 	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
 	mflags      &= ~(CREATE_SHARED_WOW_VDM);
 	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
-	int   ret    = okay ? (inject ? JPEInjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	int   ret    = okay ? (inject ? InjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
 	gByPassPrc   = FALSE;
 	ByPassWFSEnd();
 
@@ -1960,7 +1968,7 @@ bool CreateProcessWithDLLW(LPCWSTR appName, LPWSTR cmdLine, SECURITY_ATTRIBUTES*
 	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
 	mflags      &= ~(CREATE_SHARED_WOW_VDM);
 	bool  okay   = RealCreateProcess(appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
-	int   ret    = okay ? (inject ? JPEInjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	int   ret    = okay ? (inject ? InjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
 	gByPassPrc   = FALSE;
 	ByPassWFSEnd();
 
@@ -1980,7 +1988,7 @@ bool CreateProcessAsUserWithDLLA(HANDLE hUser, LPCSTR appName, LPSTR cmdLine, SE
 	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
 	mflags      &= ~(CREATE_SHARED_WOW_VDM);
 	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
-	int   ret    = okay ? (inject ? JPEInjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	int   ret    = okay ? (inject ? InjectDLLsA(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
 	gByPassPrc   = FALSE;
 	ByPassWFSEnd();
 
@@ -2000,7 +2008,7 @@ bool CreateProcessAsUserWithDLLW(HANDLE hUser, LPCWSTR appName, LPWSTR cmdLine, 
 	DWORD mflags = flags | CREATE_SUSPENDED | CREATE_SEPARATE_WOW_VDM;
 	mflags      &= ~(CREATE_SHARED_WOW_VDM);
 	bool  okay   = RealCreateProcess(hUser, appName, cmdLine, proc_sa, thrd_sa, useHandles, mflags, env, currDir, si, pi) == TRUE;
-	int   ret    = okay ? (inject ? JPEInjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
+	int   ret    = okay ? (inject ? InjectDLLsW(dllPath, pi->hProcess, pi->hThread, false) : 0) : 1; // 1 = failed to create process
 	gByPassPrc   = FALSE;
 	ByPassWFSEnd();
 

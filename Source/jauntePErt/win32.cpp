@@ -401,6 +401,7 @@ BOOL    LogRet(BOOL ret);
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+/*
 CHAR      gregprf1A[MAXPATH] =  "";
 WCHAR     gregprf1W[MAXPATH] = L"";
 
@@ -422,6 +423,31 @@ WCHAR     gportwfsW[MAXPATH] = L"";
 #ifdef _LOGBUILD
 CHAR      gproflogA[MAXPATH] =  "";
 WCHAR     gproflogW[MAXPATH] = L"";
+#endif*/
+
+// NOTE: not initing MAXPATH arrays (in all cpps) saves 30KB for gcc/mingw64 built 'min' dll
+
+CHAR      gregprf1A[MAXPATH];
+WCHAR     gregprf1W[MAXPATH];
+
+CHAR      gregprf2A[MAXPATH];
+WCHAR     gregprf2W[MAXPATH];
+
+CHAR      gportregA[MAXPATH];
+WCHAR     gportregW[MAXPATH];
+
+CHAR      gwfsprf1A[MAXPATH];
+WCHAR     gwfsprf1W[MAXPATH];
+
+CHAR      gwfsprf2A[MAXPATH];
+WCHAR     gwfsprf2W[MAXPATH];
+
+CHAR      gportwfsA[MAXPATH];
+WCHAR     gportwfsW[MAXPATH];
+
+#ifdef _LOGBUILD
+CHAR      gproflogA[MAXPATH];
+WCHAR     gproflogW[MAXPATH];
 #endif
 
 #ifdef _LOGBUILD
@@ -672,7 +698,8 @@ HRSRC __stdcall myFindResourceW(HMODULE hModule, LPCWSTR name, LPCWSTR type)
 // ----------------------------------------------------------------------------
 BOOL __stdcall myGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 {
-	CHAR   ext[MAXPATH] = "";
+//	CHAR   ext[MAXPATH] = "";
+	CHAR   ext[MAXPATH];
 	_splitpath(fileName, NULL, NULL, NULL, ext);
 	BOOL   exe = _stricmp(ext, ".exe") == 0 || _stricmp(ext, ".dll") == 0;
 	if(    exe && fileType ) *fileType = SCS_32BIT_BINARY;
@@ -682,7 +709,8 @@ BOOL __stdcall myGetBinaryTypeA(LPCSTR fileName, DWORD* fileType)
 // ----------------------------------------------------------------------------
 BOOL __stdcall myGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType)
 {
-	WCHAR  ext[MAXPATH] = L"";
+//	WCHAR  ext[MAXPATH] = L"";
+	WCHAR  ext[MAXPATH];
 	_wsplitpath(fileName, NULL, NULL, NULL, ext);
 	BOOL   exe = _wcsicmp(ext, L".exe") == 0 || _wcsicmp(ext, L".dll") == 0;
 	if(    exe && fileType ) *fileType = SCS_32BIT_BINARY;
@@ -1993,8 +2021,8 @@ void GetIniSectVals(LPCSTR sect, astringsA& keys, astringsA& vals)
 // ----------------------------------------------------------------------------
 void InitMakeListLC(astringsA& lst)
 {
-	astringAIt beg = lst.begin(), end = lst.end(), aIt;
 	CHAR       str[MAXPATH];
+	astringAIt beg = lst.begin(), end = lst.end(), aIt;
 
 	for( aIt = beg; aIt != end; ++aIt )
 	{
@@ -2007,8 +2035,8 @@ void InitMakeListLC(astringsA& lst)
 // ----------------------------------------------------------------------------
 void InitMakeListLC(wstringsA& lst)
 {
-	wstringAIt beg = lst.begin(), end = lst.end(), aIt;
 	WCHAR      str[MAXPATH];
+	wstringAIt beg = lst.begin(), end = lst.end(), aIt;
 
 	for( aIt = beg; aIt != end; ++aIt )
 	{
@@ -2279,9 +2307,9 @@ void LogIt(LPCSTR str, HKEY hKey, LPCSTR other, bool indent)
 
 	if( hKey )
 	{
-		CHAR    xkey[16];
-		astring skey = reg::GetKeyA(hKey);
-		_snprintf(xkey, SIZEOF(xkey), "%8.8X", hKey);
+		CHAR      xkey[128];
+		astring   skey = reg::GetKeyA(hKey);
+		_snprintf(xkey, SIZEOF(xkey), "%p", hKey);
 		*smsg += astring(" (hKey=")       + xkey + ", path=";
 		*smsg += skey.size() ? skey       : "<unknown>";
 		*smsg += other       ? ", other=" : "";
@@ -2313,13 +2341,13 @@ void LogIt(LPCWSTR str, HKEY hKey, LPCWSTR other, bool indent)
 
 	if( hKey )
 	{
-		WCHAR    xkey[16];
-		wstring  skey = reg::GetKeyW(hKey);
-		_snwprintf(xkey, SIZEOF(xkey), L"%8.8X", hKey);
-		*smsg += wstring(L" (hKey=")       + xkey + L", path=";
-		*smsg += skey.size() ? skey        : L"<unknown>";
-		*smsg += other       ? L", other=" : L"";
-		*smsg += other       ? other       : L"";
+		WCHAR      xkey[128];
+		wstring    skey = reg::GetKeyW(hKey);
+		_snwprintf(xkey, SIZEOF(xkey), L"%p", hKey);
+		*smsg += wstring(L" (hKey=")        + xkey + L", path=";
+		*smsg += skey.size() ? skey         : L"<unknown>";
+		*smsg += other       ? L", other="  : L"";
+		*smsg += other       ? other        : L"";
 		*smsg += L")";
 	}
 	else
@@ -2349,9 +2377,9 @@ void LogIt(LPCSTR str, HWND hWnd, LPCSTR cname, bool indent)
 
 	if( hWnd )
 	{
-		CHAR     xwnd[16];
-		_snprintf(xwnd, SIZEOF(xwnd), "%8.8X", hWnd);
-		*smsg += xwnd;
+		CHAR      xwnd[128];
+		_snprintf(xwnd, SIZEOF(xwnd), "%p", hWnd);
+		*smsg +=  xwnd;
 	}
 	else
 		*smsg += "<unknown>";
@@ -2370,10 +2398,10 @@ void LogIt(LPCSTR str, HWND hWnd, LPCSTR cname, bool indent)
 				*smsg += aname;
 			else
 			{
-				CHAR     xcnm[16];
+				CHAR      xcnm[128];
 //				_snprintf(xcnm, SIZEOF(xcnm), "%8.8X", (ATOM)cname);
-				_snprintf(xcnm, SIZEOF(xcnm), "%8.8X", PtrToUlong(cname));
-				*smsg += xcnm;
+				_snprintf(xcnm, SIZEOF(xcnm), "%p", PtrToUlong(cname));
+				*smsg +=  xcnm;
 			}
 		}
 	}
@@ -2402,9 +2430,9 @@ void LogIt(LPCWSTR str, HWND hWnd, LPCWSTR cname, bool indent)
 
 	if( hWnd )
 	{
-		WCHAR    xwnd[16];
-		_snwprintf(xwnd, SIZEOF(xwnd), L"%8.8X", hWnd);
-		*smsg += xwnd;
+		WCHAR      xwnd[128];
+		_snwprintf(xwnd, SIZEOF(xwnd), L"%p", hWnd);
+		*smsg +=   xwnd;
 	}
 	else
 		*smsg += L"<unknown>";
@@ -2423,10 +2451,10 @@ void LogIt(LPCWSTR str, HWND hWnd, LPCWSTR cname, bool indent)
 				*smsg += wname;
 			else
 			{
-				WCHAR    xcnm[16];
+				WCHAR      xcnm[128];
 //				_snwprintf(xcnm, SIZEOF(xcnm), L"%8.8X", (ATOM)cname);
-				_snwprintf(xcnm, SIZEOF(xcnm), L"%8.8X",  PtrToUlong(cname));
-				*smsg += xcnm;
+				_snwprintf(xcnm, SIZEOF(xcnm), L"%p", PtrToUlong(cname));
+				*smsg +=   xcnm;
 			}
 		}
 	}
@@ -2501,9 +2529,9 @@ BOOL LogRet(BOOL ret)
 HANDLE LogRet(HANDLE ret)
 {
 #ifdef _LOGRETS
-	CHAR msg[64];
-	_snprintf(msg, SIZEOF(msg), "return code: 0x%8.8lx", ret);
-	LogToIni(msg, true);
+	CHAR      msg[128];
+	_snprintf(msg, SIZEOF(msg), "return code: 0x%p", ret);
+	LogToIni (msg, true);
 #endif
 	return ret;
 }
@@ -2521,8 +2549,10 @@ void LogRet(LPCSTR ret, DWORD err)
 	CHAR  msg[1024];
 	LPSTR str = NULL;
 
+	ByPassAllBeg();
 	FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
 				   NULL, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPSTR)&str, 0, NULL);
+	ByPassAllEnd();
 
 	if( str )
 	{
@@ -2534,7 +2564,8 @@ void LogRet(LPCSTR ret, DWORD err)
 		}
 	}
 
-	_snprintf(msg, SIZEOF(msg), "return code: %s, last error: %lu (%s)", ret, err, str ? str : "<none given>");
+//	_snprintf(msg, SIZEOF(msg), "return code: %s, last error: %lu (%s)", ret, err, str ? str : "<none given>");
+	_snprintf(msg, SIZEOF(msg), "%s, last error: %lu (%s)", ret, err, str ? str : "<none given>");
 	LogToIni(msg, true);
 
 	if( str )
@@ -2580,6 +2611,28 @@ HANDLE LogRet(HANDLE ret, DWORD err)
 {
 #ifdef _LOGRETS
 	CHAR msg[64];
+	_snprintf(msg, SIZEOF(msg), "return code: 0x%p", ret);
+	LogRet(msg, err);
+#endif
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+DWORD LogRet(DWORD ret, DWORD err)
+{
+#ifdef _LOGRETS
+	CHAR msg[64];
+	_snprintf(msg, SIZEOF(msg), "return code: %lu", ret);
+	LogRet(msg, err);
+#endif
+	return ret;
+}
+
+// ----------------------------------------------------------------------------
+UINT LogRet(UINT ret, DWORD err)
+{
+#ifdef _LOGRETS
+	CHAR msg[64];
 	_snprintf(msg, SIZEOF(msg), "return code: %lu", ret);
 	LogRet(msg, err);
 #endif
@@ -2588,9 +2641,9 @@ HANDLE LogRet(HANDLE ret, DWORD err)
 
 // ----------------------------------------------------------------------------
 //inline ATOM    LogRet(ATOM    ret, DWORD err) { return (ATOM)              LogRet((WORD)  ret, err ); }
-inline DWORD   LogRet(DWORD   ret, DWORD err) { return (DWORD)  PtrToUlong(LogRet((HANDLE)ret, err)); }
+//inline DWORD   LogRet(DWORD   ret, DWORD err) { return (DWORD)  PtrToUlong(LogRet((HANDLE)ret, err)); }
 inline HMODULE LogRet(HMODULE ret, DWORD err) { return (HMODULE)           LogRet((HANDLE)ret, err ); }
-inline UINT    LogRet(UINT    ret, DWORD err) { return (UINT)   PtrToUlong(LogRet((HANDLE)ret, err)); }
+//inline UINT    LogRet(UINT    ret, DWORD err) { return (UINT)   PtrToUlong(LogRet((HANDLE)ret, err)); }
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -2600,10 +2653,12 @@ void LogToIni(LPCSTR msg, bool indent)
 	{
 		CHAR   key[128];
 		LPCSTR tab = "";
+		ByPassAllBeg();
 		_snprintf(key, SIZEOF(key), "%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
 		if( indent ) tab = "    ";
 		astring      str = astring(key) + "=" + tab + msg + "\n";
 		AppLog::Log (str.c_str(), gLogRunInfo < 2, false);
+		ByPassAllEnd();
 	}
 }
 
@@ -2614,10 +2669,12 @@ void LogToIni(LPCWSTR msg, bool indent)
 	{
 		WCHAR   key[128];
 		LPCWSTR tab = L"";
+		ByPassAllBeg();
 		_snwprintf(key, SIZEOF(key), L"%8.8d-%8.8d(%5.5d)", GetCurrentProcessId(), GetCurrentThreadId(), ++glogToIni);
 		if( indent )  tab = L"    ";
 		wstring       str = wstring(key) + L"=" + tab + msg + L"\n";
 		AppLog::Log  (str.c_str(), gLogRunInfo < 2, false);
+		ByPassAllEnd();
 	}
 }
 
@@ -2735,7 +2792,8 @@ void SetCaller(HMODULE hModule)
 {
 	if( (char *)gsCaller && hModule != ghInstance )
 	{
-		CHAR caller[MAXPATH] = "";
+//		CHAR caller[MAXPATH] = "";
+		CHAR caller[MAXPATH];
 
 		ByPassAllBeg();
 		bool okay = GetModuleFileNameA(hModule, caller, MAXPATH) != 0;
@@ -2743,7 +2801,8 @@ void SetCaller(HMODULE hModule)
 
 		if( okay && *caller )
 		{
-			CHAR file[MAXPATH] = "", ext[MAXPATH] = "";
+//			CHAR file[MAXPATH] = "", ext[MAXPATH] = "";
+			CHAR file[MAXPATH], ext[MAXPATH];
 			_splitpath(caller, NULL, NULL, file, ext);
 			_snprintf(caller, SIZEOF(caller), "%s%s", file, ext);
 			_strlwr(caller);

@@ -55,8 +55,8 @@ bool     IsDir       (LPCTSTR   path);
 ulong    Attr        (ctstring& path);
 ulong    Attr        (LPCTSTR   path);
 DWORD    BinaryType  (LPCTSTR   path);
-FILETIME Date        (ctstring& path);
-FILETIME Date        (LPCTSTR   path);
+FILETIME Date        (ctstring& path, bool local=false);
+FILETIME Date        (LPCTSTR   path, bool local=false);
 int64    Size        (ctstring& path);
 int64    Size        (LPCTSTR   path);
 

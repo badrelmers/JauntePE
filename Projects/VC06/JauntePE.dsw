@@ -75,6 +75,30 @@ Package=<4>
 
 ###############################################################################
 
+Project: "JPEInject"=.\JPEInject\JPEInject.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "JPEIsoApp"=.\JPEIsoApp\JPEIsoApp.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
 Project: "JPELauncher"=.\JPELauncher\JPELauncher.dsp - Package Owner=<4>
 
 Package=<5>

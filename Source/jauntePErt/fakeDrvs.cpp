@@ -2208,10 +2208,13 @@ ULONG __stdcall hookSHChangeNotifyRegister(HWND hWnd, int sources, LONG events, 
 	{
 
 		ByPassWFSBeg();
-		char    path[MAXPATH] =  "";
+//		char    path[MAXPATH] =  "";
+		char    path[MAXPATH];
 		HMODULE hShell        =  GetModuleHandleA("shell32.dll");
 		typedef HRES (__stdcall *tdSHGetPathFromIDListA)(const ITEMIDLIST* pIDL, LPSTR path);
 		tdSHGetPathFromIDListA    pSHGetPathFromIDListA = hShell ? (tdSHGetPathFromIDListA)GetProcAddress(hShell, "SHGetPathFromIDListA") : NULL;
+
+		*path = '\0';
 
 		if( pSHGetPathFromIDListA )
 			pSHGetPathFromIDListA(pSHCNE->pidl, path);
@@ -3461,8 +3464,11 @@ BOOL __stdcall hookCreateDirectoryA(LPCSTR pathName, SECURITY_ATTRIBUTES* sa)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	char    fullPath[MAXPATH], dir[MAXPATH] = "";
+//	char    fullPath[MAXPATH], dir[MAXPATH] = "";
+	char    fullPath[MAXPATH], dir[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryA);
+
+	*dir = '\0';
 
 /*	if( crypt && dIt->ennames )
 	{
@@ -3526,8 +3532,11 @@ BOOL __stdcall hookCreateDirectoryW(LPCWSTR pathName, SECURITY_ATTRIBUTES* sa)
 	BOOL    ret;
 	DWORD   err;
 	driveIt dIt;
-	WCHAR   fullPath[MAXPATH], dir[MAXPATH] = L"";
+//	WCHAR   fullPath[MAXPATH], dir[MAXPATH] = L"";
+	WCHAR   fullPath[MAXPATH], dir[MAXPATH];
 	bool    fake = CheckMyDrive(pathName, fullPath, dIt, szCreateDirectoryW);
+
+	*dir = L'\0';
 
 /*	if( crypt && dIt->ennames )
 	{
@@ -5740,7 +5749,11 @@ DWORD __stdcall hookGetShortPathNameA(LPCSTR longPath, LPSTR shortPath, DWORD bu
 #ifdef DRVVIRTS
 	if( fake && dIt->virtdir )
 	{
-		WCHAR spath[MAXPATH] = L"";
+//		WCHAR spath[MAXPATH] = L"";
+		WCHAR spath[MAXPATH];
+
+		*spath = L'\0';
+
 		ret = dIt->virtIt->FileSPath(CharToWChar(fullPath).c_str(), shortPath ? spath : NULL, buflen);
 		err = GetLastError();
 
@@ -5788,7 +5801,11 @@ DWORD __stdcall hookGetShortPathNameW(LPCWSTR longPath, LPWSTR shortPath, DWORD 
 #ifdef DRVVIRTS
 	if( fake && dIt->virtdir )
 	{
-		WCHAR spath[MAXPATH] = L"";
+//		WCHAR spath[MAXPATH] = L"";
+		WCHAR spath[MAXPATH];
+
+		*spath = L'\0';
+
 		ret = dIt->virtIt->FileSPath(fullPath, shortPath ? spath : NULL, buflen);
 		err = GetLastError();
 

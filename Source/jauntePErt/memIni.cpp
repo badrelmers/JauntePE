@@ -218,14 +218,14 @@ bool memIni::Get(LPCSTR memName, LPCSTR wfsPath)
 
 	utl::bfile* prf = (utl::bfile*)new utl::mfile;
 
-	if( !memName || !prf->open(memName) )
+	if( !memName || !prf->open(memName, true, false) )
 	{
 		LOGTOINI("***** memIni::Get - no mfile ini found so trying ffile\n", false);
 
 		delete prf;
 		prf = (utl::bfile*)new utl::ffile;
 
-		if( !wfsPath || !prf->open(wfsPath) )
+		if( !wfsPath || !prf->open(wfsPath, true, false) )
 		{
 			delete prf;
 			LOGTOINI("***** memIni::Get - no ffile ini found so returning false\n", false);
@@ -301,14 +301,14 @@ bool memIni::Get(LPCWSTR memName, LPCWSTR wfsPath)
 
 	utl::bfile* prf = (utl::bfile*)new utl::mfile;
 
-	if( !memName || !prf->open(WCharToChar(memName).c_str()) )
+	if( !memName || !prf->open(WCharToChar(memName).c_str(), true, false) )
 	{
 		LOGTOINI("***** memIni::Get - no mfile ini found so trying ffile\n", false);
 
 		delete prf;
 		prf = (utl::bfile*)new utl::ffile;
 
-		if( !wfsPath || !prf->open(WCharToChar(wfsPath).c_str()) )
+		if( !wfsPath || !prf->open(WCharToChar(wfsPath).c_str(), true, false) )
 		{
 			delete prf;
 			LOGTOINI("***** memIni::Get - no ffile ini found so returning false\n", false);

@@ -28,7 +28,7 @@ typedef NTSTATUS (__stdcall *NTQueryObject)(HANDLE, int, VOID*, ULONG, PULONG);
 
 NTQueryObject pQueryObject = NULL;
 #endif
-
+/*
 CHAR   crotA[MAXPATH] =  "";
 WCHAR  crotW[MAXPATH] = L"";
 size_t crln           = 0;
@@ -38,11 +38,28 @@ size_t ulen           = 0;
 CHAR   ccfgA[MAXPATH] =  "";
 WCHAR  ccfgW[MAXPATH] = L"";
 size_t ccln           = 0;
+*/
+CHAR   crotA[MAXPATH];
+WCHAR  crotW[MAXPATH];
+size_t crln = 0;
+CHAR   userA[MAXPATH];
+WCHAR  userW[MAXPATH];
+size_t ulen = 0;
+CHAR   ccfgA[MAXPATH];
+WCHAR  ccfgW[MAXPATH];
+size_t ccln = 0;
 
 #ifdef _WIN2K
 // ----------------------------------------------------------------------------
 void Init()
 {
+	*crotA =  '\0';
+	*crotW = L'\0';
+	*userA =  '\0';
+	*userW = L'\0';
+	*ccfgA =  '\0';
+	*ccfgW = L'\0';
+
 	HMODULE hNTDLL =    GetModuleHandleA("ntdll.dll");
 	pQueryObject   =    hNTDLL ? (NTQueryObject)GetProcAddress(hNTDLL, "NtQueryObject") : NULL;
 	if( !pQueryObject ) return;
@@ -134,8 +151,10 @@ wstring GetW(HKEY hKey)
 {
 	if( !pQueryObject ) return L"HKEY_UNKNOWN";
 
-	WCHAR name[MAXPATH] = L""; /* nnnn\REGISTRY\?\... nnnn=name length, ?=USER or MACHINE */
-	ULONG size          = 0;
+//	WCHAR name[MAXPATH] = L""; /* nnnn\REGISTRY\?\... nnnn=name length, ?=USER or MACHINE */
+//	ULONG size          = 0;
+	WCHAR name[MAXPATH]; /* nnnn\REGISTRY\?\... nnnn=name length, ?=USER or MACHINE */
+	ULONG size = 0;
 
 	pQueryObject(hKey, 1, name, sizeof(name), &size);
 	if( size <= 14 )    return L"HKEY_UNKNOWN";

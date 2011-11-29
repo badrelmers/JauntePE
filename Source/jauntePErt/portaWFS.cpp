@@ -64,6 +64,7 @@ HOOKAPI(HNDL HOOKFNC(FindFirstChangeNotificationA)(LPCSTR pathName, BOOL watchTr
 #endif
 HOOKAPI(HNDL HOOKFNC(FindFirstFileA)(LPCSTR fileName, WIN32_FIND_DATAA* findFileData), FindFirstFileA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(FindNextFileA)(HANDLE hFindFile, WIN32_FIND_DATAA* findFileData), FindNextFileA, wfsnsp);
+HOOKAPI(PSTR HOOKFNC(GetCommandLineA)(), GetCommandLineA, wfsnsp);
 HOOKAPI(DWRD HOOKFNC(GetCurrentDirectoryA)(DWORD buflen, LPSTR  buffer), GetCurrentDirectoryA, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(GetDiskFreeSpaceExA)(LPCSTR dirName, ULARGE_INTEGER* freeBytes, ULARGE_INTEGER* totalBytes, ULARGE_INTEGER* totalFree), GetDiskFreeSpaceExA, wfsnsp);
 #ifndef _USENTDLL2
@@ -169,6 +170,7 @@ HOOKAPI(DWRD HOOKFNC(GetCompressedFileSizeA)(LPCSTR  fileName, DWORD* fileSizeHi
 HOOKAPI(BOOL HOOKFNC(GetBinaryTypeW)(LPCWSTR fileName, DWORD* fileType), GetBinaryTypeW, wfsnsp);
 HOOKAPI(DWRD HOOKFNC(GetCompressedFileSizeW)(LPCWSTR fileName, DWORD* fileSizeHigh), GetCompressedFileSizeW, wfsnsp);
 #endif
+HOOKAPI(PWSTR HOOKFNC(GetCommandLineW)(), GetCommandLineW, wfsnsp);
 HOOKAPI(DWRD HOOKFNC(GetCurrentDirectoryW)(DWORD buflen, LPWSTR buffer), GetCurrentDirectoryW, wfsnsp);
 HOOKAPI(BOOL HOOKFNC(GetDiskFreeSpaceExW)(LPCWSTR dirName, ULARGE_INTEGER* freeBytes, ULARGE_INTEGER* totalBytes, ULARGE_INTEGER* totalFree), GetDiskFreeSpaceExW, wfsnsp);
 #ifndef _USENTDLL2
@@ -356,6 +358,8 @@ BOOL __stdcall hookGetBinaryTypeW(LPCWSTR fileName, DWORD* fileType);
 DWRD __stdcall hookGetCompressedFileSizeA(LPCSTR  fileName, DWORD* fileSizeHigh);
 DWRD __stdcall hookGetCompressedFileSizeW(LPCWSTR fileName, DWORD* fileSizeHigh);
 #endif
+PSTR __stdcall hookGetCommandLineA();
+PWSTR __stdcall hookGetCommandLineW();
 DWRD __stdcall hookGetCurrentDirectoryA(DWORD buflen, LPSTR  buffer);
 DWRD __stdcall hookGetCurrentDirectoryW(DWORD buflen, LPWSTR buffer);
 BOOL __stdcall hookGetDiskFreeSpaceExA(LPCSTR  dirName, ULARGE_INTEGER* freeBytes, ULARGE_INTEGER* totalBytes, ULARGE_INTEGER* totalFree);
@@ -963,6 +967,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 #endif
 	KERHKMD(FindFirstFileA, NULL, true, init);
 	KERHKMD(FindNextFileA, NULL, true, init);
+	KERHKMD(GetCommandLineA, NULL, true, init);
 	KERHKMD(GetCurrentDirectoryA, NULL, true, init);
 	KERHKMD(GetDiskFreeSpaceExA, NULL, true, init);
 #ifndef _USENTDLL2
@@ -1097,6 +1102,7 @@ void HookAPIs(bool winNT, bool hookNT, HMODULE hKernel, bool init)
 	KERHKMD(GetCompressedFileSizeW, NULL, true, init);
 	}
 #endif
+	KERHKMD(GetCommandLineW, NULL, true, init);
 	KERHKMD(GetCurrentDirectoryW, NULL, true, init);
 	KERHKMD(GetDiskFreeSpaceExW, NULL, true, init);
 #ifndef _USENTDLL2
@@ -1251,6 +1257,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 #endif
 	ENDHOOK(FindFirstFileA);
 	ENDHOOK(FindNextFileA);
+	ENDHOOK(GetCommandLineA);
 	ENDHOOK(GetCurrentDirectoryA);
 	ENDHOOK(GetDiskFreeSpaceExA);
 #ifndef _USENTDLL2
@@ -1385,6 +1392,7 @@ void UnHookAPIs(bool winNT, bool hookNT, HMODULE hKernel)
 	ENDHOOK(GetCompressedFileSizeW);
 	}
 #endif
+	ENDHOOK(GetCommandLineW);
 	ENDHOOK(GetCurrentDirectoryW);
 	ENDHOOK(GetDiskFreeSpaceExW);
 #ifndef _USENTDLL2
@@ -2712,10 +2720,15 @@ redirPathsW gredPathsW;
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
+/*
 CHAR   gshrtwfsA[MAXPATH] =  "";
 WCHAR  gshrtwfsW[MAXPATH] = L"";
 size_t gportwfsl          = 0;
-size_t gshrtwfsl          = 0;
+size_t gshrtwfsl          = 0;*/
+CHAR   gshrtwfsA[MAXPATH];
+WCHAR  gshrtwfsW[MAXPATH];
+size_t gportwfsl = 0;
+size_t gshrtwfsl = 0;
 
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
@@ -5304,6 +5317,7 @@ bool UnChangePathTest(LPWSTR path, bool gmfnFix, bool useLong, DWORD buflen, DWO
 bool UnChangePath(LPSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 {
 //	if( !path || (buflen < reqlen) )
+//	if( !rpath || (buflen < reqlen) )
 //	{
 //		// just fake it for now - otherwise we HAVE to have our own path buffer in order
 //		// to get the resulting path from the api in order to see if it needs to be
@@ -5320,8 +5334,9 @@ bool UnChangePath(LPSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 		return false;
 	}
 
-	CHAR   path[4096];
-	strcpy(path, rpath);
+//	CHAR   path[4096];
+//	strcpy(path,  rpath);
+	CHAR*  path = rpath;
 
 	BEGINTFS();
 
@@ -5347,7 +5362,7 @@ bool UnChangePath(LPSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 
 	ENDINTFS("*UnChangePathA");
 
-	strncpy(rpath, path, buflen);
+//	strncpy(rpath, path, buflen);
 
 	return ret;
 }
@@ -5357,6 +5372,7 @@ bool UnChangePath(LPSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 bool UnChangePath(LPWSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 {
 //	if( !path || (buflen < reqlen) )
+//	if( !rpath || (buflen < reqlen) )
 //	{
 //		// just fake it for now - otherwise we HAVE to have our own path buffer in order
 //		// to get the resulting path from the api in order to see if it needs to be
@@ -5373,8 +5389,9 @@ bool UnChangePath(LPWSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 		return false;
 	}
 
-	WCHAR  path[4096];
-	wcscpy(path, rpath);
+//	WCHAR  path[4096];
+//	wcscpy(path,  rpath);
+	WCHAR* path = rpath;
 
 	BEGINTFS();
 
@@ -5400,7 +5417,7 @@ bool UnChangePath(LPWSTR rpath, bool gmfnFix, DWORD buflen, DWORD& reqlen)
 
 	ENDINTFS("*UnChangePathW");
 
-	wcsncpy(rpath, path, buflen);
+//	wcsncpy(rpath, path, buflen);
 
 	return ret;
 }
@@ -6507,13 +6524,14 @@ bool VerifyPathNF(LPCSTR pathIn, LPSTR pathOut, DWORD& err)
 	bool ret =  false;
 	if(  err == ERROR_PATH_NOT_FOUND && pathIn && pathIn != pathOut )
 	{
-		CHAR   pth[MAXPATH] = "", dir[MAXPATH] = "";
+//		CHAR   pth[MAXPATH] = "", dir[MAXPATH] = "";
+		CHAR   pth[MAXPATH], dir[MAXPATH];
 		_splitpath(pathIn, pth, dir, NULL, NULL);
 		strcat(pth, dir);
 
 		if( ValidatePath(pth, pathOut, false, false) )
 		{
-			LOGWFS("***** Setting ret && last error to \"file not found\" since portable path exists but portable file doesn't *****", pathOut, true);
+			LOGWFS("***** Setting ret & last error to \"file not found\" since portable path exists but portable file doesn't *****", pathOut, true);
 			err = ERROR_FILE_NOT_FOUND;
 			ret = true;
 		}
@@ -6528,13 +6546,14 @@ bool VerifyPathNF(LPCWSTR pathIn, LPWSTR pathOut, DWORD& err)
 	bool ret =  false;
 	if(  err == ERROR_PATH_NOT_FOUND && pathIn && pathIn != pathOut )
 	{
-		WCHAR   pth[MAXPATH] = L"", dir[MAXPATH] = L"";
+//		WCHAR   pth[MAXPATH] = L"", dir[MAXPATH] = L"";
+		WCHAR   pth[MAXPATH], dir[MAXPATH];
 		_wsplitpath(pathIn, pth, dir, NULL, NULL);
 		wcscat (pth, dir);
 
 		if( ValidatePath(pth, pathOut, false, false) )
 		{
-			LOGWFS("***** Setting ret && last error to \"file not found\" since portable path exists but portable file doesn't *****", pathOut, true);
+			LOGWFS("***** Setting ret & last error to \"file not found\" since portable path exists but portable file doesn't *****", pathOut, true);
 			err = ERROR_FILE_NOT_FOUND;
 			ret = true;
 		}

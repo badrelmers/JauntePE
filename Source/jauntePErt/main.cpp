@@ -100,14 +100,19 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 // These build targets are for Win7 and older NT-based only (i.e., no 9x support.)
 // They are also for 32 bit apps only.
 
-//#define _JPEBUILD  0x00050200 // 0.5.* are the latest builds using the MadCodeHook library
-//#define _JPEBUILD  0x00050201 // 0.5.* are the latest builds using the MadCodeHook library
-  #define _JPEBUILD  0x00060000 // 0.6.* are the latest builds not using the MadCodeHook library
+#ifdef  _JPEBUILDSAVE
+#define _JPEBUILD  0x00050200 // 0.5.* are the latest builds using the MadCodeHook library
+#define _JPEBUILD  0x00050201 // 0.5.* are the latest builds using the MadCodeHook library
+#define _JPEBUILD  0x00060000 // 0.6.* are the latest builds using the NtHookEngine library
+#define _JPEBUILD  0x00070000 // 0.7.* are the latest builds using the MinHook library
+#endif
+#define _JPEBUILD  0x00080000 // 0.8.* are the latest builds using the MinHook library
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
 #define  APPNAMEA   "JauntePE"
 #define  APPNAMEW  L"JauntePE"
+
 #if   defined(_WIN64)
 #define  DLLNAMEA   "jauntePE64"
 #define  DLLNAMEW  L"jauntePE64"
@@ -182,10 +187,11 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #undef   REGSERVER   // server-side for the client/server approach to portable registry - barely started coding
 #define  DRVVIRTS    // virtual fake drives - not finished
 #define  DEFERHKS    // allow deferred api hooking
+#undef   REGMAPWRT   // allow writing back to the shared memory registry map
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
-#if     _JPEBUILD == 0x00060000
+#if     _JPEBUILD == 0x00080000
 #undef  _TGT9x                      // drop 9x support
 #undef  _JPEANSI                    // unicode internal primary lists and output logs
 #undef   CONFIGREG                  // ini (config) portable registry usage
@@ -197,8 +203,38 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #define _USEMINHOOKLIB              // use the MinHook library
 #undef   USENEWSFSEARCH1            // new algo using binary search to find the best match special folder (not complete)
 #undef   USENEWSFSEARCH2            // new algo using std::map list to find the best match special folder (not complete)
-#undef   USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
+#define  USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
 #define  USENEWSFMAPPING            // new default special folder to portable folder mapping
+#define  REGMAPWRT                  // allow writing back to the shared memory registry map
+
+#elif   _JPEBUILD == 0x00070000
+#undef  _TGT9x                      // drop 9x support
+#undef  _JPEANSI                    // unicode internal primary lists and output logs
+#undef   CONFIGREG                  // ini (config) portable registry usage
+#define  REGDBASE                   // portable reg database usage (instead of just file load/dump ability)
+#undef   REDIRPRF                   // comment out to get an idea of how much ini profile hooking costs
+#define _USENTDLL                   // hook some of the ntdll api functions
+#define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
+#undef  _USENTHOOKENGINE            // use the built-in functionality based on the NtHookEngine code
+#define _USEMINHOOKLIB              // use the MinHook library
+#undef   USENEWSFSEARCH1            // new algo using binary search to find the best match special folder (not complete)
+#undef   USENEWSFSEARCH2            // new algo using std::map list to find the best match special folder (not complete)
+#define  USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
+#define  USENEWSFMAPPING            // new default special folder to portable folder mapping
+
+#elif   _JPEBUILD == 0x00060000
+#undef  _TGT9x                      // drop 9x support
+#undef  _JPEANSI                    // unicode internal primary lists and output logs
+#undef   CONFIGREG                  // ini (config) portable registry usage
+#undef   REGDBASE                   // portable reg database usage (instead of just file load/dump ability)
+#undef   REDIRPRF                   // comment out to get an idea of how much ini profile hooking costs
+#define _USENTDLL                   // hook some of the ntdll api functions
+#define  PIPEVERS         PIPEVERS5 // unicode "pipe" data
+#define _USENTHOOKENGINE            // use the built-in functionality based on the NtHookEngine code
+#undef  _USEMINHOOKLIB              // use the MinHook library
+#undef   USENEWSFSEARCH1            // new algo using binary search to find the best match special folder (not complete)
+#undef   USENEWSFSEARCH2            // new algo using std::map list to find the best match special folder (not complete)
+#define  USENEWINCMATCH             // new algo for exclude/include matching to only re-include subpaths of excluded
 
 #elif   _JPEBUILD == 0x00050201
 #undef  _TGT9x                      // drop 9x support
@@ -221,13 +257,6 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #define  PIPEVERS         PIPEVERS4 // 0.3.0 based "pipe" data
 #define _USEMADCHOOK                // MadCodeHook use
 #endif
-
-// ----------------------------------------------------------------------------
-// ----------------------------------------------------------------------------
-#include "frameWork.h"
-#include "resource.h"
-#include <time.h>
-#include <tlhelp32.h>
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -295,9 +324,11 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #endif
 
 #ifdef  _LOGBUILD
-#if     _JPEBUILD == 0x00060000
+#if     _JPEBUILD >= 0x00060000
 //#undef   BASICLOG
+#ifndef _LOGDEBUG
 #undef   DISCOVER
+#endif
 //#undef   TIMEFUNCS
 //#undef   TIMEINTFS
 //#undef  _MODBUILD
@@ -328,7 +359,7 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #undef  _MODBUILD
 #undef  _USESEH
 #undef   WIDPLUGIN
-#if     _JPEBUILD == 0x00060000
+#if     _JPEBUILD >= 0x00060000
 #undef   SHLPLUGIN
 #endif
 #undef   DRVPLUGIN
@@ -434,7 +465,19 @@ int __stdcall WINAPI JPEUnject(HANDLE hProcess)
 #undef  _SHELLEXTRAS
 #endif
 
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+#include "frameWork.h"
+#include "resource.h"
+#include <time.h>
+
+#ifdef    BASICLOG
+#include <tlhelp32.h>
+#endif
+
+#ifdef  REGPLUGIN
 #pragma comment(lib, "advapi32.lib")
+#endif
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -466,6 +509,7 @@ DWORD   WINAPI DeferredThreadProc(LPVOID lParam);
 #endif
 #endif
 
+#ifdef  BASICLOG
 #ifdef _JPEANSI
 BOOL    GetExeParent (DWORD   pid,     LPCSTR  module, MODULEENTRY32& me32);
 BOOL    GetModule    (DWORD   pid,     LPCSTR  module, MODULEENTRY32& me32);
@@ -474,6 +518,7 @@ LPSTR   GetVersionStr(HMODULE hModule, LPSTR   version, size_t versize);
 BOOL    GetExeParent (DWORD   pid,     LPCWSTR module, MODULEENTRY32W& me32);
 BOOL    GetModule    (DWORD   pid,     LPCWSTR module, MODULEENTRY32W& me32);
 LPWSTR  GetVersionStr(HMODULE hModule, LPWSTR  version, size_t versize);
+#endif
 #endif
 
 void    ReduceMemory();
@@ -1006,7 +1051,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 		if(     regmap && gPipeData.memReg < 4 ) // memmap'd reg but wfs use spec'd
 		{	// override the ini setting to get the  memmap'd reg loaded properly
 			if( binary )  gPipeData.memReg = 5;  // switch to in-memory binary
-			else          gPipeData.memReg = 4;  // switch to in-memory binary
+			else          gPipeData.memReg = 4;  // switch to in-memory text
 			userMR     =  false;
 		}
 
@@ -1020,10 +1065,17 @@ BOOL ProcessAttach(HMODULE hDLL)
 			LOGTOINI("*************************" DLLNAMEA "::ProcessAttach - before .reg memory loading *************************", false);
 
 			if( binary ) reg::MemRegLoadBinary(mapname, regmap);
+#ifndef REGMAPWRT
 			else         reg::MemRegLoadText  (mapname, regmap);
+#endif
 
 			if( userMR )
 				gPipeData.memReg = memReg;  // restore the user's setting
+#ifdef REGMAPWRT
+			else
+			if( gMapdMemReg )
+				gPipeData.memReg = memReg;  // restore the user's setting
+#endif
 
 ////			if(	(memReg == 0 &&  binary) || // binary to text
 ////				(memReg == 1 &&  binary) || // binary to text
@@ -1032,7 +1084,7 @@ BOOL ProcessAttach(HMODULE hDLL)
 //////				(memReg == 4 &&  binary) || // binary to text
 //////				(memReg == 5 && !binary) )  // text   to binary
 ////				(memReg == 3 && !binary) )  // text   to binary
-#if     _JPEBUILD == 0x00060000
+#if     _JPEBUILD >= 0x00060000
 			if(	(memReg == 0 &&  binary) || // binary to text
 				(memReg == 1 &&  binary) || // binary to text
 				(memReg == 2 &&  binary) || // binary to text
@@ -1225,12 +1277,26 @@ BOOL ProcessDetach(HMODULE hDLL)
 
 #ifdef REGDBASE
 		if( reg::gMemKeys.DBase() )
+		{
+#ifdef REGMAPWRT
+			CHAR mapname[32];
+			_snprintf(mapname, SIZEOF(mapname), DLLNAMEA "reg%lu", GetCurrentProcessId());
+			reg::MemRegUnLoadMap(mapname, gMapdMemReg, gPipeData.memReg == 3, false);
+#else
 			reg::MemRegUnload(false);
+#endif
+		}
 		else
 #endif
 		if( gPipeData.memReg == 2 || gPipeData.memReg == 3 || reg::gMemKeysSave )
 		{
+#ifdef REGMAPWRT
+			CHAR mapname[32];
+			_snprintf(mapname, SIZEOF(mapname), DLLNAMEA "reg%lu", GetCurrentProcessId());
+			reg::MemRegUnLoadMap(mapname, gMapdMemReg, gPipeData.memReg == 3, false);
+#else
 			reg::MemRegUnload(false);
+#endif
 		}
 	}
 #endif
@@ -1445,12 +1511,26 @@ BOOL ProcessDetach(HMODULE hDLL)
 
 #ifdef REGDBASE
 		if( reg::gMemKeys.DBase() )
+		{
+#ifdef REGMAPWRT
+			CHAR mapname[32];
+			_snprintf(mapname, SIZEOF(mapname), DLLNAMEA "reg%lu", GetCurrentProcessId());
+			reg::MemRegUnLoad(mapname, gMapdMemReg, gPipeData.memReg == 3, false);
+#else
 			reg::MemRegUnload(false);
+#endif
+		}
 		else
 #endif
 		if( gPipeData.memReg == 2 || gPipeData.memReg == 3 || reg::gMemKeysSave )
 		{
+#ifdef REGMAPWRT
+			CHAR mapname[32];
+			_snprintf(mapname, SIZEOF(mapname), DLLNAMEA "reg%lu", GetCurrentProcessId());
+			reg::MemRegUnLoad(mapname, gMapdMemReg, gPipeData.memReg == 3, false);
+#else
 			reg::MemRegUnload(false);
+#endif
 		}
 	}
 #endif
@@ -2418,6 +2498,7 @@ astring DLLVersion(LPCSTR dllfile)
 }
 #endif // VERPLUGIN
 
+#ifdef  BASICLOG
 #ifdef _JPEANSI
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -2696,6 +2777,7 @@ LPWSTR GetVersionStr(HMODULE hModule, LPWSTR version, size_t versize)
 }
 
 #endif // _JPEANSI
+#endif //  BASICLOG
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------

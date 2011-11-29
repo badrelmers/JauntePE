@@ -1862,7 +1862,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPSTR name, DWORD* sznm, DWO
 //		if( gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY )
 		if( gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY && !IgnoreRegKey(kIt->pathA) )
 		{
-			WCHAR   name[MAXPATH*2] = L"";
+//			WCHAR   name[MAXPATH*2] = L"";
+			WCHAR   name[MAXPATH*2];
 			DWORD   size = SIZEOF(name), i = 0;
 			wstring quot = L"\"", snmw;
 			ByPassRegBeg();
@@ -2108,7 +2109,8 @@ bool EnmRegVal(regKey* kIt, HKEY hKey, DWORD index, LPWSTR name, DWORD* sznm, DW
 //		if( gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY )
 		if( gPipeData.regMerge && kIt->hKey && kIt->hKey != INVALID_HKEY && !IgnoreRegKey(kIt->pathA) )
 		{
-			WCHAR   name[MAXPATH*2] = L"";
+//			WCHAR   name[MAXPATH*2] = L"";
+			WCHAR   name[MAXPATH*2];
 			DWORD   size = SIZEOF(name), i = 0;
 			wstring quot = L"\"", snmw;
 			ByPassRegBeg();

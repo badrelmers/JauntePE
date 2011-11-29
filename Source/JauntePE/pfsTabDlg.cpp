@@ -1123,7 +1123,7 @@ void SetCfgsListContents(HWND hDlg, HWND hData, bool updpaths)
 		if( !dir )
 		{
 			size = string::tosize(path::Size(path));
-			date = string::todate(path::Date(path));
+			date = string::todate(path::Date(path, true));
 			attr = string::toattr(path::Attr(path));
 
 			ListView_SetItemText(hData, idx, 2, (LPTSTR)size.c_str());

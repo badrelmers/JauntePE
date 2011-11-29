@@ -16,6 +16,26 @@
 		</image>
 
 		<item>
+			<title>JPEIsoApp - A Toolset for Standalone Portables</title>
+			<link>http://jauntepe.sf.net/news.html</link>
+			<guid>http://jauntepe.sf.net/news.html</guid>
+			<pubDate>Tue, 29 Nov 2011 16:00:00 GMT</pubDate>
+			<description>
+<![CDATA[
+<p>
+The first version of a new experimental toolset for JPE that allows you to build standalone portable executables with no extra JPE support files to carry around is now available <a href="http://sourceforge.net/projects/jauntepe/files/JPEIsoApp/JPEIsoApp.zip/download">for download</a>.
+</p>
+<p>
+This initial version is only meant for small, 1 instance of 1 executable 32 bit apps. There are also file system portablization restrictions as noted in the readme. Later versions should remove these restrictions.
+</p>
+<p>
+If this and future experiments prove fruitful, the funtionality should eventually make its way into the JauntePE gui app as an optional package type.
+</p>
+			]]>
+			</description>
+		</item>
+
+		<item>
 			<title>Request for 64 bit apps to test with JPE</title>
 			<link>http://jauntepe.sf.net/news.html</link>
 			<guid>http://jauntepe.sf.net/news.html</guid>
