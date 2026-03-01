@@ -1,0 +1,13 @@
+LIBRARY jauntePE
+
+DESCRIPTION 'Registry and file system portablizer'
+
+EXETYPE WINDOWS
+
+EXPORTS
+;	NullExport @1
+	JPEInject  @1
+	JPEUnject  @2
+
+;SECTIONS
+;  .SHARDATA   Read Write Shared
